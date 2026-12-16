@@ -1,9 +1,14 @@
 # Contractor configuration
 
-The shipped catalog has 27 AuditProfiles and 119 Workflow versions across
-69 Workflow names. Select the exact published version. Removed identities stay
+The shipped catalog has 27 AuditProfiles and 151 Workflow versions across
+85 Workflow names. Select the exact published version. Removed identities stay
 reserved in `catalog.lock.json`. See [catalog selection](#catalog-selection)
 for the remaining alternatives and the impact on Repeat.
+
+The Assistant submits one `assistant-chat@1` Run for each message. Its
+`assistant_chat@1` Worker uses the configured model without tools. Context
+consists of submitted text and a bounded activity snapshot. Answers are
+terminal text. Separate, explicitly reviewed operations own all writes.
 
 This directory contains the executable default configuration for Contractor's
 Application Security orchestration platform. Versioned Workflows define checks

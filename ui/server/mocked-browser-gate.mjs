@@ -5,6 +5,7 @@ import { checkBrowserSpecs, runBrowserGate } from "./browser-gate.mjs";
 // Every self-contained API-mocked spec belongs here. The remaining spec files
 // run against a real process stack in tests/ui-stack or tests/e2e.
 const mockedSpecs = [
+  "e2e/assistant.spec.ts",
   "e2e/analytics.spec.ts",
   "e2e/review-analytics.spec.ts",
   "e2e/finding-duplicates.spec.ts",
@@ -54,6 +55,10 @@ const mockedSpecs = [
 ];
 
 const processSpecs = [
+  "e2e/ask-human-stack.spec.ts",
+  "e2e/human-input-stack.spec.ts",
+  "e2e/model-settings-stack.spec.ts",
+  "e2e/project-model-stack.spec.ts",
   "e2e/scanner-findings.spec.ts",
   "e2e/web-engagement.spec.ts",
   "e2e/audits.spec.ts",

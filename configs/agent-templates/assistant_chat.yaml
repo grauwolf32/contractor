@@ -1,0 +1,9 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: assistant_chat, version: '1'}
+spec:
+  description: Answers project questions and drafts summaries from supplied context
+  runtime: adk@1
+  instructions: {ref: instructions/assistant-chat.md}
+  toolsets: []
+  sandboxProfile: local-workdir@1

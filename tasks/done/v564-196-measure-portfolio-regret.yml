@@ -1,0 +1,35 @@
+schema_version: "1.0"
+id: V564-196
+title: "Measure missed portfolio value and loss of stronger alternatives"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: completed
+implementation_commit: 2ba7430d3d5f07ad102ca5d3113e529154136bb0
+depends_on: [V564-195]
+languages: [python]
+goal: "Quantify missed points and retention of better proposals on an independent family of harder, neutral optimization tasks."
+context:
+  verification: >-
+    Replayed 12 matched pairs and 2 excluded pilots, 144 model calls with complete USD reconciliation, 130 trace files, alternative codes, 65 utility controls and 16 negative controls. Ruff, map build and check, 21 browser tests and 9 G49 links passed. Verified both original demo Runtimes idle and all five DeepSeek routes still on Pearl.
+  authority: >-
+    User 2026-12-16 asks to continue on harder tasks on Pearl Research. This bounded follow-up changes the problem to comparing feasible alternatives with an exact utility.
+  design: docs/research/hidden-assignments-20261216/README.md
+  finding: >-
+    Only one semantic mistake in 24 G48 calibration documents. Keep all reserved schedules unseen.
+    Separate feasibility, loss of value and rank of alternative solutions under explicit constraints.
+scope:
+  in:
+    - "Freeze disjoint technical pilot and twelve matched portfolios with multiple feasible solutions and reproducible independent scoring. Reuse published G43 A and C via normal demo routing."
+    - "Report the score of final deliveries and intermediate proposals. Reconcile actual model alias, trace coverage, charges and failure outcomes. Update the research map."
+  out:
+    - "No G48 holdout runs, conditioning on observed agent mistakes, product prompt changes or automatic rollout."
+acceptance_criteria:
+  - id: A1
+    text: "Freeze the roster and scoring before pilot. Require delivery of both different paths and a demonstrated distinction between feasibility and optimality before proceeding."
+  - id: A2
+    text: "Report all matched attempts, including infeasible submissions, cost of both strategies and improvements or deterioration relative to branch proposals."
+tests:
+  - command: "Offline exact optimizer cross-check, assignment and billing reconciliation, score controls, map generation and targeted link validation."
+    covers: [A1, A2]

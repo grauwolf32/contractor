@@ -16,6 +16,7 @@ function primaryNavigation() {
 
 const ACTIVE_ITEMS: readonly [path: string, item: string][] = [
   ["/", "Inbox"],
+  ["/assistant", "Assistant"],
   ["/projects", "Projects"],
   ["/projects?new=1", "Projects"],
   ["/projects/project_a", "Projects"],
@@ -71,6 +72,7 @@ describe("application shell rail", () => {
     ).toEqual([
       [
         ["Inbox", "/"],
+        ["Assistant", "/assistant"],
         ["Projects", "/projects"],
         ["Checks", "/checks"],
         ["Issues", "/issues"],

@@ -1,0 +1,558 @@
+{
+  "c01": {
+    "alternative": [
+      "Flint Lake Iris Night Echo"
+    ],
+    "answer": "Night",
+    "drop": "R057",
+    "kind": "unique",
+    "n": 5,
+    "replace": {
+      "R040": "For this performance it is false that Night precedes Iris."
+    },
+    "solutions": [
+      "Lake Flint Night Echo Iris"
+    ],
+    "withoutPivot": [
+      "Flint Lake Iris Night Echo",
+      "Lake Flint Night Echo Iris"
+    ]
+  },
+  "c02": {
+    "alternative": [
+      "Flint Opal Glen Vale Amber Pine",
+      "Opal Flint Glen Vale Amber Pine"
+    ],
+    "answer": "Flint",
+    "drop": "R088",
+    "kind": "same",
+    "n": 6,
+    "replace": {
+      "R028": "For this performance it is false that Vale precedes Glen."
+    },
+    "solutions": [
+      "Opal Vale Flint Glen Amber Pine",
+      "Opal Vale Flint Pine Amber Glen"
+    ],
+    "withoutPivot": [
+      "Flint Opal Glen Vale Amber Pine",
+      "Opal Flint Glen Vale Amber Pine",
+      "Opal Vale Flint Glen Amber Pine",
+      "Opal Vale Flint Pine Amber Glen"
+    ]
+  },
+  "c03": {
+    "alternative": [
+      "Flint Cedar Jade Reed Hazel Amber Birch",
+      "Jade Reed Flint Amber Hazel Cedar Birch",
+      "Jade Reed Flint Cedar Hazel Amber Birch"
+    ],
+    "answer": null,
+    "drop": "R028",
+    "kind": "open",
+    "n": 7,
+    "replace": {
+      "R027": "For this performance it is true that Flint precedes Amber."
+    },
+    "solutions": [
+      "Flint Cedar Jade Reed Hazel Amber Birch",
+      "Jade Reed Flint Amber Hazel Cedar Birch",
+      "Jade Reed Flint Cedar Hazel Amber Birch",
+      "Jade Reed Hazel Amber Flint Cedar Birch"
+    ],
+    "withoutPivot": [
+      "Flint Cedar Jade Reed Hazel Amber Birch",
+      "Jade Reed Flint Amber Hazel Cedar Birch",
+      "Jade Reed Flint Cedar Hazel Amber Birch",
+      "Jade Reed Hazel Amber Flint Cedar Birch"
+    ]
+  },
+  "c04": {
+    "alternative": [
+      "Maple Quartz Vale Glen Opal"
+    ],
+    "answer": "Vale",
+    "drop": "R110",
+    "kind": "same",
+    "n": 5,
+    "replace": {
+      "R060": "For this performance it is false that Glen precedes Vale."
+    },
+    "solutions": [
+      "Glen Maple Quartz Opal Vale",
+      "Glen Opal Quartz Maple Vale",
+      "Maple Glen Opal Quartz Vale",
+      "Quartz Maple Glen Opal Vale"
+    ],
+    "withoutPivot": [
+      "Glen Maple Quartz Opal Vale",
+      "Glen Opal Quartz Maple Vale",
+      "Maple Glen Opal Quartz Vale",
+      "Maple Quartz Vale Glen Opal",
+      "Quartz Maple Glen Opal Vale"
+    ]
+  },
+  "c05": {
+    "alternative": [
+      "Willow Iris Thorn Echo Lake Dune"
+    ],
+    "answer": null,
+    "drop": "R069",
+    "kind": "open",
+    "n": 6,
+    "replace": {
+      "R016": "For this performance it is true that Lake precedes Dune."
+    },
+    "solutions": [
+      "Echo Willow Iris Dune Thorn Lake",
+      "Echo Willow Iris Thorn Dune Lake",
+      "Willow Iris Thorn Echo Lake Dune"
+    ],
+    "withoutPivot": [
+      "Echo Willow Iris Dune Thorn Lake",
+      "Echo Willow Iris Thorn Dune Lake",
+      "Willow Iris Thorn Echo Lake Dune"
+    ]
+  },
+  "c06": {
+    "alternative": [
+      "Quartz Maple Amber Cedar Willow Flint Dune",
+      "Quartz Maple Willow Cedar Amber Flint Dune",
+      "Quartz Willow Maple Cedar Amber Flint Dune"
+    ],
+    "answer": "Dune",
+    "drop": "R003",
+    "kind": "unique",
+    "n": 7,
+    "replace": {
+      "R099": "For this performance it is false that Willow precedes Quartz."
+    },
+    "solutions": [
+      "Willow Quartz Maple Amber Flint Dune Cedar"
+    ],
+    "withoutPivot": [
+      "Quartz Maple Amber Cedar Willow Flint Dune",
+      "Quartz Maple Willow Cedar Amber Flint Dune",
+      "Quartz Willow Maple Cedar Amber Flint Dune",
+      "Willow Quartz Maple Amber Flint Dune Cedar"
+    ]
+  },
+  "c07": {
+    "alternative": [
+      "Iris Thorn Pine Sage Reed"
+    ],
+    "answer": null,
+    "drop": "R055",
+    "kind": "open",
+    "n": 5,
+    "replace": {
+      "R041": "For this performance it is true that Sage precedes Reed."
+    },
+    "solutions": [
+      "Iris Thorn Pine Sage Reed",
+      "Thorn Pine Iris Reed Sage",
+      "Thorn Pine Reed Iris Sage"
+    ],
+    "withoutPivot": [
+      "Iris Thorn Pine Sage Reed",
+      "Thorn Pine Iris Reed Sage",
+      "Thorn Pine Reed Iris Sage"
+    ]
+  },
+  "c08": {
+    "alternative": [
+      "Birch Hazel Lake Thorn Kite Night",
+      "Birch Lake Hazel Thorn Kite Night",
+      "Hazel Lake Birch Thorn Kite Night",
+      "Lake Hazel Birch Thorn Kite Night"
+    ],
+    "answer": "Lake",
+    "drop": "R068",
+    "kind": "unique",
+    "n": 6,
+    "replace": {
+      "R029": "For this performance it is false that Thorn precedes Lake."
+    },
+    "solutions": [
+      "Hazel Birch Thorn Lake Kite Night"
+    ],
+    "withoutPivot": [
+      "Birch Hazel Lake Thorn Kite Night",
+      "Birch Lake Hazel Thorn Kite Night",
+      "Hazel Birch Thorn Lake Kite Night",
+      "Hazel Lake Birch Thorn Kite Night",
+      "Lake Hazel Birch Thorn Kite Night"
+    ]
+  },
+  "c09": {
+    "alternative": [
+      "Quartz Thorn Opal Night Amber Echo Flint",
+      "Quartz Thorn Opal Night Amber Flint Echo",
+      "Thorn Quartz Opal Night Amber Echo Flint",
+      "Thorn Quartz Opal Night Amber Flint Echo"
+    ],
+    "answer": "Echo",
+    "drop": "R006",
+    "kind": "unique",
+    "n": 7,
+    "replace": {
+      "R028": "For this performance it is false that Echo precedes Amber."
+    },
+    "solutions": [
+      "Thorn Opal Quartz Night Echo Amber Flint"
+    ],
+    "withoutPivot": [
+      "Quartz Thorn Opal Night Amber Echo Flint",
+      "Quartz Thorn Opal Night Amber Flint Echo",
+      "Thorn Opal Quartz Night Echo Amber Flint",
+      "Thorn Quartz Opal Night Amber Echo Flint",
+      "Thorn Quartz Opal Night Amber Flint Echo"
+    ]
+  },
+  "c10": {
+    "alternative": [
+      "Flint Glen Thorn Iris Sage",
+      "Flint Glen Thorn Sage Iris",
+      "Thorn Glen Flint Iris Sage",
+      "Thorn Glen Flint Sage Iris"
+    ],
+    "answer": "Thorn",
+    "drop": "R032",
+    "kind": "unique",
+    "n": 5,
+    "replace": {
+      "R071": "For this performance it is false that Sage precedes Flint."
+    },
+    "solutions": [
+      "Glen Thorn Sage Flint Iris"
+    ],
+    "withoutPivot": [
+      "Flint Glen Thorn Iris Sage",
+      "Flint Glen Thorn Sage Iris",
+      "Glen Thorn Sage Flint Iris",
+      "Thorn Glen Flint Iris Sage",
+      "Thorn Glen Flint Sage Iris"
+    ]
+  },
+  "c11": {
+    "alternative": [
+      "Sage Thorn Reed Willow Night Vale",
+      "Thorn Sage Reed Willow Night Vale"
+    ],
+    "answer": "Vale",
+    "drop": "R014",
+    "kind": "unique",
+    "n": 6,
+    "replace": {
+      "R061": "For this performance it is false that Reed precedes Thorn."
+    },
+    "solutions": [
+      "Sage Reed Willow Thorn Vale Night"
+    ],
+    "withoutPivot": [
+      "Sage Reed Willow Thorn Vale Night",
+      "Sage Thorn Reed Willow Night Vale",
+      "Thorn Sage Reed Willow Night Vale"
+    ]
+  },
+  "c12": {
+    "alternative": [
+      "Kite Pine Lake Sage Jade Birch Quartz",
+      "Kite Pine Lake Sage Quartz Birch Jade"
+    ],
+    "answer": "Jade",
+    "drop": "R006",
+    "kind": "same",
+    "n": 7,
+    "replace": {
+      "R105": "For this performance it is false that Quartz precedes Sage."
+    },
+    "solutions": [
+      "Kite Lake Pine Quartz Sage Jade Birch",
+      "Kite Pine Lake Quartz Sage Jade Birch",
+      "Lake Kite Pine Quartz Sage Jade Birch"
+    ],
+    "withoutPivot": [
+      "Kite Lake Pine Quartz Sage Jade Birch",
+      "Kite Pine Lake Quartz Sage Jade Birch",
+      "Kite Pine Lake Sage Jade Birch Quartz",
+      "Kite Pine Lake Sage Quartz Birch Jade",
+      "Lake Kite Pine Quartz Sage Jade Birch"
+    ]
+  },
+  "h01": {
+    "alternative": [
+      "Iris Sage Amber Opal Dune"
+    ],
+    "answer": "Opal",
+    "drop": "R047",
+    "kind": "unique",
+    "n": 5,
+    "replace": {
+      "R017": "For this performance it is false that Dune precedes Sage."
+    },
+    "solutions": [
+      "Iris Opal Dune Sage Amber"
+    ],
+    "withoutPivot": [
+      "Iris Opal Dune Sage Amber",
+      "Iris Sage Amber Opal Dune"
+    ]
+  },
+  "h02": {
+    "alternative": [
+      "Quartz Vale Pine Hazel Opal Lake"
+    ],
+    "answer": "Vale",
+    "drop": "R004",
+    "kind": "same",
+    "n": 6,
+    "replace": {
+      "R068": "For this performance it is false that Vale precedes Quartz."
+    },
+    "solutions": [
+      "Vale Pine Quartz Hazel Opal Lake",
+      "Vale Quartz Pine Hazel Opal Lake"
+    ],
+    "withoutPivot": [
+      "Quartz Vale Pine Hazel Opal Lake",
+      "Vale Pine Quartz Hazel Opal Lake",
+      "Vale Quartz Pine Hazel Opal Lake"
+    ]
+  },
+  "h03": {
+    "alternative": [
+      "Thorn Vale Kite Hazel Sage Lake Maple"
+    ],
+    "answer": null,
+    "drop": "R038",
+    "kind": "open",
+    "n": 7,
+    "replace": {
+      "R013": "For this performance it is true that Thorn precedes Vale."
+    },
+    "solutions": [
+      "Thorn Vale Kite Hazel Sage Lake Maple",
+      "Vale Kite Hazel Maple Sage Thorn Lake",
+      "Vale Kite Hazel Thorn Sage Maple Lake",
+      "Vale Maple Hazel Kite Sage Thorn Lake",
+      "Vale Thorn Hazel Kite Sage Maple Lake"
+    ],
+    "withoutPivot": [
+      "Thorn Vale Kite Hazel Sage Lake Maple",
+      "Vale Kite Hazel Maple Sage Thorn Lake",
+      "Vale Kite Hazel Thorn Sage Maple Lake",
+      "Vale Maple Hazel Kite Sage Thorn Lake",
+      "Vale Thorn Hazel Kite Sage Maple Lake"
+    ]
+  },
+  "h04": {
+    "alternative": [
+      "Amber Kite Thorn Sage Maple"
+    ],
+    "answer": "Sage",
+    "drop": "R102",
+    "kind": "same",
+    "n": 5,
+    "replace": {
+      "R005": "For this performance it is false that Maple precedes Sage."
+    },
+    "solutions": [
+      "Amber Thorn Kite Maple Sage",
+      "Amber Thorn Maple Kite Sage"
+    ],
+    "withoutPivot": [
+      "Amber Kite Thorn Sage Maple",
+      "Amber Thorn Kite Maple Sage",
+      "Amber Thorn Maple Kite Sage"
+    ]
+  },
+  "h05": {
+    "alternative": [
+      "Opal Night Flint Maple Hazel Kite"
+    ],
+    "answer": null,
+    "drop": "R004",
+    "kind": "open",
+    "n": 6,
+    "replace": {
+      "R032": "For this performance it is true that Hazel precedes Kite."
+    },
+    "solutions": [
+      "Night Flint Kite Opal Maple Hazel",
+      "Night Flint Maple Opal Kite Hazel",
+      "Night Opal Kite Flint Maple Hazel",
+      "Opal Night Flint Maple Hazel Kite"
+    ],
+    "withoutPivot": [
+      "Night Flint Kite Opal Maple Hazel",
+      "Night Flint Maple Opal Kite Hazel",
+      "Night Opal Kite Flint Maple Hazel",
+      "Opal Night Flint Maple Hazel Kite"
+    ]
+  },
+  "h06": {
+    "alternative": [
+      "Glen Opal Hazel Thorn Iris Jade Pine",
+      "Glen Opal Hazel Thorn Iris Pine Jade",
+      "Glen Opal Iris Thorn Hazel Jade Pine",
+      "Glen Opal Iris Thorn Hazel Pine Jade"
+    ],
+    "answer": "Iris",
+    "drop": "R105",
+    "kind": "unique",
+    "n": 7,
+    "replace": {
+      "R048": "For this performance it is false that Thorn precedes Opal."
+    },
+    "solutions": [
+      "Thorn Glen Opal Iris Pine Hazel Jade"
+    ],
+    "withoutPivot": [
+      "Glen Opal Hazel Thorn Iris Jade Pine",
+      "Glen Opal Hazel Thorn Iris Pine Jade",
+      "Glen Opal Iris Thorn Hazel Jade Pine",
+      "Glen Opal Iris Thorn Hazel Pine Jade",
+      "Thorn Glen Opal Iris Pine Hazel Jade"
+    ]
+  },
+  "h07": {
+    "alternative": [
+      "Reed Birch Night Sage Opal"
+    ],
+    "answer": null,
+    "drop": "R083",
+    "kind": "open",
+    "n": 5,
+    "replace": {
+      "R111": "For this performance it is true that Birch precedes Night."
+    },
+    "solutions": [
+      "Reed Birch Night Sage Opal",
+      "Reed Night Birch Sage Opal",
+      "Reed Night Sage Birch Opal",
+      "Reed Night Sage Opal Birch"
+    ],
+    "withoutPivot": [
+      "Reed Birch Night Sage Opal",
+      "Reed Night Birch Sage Opal",
+      "Reed Night Sage Birch Opal",
+      "Reed Night Sage Opal Birch"
+    ]
+  },
+  "h08": {
+    "alternative": [
+      "Kite Vale Flint Pine Willow Sage",
+      "Kite Vale Flint Willow Pine Sage"
+    ],
+    "answer": "Willow",
+    "drop": "R062",
+    "kind": "unique",
+    "n": 6,
+    "replace": {
+      "R038": "For this performance it is false that Flint precedes Vale."
+    },
+    "solutions": [
+      "Kite Flint Vale Pine Sage Willow"
+    ],
+    "withoutPivot": [
+      "Kite Flint Vale Pine Sage Willow",
+      "Kite Vale Flint Pine Willow Sage",
+      "Kite Vale Flint Willow Pine Sage"
+    ]
+  },
+  "h09": {
+    "alternative": [
+      "Vale Hazel Willow Maple Opal Amber Reed",
+      "Willow Maple Vale Hazel Opal Amber Reed",
+      "Willow Vale Hazel Maple Amber Opal Reed",
+      "Willow Vale Maple Hazel Opal Amber Reed"
+    ],
+    "answer": "Amber",
+    "drop": "R057",
+    "kind": "unique",
+    "n": 7,
+    "replace": {
+      "R006": "For this performance it is false that Reed precedes Amber."
+    },
+    "solutions": [
+      "Vale Willow Maple Hazel Opal Reed Amber"
+    ],
+    "withoutPivot": [
+      "Vale Hazel Willow Maple Opal Amber Reed",
+      "Vale Willow Maple Hazel Opal Reed Amber",
+      "Willow Maple Vale Hazel Opal Amber Reed",
+      "Willow Vale Hazel Maple Amber Opal Reed",
+      "Willow Vale Maple Hazel Opal Amber Reed"
+    ]
+  },
+  "h10": {
+    "alternative": [
+      "Sage Flint Glen Thorn Opal",
+      "Sage Glen Flint Thorn Opal",
+      "Sage Glen Thorn Flint Opal",
+      "Sage Glen Thorn Opal Flint"
+    ],
+    "answer": "Flint",
+    "drop": "R109",
+    "kind": "unique",
+    "n": 5,
+    "replace": {
+      "R106": "For this performance it is false that Opal precedes Thorn."
+    },
+    "solutions": [
+      "Flint Sage Glen Opal Thorn"
+    ],
+    "withoutPivot": [
+      "Flint Sage Glen Opal Thorn",
+      "Sage Flint Glen Thorn Opal",
+      "Sage Glen Flint Thorn Opal",
+      "Sage Glen Thorn Flint Opal",
+      "Sage Glen Thorn Opal Flint"
+    ]
+  },
+  "h11": {
+    "alternative": [
+      "Quartz Flint Iris Night Kite Thorn",
+      "Quartz Flint Night Iris Kite Thorn"
+    ],
+    "answer": "Iris",
+    "drop": "R103",
+    "kind": "unique",
+    "n": 6,
+    "replace": {
+      "R033": "For this performance it is false that Kite precedes Night."
+    },
+    "solutions": [
+      "Quartz Iris Flint Kite Night Thorn"
+    ],
+    "withoutPivot": [
+      "Quartz Flint Iris Night Kite Thorn",
+      "Quartz Flint Night Iris Kite Thorn",
+      "Quartz Iris Flint Kite Night Thorn"
+    ]
+  },
+  "h12": {
+    "alternative": [
+      "Opal Lake Pine Quartz Echo Vale Willow"
+    ],
+    "answer": "Lake",
+    "drop": "R004",
+    "kind": "same",
+    "n": 7,
+    "replace": {
+      "R088": "For this performance it is false that Lake precedes Opal."
+    },
+    "solutions": [
+      "Lake Opal Pine Quartz Echo Vale Willow",
+      "Lake Vale Willow Opal Echo Quartz Pine",
+      "Lake Willow Vale Echo Opal Pine Quartz"
+    ],
+    "withoutPivot": [
+      "Lake Opal Pine Quartz Echo Vale Willow",
+      "Lake Vale Willow Opal Echo Quartz Pine",
+      "Lake Willow Vale Echo Opal Pine Quartz",
+      "Opal Lake Pine Quartz Echo Vale Willow"
+    ]
+  }
+}

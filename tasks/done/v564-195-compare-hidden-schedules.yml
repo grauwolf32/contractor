@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V564-195
+title: "Measure verification strategies on underdetermined schedules"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: completed
+implementation_commit: f1f1397a8728f64af7c4dd8fbb8192467d5bb837
+depends_on: [V564-188, V564-194]
+languages: [python]
+goal: "Identify the quality and cost of extra verification on ambiguous inference tasks with a known ground truth."
+context:
+  verification: >-
+    Replayed 24 natural responses from 24 independent Projects. Verified 72 model calls, all prices and source reads, 48 trace files, stop decision, two solvers, Ruff and 21 map tests with live node links.
+  authority: >-
+    User 2026-12-16 asks to continue on harder tasks after selecting Pearl Research for DeepSeek on the existing demo.
+    Use the disjoint calibration and fixed admission decision from V564-188.
+  design: docs/research/hidden-assignments-20261216/plan.md
+  finding: >-
+    All three G47 routes answered every determinate question correctly. Harder inverse tasks can separate
+    a genuine lack of information from incomplete search by the model.
+scope:
+  in:
+    - "Measure the preregistered calibration on DeepSeek via the site's normal proxy. Preserve every assignment, price and native outcome."
+    - "If admitted, verify delivery before comparing the four exact G43 workflows on all reserved projects at the same cap. Report the failed gate instead if ineligible."
+    - "Reconcile source revisions, publications and traces, apply the independent checker and publish evidence and limitations on the research map."
+  out:
+    - "No post hoc task selection, model changes, ground truth in Project inputs, formal Managed Eval or changes to shared Worker prompts."
+acceptance_criteria:
+  - id: A1
+    text: "Verify the gateway route, role policies, concurrency, receipts, token and cost coverage, and calibration decision."
+  - id: A2
+    text: "Reproduce the observed results from saved data. Distinguish invalid formats, refusals and false claims. Record which decisions transfer and what is unresolved."
+tests:
+  - command: "Replay the targeted G48 checks, controls and live evidence reconciliation. Build and verify the research map and check its links."
+    covers: [A1, A2]

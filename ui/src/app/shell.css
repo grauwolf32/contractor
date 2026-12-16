@@ -824,3 +824,36 @@
     border-top: 1px solid var(--line);
   }
 }
+
+.shell-nav-link[href="/assistant"] .shell-nav-icon {
+  color: var(--chart-violet);
+}
+.shell-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 34px;
+  padding: 6px 12px;
+  color: var(--chart-violet);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--chart-violet) 38%, var(--line));
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.shell-ask:hover,
+.shell-ask[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--chart-violet) 11%, var(--surface));
+}
+.shell-topbar .shell-ask {
+  margin-left: auto;
+}
+.shell-bar .shell-ask {
+  display: none;
+}
+@media (max-width: 820px) {
+  .shell-bar .shell-ask {
+    display: inline-flex;
+  }
+}

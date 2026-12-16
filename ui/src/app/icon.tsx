@@ -5,6 +5,24 @@ import type { ReactNode } from "react";
  * Lint rejects new inline SVG icons under src/routes.
  */
 const shapes = {
+  assistant: (
+    <path d="M10.5 3c.9 6.7 2.5 8.3 9 9.5-6.5 1-8.1 2.7-9 9.5-1.1-6.8-2.7-8.5-9-9.5 6.3-1.2 7.9-2.8 9-9.5Z M19 2v6 M16 5h6" />
+  ),
+  chat: (
+    <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2Z" />
+  ),
+  pin: <path d="M15 3l6 6-2 2-2-1-4 5v3l-1 1-7-7 1-1h3l5-4-1-2z M8 16l-5 5" />,
+  compose: (
+    <path d="M15 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8M17 3l4 4-10 10-5 1 1-5z M15 5l4 4" />
+  ),
+  attach: (
+    <path d="M20 11 11 20a6 6 0 0 1-8-8L13 2a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3l9-9" />
+  ),
+  mention: (
+    <path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M16 8v6c0 3 6 3 6-2a10 10 0 1 0-4 8" />
+  ),
+  bookmark: <path d="M5 3h14v18l-7-5-7 5z" />,
+  "arrow-up": <path d="M12 20V4m-7 7 7-7 7 7" />,
   trophy: (
     <path d="M6 3h12v6a6 6 0 0 1-12 0V3Zm0 2H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5M12 15v6m-5 0h10" />
   ),
