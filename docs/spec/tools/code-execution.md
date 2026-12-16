@@ -111,8 +111,9 @@ flowchart LR
 
 ### Allocation phases
 
-The container lives for the allocation. Finalization stops it; release removes
-it before the mounted project files:
+An allocation owns at most one container at a time. A confirmed command
+timeout can replace it before finalization. Finalization stops the current
+container and release removes it before disposing of mounted project files.
 
 ```text
 prepare:  hydrate project → start container → construct tools/Worker → ready
@@ -126,7 +127,10 @@ stateDiagram-v2
     [*] --> Running: prepare creates and starts the container after hydration
     Running --> Running: exec_command, one at a time
     Running --> Stopped: finalize, abort or lease loss
-    Running --> Stopped: timeout, cancellation, output limit, uncertain engine communication or unconfirmed descendant cleanup
+    Running --> Replacing: confirmed workload timeout and stop
+    Replacing --> Running: removal proved and fresh sandbox ready
+    Replacing --> Stopped: failure or loss of authority
+    Running --> Stopped: cancellation, output limit, uncertain engine communication or unconfirmed descendant cleanup
     Running --> Stopped: host guardian liveness deadline expires
     Stopped --> Removed: release confirms removal
     Stopped --> Removed: startup recovery removes a predecessor container
@@ -163,7 +167,8 @@ sequenceDiagram
 (LIM-EXE-1) when preparing an allocation that selects either Podman profile. The
 container shares that allocation's local direct project directory. Explicit
 execution tools run commands inside it; finalization stops it, and release
-removes it before deleting mounted files.
+removes it before deleting mounted files. EXE-R135 permits sequential
+replacement with no overlap in container ownership.
 
 **EXE-R2.** The ADK Worker, the A2A listener, the Artifact client and the
 existing trusted Toolsets continue to run in the Runtime process. Both Podman
@@ -626,6 +631,7 @@ stderr: string
 stdoutTruncated: boolean
 stderrTruncated: boolean
 durationMs: nonnegative integer
+sandboxRestarted: true only after confirmed replacement, otherwise omitted
 errorCode: stable code | null
 ```
 
@@ -708,10 +714,29 @@ workspace ownership and continuing (FAIL-EXE-3).
 **EXE-R84.** The supervisor protocol and the descendant guarantee must be
 tested with adversarial fork/detach cases on the supported Podman environment.
 
-**EXE-R85.** On timeout, cancellation, a hard output-limit violation or
-uncertain engine communication after launch, the Runtime conservatively stops
-the whole container. It does not restart it or run another command in that
-allocation (FAIL-EXE-2).
+**EXE-R85.** Timeout, cancellation, hard output overflow or uncertain engine
+communication stops the whole container (FAIL-EXE-2). Only an observed
+workload timeout with the proof in EXE-R135 permits continued execution.
+
+**EXE-R135.** When the command transport reports its own elapsed time limit,
+the owner must confirm container stop and an empty workload scope while
+the allocation is still live. The workspace remains locked. Under the existing
+preparation limit (LIM-EXE-10), confirm removal of the exact old container,
+retire its guardian and prepare one fresh container and guardian on the same
+allocation lane. Preserve the workspace, network policy and image selection.
+Do not reset a revocation. No command, session input or stage is replayed.
+A timeout waiting for ownership, an uncertain response, loss of authority,
+cancellation or failure during replacement retains fatal fencing and ordinary
+release cleanup. The replacement allowance never extends command execution.
+
+**EXE-R136.** Only after successful replacement, return `timed_out` with
+`sandbox_timeout`, `sandboxRestarted: true`, no session ID and no exit code
+to the same Worker. The description explains that workspace changes may be
+partial and processes, temporary files and user installations are gone. The
+agent decides how to proceed. This also applies to an expired interactive
+session whose terminal result is collected later. Keep the failed command in
+diagnostics. Hard output overflow and explicit session stop retain their own
+outcomes.
 
 **EXE-R86.** After a normal nonzero program exit, the allocation can continue
 if cleanup is confirmed.
@@ -741,9 +766,9 @@ late export window.
 
 ### Finalization, abort and release
 
-**EXE-R91.** The container lives for the allocation, including sequential A2A
-invocations and `INPUT_REQUIRED`. An individual tool return or the completion
-of an A2A invocation does not remove it (LIFE-EXE-1).
+**EXE-R91.** Container ownership persists across tools, sequential A2A
+invocations and `INPUT_REQUIRED`. EXE-R135 replaces the container during
+the allocation without releasing its workspace (LIFE-EXE-1).
 
 **EXE-R92.** Allocation finalization and release remain distinct: finalization
 stops the container and release removes it ([Allocation
@@ -901,7 +926,7 @@ on are:
 
 Limits ([registry](../platform/limits.md)):
 
-- LIM-EXE-1 — one container per `podman@1` allocation (EXE-R1).
+- LIM-EXE-1 — one container at a time per `podman@1` allocation (EXE-R1).
 - LIM-EXE-2 — 2 vCPU default CPU limit (EXE-R18).
 - LIM-EXE-3 — 2 GiB default memory hard limit (EXE-R18).
 - LIM-EXE-4 — 256 default process limit (EXE-R18).

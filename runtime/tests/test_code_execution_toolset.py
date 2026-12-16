@@ -328,3 +328,56 @@ def test_running_observation_and_session_input_are_content_free_in_metrics():
         assert not any(value in encoded for value in (token, "private input", "answer"))
 
     asyncio.run(scenario())
+
+
+def test_adk_receives_confirmed_timeout_and_continues_without_replay(tmp_path, monkeypatch):
+    from datetime import timedelta
+
+    from fakes.model import ScriptedLlm, scripted_model, tool_call
+    from test_adk_runtime import create_runtime, stage_request, terminal_text
+
+    async def scenario():
+        observations = []
+        original = ScriptedLlm.generate_content_async
+
+        async def watch(self, llm_request, stream=False):
+            for content in llm_request.contents:
+                for part in content.parts or []:
+                    if part.function_response is not None:
+                        observations.append(part.function_response.response)
+            async for response in original(self, llm_request, stream):
+                yield response
+
+        monkeypatch.setattr(ScriptedLlm, "generate_content_async", watch)
+        state = WorkerStateStore()
+        executor = Executor(
+            ExecutionResult(
+                ExecutionStatus.TIMED_OUT,
+                None,
+                "partial",
+                "",
+                False,
+                False,
+                1,
+                SandboxErrorCode.TIMEOUT,
+                sandbox_restarted=True,
+            )
+        )
+        model = scripted_model(
+            [
+                tool_call("exec_command", {"command": "slow"}, call_id="one"),
+                terminal_text("Use saved work"),
+            ]
+        )
+        runtime = await create_runtime(
+            tmp_path, state, {"exec_command": ExecCommandTool(executor, state.resources)}, model
+        )
+        try:
+            assert (await runtime.invoke(stage_request())).result is not None
+            assert len(executor.calls) == 1 and state.resources.execution.failure is None
+            assert observations and "sandbox_timeout" in str(observations)
+            assert any(o.get("sandboxRestarted") is True for o in observations)
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=2))
+
+    asyncio.run(scenario())

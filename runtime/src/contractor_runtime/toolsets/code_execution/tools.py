@@ -93,8 +93,11 @@ _DESCRIPTION = """Run a shell command as a non-root user in the Python 3 allocat
     the process holds the workspace. Finish it before using file tools or another
     command. Send eof for a normal exit, then read until completed. Stop ends
     container execution for this allocation. No detached processes. The original
-    timeout and combined output limit cover the whole session. Exceeding either
-    terminates the allocation. Partial file changes remain.
+    timeout and combined output limit cover the whole session. After timed_out
+    with sandboxRestarted=true, a fresh container is ready. The command was
+    interrupted and not replayed. Check /workspace for partial changes. Processes,
+    sessions and temporary files are gone. A hard output limit or unconfirmed
+    cleanup terminates the allocation.
 
     Args:
         command: Shell command for run or start. Omit for session updates.
@@ -224,7 +227,7 @@ class ExecCommandTool:
                 duration_ms=max(0, int((time.monotonic() - started) * 1000)),
             )
             raise
-        if result.error_code not in {
+        if not result.sandbox_restarted and result.error_code not in {
             None,
             SandboxErrorCode.INVALID_COMMAND,
             SandboxErrorCode.INVALID_CWD,

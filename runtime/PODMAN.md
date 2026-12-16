@@ -339,6 +339,13 @@ use `exec_command(action="stop", session_id=ID)`. A confirmed `stopped`
 retires the container for this allocation. Project files remain available
 until release. Never retry ambiguous input. Detached services remain forbidden.
 
+If a command times out and its result contains `sandboxRestarted: true`,
+the same Worker can continue. Check the workspace for partial writes before
+deciding how to proceed. The replacement keeps the allocation, image and
+network policy. Old processes, session IDs, temporary files and user installs
+are gone. The command is never replayed. A lost lease, cancellation, output
+overflow, uncertain outcome or failed cleanup still stops execution.
+
 The original allocation lane owns the exec until the trusted completion
 check or confirmed stop. The owner accepts bounded pipe operations over the
 control channel only for that allocation and its matching live session.
@@ -364,6 +371,7 @@ No lifecycle/engine handle is added to ordinary tools or the ADK Worker context.
 
 The structured result has `status`, nullable `exitCode`, `stdout`, `stderr`,
 `stdoutTruncated`, `stderrTruncated`, `durationMs` and nullable stable `errorCode`.
+Only a confirmed replacement adds the `sandboxRestarted` flag.
 Nonzero program exit is still `completed`; infrastructure failures have no
 trusted program exit code. Request/output and ownership fields are excluded
 from diagnostic reprs. Preview limits count captured bytes before UTF-8

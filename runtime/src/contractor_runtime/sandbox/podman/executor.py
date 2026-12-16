@@ -192,7 +192,10 @@ class PodmanExecutor:
             started + (deadline - datetime.now(UTC)).total_seconds(),
         )
 
+        cleanup_end = end
+
         async def operation():
+            nonlocal cleanup_end
             try:
                 if allocation.rejected or allocation.removed or owner._failed:
                     raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
@@ -207,10 +210,35 @@ class PodmanExecutor:
                     deadline=end,
                 )
                 result = _decode(raw)
+                if result.sandbox_restarted:
+                    raise SandboxContractError(SandboxErrorCode.OUTCOME_UNKNOWN)
                 if result.status == ExecutionStatus.RUNNING or (
                     result.status == ExecutionStatus.STOPPED and not session
                 ):
                     raise SandboxContractError(SandboxErrorCode.OUTCOME_UNKNOWN)
+                if (
+                    result.status == ExecutionStatus.TIMED_OUT
+                    and result.error_code == SandboxErrorCode.TIMEOUT
+                ):
+                    # An ordinary owner reply (never an RPC error) confirms
+                    # that the old scope is empty. Prepare on the same lane
+                    # before releasing the workspace. Do not replay input.
+                    cleanup_end = time.monotonic() + owner.settings.prepare_max_seconds
+                    previous = allocation.identity
+                    await allocation.prepare(
+                        deadline=datetime.now(UTC)
+                        + timedelta(seconds=owner.settings.prepare_max_seconds)
+                    )
+                    if (
+                        previous is None
+                        or allocation.identity is None
+                        or previous.container_id == allocation.identity.container_id
+                        or allocation.rejected
+                        or allocation.removed
+                        or owner._failed
+                    ):
+                        raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
+                    return replace(result, sandbox_restarted=True)
                 if result.status == ExecutionStatus.STOPPED:
                     self._retired = True
                     allocation.reject()
@@ -232,7 +260,9 @@ class PodmanExecutor:
             return failed(code, started)
 
         try:
-            result = await self._guard.run_async(operation, deadline=end)
+            result = await self._guard.run_async(
+                operation, deadline=end, cleanup_deadline=lambda: cleanup_end
+            )
             return replace(result, duration_ms=max(0, int((time.monotonic() - started) * 1000)))
         except asyncio.CancelledError:
             self._reject(SandboxErrorCode.OUTCOME_UNKNOWN)
