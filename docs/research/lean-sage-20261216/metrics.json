@@ -1,0 +1,465 @@
+[
+  {
+    "agent": "deepseek-v4.1-flash-1214",
+    "attempts": 1,
+    "budget": {
+      "available": 0,
+      "availableForGeneration": 0,
+      "held": 0,
+      "maxTotalTokens": 245760,
+      "overrun": true,
+      "spent": "250323",
+      "uncertain": false,
+      "verificationReserve": 0,
+      "version": 1
+    },
+    "cache": {
+      "cachedInputTokens": "201216",
+      "calls": "18",
+      "coverage": "complete",
+      "hits": "17",
+      "inputTokens": "222408"
+    },
+    "calls": 18,
+    "cost": "0.010037748",
+    "coverage": "complete",
+    "currency": "USD",
+    "image": "localhost/contractor-math@sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10",
+    "inputTokens": 222408,
+    "native": "failed",
+    "outputTokens": 27915,
+    "priced": 18,
+    "project": "project_2a57be1414cae4cdcfb6f26d92ff9609",
+    "rejected": {},
+    "route": "pearl-research/fp4",
+    "run": "run_bf7654e5cb886cc8fa255dd0aff99abc",
+    "seconds": 186.09,
+    "tools": {
+      "edit": 7,
+      "exec_command": 5,
+      "read_file": 6,
+      "write_artifact": 1
+    },
+    "traceFiles": 2,
+    "workflow": "research-g50-20261216@1",
+    "zipSHA256": "5e0f0250ad86b2f97cc8bf9a8ba17bd72f326fe93ad0f92010109fd7b9608685",
+    "server": "9f41c41e51c1673e6292dd0da757d05b397beb75",
+    "runtime": "a11f029281158d7cc13ee7e6d141185f10c33a22",
+    "placement": [
+      "local/gw-home/math"
+    ],
+    "input": {
+      "name": "source",
+      "namespace": "math",
+      "revision": "rev_59357a6ef7e83b140c0f6c049671121a"
+    },
+    "runOutput": false,
+    "error": "worker_budget_exhausted",
+    "checks": [
+      {
+        "exit": 1,
+        "sage": true,
+        "lean": false,
+        "diagnostic": "Main.lean:6:3: error: unknown tactic"
+      },
+      {
+        "exit": 1,
+        "sage": true,
+        "lean": false,
+        "diagnostic": "Main.lean:14:5: error: unknown tactic"
+      },
+      {
+        "exit": 1,
+        "sage": true,
+        "lean": false,
+        "diagnostic": "Main.lean:16:126: error: unknown tactic"
+      },
+      {
+        "exit": 1,
+        "sage": true,
+        "lean": false,
+        "diagnostic": "Main.lean:49:7: error: unknown tactic"
+      },
+      {
+        "exit": 0,
+        "sage": true,
+        "lean": true,
+        "diagnostic": ""
+      }
+    ],
+    "ledger": [
+      {
+        "cached": 0,
+        "costUSD": "0.0001602",
+        "input": 2418,
+        "output": 131,
+        "seconds": 2.396,
+        "status": "success"
+      },
+      {
+        "cached": 2304,
+        "costUSD": "0.001404862",
+        "input": 6119,
+        "output": 4024,
+        "seconds": 21.436,
+        "status": "success"
+      },
+      {
+        "cached": 6016,
+        "costUSD": "0.000064448",
+        "input": 6476,
+        "output": 78,
+        "seconds": 1.569,
+        "status": "success"
+      },
+      {
+        "cached": 6272,
+        "costUSD": "0.000801566",
+        "input": 6765,
+        "output": 2527,
+        "seconds": 15.243,
+        "status": "success"
+      },
+      {
+        "cached": 6656,
+        "costUSD": "0.000066568",
+        "input": 7120,
+        "output": 78,
+        "seconds": 2.28,
+        "status": "success"
+      },
+      {
+        "cached": 7040,
+        "costUSD": "0.00274862",
+        "input": 7458,
+        "output": 9022,
+        "seconds": 47.097,
+        "status": "success"
+      },
+      {
+        "cached": 7296,
+        "costUSD": "0.002136538",
+        "input": 7859,
+        "output": 6955,
+        "seconds": 33.04,
+        "status": "success"
+      },
+      {
+        "cached": 7680,
+        "costUSD": "0.00016809",
+        "input": 10083,
+        "output": 83,
+        "seconds": 1.573,
+        "status": "success"
+      },
+      {
+        "cached": 9984,
+        "costUSD": "0.000246552",
+        "input": 12402,
+        "output": 319,
+        "seconds": 2.6,
+        "status": "success"
+      },
+      {
+        "cached": 12288,
+        "costUSD": "0.000785764",
+        "input": 14330,
+        "output": 2156,
+        "seconds": 12.961,
+        "status": "success"
+      },
+      {
+        "cached": 14208,
+        "costUSD": "0.000280724",
+        "input": 14458,
+        "output": 752,
+        "seconds": 4.701,
+        "status": "success"
+      },
+      {
+        "cached": 14336,
+        "costUSD": "0.000495408",
+        "input": 17336,
+        "output": 1008,
+        "seconds": 6.684,
+        "status": "success"
+      },
+      {
+        "cached": 17152,
+        "costUSD": "0.000096906",
+        "input": 17455,
+        "output": 101,
+        "seconds": 1.134,
+        "status": "success"
+      },
+      {
+        "cached": 17280,
+        "costUSD": "0.00016249",
+        "input": 17837,
+        "output": 276,
+        "seconds": 2.193,
+        "status": "success"
+      },
+      {
+        "cached": 17664,
+        "costUSD": "0.000152092",
+        "input": 18362,
+        "output": 214,
+        "seconds": 2.399,
+        "status": "success"
+      },
+      {
+        "cached": 18176,
+        "costUSD": "0.000092428",
+        "input": 18466,
+        "output": 78,
+        "seconds": 2.213,
+        "status": "success"
+      },
+      {
+        "cached": 18304,
+        "costUSD": "0.000103062",
+        "input": 18649,
+        "output": 103,
+        "seconds": 0.964,
+        "status": "success"
+      },
+      {
+        "cached": 18560,
+        "costUSD": "0.00007143",
+        "input": 18815,
+        "output": 10,
+        "seconds": 1.301,
+        "status": "success"
+      }
+    ],
+    "published": {
+      "ref": {
+        "name": "check_report",
+        "namespace": "builder",
+        "revision": "rev_61cca0eb65a22c7d8bc522057282bd9c"
+      },
+      "sha256": "e9ba573525ebbf6cb031a85e2037b852ef64405cffd6727e430d9f9ef56e7ed4"
+    },
+    "replay": [
+      "Sage verified totals 2..100. First solutions (19, [1, 18])",
+      "'imo_1984_p2' depends on axioms: [propext, Quot.sound]"
+    ],
+    "nativeMetrics": {
+      "errorCount": 1,
+      "inputTokens": 222408,
+      "modelCalls": 18,
+      "outputTokens": 27915,
+      "reportsComplete": true,
+      "toolCalls": 21,
+      "toolFailures": 1,
+      "totalTokens": 250323,
+      "truncated": false
+    }
+  },
+  {
+    "agent": "deepseek-v4.1-flash-1214",
+    "attempts": 1,
+    "budget": {
+      "available": 872980,
+      "availableForGeneration": 872980,
+      "held": 0,
+      "maxTotalTokens": 983040,
+      "overrun": false,
+      "spent": "110060",
+      "uncertain": false,
+      "verificationReserve": 0,
+      "version": 1
+    },
+    "cache": {
+      "cachedInputTokens": "85760",
+      "calls": "12",
+      "coverage": "complete",
+      "hits": "12",
+      "inputTokens": "96445"
+    },
+    "calls": 12,
+    "cost": "0.00487603",
+    "coverage": "complete",
+    "currency": "USD",
+    "image": "localhost/contractor-math@sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10",
+    "inputTokens": 96445,
+    "native": "succeeded",
+    "outputTokens": 13615,
+    "priced": 12,
+    "project": "project_2a57be1414cae4cdcfb6f26d92ff9609",
+    "rejected": {},
+    "reportSHA256": "d7d92a884df9d5e6142badd30e03fa1bec0e9dee3337c9d2f41d957ae0cf87fa",
+    "route": "pearl-research/fp4",
+    "run": "run_6df56feb60f745f17e88fcc55c8978ba",
+    "seconds": 99.111,
+    "tools": {
+      "edit": 4,
+      "exec_command": 4,
+      "read_file": 4,
+      "write_artifact": 1
+    },
+    "traceFiles": 2,
+    "workflow": "research-g50-20261216@2",
+    "zipSHA256": "5e0f0250ad86b2f97cc8bf9a8ba17bd72f326fe93ad0f92010109fd7b9608685",
+    "server": "9f41c41e51c1673e6292dd0da757d05b397beb75",
+    "runtime": "a11f029281158d7cc13ee7e6d141185f10c33a22",
+    "placement": [
+      "local/gw-home/math"
+    ],
+    "input": {
+      "name": "source",
+      "namespace": "math",
+      "revision": "rev_59357a6ef7e83b140c0f6c049671121a"
+    },
+    "runOutput": true,
+    "error": null,
+    "checks": [
+      {
+        "exit": 1,
+        "sage": true,
+        "lean": false,
+        "diagnostic": "Main.lean:6:3: error: unknown tactic"
+      },
+      {
+        "exit": 1,
+        "sage": true,
+        "lean": false,
+        "diagnostic": "Main.lean:11:5: error: unknown tactic"
+      },
+      {
+        "exit": 1,
+        "sage": true,
+        "lean": false,
+        "diagnostic": "Main.lean:15:5: error: unknown tactic"
+      },
+      {
+        "exit": 0,
+        "sage": true,
+        "lean": true,
+        "diagnostic": ""
+      }
+    ],
+    "ledger": [
+      {
+        "cached": 2304,
+        "costUSD": "0.000051912",
+        "input": 2418,
+        "output": 131,
+        "seconds": 1.09,
+        "status": "success"
+      },
+      {
+        "cached": 2304,
+        "costUSD": "0.001246462",
+        "input": 6119,
+        "output": 3496,
+        "seconds": 18.913,
+        "status": "success"
+      },
+      {
+        "cached": 6016,
+        "costUSD": "0.000062248",
+        "input": 6402,
+        "output": 83,
+        "seconds": 1.187,
+        "status": "success"
+      },
+      {
+        "cached": 6272,
+        "costUSD": "0.000185866",
+        "input": 6691,
+        "output": 487,
+        "seconds": 2.702,
+        "status": "success"
+      },
+      {
+        "cached": 6528,
+        "costUSD": "0.000065984",
+        "input": 6940,
+        "output": 86,
+        "seconds": 1.071,
+        "status": "success"
+      },
+      {
+        "cached": 6784,
+        "costUSD": "0.000207002",
+        "input": 7265,
+        "output": 542,
+        "seconds": 3.474,
+        "status": "success"
+      },
+      {
+        "cached": 7168,
+        "costUSD": "0.001806954",
+        "input": 7795,
+        "output": 5847,
+        "seconds": 32.559,
+        "status": "success"
+      },
+      {
+        "cached": 7680,
+        "costUSD": "0.00008014",
+        "input": 8354,
+        "output": 78,
+        "seconds": 0.922,
+        "status": "success"
+      },
+      {
+        "cached": 8192,
+        "costUSD": "0.000943626",
+        "input": 10685,
+        "output": 2648,
+        "seconds": 13.881,
+        "status": "success"
+      },
+      {
+        "cached": 10496,
+        "costUSD": "0.000087088",
+        "input": 11080,
+        "output": 88,
+        "seconds": 0.924,
+        "status": "success"
+      },
+      {
+        "cached": 10880,
+        "costUSD": "0.00008959",
+        "input": 11263,
+        "output": 126,
+        "seconds": 2.631,
+        "status": "success"
+      },
+      {
+        "cached": 11136,
+        "costUSD": "0.000049158",
+        "input": 11433,
+        "output": 3,
+        "seconds": 1.853,
+        "status": "success"
+      }
+    ],
+    "published": {
+      "ref": {
+        "name": "check_report",
+        "namespace": "builder",
+        "revision": "rev_8a6e4d6d857e9dc0f21b44bf76a49626"
+      },
+      "sha256": "d7d92a884df9d5e6142badd30e03fa1bec0e9dee3337c9d2f41d957ae0cf87fa"
+    },
+    "replay": [
+      "Sage verified totals 2..100. First solutions (19, [1, 18])",
+      "'imo_1984_p2' depends on axioms: [propext, Quot.sound]"
+    ],
+    "nativeMetrics": {
+      "errorCount": 0,
+      "inputTokens": 96445,
+      "modelCalls": 12,
+      "outputTokens": 13615,
+      "reportsComplete": true,
+      "toolCalls": 15,
+      "toolFailures": 0,
+      "totalTokens": 110060,
+      "truncated": false
+    }
+  }
+]
