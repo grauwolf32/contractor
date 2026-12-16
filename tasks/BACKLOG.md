@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-152 open tasks: 24 in progress, 106 pending, 4 partial, 18 deferred. 2459 finished: 2434 completed, 25 archived.
+152 open tasks: 25 in progress, 105 pending, 4 partial, 18 deferred. 2459 finished: 2434 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V584-004](v584-004-run-moex-strategy-pilot.yml) | evals | chore | P1 | Replay the fixed seven-stock momentum rule and measure costs on the demo |
 
 ## Pending
 
@@ -175,7 +176,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-192](v564-192-explain-fork-stage-wait.yml) | chore | P1 | — | Attribute reader stage wait before Planner startup |
 | [V564-193](v564-193-compare-staggered-fork.yml) | chore | P1 | — | Compare a useful first reader followed by simultaneous remaining readers |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
-| [V584-004](v584-004-run-moex-strategy-pilot.yml) | chore | P1 | — | Replay the fixed seven-stock momentum rule and measure costs on the demo |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | chore | P1 | V584-005 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
 
 ### Podman sandbox (`sandbox`)
