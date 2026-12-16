@@ -1,0 +1,36 @@
+schema_version: "1.0"
+id: V564-193
+title: "Compare a useful first reader followed by simultaneous remaining readers"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V564-191]
+languages: [python]
+goal: "Find out whether one completed useful reader can lower cost without losing most of the latency advantage on long responses."
+context:
+  authority: >-
+    Proposed on 2026-12-16 following the user's request to compare parallel
+    and serial branches. A further paid campaign is separate from G46.
+  design: docs/research/fork-routing-20261216/README.md
+  finding: >-
+    In G46 the eight-reader median elapsed time decreased from 5.87 to
+    1.12 seconds with concurrent starts while cost doubled. Each response
+    was only three tokens. A common session kept one provider in all
+    automatic groups but had no consistent benefit within fixed endpoints.
+scope:
+  in:
+    - "Pre-register serial, concurrent and one-then-rest on distinct matched long documents with four and eight readers. Include all charges and first reader time, without a throwaway warmup."
+    - "Verify delivered provider, key propagation at the selected boundary, actual overlap, independent answers, task correctness and evidence coverage. Separate client replay from native Workflows."
+    - "Select a route on separate calibration documents. Keep both submission order and actual start order and partition costs between reused input and variable output."
+  out:
+    - "No automatic route switch, shared ADK session, scheduler changes or use of G46 extraction accuracy as a general reasoning score."
+acceptance_criteria:
+  - id: A1
+    text: "Contrast a paid useful first reader and both G46 extremes using the same inputs, assignments, settings and outcome rules, and disclose any delivery losses."
+  - id: A2
+    text: "Report paired group price, completion time, input reuse, answer quality and sensitivity to document removal. Keep cold starts distinct from repeated turns."
+tests:
+  - command: "Run the frozen schedule and offline accounting checks with failed-delivery and accidental-overlap controls. Verify research-map links."
+    covers: [A1, A2]

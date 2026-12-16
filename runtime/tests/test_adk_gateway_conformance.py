@@ -188,7 +188,9 @@ def test_main_gateway_trace_matches_effective_request(tmp_path, compact):
         )
         if ordinal == 2:
             reply["usage"].update(prompt_tokens=600, total_tokens=607)
-        return httpx.Response(200, json=reply)
+        return httpx.Response(
+            200, json=reply, headers={"x-litellm-response-cost": f"0.00{ordinal}"}
+        )
 
     async def lookup(key: str) -> dict:
         """Look up a fixture value."""
@@ -211,11 +213,13 @@ def test_main_gateway_trace_matches_effective_request(tmp_path, compact):
                     lambda build: gateway_model(http, model=build.model_policy.model)
                 ).create(context)
             else:
+                model = gateway_model(http)
+                model._client_handle.cost_observer = state.metrics.llm_cost.observe
                 runtime = await create_runtime(
                     tmp_path,
                     state,
                     {"lookup": lookup},
-                    gateway_model(http),
+                    model,
                     instruction=INSTRUCTION,
                     instrumentation=adapter.handles.instrumentation,
                 )
@@ -236,6 +240,15 @@ def test_main_gateway_trace_matches_effective_request(tmp_path, compact):
     assert len(auxiliary) == int(compact)
     assert all(not finish_reasons(attributes) for attributes in auxiliary)
     assert len(main_requests) == len(main_spans) == 4
+    if not compact:
+        assert [s["contractor.cost.usd"].string_value for s in main_spans[:3]] == [
+            "0.001",
+            "0.002",
+            "0.003",
+        ]
+        assert all(s["contractor.cost.source"].string_value == "gateway" for s in main_spans[:3])
+        assert "contractor.cost.usd" not in main_spans[-1]
+        assert "contractor.cost.source" not in main_spans[-1]
     for index, (attributes, request) in enumerate(zip(main_spans, main_requests, strict=True)):
         if compact and index >= 2:
             assert "Context checkpoint 1" in request["messages"][1]["content"]

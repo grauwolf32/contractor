@@ -1,0 +1,42 @@
+schema_version: "1.0"
+id: V564-189
+title: "Attribute an unambiguous Worker model call price to its trace"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P1
+status: completed
+implementation_commit: c212e4ddcb811c2971565f9c82bf45216039594c
+depends_on: []
+languages: [python]
+goal: "Measure first-call cost independently of subsequent turns during a fork."
+demonstration: >-
+  On the same demo route as G43, observe a branch's first successful
+  single-attempt Worker model span, compare the USD amount and provenance
+  to the existing allocation collector and ensure no prompt content is needed.
+context:
+  verification: >-
+    Targeted cost, OTLP, shared GenAI, ADK and fork checks passed, including distinct prices through the gateway and missing prices. Verified imports, Ruff, specifications and whitespace.
+  authority: >-
+    The user requested first-call cost on 2026-12-16. Both versions will
+    carry this instrumentation. The existing aggregate is insufficient to
+    attribute individual prices. Preserve the authoritative cost report.
+  specification: "docs/spec/platform/observability.md#OBS-R122"
+scope:
+  in:
+    - "Use existing normalized observations. Attach at most two bounded attributes for an unambiguous Worker ADK model response. No raw headers or response fields."
+    - "When the price is missing, multiple attempts intervene or counters saturate, omit the fields. No new requests, storage, inference decisions or retries."
+  out:
+    - "No new public/wire field, change to prices, invoice, planner instrumentation or charging inferred from token counts."
+acceptance_criteria:
+  - id: A1
+    given: "An allocation with previous charges"
+    when: "One physical request reports a known price, including zero"
+    then: "Report only its own canonical price and source. Suppress prices on unpriced calls and ambiguous intervals."
+  - id: A2
+    given: "A model span"
+    when: "Exporting telemetry with content excluded"
+    then: "Only the bounded price and source are added, and existing metrics, redaction and allocation totals remain valid."
+tests:
+  - command: "Targeted Runtime cost, ADK, fork and OTLP tests plus spec and Ruff checks."
+    covers: [A1, A2]

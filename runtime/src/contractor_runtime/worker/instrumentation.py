@@ -218,7 +218,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._invocation_metrics: InvocationMetricsReducer | None = None
         self._workspace_observations: WorkspaceObservationReducer | None = None
         self._pending_models: list[RuntimeSpan | None] = []
-        self._model_observations: list[tuple[float, int]] = []
+        self._model_observations: list[tuple[float, int, int]] = []
         self._pending_auxiliary_models: dict[str, RuntimeSpan | None] = {}
         self._auxiliary_started: dict[str, float] = {}
         self._pending_tools: dict[int, _PendingTool] = {}
@@ -407,7 +407,11 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 )
             )
             self._model_observations.append(
-                (self._clock(), self._compaction.generation if self._compaction is not None else 0)
+                (
+                    self._clock(),
+                    self._compaction.generation if self._compaction is not None else 0,
+                    self._metrics.llm_cost.attempt_count(),
+                )
             )
             await self._publish_locked(callback_context)
 
@@ -444,7 +448,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 if function_call is not None and not function_call.id:
                     function_call.id = f"contractor-tool-{uuid.uuid4().hex}"
             span = self._pending_models.pop(0)
-            response_generation = self._finish_main_observation()
+            response_generation, before = self._finish_main_observation()
             usage = llm_response.usage_metadata
             if not self._private_conversation:
                 capture_span_content(span, output=lambda: llm_response.content)
@@ -452,6 +456,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 self._metrics.record_model_usage(usage, phase=self.model_phase)
                 self._require_reducer().record_model_usage(usage)
             attributes = usage_attributes(usage)
+            charge = self._metrics.llm_cost.single_charge_since(before, self.model_phase)
+            if charge is not None:
+                attributes["contractor.cost.source"], attributes["contractor.cost.usd"] = charge
             limited = output_limit_reached(llm_response)
             empty = empty_stop_response(llm_response)
             failure = (
@@ -527,7 +534,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
             if not self._pending_models:
                 return
             span = self._pending_models.pop(0)
-            response_generation = self._finish_main_observation()
+            response_generation, _ = self._finish_main_observation()
             if isinstance(error, asyncio.CancelledError):
                 # ADK now notifies model-error callbacks on cancellation too.
                 # Settle it here once, preserving the cancellation outcome that
@@ -953,12 +960,12 @@ class WorkerInstrumentationPlugin(BasePlugin):
         if budget is not None:
             budget.after_model_response(usage, record_prompt=phase == "main")
 
-    def _finish_main_observation(self) -> int:
-        started, generation = self._model_observations.pop(0)
+    def _finish_main_observation(self) -> tuple[int, int]:
+        started, generation, before = self._model_observations.pop(0)
         self._metrics.record_model_duration(
             self.model_phase, int(max(0, self._clock() - started) * 1000)
         )
-        return generation
+        return generation, before
 
     def _finish_auxiliary_observation(self, phase: str) -> None:
         started = self._auxiliary_started.pop(phase)

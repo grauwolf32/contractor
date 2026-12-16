@@ -292,3 +292,29 @@ def test_openrouter_invalid_envelope_keeps_header_observation(body):
         assert cost.calls == 1 and cost.groups[0].amount == "0.02"
 
     asyncio.run(scenario())
+
+
+def test_single_charge_interval_excludes_prior_prices_unpriced_attempts_and_retries():
+    c = CostCollector()
+    c.observe("test", {"x-litellm-response-cost": "1.0"}, b"")
+    start = c.attempt_count()
+    assert c.single_charge_since(start, "main") is None
+    c.observe("test", {"x-litellm-response-cost": "0.0300"}, b"")
+    assert c.single_charge_since(start, "main") == ("gateway", "0.03")
+    assert c.single_charge_since(start, "compaction") is None
+    c.observe("test", {"llm_provider-x-litellm-response-cost": "0"}, b"")
+    assert c.single_charge_since(start, "main") is None
+    assert c.single_charge_since(start + 1, "main") == ("provider", "0")
+    c.observe("test", {}, b"")
+    assert c.single_charge_since(start + 2, "main") is None
+    assert c.snapshot(0).calls == 4
+    assert sorted(g.amount for g in c.snapshot(0).groups) == ["0", "1.03"]
+
+
+def test_saturated_counter_never_attributes_a_price(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr("contractor_runtime.llm.cost.MAX_EXACT_INTEGER", 2)
+    collector = CostCollector()
+    collector.observe("test", {"x-litellm-response-cost": "0.12"}, b"")
+    start = collector.attempt_count()
+    collector.observe("test", {"x-litellm-response-cost": "0.23"}, b"")
+    assert collector.single_charge_since(start, "main") is None
