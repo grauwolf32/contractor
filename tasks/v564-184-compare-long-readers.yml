@@ -1,0 +1,48 @@
+schema_version: "1.0"
+id: V564-184
+title: "Compare a second reader with self-checking on long multi-record documents"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V564-181]
+languages: [python, yaml]
+goal: >-
+  Measure when a second independent reading or a critical reading improves
+  final answers and evidence over a single reader with or without a deliberate
+  self-check. Use the same budget, original and publication format.
+context:
+  authority: >-
+    On 2026-12-16 the user requested all four strategies on long materials
+    with distributed evidence and equal token ceilings and output format.
+    Use the G42 DeepSeek demo route. No ask_human or Pair Adaptive. The
+    agent proposes a held-out panel of neutral interleaved records, a
+    separate calibration, and trace-visible rereading for self-check.
+  design: docs/research/branch-inquiry-20261216/README.md
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R115
+    - docs/spec/execution/worker.md#WRK-R213
+  finding: >-
+    In G42 the resumed author had eight correct outcomes with either
+    branch instruction. Thirty of 32 pairs explored identical final
+    candidates. The study lacked an unassisted control with the same output.
+scope:
+  in:
+    - "Use the existing demo with task-owned immutable identities. Validate model, positions, costs and trace coverage before issuing the held-out series."
+    - "Freeze neutral long texts, hidden keys, scoring and decision rules. Check paired status, answer, actual use of scattered evidence, spend and observed protocol adherence."
+    - "Retain every assignment including failures and update source report, materials and research map."
+  out:
+    - "No service restarts, product changes, live defaults, owner input, other agents' work or changes to earlier studies."
+acceptance_criteria:
+  - id: A1
+    given: "A separate long-document pilot and deterministic fixtures"
+    when: "Checking each strategy and the shared output contract"
+    then: "Distinguish a repeated read, two isolated reports, a wrong answer, a missing premise and a correct refusal. Check first, middle and last records are accessible."
+  - id: A2
+    given: "Paired ordinary Runs on the same long inputs with a common ceiling"
+    when: "Scoring the archived outcomes"
+    then: "Report recall, precision, refusals, evidence, transitions, cost and uncertainty by study arm and task. Reconcile all attempts and distinguish the expense and effect of each architecture."
+tests:
+  - command: "Offline workflow, materials and negative-control fixtures, saved-results replay, targeted Ruff, map build and browser checks, task consistency and whitespace checks."
+    covers: [A1, A2]
