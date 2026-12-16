@@ -8,7 +8,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 G43 = HERE.parent / "long-reading-20261216"
 sys.path.insert(0, str(G43))
-from design import BUDGET, source  # noqa: E402
+from design import BUDGET, source
 
 REVISIONS = {
     "A": "c212e4ddcb811c2971565f9c82bf45216039594c",
@@ -38,7 +38,7 @@ def plan():
             for j in range(4):
                 name = f"d{start + j}{letter}"
                 kinds[name] = "IC"[(side + j) % 2]
-                for arm in ("AB" if (j // 2 + side) % 2 == 0 else "BA"):
+                for arm in "AB" if (j // 2 + side) % 2 == 0 else "BA":
                     batch.append(name + "-" + arm)
             batches.append(batch)
     return {
