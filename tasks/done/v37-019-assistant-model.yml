@@ -1,0 +1,72 @@
+schema_version: "1.0"
+id: V37-019
+title: Choose a separate model for new Assistant messages in Operations
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: completed
+implementation_commit: "bc401ed6e646ec58b15317ad72adf93db6fbfcca"
+depends_on: [V37-018]
+languages: [go, python, sql, typescript, yaml, markdown]
+goal: >-
+  Select a deployed Assistant model without changing other Workers or already
+  accepted messages.
+demonstration: >-
+  Set the Assistant role to a different profile in Settings. Resolve a new
+  chat and a regular workflow and verify their independent pinned models.
+context:
+  authority: >-
+    User 2026-12-17 requested a model setting for Assistant. Proposal uses
+    the existing Worker policy and settings revision. A separate inference
+    route would duplicate the budget. Revisit for a dedicated Assistant budget.
+    Explicit Project profiles keep their documented precedence.
+  specification: docs/spec/operations/operations.md#OPS-R224
+scope:
+  in:
+    - Settings role selection and inheritance, storage, clients, preview and execution.
+  out:
+    - New gateway routes or budgets, deployment, live model changes.
+requirements:
+  - id: R1
+    text: Validate the optional Assistant profile against deployed Worker policies at every boundary.
+  - id: R2
+    text: Apply to new Assistant messages. Preserve explicit Project profiles and pinned executions.
+failure_outcomes:
+  - operation: Replace model selection
+    permanent: Reject invalid or incompatible models with 400 and stale settings with 412.
+    retryable: Existing storage conflict budget and 503 semantics.
+    ambiguous: Reconcile through the existing settings read.
+    cancelled: Propagate context to the transaction.
+    timeout: Reuse the settings request budget.
+cardinality:
+  - collection: Deployment roles
+    expected: Zero to five overrides
+    maximum: Five overrides and 32 profiles
+    bound: The shared selection singleton and immutable per-execution policy pins.
+lifecycle:
+  - entity: Assistant model override
+    delete: Remove the optional role by saving the inherited choice.
+    cascade: No new persistence entities.
+    retention: The existing singleton and ordinary pinned execution history.
+acceptance_criteria:
+  - id: A1
+    given: A compatible override saved in Settings
+    when: Starting a new chat or resolving a pinned Project
+    then: Use the selected profile for the chat and the Project profile for an explicit pin.
+  - id: A2
+    given: Ordinary Workflows, incompatible choices or stale writes
+    when: Updating the shared model selection
+    then: Preserve ordinary routes, validation and revision checks.
+tests:
+  - command: go test -tags=integration ./internal/config ./internal/settingsstore ./internal/httpapi/public ./internal/persistence/postgres -run 'ModelSelection|TestProjectModel|TestSharedModelProfileIDs|TestPostgresMigrationRunCommitsEveryPendingMigrationOrNone|TestPostgresVerifyMigrationsRejectsMissingBehindAndDriftedLedgers' -count=1 -v
+    covers: [A1, A2]
+  - command: runtime/.venv/bin/python -m pytest scripts/test_generate_model_config.py -k 'selection or model_output_capacity or shared_model_profile_ids or compactor_is_one_call or small_output_model'
+    covers: [A2]
+  - command: cd ui && corepack pnpm test --run src/api/model-selection.test.ts src/routes/operations/settings src/routes/projects/model-editor.test.tsx src/routes/assistant src/modules/assistant
+    covers: [A1, A2]
+  - command: >-
+      cd ui && node --input-type=module -e 'import { runBrowserGate } from "./server/browser-gate.mjs";await runBrowserGate("assistant-settings","Assistant settings",["e2e/model-selection.spec.ts"])'
+    covers: [A1, A2]
+  - command: make ui-generate-check generate-public-client-check
+    covers: [A1, A2]

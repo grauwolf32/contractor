@@ -1709,20 +1709,22 @@ class SeverityCounts(_message.Message):
     def __init__(self, critical: _Optional[int] = ..., high: _Optional[int] = ..., medium: _Optional[int] = ..., low: _Optional[int] = ..., informational: _Optional[int] = ..., unknown: _Optional[int] = ...) -> None: ...
 
 class AssistantQuery(_message.Message):
-    __slots__ = ("tool", "days", "query", "category", "revision", "experiment")
+    __slots__ = ("tool", "days", "query", "category", "revision", "experiment", "page")
     TOOL_FIELD_NUMBER: _ClassVar[int]
     DAYS_FIELD_NUMBER: _ClassVar[int]
     QUERY_FIELD_NUMBER: _ClassVar[int]
     CATEGORY_FIELD_NUMBER: _ClassVar[int]
     REVISION_FIELD_NUMBER: _ClassVar[int]
     EXPERIMENT_FIELD_NUMBER: _ClassVar[int]
+    PAGE_FIELD_NUMBER: _ClassVar[int]
     tool: str
     days: int
     query: str
     category: str
     revision: str
     experiment: str
-    def __init__(self, tool: _Optional[str] = ..., days: _Optional[int] = ..., query: _Optional[str] = ..., category: _Optional[str] = ..., revision: _Optional[str] = ..., experiment: _Optional[str] = ...) -> None: ...
+    page: int
+    def __init__(self, tool: _Optional[str] = ..., days: _Optional[int] = ..., query: _Optional[str] = ..., category: _Optional[str] = ..., revision: _Optional[str] = ..., experiment: _Optional[str] = ..., page: _Optional[int] = ...) -> None: ...
 
 class AssistantView(_message.Message):
     __slots__ = ("as_of", "scope", "note", "more", "metrics", "columns", "rows")

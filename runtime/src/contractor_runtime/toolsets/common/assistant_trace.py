@@ -59,5 +59,26 @@ class AssistantTrace:
                 return text
             if not calls:
                 return None
+            # Keep the decision card usable when large input lists compete
+            # for reply space. Only reduce the saved preview, never model input.
+            directories = [
+                c["view"]
+                for c in calls
+                if c["tool"]
+                in {
+                    "compare_review_projects",
+                    "list_review_findings",
+                    "list_review_facts",
+                    "list_review_hypotheses",
+                }
+                and "view" in c
+                and c["view"]["rows"]
+            ]
+            if directories:
+                largest = max(directories, key=lambda v: len(v["rows"]))
+                largest["rows"] = largest["rows"][: len(largest["rows"]) // 2]
+                largest["more"] = True
+                omitted = True
+                continue
             calls.pop()
             omitted = True

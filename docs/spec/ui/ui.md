@@ -353,7 +353,7 @@ bottom) with the destinations and routes shown in [Navigation](#navigation).
 Expanding a panel keeps the same Project, draft, attachments and pending Run.
 A scope change opens a separate conversation. The signed-in shell owns drafts
 and pins in memory only. Persist a submitted turn as an ordinary owner or
-Project Run of `assistant-chat@3`. Its labels identify a conversation and intent
+Project Run of `assistant-chat@4`. Its labels identify a conversation and intent
 without question text. Messages and submitted files inherit Run visibility,
 cost and retention. Use paged Run history and load one selected response at a
 time. Only a successful reply with matching scope and conversation can be
@@ -367,18 +367,27 @@ parameters. Only the owner selects files. Project text comes from the exact
 revision in the paged Project material list. Show the sources and partial or
 missing coverage of the submitted activity snapshot. Aggregate views exclude
 evaluation Runs. The browser has no Gateway credentials. The ordinary Worker
-uses configured model selection and scheduling. Retry an unconfirmed request
+uses configured model selection and scheduling. Operations → Settings →
+Models by role exposes the Assistant model and explains Project precedence
+([OPS-R224](../operations/operations.md)). Retry an unconfirmed request
 with the same key and payload. Observe cancellation through the terminal state.
 
 Both entry points offer **Review summary** for the three current counts in
-[TLS-R52](../tools/toolsets.md) and **Tools** for the eight read-only groups
+[TLS-R52](../tools/toolsets.md) and **Tools** for the read-only tools
 in [TLS-R53](../tools/toolsets.md). Show the scope and explain disabled
 choices. Period questions use seven or thirty UTC days. Choosing a question
 sends it to the Worker. Neither shortcut attaches the browser activity
 snapshot. Free-form questions can also lead to calls. Current records and
 period activity have independent dates and counts.
 
-Only interpret a completed v3 reply as the Runtime envelope from TLS-R53.
+List hypotheses, facts and findings with the current project name, links to
+the source, and explicit coverage. All projects covers the signed-in owner's
+active ordinary projects. A project chat only covers that project. Compare
+counts by project independently of the visible record page. Label model
+duplicate groups as suggestions with a proposed original, rationale and links.
+No analyst decision is recorded. Model text is never used as a URL.
+
+Only interpret a completed v3 or v4 reply as the Runtime envelope from TLS-R53.
 Reject invalid envelopes, unknown tools and mismatched scopes. Render the
 answer separately from the expandable tool cards. Show the recorded duration,
 availability, observation time, metrics, tabular values, partial lists and
@@ -389,7 +398,7 @@ and the browser's seven-day snapshot, put the latter in a separate
 disclosure identifying the submitted context. Reopen cards from the saved turn without
 asking for new figures. In Run technical details display the answer without
 its envelope. History and confirmed deletion recognize the exact published
-chat identities `assistant-chat@1`, `assistant-chat@2` and `assistant-chat@3`
+chat identities `assistant-chat@1`, `assistant-chat@2`, `assistant-chat@3` and `assistant-chat@4`
 within the same conversation and scope. A new message always uses the
 current Workflow and model preview.
 

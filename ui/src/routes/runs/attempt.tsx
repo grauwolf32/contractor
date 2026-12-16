@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 
 import type { components } from "../../api/generated/public";
-import { assistantWorkflow, parseReply } from "../../modules/assistant/tools";
+import { hasToolResults, parseReply } from "../../modules/assistant/tools";
 import type { RunStatus, StageAttempt, StageTransition } from "../../api/runs";
 import { compactId, formatNumber, formatTimestamp } from "../../app/format";
 import {
@@ -358,7 +358,7 @@ function ResultView({
           <p>
             <strong>Planner result: {attempt.result.outcome}</strong>
           </p>
-          {run.workflow === assistantWorkflow &&
+          {hasToolResults(run.workflow) &&
           attempt.stage === "reply" &&
           attempt.result.outcome === "succeeded" &&
           !attempt.result.summarized ? (

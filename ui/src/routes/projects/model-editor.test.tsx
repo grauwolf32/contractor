@@ -45,8 +45,11 @@ function open(operator: boolean, conflict = false) {
             available: true,
             projectRevision: current.revision,
             ...(current.modelId ? { modelId: current.modelId } : {}),
-            selection: { defaultModel: effective, roles: {} },
-            modelLimits: { [effective]: effective === "alpha" ? 1 : 4 },
+            selection: {
+              defaultModel: effective,
+              roles: current.modelId ? {} : { assistant: "beta" },
+            },
+            modelLimits: current.modelId ? { beta: 4 } : { alpha: 1, beta: 4 },
           },
           200,
           { "Cache-Control": "no-store" },
@@ -57,7 +60,7 @@ function open(operator: boolean, conflict = false) {
           {
             configured: true,
             models,
-            selection: { defaultModel: "alpha", roles: {} },
+            selection: { defaultModel: "alpha", roles: { assistant: "beta" } },
             revision: "1",
             catalogDigest: digest,
             updatedAt: "2026-10-21T00:00:00Z",
@@ -77,12 +80,16 @@ describe("Project model settings", () => {
   it("selects one profile at the current revision and clears it with null", async () => {
     const { user, writes } = open(true);
     const select = await screen.findByLabelText(label);
+    expect(await screen.findByText("Assistant · beta")).toBeInTheDocument();
     await user.selectOptions(select, "beta");
     await user.click(screen.getByRole("button", { name: "Save model" }));
+    await screen.findByText(/Project model/);
+    expect(screen.queryByText("Assistant · beta")).not.toBeInTheDocument();
     await screen.findByText("beta · 4 concurrent steps across all projects");
     await user.selectOptions(select, "");
     await user.click(screen.getByRole("button", { name: "Save model" }));
     await screen.findByText("alpha · 1 concurrent step across all projects");
+    expect(await screen.findByText("Assistant · beta")).toBeInTheDocument();
     expect(writes).toEqual([
       { tag: '"1"', body: { modelId: "beta" } },
       { tag: '"2"', body: { modelId: null } },

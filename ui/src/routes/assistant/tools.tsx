@@ -5,6 +5,7 @@ import {
   allTools,
   toolGroups,
   toolSource,
+  isDirectory,
   usesPeriod,
   type Group,
   type ToolCall,
@@ -15,6 +16,16 @@ import { Modal } from "./pickers";
 import type { ChatModel } from "./use-conversation";
 
 const questions: Record<Group, string> = {
+  compare_review_projects:
+    "Compare the current counts of hypotheses, findings, facts and marked duplicates for each project in this chat scope. Include coverage.",
+  list_review_hypotheses:
+    "List current hypotheses with their statements, projects, checks and revisions. Show what you read, including any gaps.",
+  list_review_findings:
+    "List individual findings by project with titles, review status and severity. Give the coverage.",
+  list_review_facts:
+    "List individual facts by project with titles and review status. Give the coverage.",
+  suggest_duplicates:
+    "Read all pages of findings in this scope and decide which are likely duplicates. Propose groups with an original and a reason. Separate cross-project similarities and state coverage.",
   find_projects: "Show active projects and when they last changed.",
   get_checks: "Summarize recent check progress, deadlines and costs.",
   get_runs: "Compare run outcomes, timings and failure costs.",
@@ -96,21 +107,123 @@ export function ToolPicker({
   );
 }
 
-function ResultBody({ view, title }: { view: ToolView; title: string }) {
+function ReviewRows({
+  view,
+  tool,
+}: {
+  view: ToolView;
+  tool: ToolCall["tool"];
+}) {
+  const [shown, setShown] = useState(8);
+  const proposals = tool === "suggest_duplicates";
+  const start =
+    (Number(view.metrics.find((m) => m.label === "Page")?.value || 1) - 1) *
+    128;
+  return (
+    <div className="as-directory">
+      {view.rows.slice(0, shown).map(({ cells }, i) => {
+        const [key, pid, project, title, check, detail] = cells as [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+        ];
+        if (tool === "compare_review_projects")
+          return (
+            <Link key={i} to={"/projects/" + encodeURIComponent(key)}>
+              <strong>{pid}</strong>
+              <small>
+                {project} hypotheses · {title} findings · {check} facts ·{" "}
+                {detail} marked duplicates
+              </small>
+            </Link>
+          );
+        if (proposals)
+          return (
+            <div key={i} className="as-proposal">
+              {detail && (
+                <div className="as-reason">
+                  <b>Group {key}</b> {detail}
+                </div>
+              )}
+              <Link
+                to={
+                  "/issues/" +
+                  encodeURIComponent(title) +
+                  "/" +
+                  encodeURIComponent(check)
+                }
+              >
+                <small>
+                  {detail ? "Proposed original" : "Possible duplicate"} · {pid}
+                </small>
+                <strong>{project}</strong>
+              </Link>
+            </div>
+          );
+        const hypothesis = tool === "list_review_hypotheses";
+        return (
+          <Link
+            key={i}
+            to={
+              hypothesis
+                ? "/checks?check=" + encodeURIComponent(check)
+                : "/issues/" +
+                  encodeURIComponent(pid) +
+                  "/" +
+                  encodeURIComponent(key)
+            }
+          >
+            <small>
+              #{start + i + 1} · {project} ·{" "}
+              {hypothesis ? "Revision " + detail : check + " · " + detail}
+            </small>
+            <strong>{title}</strong>
+          </Link>
+        );
+      })}
+      {view.rows.length > shown && (
+        <button
+          type="button"
+          className="as-show-rows"
+          onClick={() => setShown((n) => n + 16)}
+        >
+          Show more · {view.rows.length - shown} remaining
+        </button>
+      )}
+    </div>
+  );
+}
+function ResultBody({
+  view,
+  title,
+  tool,
+}: {
+  view: ToolView;
+  title: string;
+  tool: ToolCall["tool"];
+}) {
   const { metrics, columns, rows } = view;
   return (
     <>
       {metrics.length > 0 && (
         <dl className="as-figures">
-          {metrics.map((m, i) => (
-            <div key={i}>
-              <dt>{m.label}</dt>
-              <dd>{m.value}</dd>
-            </div>
-          ))}
+          {metrics
+            .filter((m) => m.label !== "Snapshot")
+            .map((m, i) => (
+              <div key={i}>
+                <dt>{m.label}</dt>
+                <dd>{m.value}</dd>
+              </div>
+            ))}
         </dl>
       )}
-      {rows.length > 0 && (
+      {isDirectory(tool) && rows.length > 0 && (
+        <ReviewRows view={view} tool={tool} />
+      )}
+      {!isDirectory(tool) && rows.length > 0 && (
         <div
           className="as-grid-wrap"
           data-wide={columns.length >= 3 || undefined}
@@ -148,9 +261,19 @@ function ResultBody({ view, title }: { view: ToolView; title: string }) {
           </table>
         </div>
       )}
-      {rows.length === 0 && columns.length > 0 && <p>No matching rows.</p>}
+      {rows.length === 0 && columns.length > 0 && !view.more && (
+        <p>
+          {tool === "suggest_duplicates"
+            ? "No groups proposed."
+            : "No matching rows."}
+        </p>
+      )}
       {view.more && (
-        <p className="as-partial">Partial list · Open the source for more.</p>
+        <p className="as-partial">
+          {isDirectory(tool)
+            ? "Partial view · This card does not cover every record."
+            : "Partial list · Open the source for more."}
+        </p>
       )}
       <p>{view.note}</p>
     </>
@@ -168,7 +291,8 @@ function ResultCard({
 }) {
   const [title, icon] = allTools[call.tool],
     { view } = call;
-  const top = view?.metrics[0];
+  const top =
+    view?.metrics.find((m) => m.label === "Records") ?? view?.metrics[0];
   return (
     <details className="as-call" open={expanded}>
       <summary>
@@ -191,7 +315,7 @@ function ResultCard({
       </summary>
       <div className="as-call-data">
         {view ? (
-          <ResultBody view={view} title={title} />
+          <ResultBody view={view} title={title} tool={call.tool} />
         ) : (
           <p>
             The tool returned no usable data for this request. Values are
@@ -250,7 +374,11 @@ export function ToolResults({
           key={i}
           call={call}
           projectId={projectId}
-          expanded={i === 0}
+          expanded={
+            calls.some((c) => c.tool === "suggest_duplicates" && c.view)
+              ? call.tool === "suggest_duplicates"
+              : i === 0
+          }
         />
       ))}
       {turn.omitted && (

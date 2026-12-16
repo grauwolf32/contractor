@@ -86,6 +86,9 @@ describe("Assistant requests", () => {
       ],
     });
     expect(readTurn(run, c).answer).toBe("Hello there.");
+    expect(readTurn({ ...run, workflow: "assistant-chat@3" }, c).answer).toBe(
+      "Hello there.",
+    );
     for (const ref of ["assistant-chat@1", "assistant-chat@2"]) {
       const older = structuredClone(run);
       older.workflow = ref;
@@ -93,7 +96,7 @@ describe("Assistant requests", () => {
       expect(readTurn(older, c).answer).toBe("Saved reply");
     }
     expect(() =>
-      readTurn({ ...run, workflow: "assistant-chat@4" }, c),
+      readTurn({ ...run, workflow: "assistant-chat@5" }, c),
     ).toThrow();
     for (const state of ["failed", "cancelled", "running"] as const)
       expect(readTurn({ ...run, state }, c).answer).toBeUndefined();

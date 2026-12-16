@@ -280,6 +280,9 @@ func TestDeploymentModelSelectionRejectsStaleUnknownAndIncompatibleChoices(t *te
 	writeFile(t, filepath.Join(root, "model-selection.json"), data)
 	partial := configuredModelManager(t, root, &memoryModelSettings{})
 	partialInfo, _ := partial.GetModelSelection(t.Context())
+	if _, err := partial.ReplaceModelSelection(t.Context(), settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: map[string]string{"assistant": "fixture-b"}}, 1, partialInfo.CatalogDigest); !errors.Is(err, settingsstore.ErrModelSelectionInvalid) {
+		t.Fatalf("unsupported Assistant profile accepted: %v", err)
+	}
 	if _, err := partial.ReplaceModelSelection(t.Context(), settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: map[string]string{"summarizer": "fixture-b"}}, 1, partialInfo.CatalogDigest); err != nil {
 		t.Fatal(err)
 	}
@@ -576,4 +579,49 @@ func TestProjectModelDefaultsAndCapturedAudit(t *testing.T) {
 	if _, _, err := manager.ResolveProjectRunWorkflow(ctx, "artifact-modeled@1", credentials, &missing); !errors.Is(err, settingsstore.ErrModelSelectionInvalid) {
 		t.Fatalf("missing model: %v", err)
 	}
+}
+
+func TestAssistantModelSelectionScopeAndPins(t *testing.T) {
+	root, _ := modelSelectionFixture(t)
+	doc := string(readFile(t, filepath.Join(root, "workflows/artifact_modeled.yaml")))
+	writeFile(t, filepath.Join(root, "workflows/assistant_chat.yaml"), []byte(strings.Replace(doc, "name: artifact-modeled", "name: assistant-chat", 1)))
+	manager := configuredModelManager(t, root, &memoryModelSettings{})
+	credentials := developmentCredentialLookup(t, manager.Snapshot())
+	ctx := t.Context()
+	resolve := func(name string, id *string, profile, origin string) resolved.ResolvedWorkflow {
+		t.Helper()
+		w, _, err := manager.ResolveProjectRunWorkflow(ctx, name+"@1", credentials, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		worker := w.Stages["copy"].ExecutionConfig.Agents["builder"]
+		if !strings.HasPrefix(worker.ModelPolicy.Model, "fixture/"+profile+"@") || worker.Origins.ModelPolicy != origin || worker.SummarizerModelPolicy.InferencePolicy().Model != worker.ModelPolicy.Model {
+			t.Fatalf("unexpected %s route %s %s", name, worker.ModelPolicy.Model, worker.Origins.ModelPolicy)
+		}
+		return w
+	}
+	resolve("assistant-chat", nil, "fixture-a", "server.modelSelection.worker")
+	info, err := manager.GetModelSelection(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	update := func(revision uint64, roles map[string]string) {
+		t.Helper()
+		if _, err := manager.ReplaceModelSelection(ctx, settingsstore.ModelSelectionValue{DefaultModel: "fixture-a", Roles: roles}, revision, info.CatalogDigest); err != nil {
+			t.Fatal(err)
+		}
+	}
+	update(1, map[string]string{"assistant": "fixture-b"})
+	chat := resolve("assistant-chat", nil, "fixture-b", "server.modelSelection.assistant")
+	resolve("artifact-modeled", nil, "fixture-a", "server.modelSelection.worker")
+	project := "fixture-a"
+	resolve("assistant-chat", &project, "fixture-a", "project.modelSelection.worker")
+	update(2, map[string]string{})
+	resolve("assistant-chat", nil, "fixture-a", "server.modelSelection.worker")
+	pinned, err := manager.ResolvePinnedRunWorkflow(ctx, chat, credentials)
+	if err != nil || !reflect.DeepEqual(chat.Stages["copy"].ExecutionConfig, pinned.Stages["copy"].ExecutionConfig) {
+		t.Fatalf("chat reinterpreted: %v", err)
+	}
+	update(3, map[string]string{"worker": "fixture-b"})
+	resolve("assistant-chat", nil, "fixture-b", "server.modelSelection.worker")
 }

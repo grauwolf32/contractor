@@ -511,7 +511,8 @@ match across versions or generate a policy per Project.
 at most 64 KiB per source (LIM-CAT-7), and generates policies for Planner,
 Worker, summarizer, Audit completion Worker and compactor. The first four roles
 participate in deployment selection; compactor selection belongs to execution
-configuration. It generates up to five compatible model-specific
+configuration. The optional Assistant selection uses the Worker policy,
+budget and route for the selected profile. The compiler generates up to five compatible model-specific
 policies per profile plus the catalog and route file (LIM-CAT-8); cleanup examines at most 256 generated policy files to recover
 an interrupted generation (LIM-CAT-9). Unknown fields, duplicate keys, YAML
 indirection, invalid capabilities/budgets, unsafe endpoints, missing selections

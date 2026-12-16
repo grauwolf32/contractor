@@ -29,7 +29,7 @@ for (const [theme, width] of [
     );
     const api = createMaterialsReviewAPI();
     const post = "/v1/projects/project_shop/runs";
-    const runId = "run_assistant";
+    let runId = "run_assistant";
     const writes: string[] = [];
     const deletes: string[] = [];
     const errors: string[] = [];
@@ -47,7 +47,7 @@ for (const [theme, width] of [
       if (url.pathname === "/v1/runs") {
         const row = {
           runId,
-          workflow: "assistant-chat@3",
+          workflow: "assistant-chat@4",
           projectId: "project_shop",
           labels,
           state: "succeeded",
@@ -72,6 +72,7 @@ for (const [theme, width] of [
         labels = body.labels;
         parameters = body.parameters;
         writes.push(body.workflow);
+        runId = "run_assistant_" + writes.length;
         return fulfillJSON(
           route,
           {
@@ -90,7 +91,7 @@ for (const [theme, width] of [
           route,
           runStatus(runId, {
             projectId: "project_shop",
-            workflow: "assistant-chat@3",
+            workflow: "assistant-chat@4",
             labels,
             parameters,
             state: "pending",
@@ -104,7 +105,7 @@ for (const [theme, width] of [
             projectId: "project_shop",
             labels,
             parameters,
-            workflow: "assistant-chat@3",
+            workflow: "assistant-chat@4",
             attempts: [
               stageAttempt("reply_1", {
                 stage: "reply",
@@ -119,49 +120,125 @@ for (const [theme, width] of [
                         : "**Weekly update**") +
                       "\n\nThe draft is ready for review.",
                     omitted: false,
-                    calls: [
-                      {
-                        tool: "prepare_report",
-                        durationMs: 37,
-                        days: writes.length > 1 ? 30 : 7,
-                        view: {
-                          asOf: snapshot.asOf,
-                          scope: "project",
-                          note: "Report inputs only. No draft saved.",
-                          more: true,
-                          metrics: [
-                            { label: "Completed checks", value: "5" },
-                            { label: "Known USD", value: "28.00" },
-                            { label: "Missing prices", value: "1" },
-                          ],
-                          columns: [
-                            "Workflow",
-                            "Runs",
-                            "Known USD",
-                            "Prev. runs",
-                            "Prev. USD",
-                            "Price gaps",
-                          ],
-                          rows: [
+                    calls:
+                      writes.length === 3
+                        ? [
                             {
-                              cells: [
-                                "Document comparison",
-                                "3",
-                                "28.00",
-                                "1",
-                                "0.40",
-                                "1 / 0",
-                              ],
+                              tool: "list_review_hypotheses",
+                              durationMs: 14,
+                              view: {
+                                scope: "project",
+                                asOf: snapshot.asOf,
+                                note: "Current hypotheses.",
+                                more: false,
+                                metrics: [],
+                                columns: [
+                                  "ID",
+                                  "Project ID",
+                                  "Project",
+                                  "Statement",
+                                  "Check",
+                                  "Revision",
+                                ],
+                                rows: [
+                                  {
+                                    cells: [
+                                      "hypothesis_1",
+                                      "project_shop",
+                                      "Invoice Lab",
+                                      "Billing cycles align",
+                                      "audit_1",
+                                      "2",
+                                    ],
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              tool: "suggest_duplicates",
+                              durationMs: 10,
+                              view: {
+                                scope: "project",
+                                asOf: snapshot.asOf,
+                                note: "No decisions changed.",
+                                more: false,
+                                metrics: [{ label: "Groups", value: "1" }],
+                                columns: [
+                                  "Group",
+                                  "Project",
+                                  "Title",
+                                  "Project ID",
+                                  "Finding ID",
+                                  "Reason",
+                                ],
+                                rows: [
+                                  {
+                                    cells: [
+                                      "1",
+                                      "Invoice Lab",
+                                      "Repeated invoice",
+                                      "project_shop",
+                                      "issue_a",
+                                      "Same invoice number",
+                                    ],
+                                  },
+                                  {
+                                    cells: [
+                                      "1",
+                                      "Invoice Lab",
+                                      "Invoice repeated",
+                                      "project_shop",
+                                      "issue_b",
+                                      "",
+                                    ],
+                                  },
+                                ],
+                              },
+                            },
+                          ]
+                        : [
+                            {
+                              tool: "prepare_report",
+                              durationMs: 37,
+                              days: writes.length > 1 ? 30 : 7,
+                              view: {
+                                asOf: snapshot.asOf,
+                                scope: "project",
+                                note: "Report inputs only. No draft saved.",
+                                more: true,
+                                metrics: [
+                                  { label: "Completed checks", value: "5" },
+                                  { label: "Known USD", value: "28.00" },
+                                  { label: "Missing prices", value: "1" },
+                                ],
+                                columns: [
+                                  "Workflow",
+                                  "Runs",
+                                  "Known USD",
+                                  "Prev. runs",
+                                  "Prev. USD",
+                                  "Price gaps",
+                                ],
+                                rows: [
+                                  {
+                                    cells: [
+                                      "Document comparison",
+                                      "3",
+                                      "28.00",
+                                      "1",
+                                      "0.40",
+                                      "1 / 0",
+                                    ],
+                                  },
+                                ],
+                              },
+                            },
+                            {
+                              tool: "get_checks",
+                              durationMs: 12,
+                              days: writes.length > 1 ? 30 : 7,
                             },
                           ],
-                        },
-                      },
-                      {
-                        tool: "get_checks",
-                        durationMs: 12,
-                        days: writes.length > 1 ? 30 : 7,
-                      },
-                    ],
                   }),
                 },
               }),
@@ -350,7 +427,7 @@ for (const [theme, width] of [
     await expect(
       page.getByText("The draft is ready for review."),
     ).toBeVisible();
-    expect(writes).toEqual(["assistant-chat@3"]);
+    expect(writes).toEqual(["assistant-chat@4"]);
     expect(parameters).toMatchObject({
       scope: "Invoice Lab",
       question: "Draft a weekly update",
@@ -447,7 +524,7 @@ for (const [theme, width] of [
     await expect(
       page.getByText("The draft is ready for review."),
     ).toBeVisible();
-    expect(writes).toEqual(["assistant-chat@3", "assistant-chat@3"]);
+    expect(writes).toEqual(["assistant-chat@4", "assistant-chat@4"]);
     expect(parameters).toEqual({
       scope: "Invoice Lab",
       question: expect.stringMatching(/^Draft a team report.*30 UTC days/),
@@ -460,6 +537,23 @@ for (const [theme, width] of [
     ).toHaveAttribute("href", "/reports?days=30&project=project_shop");
     expect(labels).toMatchObject({ "assistant.intent": "tools" });
     await capture("drawer-tools");
+    await button("Assistant tools").click();
+    await page.getByRole("button", { name: /^Find duplicates Ask/ }).click();
+    await expect(
+      page.getByText("Same invoice number", { exact: false }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Proposed original/ }),
+    ).toHaveAttribute("href", "/issues/project_shop/issue_a");
+    await expect(
+      page.getByRole("link", { name: /Possible duplicate/ }),
+    ).toHaveAttribute("href", "/issues/project_shop/issue_b");
+    await capture("proposals");
+    await page.getByText("Hypotheses", { exact: true }).last().click();
+    await expect(
+      page.getByRole("link", { name: /Billing cycles align/ }),
+    ).toHaveAttribute("href", "/checks?check=audit_1");
+    await capture("register");
     expect(errors).toEqual([]);
   });
 }

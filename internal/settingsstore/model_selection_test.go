@@ -8,8 +8,9 @@ import (
 )
 
 type modelProfileIDCases struct {
-	Valid   []string `json:"valid"`
-	Invalid []string `json:"invalid"`
+	SelectionRoles []string `json:"selectionRoles"`
+	Valid          []string `json:"valid"`
+	Invalid        []string `json:"invalid"`
 }
 
 func sharedModelProfileIDCases(t *testing.T) modelProfileIDCases {
@@ -23,6 +24,13 @@ func sharedModelProfileIDCases(t *testing.T) modelProfileIDCases {
 
 func TestSharedModelProfileIDs(t *testing.T) {
 	cases := sharedModelProfileIDCases(t)
+	roles := make(map[string]string)
+	for _, role := range cases.SelectionRoles {
+		roles[role] = "fixture"
+	}
+	if err := (ModelSelectionValue{DefaultModel: "fixture", Roles: roles}).Validate(); err != nil {
+		t.Fatal(err)
+	}
 	for _, group := range []struct {
 		values []string
 		valid  bool
@@ -31,6 +39,7 @@ func TestSharedModelProfileIDs(t *testing.T) {
 			for _, selection := range []ModelSelectionValue{
 				{DefaultModel: value, Roles: map[string]string{}},
 				{DefaultModel: "fixture", Roles: map[string]string{"summarizer": value}},
+				{DefaultModel: "fixture", Roles: map[string]string{"assistant": value}},
 			} {
 				if got := selection.Validate() == nil; got != group.valid {
 					t.Fatalf("model ID %q valid=%v, want %v", value, got, group.valid)
