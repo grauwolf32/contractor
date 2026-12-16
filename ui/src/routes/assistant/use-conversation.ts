@@ -16,10 +16,17 @@ import {
   blank,
   readTurn,
   submission,
+  type ChatRef,
   type Conversation,
   type Intent,
   type Submission,
 } from "../../modules/assistant/conversation";
+
+export type DeleteTarget = ChatRef & {
+  title: string;
+  scope: string;
+  saved: boolean;
+};
 
 function useSessionChats() {
   const store = useContext(AssistantContext);
@@ -32,6 +39,7 @@ export function useConversation(projectId?: string) {
     client = useQueryClient();
   const chats = useSyncExternalStore(store.subscribe, store.snapshot);
   const [initial] = useState(() => blank(projectId));
+  const [deleting, setDeleting] = useState<DeleteTarget>();
   const chat = store.current(projectId) ?? initial;
   useEffect(() => {
     if (!store.current(projectId)) store.select(initial);
@@ -150,6 +158,8 @@ export function useConversation(projectId?: string) {
       patch({
         sending: false,
         retry: refused ? undefined : selected,
+        deliveryUnconfirmed:
+          chat.deliveryUnconfirmed || (!refused && !!selected),
         problem: refused
           ? e.status === 412
             ? "Review the updated model selection before sending again."
@@ -182,6 +192,8 @@ export function useConversation(projectId?: string) {
   }
   return {
     store,
+    deleting,
+    setDeleting,
     chats,
     chat,
     patch,

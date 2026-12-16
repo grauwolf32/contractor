@@ -20,6 +20,7 @@ import {
   prompts,
 } from "../../modules/assistant/conversation";
 import { Earlier, History } from "./history";
+import { DeleteChatButton, DeleteChatDialog } from "./delete-chat";
 import { Launch } from "./launch";
 import { launchIntent } from "../../modules/assistant/operations";
 import { Attach, Modal, ProjectPicker } from "./pickers";
@@ -110,6 +111,7 @@ function ConversationView({
             <AssistantMark />
             <b id="project-chat-title">Assistant</b>
             <span className="grow" />
+            <DeleteChatButton model={model} chat={chat} />
             <Tool
               icon="compose"
               title="New project chat"
@@ -138,6 +140,8 @@ function ConversationView({
             {chat.projectId && (
               <Link
                 className="plain"
+                aria-label="Open project"
+                title="Open project"
                 to={
                   "/projects/" +
                   encodeURIComponent(chat.projectId) +
@@ -145,7 +149,7 @@ function ConversationView({
                 }
               >
                 <Icon name="projects" size={15} />
-                Open project
+                <span>Open project</span>
               </Link>
             )}
             <Tool
@@ -154,6 +158,7 @@ function ConversationView({
               style={chat.pinned ? "pinned ib" : "ib"}
               click={() => patch({ pinned: !chat.pinned })}
             />
+            <DeleteChatButton model={model} chat={chat} />
             <Tool
               style="mobile ib"
               icon="compose"
@@ -243,6 +248,9 @@ function Workspace({
             <History model={model} finish={dismiss} />
           </div>
         </Modal>
+      )}
+      {model.deleting && (
+        <DeleteChatDialog model={model} target={model.deleting} />
       )}
       {(panel === "scope" || panel === "project") && (
         <Modal title="Choose project scope" close={dismiss}>

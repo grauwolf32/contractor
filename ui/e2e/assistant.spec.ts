@@ -6,6 +6,7 @@ import {
 } from "../src/test/builders-execution";
 import {
   mockAPI,
+  fulfillEmpty,
   fulfillJSON,
   fulfillError,
   fulfillResponse,
@@ -30,6 +31,7 @@ for (const [theme, width] of [
     const post = "/v1/projects/project_shop/runs";
     const runId = "run_assistant";
     const writes: string[] = [];
+    const deletes: string[] = [];
     const errors: string[] = [];
     const snapshot = {
       asOf: "2026-12-16T13:02:00Z",
@@ -42,6 +44,26 @@ for (const [theme, width] of [
     let labels = {},
       parameters = {};
     await mockAPI(page, async (route, req, url) => {
+      if (url.pathname === "/v1/runs") {
+        const row = {
+          runId,
+          workflow: "assistant-chat@1",
+          projectId: "project_shop",
+          labels,
+          state: "succeeded",
+          deletable: true,
+          createdAt: snapshot.asOf,
+          updatedAt: snapshot.asOf,
+        };
+        return fulfillJSON(route, {
+          items: writes.length && !deletes.length ? [row] : [],
+          page: { hasMore: false },
+        });
+      }
+      if (req.method() === "DELETE" && url.pathname === "/v1/runs/" + runId) {
+        deletes.push(runId);
+        return fulfillEmpty(route);
+      }
       if (req.method() === "POST" && url.pathname === post) {
         const body = req.postDataJSON();
         expect(body.expectedModelSelectionDigest).toBe(
@@ -244,6 +266,13 @@ for (const [theme, width] of [
     await input.fill("Draft a weekly update");
     await expect(button("Send message")).toBeEnabled();
     await capture("drawer");
+    await button("Delete chat").click();
+    await expect(page.getByRole("alertdialog")).toContainText(
+      "discard the draft",
+    );
+    await button("Cancel").click();
+    await expect(input).toHaveValue("Draft a weekly update");
+    expect(deletes).toEqual([]);
     if (pending) {
       await button("Send message").click();
       await expect(page.getByText("pending", { exact: true })).toBeVisible();
@@ -289,6 +318,39 @@ for (const [theme, width] of [
     await expect(page.getByRole("dialog")).toHaveCSS("padding", "20px");
     await capture("launch");
     await button("Close dialog").click();
+    if (width === 1440) {
+      // Reopen the Project conversation from a fresh global Assistant history.
+      await page.reload();
+      await page
+        .getByRole("button", { name: /Conversation.*succeeded/ })
+        .click();
+      await expect(
+        page.getByText("The draft is ready for review."),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Open project" }),
+      ).toHaveAttribute("href", "/projects/project_shop?assistant=open");
+    }
+    if (width === 760) {
+      await page.getByRole("link", { name: "Open project" }).click();
+      await expect(button("Close Assistant")).toBeVisible();
+    }
+    await button("Delete chat").click();
+    const confirm = page.getByRole("alertdialog");
+    await expect(confirm).toContainText("1 message");
+    await capture("delete");
+    await confirm.getByRole("button", { name: "Delete chat" }).click();
+    await expect(confirm).toHaveCount(0);
+    await expect(page.getByText("Ask about Invoice Lab")).toBeVisible();
+    await expect(input).toHaveValue("");
+    expect(deletes).toEqual([runId]);
+    await page.goto("/assistant");
+    if (width < 980) await button("Chat history").click();
+    await expect(
+      page
+        .getByText("Your conversations will appear here.")
+        .filter({ visible: true }),
+    ).toBeVisible();
     expect(writes).toHaveLength(1);
     expect(errors).toEqual([]);
   });

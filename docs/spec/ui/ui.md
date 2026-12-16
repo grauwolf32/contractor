@@ -379,6 +379,18 @@ text and attachments cannot initiate actions. Require a reviewed input and
 effect contract before adding a new action. Reconsider Run-backed storage if
 chat ever needs independent retention or access rules.
 
+Offer chat deletion from the Project panel, the full conversation and
+history. Confirm the scope, title and number of submitted messages before
+deleting. Discard local drafts and pins only in their matching session chat.
+For saved messages, read all summary pages for the Assistant and chat labels
+within the UI page bound, matching the exact Workflow and Project or global
+scope. An incomplete list or any ineligible Run blocks deletion. Never
+cancel a response implicitly. Use the existing [Run deletion](../artifacts/retention-and-deletion.md)
+operation once per confirmed Run, oldest first. Each Run is a separate
+transaction. On interruption reconcile surviving messages before offering
+another confirmation. Keep separately saved materials and launched work.
+Deleting the current chat starts an empty one in the same scope.
+
 **UI-R39.** The Inbox at `/` puts pending owner questions first, then optional
 Project Finding annotations, blocked work, finished results and running checks.
 Decide shows the owner's pending Run questions in earliest-deadline order

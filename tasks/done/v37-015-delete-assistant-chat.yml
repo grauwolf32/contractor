@@ -1,0 +1,72 @@
+schema_version: "1.0"
+id: V37-015
+title: Delete a conversation from Assistant and the Project panel
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: completed
+implementation_commit: "881acd7c7ab31c964d2bcaeec052e22a1f73fc99"
+depends_on: [V37-013]
+languages: [typescript, markdown]
+goal: Remove one chat and its saved messages from both Assistant entry points, keeping other chats and independently saved Project materials.
+demonstration: >-
+  Open a Project chat, expand it in Assistant, inspect and cancel deletion,
+  then confirm it. A fresh history no longer offers the conversation and
+  the new composer stays in the same scope.
+context:
+  authority: >-
+    User 2026-12-16 asks to delete chats. Implementation choice reuses owner
+    Run deletion per message, preserving its eligibility and retention rules.
+    Reconsider a server transaction only if atomic multi-Run removal becomes necessary.
+  specification:
+    - docs/spec/ui/ui.md#UI-R264
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R16
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R19
+scope:
+  in:
+    - Local drafts, pinned and paged conversations, current Project drawer, confirmation and reconciliation.
+  out:
+    - New storage, changed permissions, implicit cancellation and unrelated actions or materials.
+requirements:
+  - id: R1
+    text: Bind deletion to the exact conversation label, Assistant marker, workflow and Project or global scope. Show explicit confirmation and honor deletable for all turns.
+  - id: R2
+    text: Refresh affected history, discard local data for removed turns and leave the composer in its current scope.
+failure_outcomes:
+  - operation: Read all matching summaries, then issue confirmed Run deletions sequentially
+    permanent: Incomplete reads or protected turns block writes. Report a failed deletion and preserve remaining messages.
+    retryable: Offer manual refresh without automatically repeating writes.
+    ambiguous: Reconcile from fresh matching summaries and require confirmation for any remaining Runs.
+    cancelled: Close with no writes before confirmation. Stop issuing requests on session disposal.
+    timeout: Reuse the public API request deadline.
+cardinality:
+  - collection: Chat history
+    expected: Up to 32 visible turns
+    maximum: 20 pages at 50 summaries per page
+    bound: Filter by both labels on the Server, reject incomplete inventory, keep at most one deletion in flight.
+lifecycle:
+  - entity: Conversation
+    delete: The signed-in owner confirms deletion of a draft or eligible Runs.
+    cascade: Per-Run cleanup only. Project materials and separately launched work retain their own lifecycle.
+    retention: No new persistence. Clear the session copy and refresh the Run list.
+acceptance_criteria:
+  - id: A1
+    given: Local drafts and saved Project or workspace chats
+    when: The owner cancels or confirms from either surface
+    then: Only confirmation removes that chat, all matched pages are included, and the active scope is retained.
+  - id: A2
+    given: An active Run, conflicting scopes, a failed read or interrupted deletion
+    when: Removing a conversation
+    then: Never send unconfirmed or unrelated deletes. Recover from the authoritative list before retry.
+tests:
+  - command: cd ui && corepack pnpm exec vitest run src/routes/assistant src/modules/assistant src/api/runs.test.ts
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm exec playwright test e2e/assistant.spec.ts
+    covers: [A1]
+verification: >-
+  38 focused Vitest tests passed including multi-page selection, incomplete reads,
+  unknown delivery and lost deletion responses. Three Chromium journeys passed
+  against the built UI and mocked API at 390 black, 760 light and 1440 dark.
+  ESLint and Prettier passed on changed files. UI typecheck, build and spec check passed.
+  No live conversation was deleted.
