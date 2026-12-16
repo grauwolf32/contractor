@@ -140,7 +140,7 @@ For example, `--podman-command-max-seconds` is
 | `--podman-tmpfs-bytes` | 268435456 | Positive integer, at most 4 GiB and no larger than memory |
 | `--podman-workspace-quota` | `false` | Explicit `true` requires one bounded filesystem per slot |
 | `--podman-workspace-bytes` | 2147483648 | Positive integer up to 64 GiB. Explicit values require the quota switch |
-| `--podman-command-max-seconds` | 300 | Integer, 60–3600; accommodates the tool's fixed 60-second default. `exec_command` advertises it and rejects larger `timeout_seconds` |
+| `--podman-command-max-seconds` | 300 | Integer, 300–3600. The tool defaults to 300 seconds for `run` and `start`. It accepts explicit `timeout_seconds` from 1 through the operator maximum. |
 | `--podman-prepare-max-seconds` | 30 | Positive integer, at most 120 |
 | `--podman-stop-grace-seconds` | 5 | Positive integer, at most 30 |
 | `--podman-preview-bytes` | 32768 | Positive integer, at most 1 MiB per stream |

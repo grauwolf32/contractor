@@ -26,7 +26,7 @@ EXECUTION_TOOLS = frozenset({"exec_command"})
 EXECUTION_CHANNELS = MappingProxyType({"exec_command": frozenset({"sandbox-execution"})})
 MAX_COMMAND_BYTES = 64 << 10
 MAX_STDIN_BYTES = 64 << 10
-DEFAULT_COMMAND_SECONDS = 60
+DEFAULT_COMMAND_SECONDS = 300
 
 
 @dataclass(frozen=True, slots=True)

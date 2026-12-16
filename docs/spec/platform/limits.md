@@ -446,8 +446,8 @@ its owning requirement.
 | `LIM-EXE-3` | 2 GiB by default; positive operator-configured hard limit | Memory hard limit of the `podman@1` or `podman-network@1` container | Container runtime and OS; validated at Runtime startup | [EXE-R18](../tools/code-execution.md) |
 | `LIM-EXE-4` | 256 PIDs by default | Process limit of the container, counting command children and the inert container PID 1, not the host guardian | Container runtime and OS; validated at Runtime startup | [EXE-R18](../tools/code-execution.md) |
 | `LIM-EXE-5` | 256 MiB by default | Private `/tmp` tmpfs of the container | Container runtime and OS; validated at Runtime startup | [EXE-R18](../tools/code-execution.md) |
-| `LIM-EXE-6` | 60 seconds | Default `exec_command` `timeout_seconds` | Runtime `exec_command` tool | [EXE-R18](../tools/code-execution.md) |
-| `LIM-EXE-7` | 300 seconds by default | Operator command maximum for `timeout_seconds` | Runtime startup settings; `exec_command` argument validation | [EXE-R18](../tools/code-execution.md) |
+| `LIM-EXE-6` | 300 seconds | Default `exec_command` `timeout_seconds` | Runtime `exec_command` tool | [EXE-R18](../tools/code-execution.md) |
+| `LIM-EXE-7` | 300–3600 seconds, default 300 | Operator command maximum for `timeout_seconds` | Runtime startup settings; `exec_command` argument validation | [EXE-R18](../tools/code-execution.md) |
 | `LIM-EXE-8` | 32 KiB each | stdout and stderr previews in the command observation | Runtime execution output handling | [EXE-R18](../tools/code-execution.md) |
 | `LIM-EXE-9` | 1 MiB per command | Combined stdout and stderr output of one command; exceeding it terminates execution | Runtime execution output handling | [EXE-R18](../tools/code-execution.md) |
 | `LIM-EXE-10` | 30 seconds maximum by default | Podman preparation timeout, bounded by allocation prepare/lease deadlines | Runtime allocation preparation | [EXE-R18](../tools/code-execution.md) |

@@ -273,7 +273,7 @@ environment spelling and the implementation ceilings are documented in the
 | Workspace quota | Disabled unless explicitly enabled. Each enabled slot has its own filesystem capped at 2 GiB by default (LIM-EXE-19) |
 | network | `none` in `podman@1`; fixed rootless `pasta` in operator-enabled `podman-network@1` |
 | network profile enabled | False unless explicitly enabled with immutable Runtime startup policy |
-| command timeout | 60 seconds default (LIM-EXE-6), 300 seconds operator maximum by default (LIM-EXE-7) |
+| command timeout | 300 seconds default (LIM-EXE-6), 300 seconds operator maximum by default (LIM-EXE-7) |
 | stdout/stderr previews | 32 KiB each (LIM-EXE-8) |
 | combined output limit | 1 MiB per command (LIM-EXE-9); exceeding it terminates execution |
 | preparation timeout | 30 seconds maximum by default (LIM-EXE-10), bounded by allocation prepare/lease deadlines |
@@ -523,7 +523,7 @@ files; cleanup uncertainty fences the slot (FAIL-EXE-1, LIFE-EXE-1).
 **EXE-R53.** `code-execution@1` exports only `exec_command`:
 
 ```text
-exec_command(command: string = "", cwd: string = "", timeout_seconds: integer = 60,
+exec_command(command: string = "", cwd: string = "", timeout_seconds: integer = 300,
              action: string = "run", session_id: string = "", stdin: string = "")
 ```
 
@@ -535,13 +535,15 @@ container. Podman itself is invoked with structured argv and no host shell.
 grammar ([Workspace](workspace.md)); `""` selects `/workspace`. It cannot
 select a host path, or a directory outside the mounted project through a link.
 
-**EXE-R56.** `timeout_seconds` ranges from 1 second (LIM-EXE-13) to the
+**EXE-R56.** Omitting `timeout_seconds` on `run` or `start` selects 300 seconds
+(LIM-EXE-6). The operator maximum must accommodate this default at startup.
+Session updates keep the original deadline. An explicit `timeout_seconds` ranges from 1 second (LIM-EXE-13) to the
 operator command maximum: 300 seconds by default (LIM-EXE-7), at most 3600
 seconds (LIM-EXE-14). A larger value is rejected as `sandbox_invalid_command`
 before launch; it is neither clamped silently nor fatal to the allocation
 (FAIL-EXE-2).
 
-**EXE-R57.** The tool description advertises the operator command maximum and
+**EXE-R57.** The tool description advertises the default, the operator command maximum and
 the cleanup reserve (LIM-EXE-15): the stop grace plus one second, at most half
 the budget, taken from the same budget. It names the allocation's actual
 network mode, user install location, temporary storage limit (LIM-EXE-5),
@@ -931,7 +933,7 @@ Limits ([registry](../platform/limits.md)):
 - LIM-EXE-3 — 2 GiB default memory hard limit (EXE-R18).
 - LIM-EXE-4 — 256 default process limit (EXE-R18).
 - LIM-EXE-5 — 256 MiB default `/tmp` tmpfs (EXE-R18).
-- LIM-EXE-6 — 60 seconds default command timeout (EXE-R18).
+- LIM-EXE-6 — 300 seconds default command timeout (EXE-R18).
 - LIM-EXE-7 — 300 seconds default operator command maximum (EXE-R18, EXE-R56).
 - LIM-EXE-8 — 32 KiB per stdout or stderr preview (EXE-R18).
 - LIM-EXE-9 — 1 MiB combined output per command (EXE-R18, EXE-R70).

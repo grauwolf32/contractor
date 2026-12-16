@@ -55,7 +55,9 @@ def test_exact_schema_nonzero_result_and_content_free_metrics():
         assert result == executor.result.observation()
         assert result["status"] == "completed" and result["exitCode"] == 3
         assert executor.calls[0][0].command == command
-        assert 58 < (executor.calls[0][1] - datetime.now(UTC)).total_seconds() <= 60
+        assert executor.calls[0][0].timeout_seconds == 300
+        assert declaration.parameters_json_schema["properties"]["timeout_seconds"]["default"] == 300
+        assert "defaults to 300" in declaration.description
         encoded = json.dumps(state.metrics.counters) + state.metrics.tool_calls[0].model_dump_json()
         assert "private" not in encoded and "secret output" not in encoded
         assert state.metrics.counters["sandbox.stdout_bytes"] == 13
@@ -119,6 +121,40 @@ def test_description_tracks_the_allocation_even_when_both_profiles_are_available
     assert "Python 3" in description
     assert "/workspace holds at most 2147483648 bytes" in description
     assert "private.example" not in description and "private-owner" not in description
+
+
+@pytest.mark.parametrize("action", ["run", "start"])
+@pytest.mark.parametrize(("timeout", "seconds"), [(None, 300), (120, 120), (600, 600)])
+def test_tool_command_deadline_uses_declared_default_or_explicit_duration(
+    monkeypatch, action, timeout, seconds
+):
+    from datetime import timedelta
+
+    now = datetime(2026, 12, 17, tzinfo=UTC)
+
+    class Clock:
+        @staticmethod
+        def now(tz):
+            return now.astimezone(tz)
+
+    monkeypatch.setattr("contractor_runtime.toolsets.code_execution.tools.datetime", Clock)
+
+    async def scenario():
+        executor = Executor()
+        tool = ExecCommandTool(
+            executor, WorkerStateStore().resources, settings=PodmanSettings(command_max_seconds=600)
+        )
+        args = {"action": action, "command": "true"}
+        if timeout is not None:
+            args["timeout_seconds"] = timeout
+        assert "from 1 to 600 seconds" in tool.description
+        assert tool.contractor_raw_argument_error(args) is None
+        await tool(**args)
+        [(request, deadline)] = executor.calls
+        assert request.timeout_seconds == seconds
+        assert deadline == now + timedelta(seconds=seconds)
+
+    asyncio.run(scenario())
 
 
 def test_operator_maximum_is_advertised_and_larger_timeouts_are_rejected():
@@ -289,7 +325,7 @@ def test_adk_rejects_extra_authority_before_binding_without_metric_content(tmp_p
         {"action": "write", "session_id": "1" * 32, "stdin": 123},
         {"action": "eof", "session_id": "1" * 32, "stdin": "x"},
         {"action": "stop", "session_id": "1" * 32, "cwd": "dir"},
-        {"action": "read", "session_id": "1" * 32, "timeout_seconds": 300},
+        {"action": "read", "session_id": "1" * 32, "timeout_seconds": 60},
         {"action": "read", "session_id": "1" * 32, "command": "cat"},
         {"action": "read", "session_id": "x" * 32},
         {"action": True, "command": "cat"},

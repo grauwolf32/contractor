@@ -8,6 +8,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from contractor_runtime.sandbox.contracts import (
+    DEFAULT_COMMAND_SECONDS,
     EXECUTION_CHANNELS,
     EXECUTION_TOOLS,
     EXECUTION_TOOLSET,
@@ -105,7 +106,7 @@ _DESCRIPTION = """Run a shell command as a non-root user in the Python 3 allocat
         session_id: Exact sessionId from start. Required for session updates only.
         stdin: Text for write, including any newline. Up to {stdin_limit} UTF-8 bytes total.
         cwd: Workspace-relative working directory; empty means the workspace root.
-        timeout_seconds: Wall-clock limit from 1 to {maximum} seconds; defaults to 60.
+        timeout_seconds: Wall-clock limit from 1 to {maximum} seconds; defaults to {default}.
             Larger values are rejected. The limit also covers waiting for the
             workspace and {reserve} kept for cleanup, so the command itself may be
             stopped that much earlier.
@@ -159,6 +160,7 @@ class ExecCommandTool:
             stdin_limit=MAX_STDIN_BYTES,
             limits=limits,
             maximum=self._maximum,
+            default=DEFAULT_COMMAND_SECONDS,
             reserve=reserve,
         )
         self.__name__ = self.name
@@ -195,7 +197,7 @@ class ExecCommandTool:
         self,
         command: str = "",
         cwd: str = "",
-        timeout_seconds: int = 60,
+        timeout_seconds: int = DEFAULT_COMMAND_SECONDS,
         action: str = "run",
         session_id: str = "",
         stdin: str = "",

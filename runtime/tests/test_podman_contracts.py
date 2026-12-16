@@ -160,7 +160,7 @@ def test_execution_request_limits_and_safe_errors(changes, code) -> None:
 def test_execution_request_preserves_shell_input_without_host_execution() -> None:
     command = "echo '$HOME'; $(touch /tmp/should-not-run); python -c 'print(1)'"
     request = ExecutionRequest(command, cwd="src")
-    assert request.command == command and request.timeout_seconds == 60
+    assert request.command == command and request.timeout_seconds == 300
     assert command not in repr(request) and "src" not in repr(request)
     assert ExecutionRequest("я" * (32 << 10)).command
     with pytest.raises(TypeError):
