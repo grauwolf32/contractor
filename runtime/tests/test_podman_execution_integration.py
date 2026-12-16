@@ -210,7 +210,6 @@ def test_real_network_profile_http_and_isolated_profile_denial(tmp_path):
 @pytest.mark.parametrize(
     "command, timeout, error",
     [
-        ("printf started; sleep 30; touch survived", 2, SandboxErrorCode.TIMEOUT),
         ("while :; do printf xxxxxxxxxxxxxxxxxxxxxxxx; done", 30, SandboxErrorCode.OUTPUT_LIMIT),
         # Guardian rejects the descendant proof conservatively; EOF/stopped is
         # not a trusted explanation of why the clean check failed.
@@ -441,10 +440,13 @@ def test_real_session_deadline_needs_no_poll_and_output_limit_survives_reads(tmp
             opened = await _interactive(handle, "start", command="cat", timeout_seconds=6)
             assert opened.session_id and workspace.execution_guard._lock.locked()
             # No tool calls while the original command deadline expires.
-            await asyncio.wait_for(handle.stopped.wait(), timeout=12)
+            await asyncio.wait_for(asyncio.shield(handle.executor._session), timeout=20)
             result = await _interactive(handle, "read", opened.session_id)
             assert result.error_code == SandboxErrorCode.TIMEOUT, result.observation()
-            assert workspace.execution_guard.fenced
+            assert result.sandbox_restarted and not workspace.execution_guard.fenced
+            stale = await _interactive(handle, "read", opened.session_id)
+            assert stale.error_code == SandboxErrorCode.INVALID_COMMAND
+            assert (await _interactive(handle, "run", command="true")).exit_code == 0
 
         async with allocation(tmp_path / "output", preview_bytes=512, output_max_bytes=1024) as (
             handle,
@@ -460,5 +462,35 @@ def test_real_session_deadline_needs_no_poll_and_output_limit_survives_reads(tmp
             result, _, _ = await _collect(handle, result)
             assert result.error_code == SandboxErrorCode.OUTPUT_LIMIT, result.observation()
             assert handle.stopped.is_set()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("sandbox_profile", [PODMAN_PROFILE, PODMAN_NETWORK_PROFILE])
+def test_real_timeout_replaces_sandbox_preserving_workspace(tmp_path, sandbox_profile):
+    async def scenario():
+        async with allocation(tmp_path, sandbox_profile=sandbox_profile) as (
+            handle,
+            workspace,
+            root,
+        ):
+            old = handle.identity
+            result = await handle.executor.execute(
+                ExecutionRequest(
+                    "printf x >> marker; touch /tmp/transient; sleep 30; touch survived",
+                    timeout_seconds=4,
+                ),
+                deadline=deadline(),
+            )
+            assert result.sandbox_restarted, result.observation()
+            assert result.error_code == SandboxErrorCode.TIMEOUT and result.exit_code is None
+            assert handle.identity.container_id != old.container_id
+            assert await workspace.read_text("marker") == "x"
+            assert not handle.rejected and not handle.stopped.is_set()
+            next_result = await handle.executor.execute(
+                ExecutionRequest("test ! -e /tmp/transient && cat marker"), deadline=deadline()
+            )
+            assert next_result.exit_code == 0 and next_result.stdout == "x"
+            assert not (root / "survived").exists()
 
     asyncio.run(scenario())

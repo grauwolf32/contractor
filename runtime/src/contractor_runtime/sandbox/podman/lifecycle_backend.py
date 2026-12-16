@@ -44,6 +44,9 @@ class Entry:
     fence: CgroupFence | None = None
     rejected: bool = False
     prepared: bool = False
+    # Retire only the timed-out generation. Revocation of the allocation
+    # itself is permanent, even while the old guardian is being closed.
+    retiring: bool = False
     stopped: bool = False
     session: tuple[str, PodmanCommand] | None = None
     # Set with ``rejected``; aborts an in-flight command without waiting for
@@ -108,14 +111,16 @@ class LifecycleBackend:
 
     async def renew(self) -> None:
         async def renew_entry(entry):
-            if entry.rejected or entry.guardian is None:
+            guardian = entry.guardian
+            if entry.rejected or entry.retiring or guardian is None:
                 return
             try:
-                await entry.guardian.request(
+                await guardian.request(
                     "renew", lease=self.lease, deadline=min(self.lease, time.monotonic() + 1)
                 )
             except (Exception, asyncio.CancelledError):
-                self.reject(entry.allocation_id)
+                if not entry.retiring and entry.guardian is guardian:
+                    self.reject(entry.allocation_id)
 
         await asyncio.gather(*(renew_entry(entry) for entry in tuple(self.entries.values())))
 
@@ -195,6 +200,13 @@ class LifecycleBackend:
         ):
             raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
         self._live(entry)
+        if entry.retiring:
+            if not entry.stopped:
+                raise SandboxContractError(SandboxErrorCode.CLEANUP_FAILED)
+            await self._remove_container(entry, deadline=deadline)
+            self._live(entry)
+            entry.stopped = False
+            entry.retiring = False
         if entry.prepared:
             if not (entry.identity is not None):
                 raise RuntimeError("Expected entry.identity is not None")
@@ -319,9 +331,18 @@ class LifecycleBackend:
                 )
                 self._live(entry)
                 return result
-            self.reject(allocation_id)
-            await self.stop(allocation_id, deadline=deadline)
             error = capture.error
+            if error == SandboxErrorCode.TIMEOUT:
+                # Only the transport's own command timer can enter this path.
+                # A lost lease, client timeout or ambiguous stop stays fatal.
+                self._live(entry)
+                entry.retiring = True
+                entry.prepared = False
+                entry.guardian.disconnect()
+                await self._stop_container(entry, deadline=deadline)
+                self._live(entry)
+            else:
+                await self.stop(allocation_id, deadline=deadline)
             if (
                 interactive is not None
                 and interactive.stopping
@@ -360,8 +381,12 @@ class LifecycleBackend:
         entry = self.entries.get(allocation_id)
         if entry is None or entry.allocation_id != allocation_id:
             raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
+        await self._stop_container(entry, deadline=deadline)
+
+    async def _stop_container(self, entry: Entry, *, deadline: float) -> None:
         if entry.stopped:
             return
+        allocation_id = entry.allocation_id
         if entry.identity is not None:
             await self.engine.stop(entry.identity, deadline=deadline)
         # Discovery serializes after an uncertain engine operation, including
@@ -381,6 +406,11 @@ class LifecycleBackend:
         if entry is None:
             return
         await self.stop(allocation_id, deadline=deadline)
+        await self._remove_container(entry, deadline=deadline)
+        del self.entries[allocation_id]
+
+    async def _remove_container(self, entry: Entry, *, deadline: float) -> None:
+        allocation_id = entry.allocation_id
         if entry.identity is not None:
             await self.engine.remove(entry.identity, deadline=deadline)
         identities = await self.engine.discover(deadline=deadline, allocation_id=allocation_id)
@@ -395,7 +425,9 @@ class LifecycleBackend:
         if entry.fence is not None:
             os.close(entry.fence.directory)
             os.close(entry.fence.pidfd)
-        del self.entries[allocation_id]
+        entry.fence = None
+        entry.guardian = None
+        entry.identity = None
 
     async def close(self, *, deadline: float) -> None:
         if self.closed:

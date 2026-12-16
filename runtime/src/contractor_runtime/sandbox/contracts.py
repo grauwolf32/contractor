@@ -26,7 +26,7 @@ EXECUTION_TOOLS = frozenset({"exec_command"})
 EXECUTION_CHANNELS = MappingProxyType({"exec_command": frozenset({"sandbox-execution"})})
 MAX_COMMAND_BYTES = 64 << 10
 MAX_STDIN_BYTES = 64 << 10
-DEFAULT_COMMAND_SECONDS = 60
+DEFAULT_COMMAND_SECONDS = 300
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,8 +155,17 @@ class ExecutionResult:
     stdout_bytes: int = 0
     stderr_bytes: int = 0
     session_id: str = field(default="", repr=False)
+    sandbox_restarted: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.sandbox_restarted) is not bool or (
+            self.sandbox_restarted
+            and (
+                self.status != ExecutionStatus.TIMED_OUT
+                or self.error_code != SandboxErrorCode.TIMEOUT
+            )
+        ):
+            raise ValueError("only a confirmed command timeout permits a sandbox restart")
         if not isinstance(self.status, ExecutionStatus) or (
             self.error_code is not None and not isinstance(self.error_code, SandboxErrorCode)
         ):
@@ -192,6 +201,7 @@ class ExecutionResult:
     def observation(self) -> dict[str, object]:
         return {
             "status": self.status.value,
+            **({"sandboxRestarted": True} if self.sandbox_restarted else {}),
             **({"sessionId": self.session_id} if self.session_id else {}),
             "exitCode": self.exit_code,
             "stdout": self.stdout,

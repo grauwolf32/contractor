@@ -1,0 +1,81 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: research-g53-20261217
+  version: '7'
+spec:
+  parameters: {}
+  inputs:
+    source:
+      required: true
+      mediaTypes:
+      - application/zip
+  outputs:
+    proof:
+      required: true
+      primary: true
+      mediaTypes:
+      - application/zip
+  executionConfig:
+    workers:
+      modelPolicy: g52_math_ds@1
+      llmGateway: local-litellm@1
+      credential: development-worker
+    stages:
+      check:
+        agents:
+          builder:
+            summarizerModelPolicy: summarizer_deepseek_v4_1_flash_1214_6a9082f7766ad9bd@1
+  entryStage: check
+  stages:
+    check:
+      objective: 'Design an informative test batch for the mathematical problem in
+        TASK.md. Use the evidence and candidate rules to choose your best eight questions.
+        Explain the rationale. Follow the common checking and delivery instructions.
+        Starter: proof/Rules.lean. Submit proof/ with the unchanged starter and your
+        README.md using write_directory_artifact.'
+      instructions:
+        ref: instructions/podman-check-planner.md
+      planner: passthrough@1
+      agents:
+        builder:
+          template: math_directory_g53@1
+          namespace: builder
+      context:
+        artifacts:
+          source:
+            namespace: inputs
+            name: source
+            required: true
+        workspace:
+          mode: direct
+          sources:
+          - artifact: source
+            target: ''
+      result:
+        artifacts:
+          proof:
+            required: true
+            mediaTypes:
+            - application/zip
+            from:
+              namespace: builder
+              name: proof
+      workflowOutputs:
+        proof: proof
+      'on':
+        succeeded:
+          succeed: {}
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
+      tokenGrant:
+        planner: 0
+        agents:
+          builder: 1200000
+        verification: false
+      sandboxEnvironment: math@1
+  stageTimeoutSeconds: 3600
+  tokenBudget:
+    maxTotalTokens: 1200000

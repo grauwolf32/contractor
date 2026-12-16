@@ -1,0 +1,1612 @@
+{
+  "averages": {
+    "edge": {
+      "A": {
+        "n": 24,
+        "hit": 0.2708333333333333,
+        "single": 0.2048611111111111,
+        "all": 0.2708333333333333
+      },
+      "B": {
+        "n": 24,
+        "hit": 0.3194444444444444,
+        "single": 0.2881944444444444,
+        "all": 0.3194444444444444
+      }
+    },
+    "relation": {
+      "A": {
+        "n": 24,
+        "hit": 0.4583333333333333,
+        "single": 0.3541666666666667,
+        "all": 0.4444444444444444
+      },
+      "B": {
+        "n": 24,
+        "hit": 0.2708333333333333,
+        "single": 0.22916666666666666,
+        "all": 0.2708333333333333
+      }
+    },
+    "patch": {
+      "A": {
+        "n": 24,
+        "hit": 0.18125,
+        "single": 0.13541666666666666,
+        "all": 0.18125
+      },
+      "B": {
+        "n": 24,
+        "hit": 0.20208333333333334,
+        "single": 0.15416666666666667,
+        "all": 0.1951388888888889
+      }
+    },
+    "scattered": {
+      "A": {
+        "n": 24,
+        "hit": 0.11384882010660426,
+        "single": 0.06284668934360907,
+        "all": 0.10743631611412305
+      },
+      "B": {
+        "n": 24,
+        "hit": 0.1187987688068914,
+        "single": 0.06726837565170136,
+        "all": 0.11235581769547025
+      }
+    },
+    "A": {
+      "corners": 6,
+      "center": 10,
+      "consensus": 99,
+      "bothCuts": 23,
+      "meanControl": 0.9583333333333334
+    },
+    "B": {
+      "corners": 7,
+      "center": 8,
+      "consensus": 106,
+      "bothCuts": 24,
+      "meanControl": 1.0
+    }
+  },
+  "rows": [
+    {
+      "id": "t01",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259083,
+          0.10942743314389268
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t01",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.0612474819682591,
+          0.11850463919009611
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t02",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259014,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t02",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "relation": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "patch": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.09047110611091887,
+          0.09991366034290962
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 1,
+      "center": 0,
+      "consensus": 6,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t03",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.09047110611091887,
+          0.09991366034290962
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 1,
+      "center": 0,
+      "consensus": 6,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t03",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.09047110611091887,
+          0.09991366034290962
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 1,
+      "center": 0,
+      "consensus": 6,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t04",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.09047110611091863,
+          0.09991366034290955
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 6,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t04",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.04629100669964282,
+          0.11864945000657849
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 3,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t05",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.3333333333333333,
+          0,
+          0.3333333333333333
+        ],
+        "relation": [
+          1,
+          1,
+          1.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.06124748196825909,
+          0.11850463919009611
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t05",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          1,
+          1,
+          1.0
+        ],
+        "relation": [
+          1,
+          1,
+          1.0
+        ],
+        "patch": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259125,
+          0.10942743314389268
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 2,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t06",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.06124748196825909,
+          0.10942743314389268
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t06",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.5,
+          0.25,
+          0.5
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.07597301166287408,
+          0.10928042007131798
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 5,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t07",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "control": 0.0,
+      "bothCuts": false,
+      "corners": 0,
+      "center": 0,
+      "consensus": 0,
+      "distinctSplits": 0
+    },
+    {
+      "id": "t07",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "relation": [
+          0.5,
+          0,
+          0.5
+        ],
+        "patch": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259125,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 3,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t08",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0.5,
+          0,
+          0.16666666666666666
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.0904711061109187,
+          0.09991366034290955
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 6,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t08",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.09047110611091887,
+          0.09991366034290962
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 6,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t09",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.25,
+          0,
+          0.25
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0.25,
+          0,
+          0.25
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259083,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t09",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.07597301166287408,
+          0.10928042007131798
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 5,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t10",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "relation": [
+          1,
+          1,
+          1.0
+        ],
+        "patch": [
+          0.2,
+          0,
+          0.2
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.04629100669964285,
+          0.11864945000657849
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 1,
+      "consensus": 3,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t10",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259125,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t11",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "relation": [
+          0.5,
+          0,
+          0.5
+        ],
+        "patch": [
+          0.75,
+          0.5,
+          0.75
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.031100022236918875,
+          0.11879422735528504
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 2,
+      "consensus": 2,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t11",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "relation": [
+          0.5,
+          0,
+          0.5
+        ],
+        "patch": [
+          0.75,
+          0.5,
+          0.75
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.046291006699642624,
+          0.11864945000657849
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 1,
+      "consensus": 3,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t12",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "patch": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259014,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 2,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t12",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "relation": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "patch": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.09047110611091887,
+          0.09991366034290962
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 1,
+      "center": 0,
+      "consensus": 6,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t13",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.046291006699642624,
+          0.11864945000657849
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 3,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t13",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "patch": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259125,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 1,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t14",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.09047110611091888,
+          0.09991366034290955
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 6,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t14",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "relation": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "patch": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.09047110611091888,
+          0.09991366034290955
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 1,
+      "center": 0,
+      "consensus": 6,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t15",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.6666666666666666,
+          0.6666666666666666,
+          0.6666666666666666
+        ],
+        "relation": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "patch": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259014,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 1,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t15",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.06124748196825912,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t16",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.6666666666666666,
+          0.6666666666666666,
+          0.6666666666666666
+        ],
+        "relation": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "patch": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.0759730116628741,
+          0.10928042007131798
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 1,
+      "center": 0,
+      "consensus": 5,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t16",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.6666666666666666,
+          0.6666666666666666,
+          0.6666666666666666
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259083,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t17",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.5,
+          0,
+          0.5
+        ],
+        "relation": [
+          1,
+          0,
+          1.0
+        ],
+        "patch": [
+          0.2,
+          0,
+          0.2
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.07597301166287405,
+          0.10928042007131798
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 1,
+      "center": 0,
+      "consensus": 5,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t17",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.25,
+          0,
+          0.25
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0.2,
+          0,
+          0.2
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.06124748196825912,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t18",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "patch": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.046291006699642624,
+          0.11864945000657849
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 1,
+      "consensus": 3,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t18",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0.25,
+          0,
+          0.25
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.031100022236918875,
+          0.11879422735528504
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 1,
+      "consensus": 2,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t19",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "relation": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "patch": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.09047110611091888,
+          0.09991366034290955
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 3,
+      "consensus": 6,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t19",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0.4,
+          0.2,
+          0.4
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259125,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t20",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          1,
+          1,
+          1.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259083,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t20",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.5,
+          0.25,
+          0.5
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.07597301166287408,
+          0.10928042007131798
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 5,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t21",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          1,
+          0.5,
+          1.0
+        ],
+        "patch": [
+          0.2,
+          0,
+          0.2
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259083,
+          0.11850463919009611
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 1,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t21",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          1,
+          1,
+          1.0
+        ],
+        "patch": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.04629100669964275,
+          0.11864945000657849
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 2,
+      "consensus": 3,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t22",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "relation": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "patch": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.061247481968259125,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 1,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t22",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "relation": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "patch": [
+          0.25,
+          0.25,
+          0.25
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.06124748196825912,
+          0.11850463919009613
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 1,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t23",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.5,
+          0,
+          0.5
+        ],
+        "relation": [
+          1,
+          1,
+          1.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.03110002223691889,
+          0.11879422735528504
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 2,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t23",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "relation": [
+          1,
+          1,
+          1.0
+        ],
+        "patch": [
+          0,
+          0,
+          0.0
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.06124748196825909,
+          0.11850463919009611
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 4,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t24",
+      "arm": "A",
+      "structured": {
+        "edge": [
+          0.6666666666666666,
+          0.6666666666666666,
+          0.6666666666666666
+        ],
+        "relation": [
+          1,
+          1,
+          1.0
+        ],
+        "patch": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.09047110611091887,
+          0.09991366034290962
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 1,
+      "center": 0,
+      "consensus": 6,
+      "distinctSplits": 2
+    },
+    {
+      "id": "t24",
+      "arm": "B",
+      "structured": {
+        "edge": [
+          0,
+          0,
+          0.0
+        ],
+        "relation": [
+          0,
+          0,
+          0.0
+        ],
+        "patch": [
+          0.25,
+          0,
+          0.08333333333333333
+        ],
+        "scattered": [
+          0.1187987688068914,
+          0.0904711061109187,
+          0.09991366034290955
+        ]
+      },
+      "control": 1.0,
+      "bothCuts": true,
+      "corners": 0,
+      "center": 0,
+      "consensus": 6,
+      "distinctSplits": 2
+    }
+  ]
+}

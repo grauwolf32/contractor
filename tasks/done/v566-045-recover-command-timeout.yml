@@ -1,0 +1,69 @@
+schema_version: '1.0'
+id: V566-045
+title: Keep the Worker after a confirmed sandbox command timeout
+milestone: podman-allocation-execution
+epic: sandbox
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 9a09c14df60785f496c9cf55d0a84ec6a187329c
+depends_on: [V566-043]
+languages: [python]
+goal: Return the command timeout to the same Worker with a fresh sandbox and the current workspace.
+demonstration: >-
+  Write a marker and let the command time out. Observe the error, read the
+  marker, run a different command under the original policy and finish the
+  same allocation. The original process cannot write again.
+context:
+  validation: >-
+    On gw-home 108 focused Runtime cases passed and 11 real Podman
+    cases passed against the integrated tree 333a8ed4daa61d3b380b5980759b161f49151090.
+    Included model feedback in ADK with scripted responses, ordinary
+    commands in both profiles, interactive timeout without polling,
+    release, cancellation, ambiguous exit status and failed cleanup.
+    The live container test checks a different ID, a single appended
+    marker and loss of a temporary file before a second command.
+    Specification validation, scoped Ruff and diff checks passed.
+  authority: >-
+    User 2026-12-17 requests a sandbox restart on a hard timeout and a tool
+    error for the agent. G53 p1B and p2A instead lost the Worker after
+    sandbox_timeout. Preserve the hard stop and replace only after proof
+    of cleanup. Never repeat the original command or clear a revocation.
+  specification:
+    - docs/spec/tools/code-execution.md#EXE-R85
+    - docs/spec/tools/code-execution.md#EXE-R79
+    - docs/spec/platform/failure-model.md#FAIL-EXE-2
+scope:
+  in:
+    - Podman owner, ordinary and interactive commands, workspace ownership, tool feedback and tests.
+  out:
+    - No stage retry, new public API, recovery from lost authority or changes to command ceilings.
+requirements:
+  - {id: R1, text: "On an observed workload timeout, confirm exact container stop, empty scope and removal. Prepare one fresh sandbox under the same allocation, policy, pinned image and workspace. Retain the workspace lock."}
+  - {id: R2, text: "Only confirmed replacement returns a nonfatal timed_out error, no exit code, no old session, explicit restart notice and possible partial changes."}
+failure_outcomes:
+  - operation: Replace timed out Podman container
+    permanent: Other fatal execution failures and replacement errors stay terminal.
+    retryable: No automatic command replay or second preparation attempt.
+    ambiguous: Preserve teardown ownership and reject commands and workspace access.
+    cancelled: Revoke the allocation, close the guardian and join work on release.
+    timeout: Preserve the command deadline, bound replacement by the existing preparation limit.
+scale:
+  cardinality: One replacement per confirmed timeout, one live container per allocation.
+  work: Existing per-allocation lane, preparation and tool-call limits apply.
+lifecycle:
+  - Stop and remove before fresh prepare. Finalize, lease loss and shutdown still revoke first.
+acceptance_criteria:
+  - id: A1
+    given: An ordinary command or interactive session that exceeds its deadline
+    when: The owner proves teardown and prepares an identical environment
+    then: The same Worker receives a timeout and can run a different command with the persisted files.
+  - id: A2
+    given: Revocation, ambiguous outcome, failed cleanup or failed replacement
+    when: The command cannot safely continue
+    then: Execution remains fenced, with no replay and no false report of recovery.
+tests:
+  - command: Focused Runtime tests of tool feedback, command coordination and owner failures
+    covers: [A1, A2]
+  - command: Targeted real Podman timeout and session tests on gw-home
+    covers: [A1, A2]
