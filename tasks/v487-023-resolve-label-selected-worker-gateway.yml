@@ -1,0 +1,48 @@
+schema_version: "1.0"
+id: V487-023
+title: "Resolve a label-selected Worker Gateway before requiring a complete allocation route"
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: defect
+priority: P1
+status: pending
+depends_on: []
+languages: [go]
+goal: "Start an otherwise valid Run when RuntimeConfig supplies the Worker Gateway, without a repeated Scheduler lane failure."
+context:
+  authority: "Proposed from the G47 calibration on 2026-12-16. The deployment workaround only pins an existing route in the study Workflow."
+  design: docs/research/long-route-20261216/README.md
+  specification: docs/spec/configuration/runtime-config.md#RCF-R148
+  severity: high
+  finding: >-
+    The three research-g47@1 calibration Runs in results.json stayed pending.
+    ModelPolicy was explicit, llmGateway omitted from Workflow, supplied by a
+    pinned Run RuntimeConfig label with credential explicitly cleared. Server
+    reported invalid allocation LLMGatewayConfig ref repeatedly with zero Worker
+    calls. internal/scheduler/workflow.go:383-394 permits a partial selection,
+    internal/controlplane/registry_validation.go:148 calls the complete check at
+    internal/controlplane/operations.go:92 before the candidate's runtime route
+    is stored in internal/controlplane/registry_reservations.go:308-311.
+    All three were cancelled. Adding an exact gateway to the Workflow allowed
+    all three controls to start. Blame for both paths ends at the v2.3 root
+    96f792c27, so the introducing task is unknown.
+  siblings: >-
+    Check Run, Agent and default label resolution, explicit and missing
+    credentials, model-free tools, restored reservations and operational
+    snapshots. Verify the Scheduler selection equality check during handoff.
+scope:
+  in:
+    - "Apply the established RCF-R148 and RCF-R150 merge rules. Distinguish an unresolved candidate input from a complete persisted reservation. Keep final validation strict."
+    - "Prove the real Scheduler to Control Plane path with disposable PostgreSQL and fixtures. Diagnose permanent invalid input once instead of a hot lane retry."
+  out:
+    - "No new public format, secret logging, changes to model selection or changes to the demo."
+acceptance_criteria:
+  - id: A1
+    text: "A model-only Worker binding plus a valid pinned label selects a compatible allocation with the exact resolved Gateway and correct credential state."
+  - id: A2
+    text: "An incomplete final candidate never allocates. The absence of compatible capacity follows the documented placement contract. Invalid bindings cannot cause a repeated infrastructure failure."
+  - id: A3
+    text: "A regression fails before the fix and covers reservation, restart, explicit overrides and the tool-only path. Use real PostgreSQL, never demo data."
+tests:
+  - command: "go test ./internal/controlplane ./internal/scheduler -run 'Test.*(LabelSelectedWorkerGateway|IncompleteGateway|ToolWorkerMaterializesSettingsWithoutGateway)' with CONTRACTOR_TEST_DATABASE_URL on a disposable database"
+    covers: [A1, A2, A3]

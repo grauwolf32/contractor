@@ -1,0 +1,41 @@
+schema_version: "1.0"
+id: V564-194
+title: "Compare three DeepSeek routes across full long-form reader cycles"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: completed
+implementation_commit: 41f25e62cee7a354762522d4d05abe52fdb3d5af
+depends_on: [V564-190, V564-191]
+languages: [python]
+goal: "Compare billed cost, generation speed, delivery and answer quality at equal Run limits, including tool calls and final publication."
+context:
+  verification: >-
+    Verified all 48 scored Runs and 3 excluded pilots, 408 trace files with complete usage and invoices, 3 excluded cancellations at zero tokens, and separate probe price coverage. Replayed protocol and metrics, rejected 18 altered records, passed Ruff, map build and check, 21 browser tests and 10 node links. Restored both original demo Runtimes and verified eight free slots and an unpaused queue.
+  authority: >-
+    User 2026-12-16 asks for a full live demo research cycle with long
+    reasoning on Relace, automatic routing with session_id and Pearl Research.
+    Cost takes priority. Use the same DeepSeek model and G45 fork.
+  design: docs/research/fork-routing-20261216/README.md
+  specification: docs/spec/configuration/workflows.md#WFL-R115
+  finding: >-
+    G46 isolated three-token outputs. Ordinary Runs use a pinned provider on
+    the existing alias. Use task-owned gateway selections with a common bounded
+    local measurement adapter and the existing demo LiteLLM client. Keep shared
+    policies and existing projects unchanged.
+scope:
+  in:
+    - "Use the existing demo and the G45 Runtime build for native capture, independent reader, opposing reader and resumed author. Restore temporary placement. Reuse the published policies and templates."
+    - "Measure upstream usage, provider, charged USD, output throughput including reasoning, end-to-end time, exact verdict, required references, recall and precision."
+    - "Qualify actual transport, cost, identity, trace and publication on excluded pilots. Freeze matched assignments at identical token limits before testing. Retain all terminal states and missing observations."
+  out:
+    - "No permanent reroute, new provider credential, business data deletion, alternate demo, unrelated Workflow change or claim of general superiority."
+acceptance_criteria:
+  - id: A1
+    text: "Verify complete native delivery and route-specific treatment with immutable inputs and separate calibration. Account for all paid traffic and coverage."
+  - id: A2
+    text: "Replay paired cost, timing and quality results, distinguish reasoning from output where available, and update the research map with evidence and limitations."
+tests:
+  - command: "Offline replay of plans, trace and usage reconciliation, scoring controls and research map validation with targeted browser tests."
+    covers: [A1, A2]

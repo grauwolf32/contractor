@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 24 in progress, 101 pending, 4 partial, 18 deferred. 2437 finished: 2412 completed, 25 archived.
+148 open tasks: 24 in progress, 102 pending, 4 partial, 18 deferred. 2438 finished: 2413 completed, 25 archived.
 
 ## In progress
 
@@ -44,6 +44,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
+| [V487-023](v487-023-resolve-label-selected-worker-gateway.yml) | defect | P1 | — | Resolve a label-selected Worker Gateway before requiring a complete allocation route |
 | [V564-130](v564-130-verify-cycle-reserve-across-actions.yml) | chore | P2 | V564-124 | Verify the last affordable check across action selection, dispatch and recovery |
 | [V564-131](v564-131-assemble-research-result.yml) | feature | P2 | — | Publish a deterministic research result with a bounded index of the exact history |
 | [V564-143](v564-143-compile-paired-research-forecasts.yml) | feature | P2 | — | Compile typed hypotheses for both research policies before measuring answers |
@@ -265,7 +266,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 10 | 75 | 113 | 73 | 156 |
+| Run execution core (`execution-core`) | 11 | 75 | 114 | 73 | 156 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 148 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -278,7 +279,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 9 | 92 | 47 | 40 | 71 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 55 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 44 | 67 | 74 | 138 | 102 |
+| Evaluations (`evals`) | 44 | 67 | 74 | 139 | 102 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 92 | 106 | 58 | 114 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |

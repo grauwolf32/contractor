@@ -1,0 +1,3274 @@
+{
+  "byDocument": {
+    "d1a-A": {
+      "output": 7722,
+      "providers": [
+        "Inferact vLLM",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 6199,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R014",
+          "R034",
+          "R051",
+          "R062",
+          "R079",
+          "R094",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "East",
+        "wrong": false
+      },
+      "seconds": 86.228,
+      "speed": 178.429,
+      "tokens": 78544,
+      "usd": "0.00323098",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R014",
+          "R034",
+          "R051",
+          "R062",
+          "R079",
+          "R094",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "East",
+        "wrong": false
+      }
+    },
+    "d1a-P": {
+      "output": 6315,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 4871,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R014",
+          "R034",
+          "R051",
+          "R062",
+          "R079",
+          "R094"
+        ],
+        "status": "ANSWER",
+        "value": "East",
+        "wrong": false
+      },
+      "seconds": 80.223,
+      "speed": 182.389,
+      "tokens": 76955,
+      "usd": "0.00353146",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R014",
+          "R034",
+          "R051",
+          "R062",
+          "R079",
+          "R094"
+        ],
+        "status": "ANSWER",
+        "value": "East",
+        "wrong": false
+      }
+    },
+    "d1a-R": {
+      "output": 9716,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 9408,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R014",
+          "R034",
+          "R051",
+          "R062",
+          "R079",
+          "R094",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "East",
+        "wrong": false
+      },
+      "seconds": 51.016,
+      "speed": 273.003,
+      "tokens": 80441,
+      "usd": "0.006292532",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R014",
+          "R034",
+          "R051",
+          "R062",
+          "R079",
+          "R094",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "East",
+        "wrong": false
+      }
+    },
+    "d1b-A": {
+      "output": 7490,
+      "providers": [
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun"
+      ],
+      "reasoning": 5946,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R014",
+          "R034",
+          "R062",
+          "R051",
+          "R079",
+          "R094",
+          "R007",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "South",
+        "wrong": false
+      },
+      "seconds": 87.097,
+      "speed": 137.305,
+      "tokens": 77993,
+      "usd": "0.003839986",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R014",
+          "R034",
+          "R062",
+          "R051",
+          "R079",
+          "R094",
+          "R007",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "South",
+        "wrong": false
+      }
+    },
+    "d1b-P": {
+      "output": 7142,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 5418,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R014",
+          "R034",
+          "R062",
+          "R051",
+          "R079",
+          "R094",
+          "R007"
+        ],
+        "status": "ANSWER",
+        "value": "South",
+        "wrong": false
+      },
+      "seconds": 75.032,
+      "speed": 188.242,
+      "tokens": 77912,
+      "usd": "0.003701836",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R014",
+          "R034",
+          "R062",
+          "R051",
+          "R079",
+          "R094",
+          "R007"
+        ],
+        "status": "ANSWER",
+        "value": "South",
+        "wrong": false
+      }
+    },
+    "d1b-R": {
+      "output": 8190,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 7215,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R014",
+          "R034",
+          "R051",
+          "R062",
+          "R079",
+          "R094",
+          "R007",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "South",
+        "wrong": false
+      },
+      "seconds": 39.025,
+      "speed": 283.998,
+      "tokens": 78926,
+      "usd": "0.005683232",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R014",
+          "R034",
+          "R051",
+          "R062",
+          "R079",
+          "R094",
+          "R007",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "South",
+        "wrong": false
+      }
+    },
+    "d2a-A": {
+      "output": 4962,
+      "providers": [
+        "Parasail",
+        "Parasail",
+        "Parasail",
+        "Parasail",
+        "Parasail",
+        "Parasail",
+        "Parasail",
+        "Parasail"
+      ],
+      "reasoning": 3266,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R019",
+          "R031",
+          "R061",
+          "R045",
+          "R082",
+          "R095"
+        ],
+        "status": "ANSWER",
+        "value": "Mara",
+        "wrong": false
+      },
+      "seconds": 31.428,
+      "speed": 408.046,
+      "tokens": 74107,
+      "usd": "0.00638703",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R019",
+          "R031",
+          "R061",
+          "R045",
+          "R082",
+          "R095"
+        ],
+        "status": "ANSWER",
+        "value": "Mara",
+        "wrong": false
+      }
+    },
+    "d2a-P": {
+      "output": 5188,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 3539,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R019",
+          "R031",
+          "R045",
+          "R061",
+          "R082",
+          "R095"
+        ],
+        "status": "ANSWER",
+        "value": "Mara",
+        "wrong": false
+      },
+      "seconds": 62.624,
+      "speed": 177.356,
+      "tokens": 74338,
+      "usd": "0.002721804",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R019",
+          "R031",
+          "R045",
+          "R061",
+          "R082",
+          "R095"
+        ],
+        "status": "ANSWER",
+        "value": "Mara",
+        "wrong": false
+      }
+    },
+    "d2a-R": {
+      "output": 5023,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 4586,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R019",
+          "R031",
+          "R045",
+          "R061",
+          "R082",
+          "R095",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Mara",
+        "wrong": false
+      },
+      "seconds": 58.675,
+      "speed": 260.75,
+      "tokens": 74105,
+      "usd": "0.004376472",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R019",
+          "R031",
+          "R045",
+          "R061",
+          "R082",
+          "R095",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Mara",
+        "wrong": false
+      }
+    },
+    "d2b-A": {
+      "output": 5355,
+      "providers": [
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together"
+      ],
+      "reasoning": 3576,
+      "score": {
+        "allRecords": false,
+        "correct": false,
+        "exact": false,
+        "open": false,
+        "pivot": false,
+        "refs": [],
+        "status": "invalid",
+        "wrong": false
+      },
+      "seconds": 72.736,
+      "speed": 221.862,
+      "tokens": 74610,
+      "usd": "0.0025353096",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R019",
+          "R031",
+          "R045",
+          "R061",
+          "R082",
+          "R095",
+          "R110"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      }
+    },
+    "d2b-P": {
+      "output": 5547,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 3931,
+      "score": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R019",
+          "R031",
+          "R045",
+          "R061",
+          "R082",
+          "R095",
+          "R110",
+          "R059"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      },
+      "seconds": 64.785,
+      "speed": 157.811,
+      "tokens": 74617,
+      "usd": "0.00280144",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R019",
+          "R031",
+          "R045",
+          "R061",
+          "R082",
+          "R095",
+          "R110",
+          "R059"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      }
+    },
+    "d2b-R": {
+      "output": 6129,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 5344,
+      "score": {
+        "allRecords": false,
+        "correct": false,
+        "exact": false,
+        "open": false,
+        "pivot": false,
+        "refs": [],
+        "status": "invalid",
+        "wrong": false
+      },
+      "seconds": 62.757,
+      "speed": 261.681,
+      "tokens": 75391,
+      "usd": "0.005564424",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R019",
+          "R031",
+          "R045",
+          "R061",
+          "R082",
+          "R095",
+          "R110",
+          "R059"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      }
+    },
+    "d3a-A": {
+      "output": 6056,
+      "providers": [
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave"
+      ],
+      "reasoning": 5530,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R031",
+          "R051",
+          "R063",
+          "R078",
+          "R096",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Dawn",
+        "wrong": false
+      },
+      "seconds": 54.139,
+      "speed": 304.793,
+      "tokens": 76420,
+      "usd": "0.0071322",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R031",
+          "R051",
+          "R063",
+          "R078",
+          "R096",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Dawn",
+        "wrong": false
+      }
+    },
+    "d3a-P": {
+      "output": 6700,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 5183,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R031",
+          "R051",
+          "R063",
+          "R078",
+          "R096",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Dawn",
+        "wrong": false
+      },
+      "seconds": 69.411,
+      "speed": 173.73,
+      "tokens": 77120,
+      "usd": "0.003178744",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R031",
+          "R051",
+          "R063",
+          "R078",
+          "R096",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Dawn",
+        "wrong": false
+      }
+    },
+    "d3a-R": {
+      "output": 7145,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 6532,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R031",
+          "R051",
+          "R063",
+          "R078",
+          "R096"
+        ],
+        "status": "ANSWER",
+        "value": "Dawn",
+        "wrong": false
+      },
+      "seconds": 46.146,
+      "speed": 277.119,
+      "tokens": 77507,
+      "usd": "0.006030648",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R031",
+          "R051",
+          "R063",
+          "R078",
+          "R096"
+        ],
+        "status": "ANSWER",
+        "value": "Dawn",
+        "wrong": false
+      }
+    },
+    "d3b-A": {
+      "output": 6770,
+      "providers": [
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun"
+      ],
+      "reasoning": 5287,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R078",
+          "R031",
+          "R051",
+          "R063",
+          "R096",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Lake",
+        "wrong": false
+      },
+      "seconds": 86.891,
+      "speed": 126.183,
+      "tokens": 77039,
+      "usd": "0.00347015",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R078",
+          "R031",
+          "R051",
+          "R063",
+          "R096",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Lake",
+        "wrong": false
+      }
+    },
+    "d3b-P": {
+      "output": 5248,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 3793,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R031",
+          "R051",
+          "R063",
+          "R078",
+          "R096",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Lake",
+        "wrong": false
+      },
+      "seconds": 68.813,
+      "speed": 172.272,
+      "tokens": 75613,
+      "usd": "0.002740394",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R031",
+          "R051",
+          "R063",
+          "R078",
+          "R096",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Lake",
+        "wrong": false
+      }
+    },
+    "d3b-R": {
+      "output": 7210,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 6687,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R031",
+          "R051",
+          "R063",
+          "R078",
+          "R096",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Lake",
+        "wrong": false
+      },
+      "seconds": 42.877,
+      "speed": 261.998,
+      "tokens": 77677,
+      "usd": "0.00528942",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R031",
+          "R051",
+          "R063",
+          "R078",
+          "R096",
+          "R110"
+        ],
+        "status": "ANSWER",
+        "value": "Lake",
+        "wrong": false
+      }
+    },
+    "d4a-A": {
+      "output": 8353,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 8015,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R075",
+          "R095"
+        ],
+        "status": "ANSWER",
+        "value": "Cleo",
+        "wrong": false
+      },
+      "seconds": 61.074,
+      "speed": 306.535,
+      "tokens": 79371,
+      "usd": "0.00492364",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R075",
+          "R095"
+        ],
+        "status": "ANSWER",
+        "value": "Cleo",
+        "wrong": false
+      }
+    },
+    "d4a-P": {
+      "output": 8291,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 6675,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R075",
+          "R095"
+        ],
+        "status": "ANSWER",
+        "value": "Cleo",
+        "wrong": false
+      },
+      "seconds": 72.288,
+      "speed": 198.469,
+      "tokens": 79140,
+      "usd": "0.003659446",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R075",
+          "R095"
+        ],
+        "status": "ANSWER",
+        "value": "Cleo",
+        "wrong": false
+      }
+    },
+    "d4a-R": {
+      "output": 6807,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 6217,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R075",
+          "R095"
+        ],
+        "status": "ANSWER",
+        "value": "Cleo",
+        "wrong": false
+      },
+      "seconds": 53.105,
+      "speed": 282.069,
+      "tokens": 77567,
+      "usd": "0.00591016",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R075",
+          "R095"
+        ],
+        "status": "ANSWER",
+        "value": "Cleo",
+        "wrong": false
+      }
+    },
+    "d4b-A": {
+      "output": 7448,
+      "providers": [
+        "River",
+        "River",
+        "River",
+        "River",
+        "River",
+        "River",
+        "River",
+        "River"
+      ],
+      "reasoning": 5568,
+      "score": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R095",
+          "R075",
+          "R110"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      },
+      "seconds": 66.431,
+      "speed": 182.243,
+      "tokens": 78037,
+      "usd": "0.0081922032",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R095",
+          "R075",
+          "R110"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      }
+    },
+    "d4b-P": {
+      "output": 7243,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 5534,
+      "score": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R095",
+          "R075",
+          "R110"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      },
+      "seconds": 81.617,
+      "speed": 195.814,
+      "tokens": 78026,
+      "usd": "0.003341746",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R095",
+          "R075",
+          "R110"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      }
+    },
+    "d4b-R": {
+      "output": 7502,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 6608,
+      "score": {
+        "allRecords": false,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": false,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R095"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      },
+      "seconds": 59.612,
+      "speed": 290.157,
+      "tokens": 78519,
+      "usd": "0.005411044",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": false,
+        "refs": [
+          "R008",
+          "R020",
+          "R035",
+          "R056",
+          "R095"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      }
+    },
+    "d5a-A": {
+      "output": 5393,
+      "providers": [
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together"
+      ],
+      "reasoning": 3644,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:20",
+        "wrong": false
+      },
+      "seconds": 69.844,
+      "speed": 268.463,
+      "tokens": 76691,
+      "usd": "0.0025917456",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:20",
+        "wrong": false
+      }
+    },
+    "d5a-P": {
+      "output": 5894,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 4026,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:20",
+        "wrong": false
+      },
+      "seconds": 61.044,
+      "speed": 192.381,
+      "tokens": 77181,
+      "usd": "0.003335238",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:20",
+        "wrong": false
+      }
+    },
+    "d5a-R": {
+      "output": 6179,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 5871,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:20",
+        "wrong": false
+      },
+      "seconds": 47.792,
+      "speed": 304.741,
+      "tokens": 77557,
+      "usd": "0.004917944",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:20",
+        "wrong": false
+      }
+    },
+    "d5b-A": {
+      "output": 5168,
+      "providers": [
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together"
+      ],
+      "reasoning": 3661,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:40",
+        "wrong": false
+      },
+      "seconds": 64.172,
+      "speed": 266.917,
+      "tokens": 76352,
+      "usd": "0.002613696",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:40",
+        "wrong": false
+      }
+    },
+    "d5b-P": {
+      "output": 5838,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 3976,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:40",
+        "wrong": false
+      },
+      "seconds": 56.957,
+      "speed": 185.518,
+      "tokens": 77101,
+      "usd": "0.00299839",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:40",
+        "wrong": false
+      }
+    },
+    "d5b-R": {
+      "output": 7261,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 6547,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:40",
+        "wrong": false
+      },
+      "seconds": 52.985,
+      "speed": 305.966,
+      "tokens": 78531,
+      "usd": "0.005339944",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R001",
+          "R020",
+          "R037",
+          "R055",
+          "R075",
+          "R095",
+          "R112"
+        ],
+        "status": "ANSWER",
+        "value": "11:40",
+        "wrong": false
+      }
+    },
+    "d6a-A": {
+      "output": 5008,
+      "providers": [
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together",
+        "Together"
+      ],
+      "reasoning": 3141,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R004",
+          "R020",
+          "R036",
+          "R058",
+          "R074",
+          "R096"
+        ],
+        "status": "ANSWER",
+        "value": "Jade",
+        "wrong": false
+      },
+      "seconds": 59.966,
+      "speed": 234.338,
+      "tokens": 75910,
+      "usd": "0.0030024336",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R004",
+          "R020",
+          "R036",
+          "R058",
+          "R074",
+          "R096"
+        ],
+        "status": "ANSWER",
+        "value": "Jade",
+        "wrong": false
+      }
+    },
+    "d6a-P": {
+      "output": 4221,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 2618,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R004",
+          "R020",
+          "R036",
+          "R058",
+          "R074",
+          "R096"
+        ],
+        "status": "ANSWER",
+        "value": "Jade",
+        "wrong": false
+      },
+      "seconds": 59.995,
+      "speed": 181.653,
+      "tokens": 74984,
+      "usd": "0.002446178",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R004",
+          "R020",
+          "R036",
+          "R058",
+          "R074",
+          "R096"
+        ],
+        "status": "ANSWER",
+        "value": "Jade",
+        "wrong": false
+      }
+    },
+    "d6a-R": {
+      "output": 5372,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 4863,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R004",
+          "R020",
+          "R036",
+          "R058",
+          "R074",
+          "R096"
+        ],
+        "status": "ANSWER",
+        "value": "Jade",
+        "wrong": false
+      },
+      "seconds": 38.662,
+      "speed": 280.119,
+      "tokens": 76062,
+      "usd": "0.005429512",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R004",
+          "R020",
+          "R036",
+          "R058",
+          "R074",
+          "R096"
+        ],
+        "status": "ANSWER",
+        "value": "Jade",
+        "wrong": false
+      }
+    },
+    "d6b-A": {
+      "output": 5215,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 4559,
+      "score": {
+        "allRecords": false,
+        "correct": false,
+        "exact": false,
+        "open": false,
+        "pivot": false,
+        "refs": [],
+        "status": "invalid",
+        "wrong": false
+      },
+      "seconds": 45.418,
+      "speed": 278.277,
+      "tokens": 75901,
+      "usd": "0.00508151",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": false,
+        "exact": false,
+        "open": false,
+        "pivot": false,
+        "refs": [],
+        "status": "invalid",
+        "wrong": false
+      }
+    },
+    "d6b-P": {
+      "output": 5373,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 3664,
+      "score": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R004",
+          "R020",
+          "R036",
+          "R058",
+          "R096",
+          "R074",
+          "R108"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      },
+      "seconds": 66.64,
+      "speed": 170.137,
+      "tokens": 75953,
+      "usd": "0.002788644",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R004",
+          "R020",
+          "R036",
+          "R058",
+          "R096",
+          "R074",
+          "R108"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      }
+    },
+    "d6b-R": {
+      "output": 5535,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 4762,
+      "score": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R004",
+          "R020",
+          "R036",
+          "R058",
+          "R074",
+          "R096",
+          "R108"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      },
+      "seconds": 55.373,
+      "speed": 280.462,
+      "tokens": 76299,
+      "usd": "0.004598944",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R004",
+          "R020",
+          "R036",
+          "R058",
+          "R074",
+          "R096",
+          "R108"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      }
+    },
+    "d7a-A": {
+      "output": 9055,
+      "providers": [
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun",
+        "ModelRun"
+      ],
+      "reasoning": 7476,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R064",
+          "R079",
+          "R099",
+          "R107"
+        ],
+        "status": "ANSWER",
+        "value": "Cedar",
+        "wrong": false
+      },
+      "seconds": 104.883,
+      "speed": 137.538,
+      "tokens": 78964,
+      "usd": "0.004186838",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R064",
+          "R079",
+          "R099",
+          "R107"
+        ],
+        "status": "ANSWER",
+        "value": "Cedar",
+        "wrong": false
+      }
+    },
+    "d7a-P": {
+      "output": 6117,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 4537,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R079",
+          "R064",
+          "R107",
+          "R099"
+        ],
+        "status": "ANSWER",
+        "value": "Cedar",
+        "wrong": false
+      },
+      "seconds": 82.846,
+      "speed": 179.289,
+      "tokens": 76078,
+      "usd": "0.00298691",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R079",
+          "R064",
+          "R107",
+          "R099"
+        ],
+        "status": "ANSWER",
+        "value": "Cedar",
+        "wrong": false
+      }
+    },
+    "d7a-R": {
+      "output": 6305,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 5605,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R064",
+          "R079",
+          "R099",
+          "R107"
+        ],
+        "status": "ANSWER",
+        "value": "Cedar",
+        "wrong": false
+      },
+      "seconds": 38.857,
+      "speed": 292.533,
+      "tokens": 76481,
+      "usd": "0.005676048",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R064",
+          "R079",
+          "R099",
+          "R107"
+        ],
+        "status": "ANSWER",
+        "value": "Cedar",
+        "wrong": false
+      }
+    },
+    "d7b-A": {
+      "output": 5712,
+      "providers": [
+        "PrimaLabs",
+        "PrimaLabs",
+        "PrimaLabs",
+        "PrimaLabs",
+        "PrimaLabs",
+        "PrimaLabs",
+        "PrimaLabs",
+        "PrimaLabs"
+      ],
+      "reasoning": 3940,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R046",
+          "R079",
+          "R064",
+          "R099",
+          "R107"
+        ],
+        "status": "ANSWER",
+        "value": "Dune",
+        "wrong": false
+      },
+      "seconds": 73.363,
+      "speed": 227.916,
+      "tokens": 75822,
+      "usd": "0.0063852084",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R046",
+          "R079",
+          "R064",
+          "R099",
+          "R107"
+        ],
+        "status": "ANSWER",
+        "value": "Dune",
+        "wrong": false
+      }
+    },
+    "d7b-P": {
+      "output": 6326,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 4568,
+      "score": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R064",
+          "R079",
+          "R099",
+          "R107"
+        ],
+        "status": "ANSWER",
+        "value": "Dune",
+        "wrong": false
+      },
+      "seconds": 69.375,
+      "speed": 177.657,
+      "tokens": 76471,
+      "usd": "0.003052794",
+      "withoutBlankLines": {
+        "allRecords": false,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R064",
+          "R079",
+          "R099",
+          "R107"
+        ],
+        "status": "ANSWER",
+        "value": "Dune",
+        "wrong": false
+      }
+    },
+    "d7b-R": {
+      "output": 5277,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 4649,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R046",
+          "R079",
+          "R064",
+          "R099",
+          "R107"
+        ],
+        "status": "ANSWER",
+        "value": "Dune",
+        "wrong": false
+      },
+      "seconds": 36.134,
+      "speed": 291.211,
+      "tokens": 75509,
+      "usd": "0.00449272",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R003",
+          "R015",
+          "R034",
+          "R046",
+          "R079",
+          "R064",
+          "R099",
+          "R107"
+        ],
+        "status": "ANSWER",
+        "value": "Dune",
+        "wrong": false
+      }
+    },
+    "d8a-A": {
+      "output": 5883,
+      "providers": [
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave",
+        "CoreWeave"
+      ],
+      "reasoning": 5363,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R050",
+          "R063",
+          "R078",
+          "R099",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "Iris",
+        "wrong": false
+      },
+      "seconds": 54.374,
+      "speed": 293.542,
+      "tokens": 76630,
+      "usd": "0.006935322",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R050",
+          "R063",
+          "R078",
+          "R099",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "Iris",
+        "wrong": false
+      }
+    },
+    "d8a-P": {
+      "output": 5595,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 3743,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R050",
+          "R063",
+          "R078",
+          "R099",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "Iris",
+        "wrong": false
+      },
+      "seconds": 71.602,
+      "speed": 179.794,
+      "tokens": 76532,
+      "usd": "0.00284903",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R050",
+          "R063",
+          "R078",
+          "R099",
+          "R105"
+        ],
+        "status": "ANSWER",
+        "value": "Iris",
+        "wrong": false
+      }
+    },
+    "d8a-R": {
+      "output": 5347,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 5018,
+      "score": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R078",
+          "R050",
+          "R105",
+          "R099",
+          "R063"
+        ],
+        "status": "ANSWER",
+        "value": "Iris",
+        "wrong": false
+      },
+      "seconds": 54.314,
+      "speed": 251.813,
+      "tokens": 76324,
+      "usd": "0.005322772",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": true,
+        "exact": true,
+        "open": false,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R078",
+          "R050",
+          "R105",
+          "R099",
+          "R063"
+        ],
+        "status": "ANSWER",
+        "value": "Iris",
+        "wrong": false
+      }
+    },
+    "d8b-A": {
+      "output": 6910,
+      "providers": [
+        "River",
+        "River",
+        "River",
+        "River",
+        "River",
+        "River",
+        "River",
+        "River"
+      ],
+      "reasoning": 5484,
+      "score": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R050",
+          "R063",
+          "R078",
+          "R105",
+          "R099"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      },
+      "seconds": 73.53,
+      "speed": 191.434,
+      "tokens": 77713,
+      "usd": "0.00729732",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R050",
+          "R063",
+          "R078",
+          "R105",
+          "R099"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      }
+    },
+    "d8b-P": {
+      "output": 7369,
+      "providers": [
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research",
+        "Pearl Research"
+      ],
+      "reasoning": 5763,
+      "score": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R050",
+          "R063",
+          "R078",
+          "R099",
+          "R105"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      },
+      "seconds": 81.12,
+      "speed": 177.944,
+      "tokens": 78480,
+      "usd": "0.003413994",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R050",
+          "R063",
+          "R078",
+          "R099",
+          "R105"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      }
+    },
+    "d8b-R": {
+      "output": 8958,
+      "providers": [
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace",
+        "Relace"
+      ],
+      "reasoning": 8260,
+      "score": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R050",
+          "R063",
+          "R078",
+          "R099",
+          "R105"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      },
+      "seconds": 57.091,
+      "speed": 268.123,
+      "tokens": 79953,
+      "usd": "0.005991244",
+      "withoutBlankLines": {
+        "allRecords": true,
+        "correct": false,
+        "exact": true,
+        "open": true,
+        "pivot": true,
+        "refs": [
+          "R007",
+          "R019",
+          "R031",
+          "R050",
+          "R063",
+          "R078",
+          "R099",
+          "R105"
+        ],
+        "status": "OPEN",
+        "value": null,
+        "wrong": false
+      }
+    }
+  },
+  "paired": {
+    "A-vs-R": {
+      "noProviderOverlap": {
+        "cheaper": 8,
+        "deltaPercent": -10.5747,
+        "deltaUsd": "-0.0080175336",
+        "faster": 1,
+        "medianDeltaSeconds": 18.8715,
+        "n": 14
+      },
+      "omitOneFamily": {
+        "1": {
+          "cheaper": 7,
+          "deltaPercent": -4.8643,
+          "deltaUsd": "-0.0036166896",
+          "faster": 2,
+          "medianDeltaSeconds": 10.583,
+          "n": 14
+        },
+        "2": {
+          "cheaper": 8,
+          "deltaPercent": -9.8224,
+          "deltaUsd": "-0.0075029312",
+          "faster": 1,
+          "medianDeltaSeconds": 18.8715,
+          "n": 14
+        },
+        "3": {
+          "cheaper": 8,
+          "deltaPercent": -10.4041,
+          "deltaUsd": "-0.0078037696",
+          "faster": 2,
+          "medianDeltaSeconds": 13.813,
+          "n": 14
+        },
+        "4": {
+          "cheaper": 8,
+          "deltaPercent": -13.7538,
+          "deltaUsd": "-0.0103161268",
+          "faster": 2,
+          "medianDeltaSeconds": 18.8715,
+          "n": 14
+        },
+        "5": {
+          "cheaper": 7,
+          "deltaPercent": -4.5604,
+          "deltaUsd": "-0.0034690412",
+          "faster": 2,
+          "medianDeltaSeconds": 13.209,
+          "n": 14
+        },
+        "6": {
+          "cheaper": 8,
+          "deltaPercent": -8.62,
+          "deltaUsd": "-0.0065769752",
+          "faster": 1,
+          "medianDeltaSeconds": 13.813,
+          "n": 14
+        },
+        "7": {
+          "cheaper": 8,
+          "deltaPercent": -11.7187,
+          "deltaUsd": "-0.0089247660",
+          "faster": 2,
+          "medianDeltaSeconds": 10.583,
+          "n": 14
+        },
+        "8": {
+          "cheaper": 9,
+          "deltaPercent": -15.2508,
+          "deltaUsd": "-0.0114401136",
+          "faster": 2,
+          "medianDeltaSeconds": 16.2455,
+          "n": 14
+        }
+      },
+      "overall": {
+        "cheaper": 9,
+        "deltaPercent": -9.8712,
+        "deltaUsd": "-0.0085214876",
+        "faster": 2,
+        "medianDeltaSeconds": 13.813,
+        "n": 16
+      },
+      "solvedGains": 0,
+      "solvedLosses": 1
+    },
+    "P-vs-A": {
+      "noProviderOverlap": {
+        "cheaper": 12,
+        "deltaPercent": -38.2945,
+        "deltaUsd": "-0.0285580044",
+        "faster": 7,
+        "medianDeltaSeconds": 0.029,
+        "n": 15
+      },
+      "omitOneFamily": {
+        "1": {
+          "cheaper": 11,
+          "deltaPercent": -40.1781,
+          "deltaUsd": "-0.0284198544",
+          "faster": 6,
+          "medianDeltaSeconds": 3.8095,
+          "n": 14
+        },
+        "2": {
+          "cheaper": 11,
+          "deltaPercent": -36.0878,
+          "deltaUsd": "-0.0248584288",
+          "faster": 7,
+          "medianDeltaSeconds": -1.9795,
+          "n": 14
+        },
+        "3": {
+          "cheaper": 10,
+          "deltaPercent": -35.0791,
+          "deltaUsd": "-0.0235743124",
+          "faster": 7,
+          "medianDeltaSeconds": -1.9795,
+          "n": 14
+        },
+        "4": {
+          "cheaper": 10,
+          "deltaPercent": -34.2293,
+          "deltaUsd": "-0.0221428732",
+          "faster": 8,
+          "medianDeltaSeconds": -4.9965,
+          "n": 14
+        },
+        "5": {
+          "cheaper": 12,
+          "deltaPercent": -40.4761,
+          "deltaUsd": "-0.0293857108",
+          "faster": 6,
+          "medianDeltaSeconds": 3.8095,
+          "n": 14
+        },
+        "6": {
+          "cheaper": 10,
+          "deltaPercent": -36.4426,
+          "deltaUsd": "-0.0254084028",
+          "faster": 8,
+          "medianDeltaSeconds": -4.9965,
+          "n": 14
+        },
+        "7": {
+          "cheaper": 10,
+          "deltaPercent": -35.2877,
+          "deltaUsd": "-0.0237251820",
+          "faster": 6,
+          "medianDeltaSeconds": 3.8095,
+          "n": 14
+        },
+        "8": {
+          "cheaper": 10,
+          "deltaPercent": -31.9128,
+          "deltaUsd": "-0.0202879064",
+          "faster": 8,
+          "medianDeltaSeconds": -4.9965,
+          "n": 14
+        }
+      },
+      "overall": {
+        "cheaper": 12,
+        "deltaPercent": -36.3181,
+        "deltaUsd": "-0.0282575244",
+        "faster": 8,
+        "medianDeltaSeconds": -1.9795,
+        "n": 16
+      },
+      "solvedGains": 2,
+      "solvedLosses": 0
+    },
+    "P-vs-R": {
+      "noProviderOverlap": {
+        "cheaper": 16,
+        "deltaPercent": -42.6043,
+        "deltaUsd": "-0.036779012",
+        "faster": 0,
+        "medianDeltaSeconds": 21.669,
+        "n": 16
+      },
+      "omitOneFamily": {
+        "1": {
+          "cheaper": 14,
+          "deltaPercent": -43.0881,
+          "deltaUsd": "-0.032036544",
+          "faster": 0,
+          "medianDeltaSeconds": 20.258,
+          "n": 14
+        },
+        "2": {
+          "cheaper": 14,
+          "deltaPercent": -42.3655,
+          "deltaUsd": "-0.032361360",
+          "faster": 0,
+          "medianDeltaSeconds": 22.635,
+          "n": 14
+        },
+        "3": {
+          "cheaper": 14,
+          "deltaPercent": -41.8335,
+          "deltaUsd": "-0.031378082",
+          "faster": 0,
+          "medianDeltaSeconds": 20.258,
+          "n": 14
+        },
+        "4": {
+          "cheaper": 14,
+          "deltaPercent": -43.2753,
+          "deltaUsd": "-0.032459000",
+          "faster": 0,
+          "medianDeltaSeconds": 22.299,
+          "n": 14
+        },
+        "5": {
+          "cheaper": 14,
+          "deltaPercent": -43.1906,
+          "deltaUsd": "-0.032854752",
+          "faster": 0,
+          "medianDeltaSeconds": 22.635,
+          "n": 14
+        },
+        "6": {
+          "cheaper": 14,
+          "deltaPercent": -41.9213,
+          "deltaUsd": "-0.031985378",
+          "faster": 0,
+          "medianDeltaSeconds": 22.635,
+          "n": 14
+        },
+        "7": {
+          "cheaper": 14,
+          "deltaPercent": -42.8712,
+          "deltaUsd": "-0.032649948",
+          "faster": 0,
+          "medianDeltaSeconds": 20.258,
+          "n": 14
+        },
+        "8": {
+          "cheaper": 14,
+          "deltaPercent": -42.2967,
+          "deltaUsd": "-0.031728020",
+          "faster": 0,
+          "medianDeltaSeconds": 21.669,
+          "n": 14
+        }
+      },
+      "overall": {
+        "cheaper": 16,
+        "deltaPercent": -42.6043,
+        "deltaUsd": "-0.036779012",
+        "faster": 0,
+        "medianDeltaSeconds": 21.669,
+        "n": 16
+      },
+      "solvedGains": 1,
+      "solvedLosses": 0
+    }
+  },
+  "routes": {
+    "A": {
+      "cacheKnown": 128,
+      "cacheRead": 762240,
+      "cacheShare": 67.5982,
+      "calls": 128,
+      "errors": 0,
+      "firstMs": {
+        "median": 833.6375,
+        "p90": 1589.861
+      },
+      "input": 1127604,
+      "long": {
+        "eligible": 49,
+        "microseconds": 445912187,
+        "timed": 49,
+        "tokens": 90730,
+        "tps": 203.471
+      },
+      "native": {
+        "succeeded": 16
+      },
+      "output": 102500,
+      "over1024": {
+        "eligible": 44,
+        "microseconds": 422424883,
+        "timed": 44,
+        "tokens": 85979,
+        "tps": 203.537
+      },
+      "prePlannerSeconds": {
+        "median": 24.2105,
+        "p90": 35.96
+      },
+      "priced": 128,
+      "providers": {
+        "CoreWeave": 16,
+        "Inferact vLLM": 1,
+        "ModelRun": 24,
+        "Parasail": 8,
+        "Pearl Research": 7,
+        "PrimaLabs": 8,
+        "Relace": 16,
+        "River": 16,
+        "Together": 32
+      },
+      "reasoning": 80655,
+      "reasoningKnown": 128,
+      "runReasoningTokens": {
+        "median": 5325.0,
+        "p90": 7476
+      },
+      "runSeconds": {
+        "median": 68.1375,
+        "p90": 87.097
+      },
+      "runTokens": {
+        "median": 76660.5,
+        "p90": 78964
+      },
+      "runs": 16,
+      "runsWithReasoningCounts": 16,
+      "singleProvider": 15,
+      "strict": {
+        "allRecords": 10,
+        "answerable": 12,
+        "correct": 12,
+        "correctWithAllRecords": 8,
+        "exact": 14,
+        "exactWithAllRecords": 10,
+        "exactWithPivot": 14,
+        "open": 2,
+        "pivot": 14,
+        "precision": 100.0,
+        "published": 12,
+        "recall": 100.0,
+        "verdicts": {
+          "ANSWER": 12,
+          "OPEN": 2,
+          "invalid": 2
+        },
+        "wrong": 0
+      },
+      "tokens": 1230104,
+      "traceFiles": 128,
+      "transport": 128,
+      "turnTps": 160.841,
+      "usd": "0.0778055724",
+      "usdMean": "0.0048628483",
+      "usdMedian": "0.004555239",
+      "usdPerCorrectWithAllRecords": "0.0097256966",
+      "usdPerExactWithAllRecords": "0.0077805572",
+      "withoutBlankLines": {
+        "allRecords": 11,
+        "answerable": 12,
+        "correct": 12,
+        "correctWithAllRecords": 8,
+        "exact": 15,
+        "exactWithAllRecords": 11,
+        "exactWithPivot": 15,
+        "open": 3,
+        "pivot": 15,
+        "precision": 100.0,
+        "published": 12,
+        "recall": 100.0,
+        "verdicts": {
+          "ANSWER": 12,
+          "OPEN": 3,
+          "invalid": 1
+        },
+        "wrong": 0
+      },
+      "workerModelSeconds": {
+        "median": 31.5765,
+        "p90": 60.848
+      }
+    },
+    "P": {
+      "cacheKnown": 128,
+      "cacheRead": 774016,
+      "cacheShare": 68.6127,
+      "calls": 128,
+      "errors": 0,
+      "firstMs": {
+        "median": 946.513,
+        "p90": 1605.117
+      },
+      "input": 1128094,
+      "long": {
+        "eligible": 53,
+        "microseconds": 483030787,
+        "timed": 53,
+        "tokens": 87468,
+        "tps": 181.082
+      },
+      "native": {
+        "succeeded": 16
+      },
+      "output": 98407,
+      "over1024": {
+        "eligible": 43,
+        "microseconds": 439084960,
+        "timed": 43,
+        "tokens": 79218,
+        "tps": 180.416
+      },
+      "prePlannerSeconds": {
+        "median": 22.956,
+        "p90": 30.823
+      },
+      "priced": 128,
+      "providers": {
+        "Pearl Research": 128
+      },
+      "reasoning": 71839,
+      "reasoningKnown": 128,
+      "runReasoningTokens": {
+        "median": 4281.5,
+        "p90": 5763
+      },
+      "runSeconds": {
+        "median": 69.393,
+        "p90": 81.617
+      },
+      "runTokens": {
+        "median": 76743.5,
+        "p90": 78480
+      },
+      "runs": 16,
+      "runsWithReasoningCounts": 16,
+      "singleProvider": 16,
+      "strict": {
+        "allRecords": 9,
+        "answerable": 12,
+        "correct": 12,
+        "correctWithAllRecords": 5,
+        "exact": 16,
+        "exactWithAllRecords": 9,
+        "exactWithPivot": 16,
+        "open": 4,
+        "pivot": 16,
+        "precision": 100.0,
+        "published": 12,
+        "recall": 100.0,
+        "verdicts": {
+          "ANSWER": 12,
+          "OPEN": 4
+        },
+        "wrong": 0
+      },
+      "tokens": 1226501,
+      "traceFiles": 128,
+      "transport": 128,
+      "turnTps": 144.64,
+      "usd": "0.049548048",
+      "usdMean": "0.0030967530",
+      "usdMedian": "0.003025592",
+      "usdPerCorrectWithAllRecords": "0.0099096096",
+      "usdPerExactWithAllRecords": "0.0055053387",
+      "withoutBlankLines": {
+        "allRecords": 9,
+        "answerable": 12,
+        "correct": 12,
+        "correctWithAllRecords": 5,
+        "exact": 16,
+        "exactWithAllRecords": 9,
+        "exactWithPivot": 16,
+        "open": 4,
+        "pivot": 16,
+        "precision": 100.0,
+        "published": 12,
+        "recall": 100.0,
+        "verdicts": {
+          "ANSWER": 12,
+          "OPEN": 4
+        },
+        "wrong": 0
+      },
+      "workerModelSeconds": {
+        "median": 42.292,
+        "p90": 48.119
+      }
+    },
+    "R": {
+      "cacheKnown": 128,
+      "cacheRead": 711680,
+      "cacheShare": 63.0423,
+      "calls": 128,
+      "errors": 0,
+      "firstMs": {
+        "median": 598.833,
+        "p90": 955.551
+      },
+      "input": 1128893,
+      "long": {
+        "eligible": 53,
+        "microseconds": 345902879,
+        "timed": 53,
+        "tokens": 96304,
+        "tps": 278.413
+      },
+      "native": {
+        "succeeded": 16
+      },
+      "output": 107956,
+      "over1024": {
+        "eligible": 49,
+        "microseconds": 336630857,
+        "timed": 49,
+        "tokens": 93315,
+        "tps": 277.203
+      },
+      "prePlannerSeconds": {
+        "median": 15.9035,
+        "p90": 29.978
+      },
+      "priced": 128,
+      "providers": {
+        "Relace": 128
+      },
+      "reasoning": 98172,
+      "reasoningKnown": 128,
+      "runReasoningTokens": {
+        "median": 6044.0,
+        "p90": 8260
+      },
+      "runSeconds": {
+        "median": 52.0005,
+        "p90": 59.612
+      },
+      "runTokens": {
+        "median": 77532.0,
+        "p90": 79953
+      },
+      "runs": 16,
+      "runsWithReasoningCounts": 16,
+      "singleProvider": 16,
+      "strict": {
+        "allRecords": 10,
+        "answerable": 12,
+        "correct": 12,
+        "correctWithAllRecords": 8,
+        "exact": 15,
+        "exactWithAllRecords": 10,
+        "exactWithPivot": 14,
+        "open": 3,
+        "pivot": 14,
+        "precision": 100.0,
+        "published": 12,
+        "recall": 100.0,
+        "verdicts": {
+          "ANSWER": 12,
+          "OPEN": 3,
+          "invalid": 1
+        },
+        "wrong": 0
+      },
+      "tokens": 1236849,
+      "traceFiles": 128,
+      "transport": 128,
+      "turnTps": 232.055,
+      "usd": "0.086327060",
+      "usdMean": "0.0053954412",
+      "usdMedian": "0.005420278",
+      "usdPerCorrectWithAllRecords": "0.0107908825",
+      "usdPerExactWithAllRecords": "0.0086327060",
+      "withoutBlankLines": {
+        "allRecords": 11,
+        "answerable": 12,
+        "correct": 12,
+        "correctWithAllRecords": 8,
+        "exact": 16,
+        "exactWithAllRecords": 11,
+        "exactWithPivot": 15,
+        "open": 4,
+        "pivot": 15,
+        "precision": 100.0,
+        "published": 12,
+        "recall": 100.0,
+        "verdicts": {
+          "ANSWER": 12,
+          "OPEN": 4
+        },
+        "wrong": 0
+      },
+      "workerModelSeconds": {
+        "median": 29.119,
+        "p90": 38.199
+      }
+    }
+  }
+}
