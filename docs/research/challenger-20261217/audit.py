@@ -164,13 +164,21 @@ def check_costs(runs, costs):
         bill = costs[k]
         require(
             r["coverage"] == "complete"
-            and r["calls"] == int(r["priced"]) == bill["total"],
+            # OBS-R122 counts physical attempts, including internal retries.
+            and int(r["priced"]) == bill["transport"]
+            and bill["transport"] >= r["calls"] == bill["total"],
             "billing",
         )
         calls = bill["matches"]
+        faults = bill["unmetered"]
+        failed = {e["call"] for e in faults}
         require(
-            len(calls) == bill["total"] and all(z[4] == "success" for z in calls),
-            "cost coverage",
+            len(failed) == len(faults)
+            and all(0 < k <= bill["total"] for k in failed)
+            and all(e["reason"] for e in faults)
+            and len(calls) + len(failed) == bill["total"]
+            and all(z[4] == "success" for z in calls),
+            "matched calls and explicit failures without usage",
         )
         require(
             sum(x[0] + x[1] for x in calls)
