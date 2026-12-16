@@ -1,0 +1,49 @@
+schema_version: "1.0"
+id: V564-182
+title: "Test early review when discovery resolves the goal without an eligible forecast"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V564-181]
+languages: [python]
+goal: >-
+  Determine when discovery can leave a supported answer stranded at final
+  review. Design a neutral comparison that preserves prospective evidence.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-16 under the user's request to track
+    research issues and improvements. Only offline analysis and experiment
+    design. No release, live dispatch or change of publication rules.
+  design: docs/research/branch-inquiry-20261216/README.md
+  finding: >-
+    In G42 d6-L the stop reason and Reviewer both state 11:00. No hypothesis
+    had a forecast. configs/instructions/inquiry-propose-v2.md:12-15 permits
+    discovery with an empty list and review after one observation.
+    runtime/src/contractor_runtime/toolsets/text_artifacts/inquiry.py:168-182
+    and 354-369 require a cited, previously forecast ID for a winner. The
+    refusal follows that contract. G42 d7-L also stopped early with valid IDs
+    and genuinely unresolved alternatives.
+scope:
+  in:
+    - "Reconstruct eligibility at every decision point in the eight G42 control histories. Report missing forecasts, missing quotes, exhausted questions and genuinely open goals separately."
+    - "Design a paired comparison of immediate review against one affordable prospective question when a useful test remains. Freeze the pre-observation proposal and record the incremental cost. Allow abstention when no further evidence exists."
+    - "Describe a separate direct-answer outcome as an alternative requiring an explicit user decision before any change to the result contract."
+  out:
+    - "No post-hoc forecast for an observation already seen. Do not count rereading as independent evidence, force redundant checks, change guards or add case-specific instructions."
+    - "V564-176 owns missing premises. V564-179 owns forecast fidelity. Preserve all original histories and native outcomes."
+acceptance_criteria:
+  - id: A1
+    given: "Frozen G42 menus, predictions, quotes and final results"
+    when: "Replaying the admission rule without a model"
+    then: "A per-project table explains both early stops and reconstructs every accepted ID, refusal and citation with no future information at selection."
+  - id: A2
+    given: "New neutral fixtures with and without a useful additional check"
+    when: "Comparing policies on the same prefixes and remaining grants"
+    then: "Include direct discovery, conflicting evidence, unresolved goals and insufficient budget. Demonstrate that missing observations stay unknown. Specify held-out recall, precision, status errors and cost accounting without claiming a live gain."
+tests:
+  - command: "python3 -B docs/research/branch-inquiry-20261216/check.py"
+    covers: [A1]
+  - command: "Run the scoped eligibility replay and proposed policy fixtures offline, including no-funds and no-new-evidence controls."
+    covers: [A1, A2]
