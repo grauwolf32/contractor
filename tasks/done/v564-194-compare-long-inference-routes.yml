@@ -5,11 +5,14 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 41f25e62cee7a354762522d4d05abe52fdb3d5af
 depends_on: [V564-190, V564-191]
 languages: [python]
 goal: "Compare billed cost, generation speed, delivery and answer quality at equal Run limits, including tool calls and final publication."
 context:
+  verification: >-
+    Verified all 48 scored Runs and 3 excluded pilots, 408 trace files with complete usage and invoices, 3 excluded cancellations at zero tokens, and separate probe price coverage. Replayed protocol and metrics, rejected 18 altered records, passed Ruff, map build and check, 21 browser tests and 10 node links. Restored both original demo Runtimes and verified eight free slots and an unpaused queue.
   authority: >-
     User 2026-12-16 asks for a full live demo research cycle with long
     reasoning on Relace, automatic routing with session_id and Pearl Research.
