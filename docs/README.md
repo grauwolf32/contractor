@@ -69,5 +69,5 @@ in [task files](../tasks/) governed by [tasks/index.yml](../tasks/index.yml).
 Dated reports, study evidence, design notes, superseded plans and historical
 records live under `.local/docs/` on the originating checkout. That directory
 is ignored by Git. Older task references use the paths from their original
-revision. For example, look up `.local/docs/research/` in `.local/docs/research/`.
+revision. For example, look up `docs/research/` in `.local/docs/research/`.
 Release builds, deployment and the deterministic gate use the tracked files.
