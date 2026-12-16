@@ -465,6 +465,13 @@ milestones:
       strategy on seven MOEX securities using existing tools. The report
       separates code transfer, execution, agreement and the observed effect
       of costs. The pilot uses two ordinary Project inputs.
+  - id: moex-jump-research-2026-12
+    exit_task: V584-006
+    outcome: >-
+      Agents invent indicator combinations and use measured errors to
+      choose subsequent experiments. The demo study records whether a
+      frozen combination improves five-session jump forecasts on later
+      dates or why the cycle abstained before opening the final period.
   - id: worker-human-input-2026-12
     exit_task: V581-006
     outcome: >-

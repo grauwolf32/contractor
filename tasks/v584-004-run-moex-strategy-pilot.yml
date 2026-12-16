@@ -1,6 +1,6 @@
 schema_version: "1.0"
 id: V584-004
-title: Run and document the first seven-stock strategy replay on the demo
+title: Replay the fixed seven-stock momentum rule and measure costs on the demo
 milestone: strategy-research-pilot-2026-12
 epic: evals
 kind: chore
@@ -9,9 +9,9 @@ status: pending
 depends_on: [V584-003]
 languages: [python, markdown]
 goal: >-
-  Determine whether a second Worker can reproduce a strategy written by
-  the first on the same seven-stock history. Report what the comparison
-  with equal weights shows and which existing tools, if any, fell short.
+  Determine whether a second Worker can reproduce the first Worker's
+  implementation of a given rule on seven-stock history. Report what
+  the comparison with equal weights shows and which tools fell short.
 demonstration: >-
   On the existing demo open one ordinary Project Run with prices and kit.
   Follow the code from the author to a clean allocation. Verify the two
@@ -21,8 +21,13 @@ context:
     The user requested tasks for a first pilot on existing tools on
     2026-12-17. This is a proposed bounded research Run. No live orders,
     broker credentials, paid data subscription or model change are requested.
+    On 2026-12-17 the user retained this fixed-rule experiment alongside
+    a separate agent-led search for combinations that predict price jumps.
   proposal: docs/proposals/0067-research-cycle.md
-  design: docs/research/evals-map/README.md
+  design:
+    - docs/research/moex-strategy/kit/PROTOCOL.md
+    - docs/research/moex-strategy/replay.md
+    - docs/research/evals-map/README.md
   specification:
     - docs/spec/artifacts/projects.md#PRJ-R23
     - docs/spec/tools/code-execution.md#EXE-R23
@@ -33,6 +38,9 @@ context:
     Matching outputs show reproducibility within the recorded conditions.
     The study cannot establish causal isolation, performance on unseen
     data, robustness across markets or independent validation.
+    The jump research cycle is independent. Use a separate Project,
+    sessions, inputs, budget and report. Never forward the fixed rule,
+    full history or outputs to the search agents.
 scope:
   in:
     - One task-owned demo Project, a trace calibration and one historical candidate with one clean replay on the same pins.
@@ -58,8 +66,11 @@ requirements:
       as executable. Keep calibration separate from measured attempts.
   - id: R3
     text: >-
-      Have the first Worker develop and test its own Python implementation
-      and publish the directory and reports. Check saved sources, parameters
+      Use strategy-replay@1 and the pinned moex-prices-v1 protocol.
+      Rank stocks by their return over 20 common sessions, select three
+      and rebalance every 20 common sessions. Have the first Worker
+      develop and test its own Python implementation and publish the
+      directory and reports. Check saved sources, parameters
       and commands against the plan. Verify the second Worker actually
       reran the same code from a fresh workspace, then compare reports.
       Record missing evidence explicitly. Do not repair a failed historical
