@@ -1,0 +1,57 @@
+schema_version: '1.0'
+id: V566-044
+title: Distinguish a missing sandbox command from loss of execution status
+milestone: podman-allocation-execution
+epic: sandbox
+kind: feature
+priority: P2
+status: pending
+depends_on: [V566-043]
+languages: [python]
+goal: Let a Worker correct an unavailable utility when the sandbox independently confirms a completed command.
+demonstration: >-
+  In a disposable offline image run a command that the shell cannot find.
+  With a trustworthy completion record the Worker sees the failure and
+  can correct the command. An actual engine failure still stops the allocation.
+context:
+  authority: >-
+    Agent proposal following G51A on 2026-12-16. No relaxation of the current
+    unknown-outcome rule is authorized by the observation.
+  specification:
+    - docs/spec/tools/code-execution.md#EXE-R74
+    - docs/spec/tools/code-execution.md#EXE-R75
+    - docs/spec/tools/code-execution.md#EXE-R76
+    - docs/spec/tools/code-execution.md#EXE-R77
+  evidence: >-
+    run_9c85aaaa0afbc94b97770c1c0bc3db12 ended with sandbox_outcome_unknown
+    after a command starting Lean through time. In the exact image /bin/sh
+    returned 127 for time lean --version. The original CLI status is unknown.
+    The isolated candidate compiled. No directory writer was reached.
+  decision_needed: >-
+    Compare a small image and instruction qualification check with an independent
+    completion signal from the existing execution owner. Prefer the latter only
+    if it can distinguish engine and workload exits without trusting command
+    output. Review the EXE-R76 change before implementation.
+scope:
+  in:
+    - "Characterize both interactive and one-shot status paths, including missing binaries and program exits 125 through 127."
+    - "Preserve unknown-outcome stop, cancellation, guardian checks and redaction on ambiguous results."
+  out:
+    - "No blind replay, raw host diagnostics, automatic package installation, or evidence based on parsing stdout."
+failure_outcomes:
+  - operation: Resolve command status
+    permanent: Reject invalid or missing proof of completion and stop on ambiguity.
+    retryable: No automatic command replay.
+    ambiguous: Preserve sandbox_outcome_unknown.
+    cancelled: Join the owner and clean up before release.
+    timeout: Enforce current execution and cleanup deadlines.
+cardinality:
+  - {collection: Command status, expected: One, maximum: One per command, bound: One bounded record for the existing execution owner}
+lifecycle:
+  - {entity: Execution status, delete: Existing allocation release, cascade: No new persistence, retention: Existing diagnostics only}
+acceptance_criteria:
+  - {id: A1, text: "Reproduce a missing program in a real disposable Linux fixture and verify a correction after confirmed completion."}
+  - {id: A2, text: "Lose the engine response, send misleading stdout or cancel. No false success, stale allocation or replay."}
+tests:
+  - command: Focused Linux tests for command transport, interactive sessions and execution ownership
+    covers: [A1, A2]

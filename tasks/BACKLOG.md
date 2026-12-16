@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 25 in progress, 101 pending, 4 partial, 18 deferred. 2448 finished: 2423 completed, 25 archived.
+149 open tasks: 25 in progress, 102 pending, 4 partial, 18 deferred. 2448 finished: 2423 completed, 25 archived.
 
 ## In progress
 
@@ -181,6 +181,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V411-013](v411-013-pentest-sandbox-integration.yml) | feature | P1 | — | Compose the existing networked sandbox into HTTP investigations |
 | [V469-003](v469-003-opencode-audit-recovery.yml) | chore | P1 | V469-002 | Verify retained environment recovery and deletion across owner failures |
+| [V566-044](v566-044-distinguish-command-exit.yml) | feature | P2 | — | Distinguish a missing sandbox command from loss of execution status |
 
 ### Web UI (`ui`)
 
@@ -280,7 +281,7 @@ tasks in `introduced_by`.
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 56 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 67 | 74 | 143 | 102 |
-| Podman sandbox (`sandbox`) | 5 | 17 | 2 | 6 | 7 |
+| Podman sandbox (`sandbox`) | 6 | 18 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 94 | 108 | 58 | 116 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
