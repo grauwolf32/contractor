@@ -1004,7 +1004,7 @@ B — `runtime-3ec2abff-7f4d-4e47-951e-145dfb9f7aec`.
 | [V581-005](../../tasks/done/v581-005-checkpoint-recovery-and-erasure.yml) | Восстановление после сбоев, лимиты, отзыв доступа и освобождение удержаний | 1,5–2 |
 | [V581-011](../../tasks/done/v581-011-temporary-artifact-lifecycle.yml) | Общая политика временных артефактов, подключение первого потребителя и фоновая очистка | 2,5–5 |
 | [V581-006](../../tasks/done/v581-006-ask-human-acceptance.yml) | Сквозная приёмка первой версии в браузере | 1–2 |
-| [V581-007](../../tasks/v581-007-checkpoint-prefix-reuse.yml) | Второй вопрос с передачей только новых событий | 2–4 |
+| [V581-007](../../tasks/done/v581-007-checkpoint-prefix-reuse.yml) | Второй вопрос с передачей только новых событий | 2–4 |
 | [V581-008](../../tasks/done/v581-008-compacted-conversation-resume.yml) | Продолжение после `compact@1` с сохранением доступной истории | 2–4 |
 | [V581-009](../../tasks/v581-009-fork-author-context.yml) | Два независимых рецензента на одном слоте | 3–5 |
 | [V581-010](../../tasks/v581-010-conversation-reuse-acceptance.yml) | Проверка совместимости, памяти и объёма хранения | 1–2 |

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-142 open tasks: 25 in progress, 95 pending, 4 partial, 18 deferred. 2414 finished: 2389 completed, 25 archived.
+141 open tasks: 24 in progress, 95 pending, 4 partial, 18 deferred. 2415 finished: 2390 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V581-007](v581-007-checkpoint-prefix-reuse.yml) | planner-worker | feature | P2 | Resume a second question by transferring only new conversation events |
 
 ## Pending
 
@@ -105,7 +104,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V563-112](v563-112-compare-full-document-passes.yml) | chore | P2 | — | Separate one-pass quality from stopping and handoff quality on new documentation projects |
-| [V581-009](v581-009-fork-author-context.yml) | feature | P2 | V581-007 | Give two reviewers independent authorized views of one conversation |
+| [V581-009](v581-009-fork-author-context.yml) | feature | P2 | — | Give two reviewers independent authorized views of one conversation |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -217,7 +216,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V581-010](v581-010-conversation-reuse-acceptance.yml) | chore | P2 | V581-007, V581-009 | Verify repeated waits, compacted history and independent reviewers under one slot |
+| [V581-010](v581-010-conversation-reuse-acceptance.yml) | chore | P2 | V581-009 | Verify repeated waits, compacted history and independent reviewers under one slot |
 
 ## Partial (non-blocking)
 
@@ -261,7 +260,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 10 | 74 | 110 | 73 | 152 |
-| Planners and the Worker model boundary (`planner-worker`) | 15 | 73 | 88 | 70 | 146 |
+| Planners and the Worker model boundary (`planner-worker`) | 14 | 73 | 88 | 70 | 146 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |

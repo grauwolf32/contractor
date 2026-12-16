@@ -5,7 +5,7 @@ milestone: worker-conversation-branches-2026-12
 epic: planner-worker
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V581-006]
 languages: [python, go, sql, yaml, markdown]
 goal: >-
@@ -135,3 +135,33 @@ tests:
     covers: [A1, A2]
   - command: "go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestRepeatedHumanInput'"
     covers: [A1, A2]
+
+implementation_commit: 73a0df334aebecad5f11c8223737bca92c10477d
+verification: >-
+  2026-12-16. All listed selections passed on disposable PostgreSQL 17.11
+  without required skips. Added TestSharedWorkerCheckpointParts and the
+  shared part fixture on both sides. The listed pytest file with -o addopts=''
+  passed 17 cases, including exact message equality with a one-piece control,
+  a same-length edit requiring a full replacement and diagnostics. One recorded
+  encoding sent 13857 then 1423 bytes, reusing 13354 bytes. See proposal 0073.
+  The extended Runtime selection for compacted history, logging, call limits,
+  operation sources, ADK and instrumentation passed 377 cases. Ruff and
+  import-linter passed. Also passed go test -race -count=1 -tags=integration
+  ./internal/config ./internal/runstore ./internal/controlplane -run
+  '^Test(WorkerCheckpoint|CheckpointParts|SharedWorkerCheckpoint|CheckpointRecovery)'
+  and focused checks of consumers, migration, SQL ownership and go vet.
+  Checked rollback, duplicate commit, rebase, combined caps and strict part holds.
+  The e2e selection also included TestCompactedWorkerResume,
+  TestWorkerAskHumanAcrossProductionProcesses and TestCheckpointFaults.
+  Repeated TestRepeatedHumanInput with the Markdown appendix after both
+  answers. Verified fresh request IDs, receipt replay, stale reply refusal,
+  shared prefix after first manifest removal, Server and Runtime replacement
+  and a non-increasing active allowance. Both TestBrowser(AskHumanResume|HumanInput)
+  Playwright scenarios passed. pnpm typecheck and vitest run src/routes/workflows
+  src/routes/runs passed (174 tests, including the follow-up form). Checked
+  runtime-wire-check, docs-erd, release graph, spec and task validations.
+  Two pauses are opt-in and require context strategy none. No full suite or
+  live model. Additional unrelated checks still fail on pre-existing source
+  paths in shared_fixture_gate.py --sources-only (four files), the session
+  lease fixture in TestKeyedMutationsUseTheSharedHelpers and the recommended
+  Project launch route (reproduced on main c7956102f).
