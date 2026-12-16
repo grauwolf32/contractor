@@ -5,11 +5,19 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 50b97f387d6957c597e64d491c570056f09cda64
 depends_on: [V564-196]
 languages: [python]
 goal: "Let the demo agent explore a medium mathematical question in SageMath and submit a Lean proof checked outside its editable workspace."
 context:
+  verification: >-
+    gw-home rootless image qualified with four rejected cases and one accepted control.
+    Six upstream statements and license verified. Both live DeepSeek revisions passed
+    independent Sage and Lean replay. G50A hit the total budget after writing the
+    artifact. G50B succeeded. Verified 30 priced calls, original image and two
+    eight-slot agents after restoration. Research map check, 21 browser tests,
+    nine local links, targeted Ruff checks and task validation passed.
   authority: >-
     User 2026-12-16 asks for an isolated image, a nontrivial mathematical assignment
     and openai/math or another open theorem set in the agent workspace.
