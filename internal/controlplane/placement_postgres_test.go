@@ -837,3 +837,55 @@ func isolatedPlacementPool(t *testing.T, ctx context.Context) *pgxpool.Pool {
 	}
 	return pool
 }
+
+func TestPodmanSandboxImagesPostgres(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	defer cancel()
+	pool := isolatedPlacementPool(t, ctx)
+	f := newPlacementFixture(t, ctx, pool, nil)
+	f.template.SandboxProfile = contracts.SandboxProfileRef{SandboxProfileID: "podman", Version: "1"}
+	reg := f.candidateRegistration(nil, nil)
+	reg.AllocationSlots = 2
+	reg.WorkspaceCapabilities = &contracts.WorkspaceCapabilities{Storage: "local", Modes: []contracts.WorkspaceMode{"direct"}, Limits: contracts.WorkspaceLimits{MaxFiles: 100, MaxExpandedBytes: 1024, MaxManagedTextBytes: 1024, MaxFileBytes: 1024}}
+	id := f.registerProcess(t, ctx, "runtime-a", "1", nil, reg)
+	req := f.request()
+	req.Bindings[0].Workspace = &contracts.AllocationWorkspaceSpec{Mode: "direct", Sources: []contracts.AllocationWorkspaceSource{{Artifact: exactWorkspaceRef("source", "revision-1")}}}
+	env := &req.Bindings[0].SandboxEnvironment
+	env.Ref = "math@1"
+	env.ARM64 = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	pin := "arm64@" + env.ARM64
+	beat := heartbeat("runtime-a", 3, 2)
+	beat.SandboxImages = []control.SandboxImage{{Pin: pin, State: "cold"}}
+	if _, err := f.registry.HeartbeatAuthenticated(id, beat); err != nil {
+		t.Fatal(err)
+	}
+	store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
+	if err := f.allocator.EnsureSandboxImages(ctx, req); !errors.Is(err, ErrInsufficientCapacity) {
+		t.Fatalf("cold: %v", err)
+	}
+	if rows, err := store.ListStageAllocations(ctx, req.StageExecutionID); err != nil || len(rows) != 0 {
+		t.Fatalf("cold allocation: %d %v", len(rows), err)
+	}
+	beat.HeartbeatSeq, beat.EchoedAckSeq = 4, 3
+	ack, err := f.registry.HeartbeatAuthenticated(id, beat)
+	if err != nil || len(ack.RequestedSandboxImages) != 1 || ack.RequestedSandboxImages[0] != pin {
+		t.Fatalf("demand: %+v %v", ack, err)
+	}
+	beat.HeartbeatSeq, beat.EchoedAckSeq = 5, 4
+	beat.SandboxImages[0].State = "ready"
+	if _, err := f.registry.HeartbeatAuthenticated(id, beat); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := f.allocator.EnsureSandboxImages(ctx, req); err != nil {
+			t.Fatal(err)
+		}
+		out, err := f.allocator.ReserveAllContext(ctx, req)
+		if err != nil || len(out) != 1 || out[0].SandboxImage != pin {
+			t.Fatalf("placement: %v", err)
+		}
+	}
+	if rows, err := store.ListStageAllocations(ctx, req.StageExecutionID); err != nil || len(rows) != 1 {
+		t.Fatalf("ready allocation: %d %v", len(rows), err)
+	}
+}

@@ -181,6 +181,7 @@ func (s *Scheduler) checkLaneClass(
 }
 
 func (s *Scheduler) executeCancelling(ctx context.Context, run runstore.WorkflowRun, claimID string) error {
+	s.forgetSandboxImages(run.RunID)
 	workflow, workflowErr := s.workflows.executableWorkflow(run)
 	if workflowErr != nil {
 		s.options.Logger.Warn(

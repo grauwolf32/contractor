@@ -21,6 +21,7 @@ type ArtifactWritePolicy string
 const WriteInputsAndIntermediates ArtifactWritePolicy = "inputs_and_intermediates"
 
 type BindingRequirement struct {
+	SandboxEnvironment resolved.SandboxEnvironment
 	AskHuman           *contracts.HumanQuestionPolicy     `json:"askHuman,omitempty"`
 	Checkpoint         *contracts.WorkerCheckpoint        `json:"checkpoint,omitempty"`
 	ResultFeedback     *resolved.WorkerResultRequirements `json:"resultFeedback,omitempty"`
@@ -142,6 +143,7 @@ type AllocationLoss struct {
 }
 
 type Reservation struct {
+	SandboxImage                string
 	PlacementLabels             []string
 	CompletionContract          *contracts.WorkerCompletionContract
 	CompletionCapabilities      *contracts.RuntimeCompletionCapabilities

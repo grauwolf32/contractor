@@ -600,7 +600,7 @@ func (s *Snapshot) withPublication(candidate publicationCandidate) *Snapshot {
 	sources := clone.Map(s.sources)
 	sources[configurationSourceKey(candidate.resource.Ref.Kind, candidate.selector.String())] = ConfigurationSourceManaged
 	return newSnapshot(
-		workflows, s.templates, policies, gateways, s.auditProfiles,
+		s.environments, workflows, s.templates, policies, gateways, s.auditProfiles,
 		s.instructions, sources,
 	)
 }

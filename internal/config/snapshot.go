@@ -16,6 +16,7 @@ import (
 // Its maps are private and every accessor returns a deep copy.
 type Snapshot struct {
 	workflowBindings map[string]AgentTemplateWorkflowBindings
+	environments     map[string]resolved.SandboxEnvironment
 	workflows        map[string]resolved.ResolvedWorkflow
 	templates        map[string]contracts.ResolvedAgentTemplate
 	policies         map[string]contracts.ResolvedModelPolicy
@@ -31,6 +32,7 @@ type Snapshot struct {
 }
 
 func newSnapshot(
+	environments map[string]resolved.SandboxEnvironment,
 	workflows map[string]resolved.ResolvedWorkflow,
 	templates map[string]contracts.ResolvedAgentTemplate,
 	policies map[string]contracts.ResolvedModelPolicy,
@@ -40,6 +42,7 @@ func newSnapshot(
 	sources map[string]ConfigurationSource,
 ) *Snapshot {
 	result := &Snapshot{
+		environments:  maps.Clone(environments),
 		workflows:     make(map[string]resolved.ResolvedWorkflow, len(workflows)),
 		templates:     make(map[string]contracts.ResolvedAgentTemplate, len(templates)),
 		policies:      make(map[string]contracts.ResolvedModelPolicy, len(policies)),

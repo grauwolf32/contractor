@@ -159,6 +159,7 @@ func (r *InMemoryRegistry) HeartbeatAuthenticated(
 	}
 	entry.lastSeenAt = now
 	entry.lastAcceptedHeartbeatAt = now
+	entry.sandboxImages = slices.Clone(heartbeat.SandboxImages)
 	entry.lastHeartbeatSeq = heartbeat.HeartbeatSeq
 	entry.lastIssuedAckSeq = heartbeat.HeartbeatSeq
 	entry.registration.ObservedState = heartbeat.ObservedState
@@ -200,6 +201,9 @@ func (r *InMemoryRegistry) heartbeatAction(entry *agentEntry, sequence uint64) c
 		len(entry.allocationIDs) == 0 && len(entry.releaseAcks) == 0 && len(entry.registration.Allocations) == 0 {
 		response.Action = control.ActionReregister
 		return response
+	}
+	if !entry.leaseExpired && !entry.superseded && entry.registration.ObservedState != control.AgentFenced {
+		response.RequestedSandboxImages = entry.requestedImages(r.monotonicNow())
 	}
 	actions := make(map[string]control.ReconciliationAction, 2*control.MaxAllocationSlots)
 	for id := range entry.allocationIDs {

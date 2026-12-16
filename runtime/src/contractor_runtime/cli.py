@@ -36,7 +36,9 @@ from contractor_runtime.mtls import (
     runtime_agent_client_context,
     runtime_agent_server_context,
 )
+from contractor_runtime.sandbox.podman.image_cache import ImageCache
 from contractor_runtime.sandbox.podman.lifecycle import PodmanLifecycle
+from contractor_runtime.sandbox.podman.settings import parse_policy
 from contractor_runtime.sandbox.podman.workroots import check_root_policy
 from contractor_runtime.server import RuntimeServer, create_app, create_server_config
 from contractor_runtime.settings import Settings, parse_settings
@@ -323,12 +325,18 @@ async def _serve(
         )
         if lifecycle is not None:
             lifecycle.bind_health(lambda: watchdog.confirmed_deadline, stop.set)
+        cache = None
+        if lifecycle is not None and settings.podman.image_policy is not None:
+            cache = ImageCache(
+                lifecycle, factories.workspace_provider, parse_policy(settings.podman.image_policy)
+            )
         control = ControlClient(
             settings,
             runtime_state,
             transport,
             watchdog=watchdog,
             reconciliation=allocation_service,
+            image_cache=cache,
         )
         application = create_app(runtime_state, allocation_service=allocation_service)
         server = server_factory(
@@ -351,6 +359,8 @@ async def _serve(
             logger.info("runtime agent private listener is accepting")
             capabilities = await discover_capabilities(factories)
             await runtime_state.install_capabilities(capabilities)
+            if cache is not None and lifecycle.probe_available:
+                cache.reconcile([])
             registration_task = asyncio.create_task(
                 control.register_until_stopped(stop), name="runtime-registration"
             )
@@ -406,6 +416,8 @@ async def _serve(
                 # do not let a second await skip listener cleanup in this finally.
                 with contextlib.suppress(asyncio.CancelledError, Exception):
                     await watchdog_task
+            if cache is not None:
+                await cache.close()
             # Every profile owns an in-process Worker and tool resources. Stop them
             # while Artifact connections and the private listener still exist.
             with contextlib.suppress(Exception):

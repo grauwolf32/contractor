@@ -289,18 +289,23 @@ func bindingRequirements(
 				return nil, err
 			}
 		}
+		var env resolved.SandboxEnvironment
+		if binding.Template.SandboxProfile.IsPodman() {
+			env = stage.SandboxEnvironment
+		}
 		result = append(result, controlplane.BindingRequirement{
-			LogicalAgentName:  name,
-			Namespace:         binding.Namespace,
-			WorkerSessionMode: stage.Session,
-			ContextManagement: contracts.EffectiveContextManagement(binding.ContextManagement, binding.Template),
-			AgentTemplate:     binding.Template,
-			ResolvedSkills:    resolvedSkills,
-			ExecutionConfig:   allocationExecutionConfig(selection),
-			RuntimeSelection:  &selection,
-			ActionMenu:        menu,
-			PreparedDocument:  document,
-			Workspace:         contracts.CloneAllocationWorkspaceSpec(workspace),
+			SandboxEnvironment: env,
+			LogicalAgentName:   name,
+			Namespace:          binding.Namespace,
+			WorkerSessionMode:  stage.Session,
+			ContextManagement:  contracts.EffectiveContextManagement(binding.ContextManagement, binding.Template),
+			AgentTemplate:      binding.Template,
+			ResolvedSkills:     resolvedSkills,
+			ExecutionConfig:    allocationExecutionConfig(selection),
+			RuntimeSelection:   &selection,
+			ActionMenu:         menu,
+			PreparedDocument:   document,
+			Workspace:          contracts.CloneAllocationWorkspaceSpec(workspace),
 		})
 	}
 	return result, nil

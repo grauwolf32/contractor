@@ -47,6 +47,7 @@ class _Creation:
     creation_id: str
     content: ContentPin
     network: str = "none"
+    pin: str | None = None
     attempted: bool = False
     failed_exit: bool = False
     identity: SandboxIdentity | None = None
@@ -57,6 +58,19 @@ class ContainerState:
     identity: SandboxIdentity = field(repr=False)
     status: str
     running: bool
+
+
+def has_supervisor(config: dict) -> bool:
+    labels = config.get("Labels") if isinstance(config, dict) else None
+    return (
+        isinstance(labels, dict) and labels.get(LABEL_PREFIX + "supervisor") == "cgroup-guardian-v1"
+    )
+
+
+def matches_pin(image: dict, pin: str) -> bool:
+    return image.get("Os") == "linux" and (image.get("Architecture"), image.get("Digest")) == tuple(
+        pin.split("@")
+    )
 
 
 class PodmanEngine:
@@ -107,7 +121,7 @@ class PodmanEngine:
 
         await self._operations.run(operation, self._deadline(deadline))
 
-    async def probe_prerequisites(self, *, deadline: float) -> None:
+    async def probe_prerequisites(self, *, deadline: float, pin: str | None = None) -> None:
         """Read the local engine and pinned image; never pull or change policy."""
 
         async def operation():
@@ -122,20 +136,26 @@ class PodmanEngine:
             ):
                 raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
             image = self._json(
-                await self._call(("image", "inspect", self._settings.image), deadline)
+                await self._call(("image", "inspect", self._settings.image_for(pin)), deadline)
             )
             if (
                 not isinstance(image, list)
                 or len(image) != 1
-                or image[0].get("Config", {}).get("Labels", {}).get(LABEL_PREFIX + "supervisor")
-                != "cgroup-guardian-v1"
+                or (pin is not None and not matches_pin(image[0], pin))
+                or not has_supervisor(image[0].get("Config", {}))
             ):
                 raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
 
         await self._operations.run(operation, self._deadline(deadline))
 
     async def create(
-        self, allocation_id: str, content_root: Path, *, deadline: float, network: str = "none"
+        self,
+        allocation_id: str,
+        content_root: Path,
+        *,
+        deadline: float,
+        network: str = "none",
+        pin: str | None = None,
     ) -> SandboxIdentity:
         self._settings.validate_network(network)
         deadline = self._deadline(deadline, self._settings.prepare_max_seconds)
@@ -151,9 +171,15 @@ class PodmanEngine:
                 content = await asyncio.to_thread(
                     ContentPin, content_root, self._settings.workspace_limit
                 )
-                record = _Creation(allocation_id, uuid.uuid4().hex, content, network=network)
+                record = _Creation(
+                    allocation_id, uuid.uuid4().hex, content, network=network, pin=pin
+                )
                 self._records[allocation_id] = record
-            if record.content.path != content_root or record.network != network:
+            if (
+                record.content.path != content_root
+                or record.network != network
+                or record.pin != pin
+            ):
                 raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
             await asyncio.to_thread(record.content.verify)
             if record.identity is not None:
@@ -574,7 +600,7 @@ class PodmanEngine:
             "--env=HOME=/tmp",
             "--env=LANG=C.UTF-8",
             *pip_defaults,
-            settings.image,
+            settings.image_for(record.pin),
         )
 
     @staticmethod

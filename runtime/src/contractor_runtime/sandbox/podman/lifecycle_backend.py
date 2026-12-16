@@ -38,6 +38,7 @@ class Entry:
     allocation_id: str
     root: Path
     network: str = "none"
+    pin: str | None = None
     identity: SandboxIdentity | None = None
     guardian: GuardianClient | None = None
     fence: CgroupFence | None = None
@@ -70,6 +71,8 @@ class LifecycleBackend:
         self.lease = 0.0
         self.probe_test: PodmanProbe | None = None
         self._rejected: dict[str, None] = {}
+        self.verified_images: set[tuple[str, str]] = set()
+        self.image_probe: PodmanProbe | None = None
 
     def pulse(self, lease: float | None) -> None:
         # This deadline belongs to the Runtime, not this surviving process.
@@ -94,6 +97,9 @@ class LifecycleBackend:
 
     def disconnect(self) -> None:
         self.lost = True
+        if self.image_probe is not None:
+            for guardian in self.image_probe.guardians:
+                guardian.disconnect()
         if self.probe_test is not None:
             for guardian in self.probe_test.guardians:
                 guardian.disconnect()
@@ -133,6 +139,19 @@ class LifecycleBackend:
         self.probe_test = None  # only a confirmed cleanup releases ownership
         return result
 
+    async def verify_image(self, root: Path, pin: str, *, deadline: float, network: str) -> dict:
+        if not self.recovered or self.closed or self.lost or self.image_probe is not None:
+            raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
+        self.settings.validate_network(network)
+        self.settings.image_for(pin)
+        self.verified_images.discard((pin, network))
+        self.image_probe = PodmanProbe(self.engine, self.settings, network=network, pin=pin)
+        result = await self.image_probe.run(root, deadline=deadline)
+        self.image_probe = None
+        if result["available"]:
+            self.verified_images.add((pin, network))
+        return result
+
     def _active(self, entry: Entry) -> bool:
         return not self.lost and not entry.rejected and time.monotonic() < self.lease
 
@@ -141,20 +160,39 @@ class LifecycleBackend:
             raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
 
     async def prepare(
-        self, allocation_id: str, root: Path, *, deadline: float, network: str = "none"
+        self,
+        allocation_id: str,
+        root: Path,
+        *,
+        deadline: float,
+        network: str = "none",
+        pin: str | None = None,
     ) -> SandboxIdentity:
         if not self.recovered or self.closed or self.probe_test is not None:
             raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
         self.settings.validate_network(network)
+        if pin is not None:
+            if (pin, network) not in self.verified_images:
+                raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
+            await self.engine.probe_prerequisites(deadline=deadline, pin=pin)
         entry = self.entries.get(allocation_id)
         if entry is None:
             if len(self.entries) >= MAX_ALLOCATION_SLOTS:
                 raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
             entry = Entry(
-                allocation_id, root, network=network, rejected=allocation_id in self._rejected
+                allocation_id,
+                root,
+                network=network,
+                pin=pin,
+                rejected=allocation_id in self._rejected,
             )
             self.entries[allocation_id] = entry  # own even an uncertain create before invoking CLI
-        if entry.allocation_id != allocation_id or entry.root != root or entry.network != network:
+        if (
+            entry.allocation_id != allocation_id
+            or entry.root != root
+            or entry.network != network
+            or entry.pin != pin
+        ):
             raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
         self._live(entry)
         if entry.prepared:
@@ -167,7 +205,11 @@ class LifecycleBackend:
             return entry.identity
         try:
             entry.identity = await self.engine.create(
-                allocation_id, root, deadline=deadline, network=network
+                allocation_id,
+                root,
+                deadline=deadline,
+                network=network,
+                **({"pin": pin} if pin else {}),
             )
             self._live(entry)
             await self.engine.start(entry.identity, deadline=deadline)
@@ -370,5 +412,8 @@ class LifecycleBackend:
         if self.probe_test is not None:
             await self.probe_test._cleanup(deadline)
             self.probe_test = None
+        if self.image_probe is not None:
+            await self.image_probe._cleanup(deadline)
+            self.image_probe = None
         await self.engine.close(deadline=deadline)
         self.closed = True

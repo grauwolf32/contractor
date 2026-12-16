@@ -92,9 +92,11 @@ class ControlClient:
         *,
         watchdog: LeaseWatchdog | None = None,
         reconciliation: ReconciliationHandler | None = None,
+        image_cache=None,
         sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
         jitter: Callable[[], float] = random.random,
     ) -> None:
+        self._image_cache = image_cache
         self._settings = settings
         self._state = state
         self._transport = transport
@@ -232,6 +234,8 @@ class ControlClient:
     async def _exchange_heartbeat(self) -> HeartbeatResponse:
         self._sequence += 1
         request = await self._state.heartbeat(self._sequence, self._echoed_ack)
+        if self._image_cache is not None and self._image_cache.lifecycle.probe_available:
+            request = request.model_copy(update={"sandbox_images": self._image_cache.snapshot()})
         sent_at = self._watchdog.now() if self._watchdog is not None else None
         response = await self._transport.heartbeat(
             request.model_dump(mode="json", by_alias=True, exclude_none=True),
@@ -241,6 +245,8 @@ class ControlClient:
             await self._watchdog.acknowledge(
                 response.ack_seq, self._timing.confirmed_lease_seconds, sent_at
             )
+        if self._image_cache is not None and self._image_cache.lifecycle.probe_available:
+            self._image_cache.reconcile(response.requested_sandbox_images or ())
         await self._apply_reconciliation(response)
         return response
 

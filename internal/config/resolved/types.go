@@ -231,6 +231,7 @@ type StageTransitions struct {
 }
 
 type ResolvedStage struct {
+	SandboxEnvironment   SandboxEnvironment                       `json:"sandboxEnvironment,omitzero"`
 	Fork                 *ForkStep                                `json:"fork,omitempty"`
 	CheckBeforeNext      bool                                     `json:"checkBeforeNext,omitempty"`
 	ProjectModelDefaults bool                                     `json:"projectModelDefaults,omitempty"`

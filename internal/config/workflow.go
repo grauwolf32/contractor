@@ -443,6 +443,13 @@ func (l *loader) resolveStage(
 		On:                       transitions,
 	}
 
+	if key := source.SandboxEnvironment; key.Kind != 0 {
+		env, ok := l.environments[key.Value]
+		if key.Kind != yaml.ScalarNode || key.Tag != "!!str" || !ok {
+			return resolved.ResolvedStage{}, fmt.Errorf("sandboxEnvironment requires an installed exact selector")
+		}
+		stage.SandboxEnvironment = env
+	}
 	if source.Operation != nil && source.Planner != "" {
 		return resolved.ResolvedStage{}, fmt.Errorf("Stage must select exactly one of planner or operation")
 	}

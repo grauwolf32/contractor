@@ -339,6 +339,16 @@ materials and requires the restricted tool selection.
 
 ### Preparation and capacity
 
+**SCH-R199.** Before model admission and slot reservation for a new
+Stage with an explicit sandbox environment, ask Control Plane for image
+readiness ([CTL-R185](control-plane.md)). Yield the claim while an image is
+pending. Waiting creates no placement hold, model grant, Stage admission
+timestamp or allocation. Keep all existing active Run deadlines. A fetch
+wait expires after ten minutes without renewal by polling. Failed or denied
+images interrupt preparation with `allocation_preparation_failed` and a safe
+cause, without automatic Stage retry. Configuration rejection remains
+SCH-R187. After readiness, reapply ordinary placement and admission.
+
 **SCH-R19.** Temporary lack of sufficient compatible capacity is not a Stage
 failure. When Control Plane reports insufficient compatible capacity ([Control
 Plane](control-plane.md)), the StageExecution remains `preparing`, no slot is

@@ -79,6 +79,7 @@ configs/
   llm-gateways/       # LLMGatewayConfig YAML manifests; never secret values
   audit-profiles/      # operator-authored resolved multi-Run Audit programs
   instructions/       # UTF-8 instruction resources
+  sandbox-environments.json  # optional, operator root only
 ```
 
 ```mermaid
@@ -202,6 +203,16 @@ population and their lifecycle are owned by [Skills](../tools/skills.md)
 `configs/audit-standards` holds the curated Audit standard packages, one
 `standard.json` per package directory; that catalog is owned by
 [Audits](../audits/audits.md) ([AUD-R49](../audits/audits.md)).
+
+**CAT-R91.** The operator root may contain one strict
+`sandbox-environments.json` array of 1–128 distinct entries under the
+catalog file size limit. Each entry contains only `ref` (an exact selector,
+at most 256 bytes) and one or both of `amd64`, `arm64` (distinct Linux OCI
+platform manifest digests, `sha256:` and 64 lowercase hex characters).
+Each resolved value is locked as `sandbox-environments/<id>@<version>`.
+Managed publication can reference installed environments under
+[WFL-R116](workflows.md). It cannot publish a mapping. A digest change
+requires a fresh identity and a new version of its consuming Workflow.
 
 **CAT-R6.** Toolsets, SandboxProfiles, WorkerRuntime
 factories and Planner factories are registered code plus Server-visible
@@ -556,7 +567,7 @@ add aliases, alter exact selection, or relax runtime publication immutability.
 schema `contractor.catalog-lock/v1` and an `entries` object mapping
 `<subtree>/<name>@<version>` to a `sha256:` digest. Instruction entries use
 their existing `instructions/<path>` identity. The lock covers Workflow,
-AgentTemplate, ModelPolicy, LLMGatewayConfig, AuditProfile and instruction
+AgentTemplate, ModelPolicy, LLMGatewayConfig, AuditProfile, sandbox environments and instruction
 resources in the operator root; managed resources, bundled Skills and Audit
 standard packages retain their existing immutable publication mechanisms.
 

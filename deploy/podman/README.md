@@ -5,6 +5,12 @@ The exact allocation cgroup must expose writable `cgroup.freeze` and
 `cgroup.kill`. A pidfd-capable kernel/libc is required. Unsupported delegation
 fails closed; there is no privileged or process-group-only fallback.
 
+For task-specific tools keep the mandatory bootstrap image installed and
+configure [selected environments](../../runtime/PODMAN.md#selected-environments).
+Use the same service UID, rootless store and supervisor contract on each
+image. Preload and recovery require host access to an approved OCI mirror
+and a local skopeo executable. Existing single-image deployments need neither.
+
 The Containerfile pins the official Python 3.13 Slim multi-platform index.
 The offline build verifies Python, pip and the following commands.
 

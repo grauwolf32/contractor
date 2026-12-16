@@ -24,6 +24,7 @@ func TestPodmanWorkspaceRequirementsStayBindingSpecific(t *testing.T) {
 	container := ordinary
 	container.Namespace = "executor"
 	container.Template.SandboxProfile = contracts.SandboxProfileRef{SandboxProfileID: "podman", Version: "1"}
+	stage.SandboxEnvironment = resolved.SandboxEnvironment{Ref: "python@1", ARM64: "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
 	stage.Agents["executor"] = container
 	stage.ExecutionConfig.Agents["executor"] = stage.ExecutionConfig.Agents["builder"]
 	stage.Context.Workspace = &resolved.WorkspaceContext{Mode: contracts.WorkspaceModeDirect, Sources: []resolved.WorkspaceSource{{Artifact: "source", Target: ""}}}
@@ -46,6 +47,9 @@ func TestPodmanWorkspaceRequirementsStayBindingSpecific(t *testing.T) {
 			t.Fatal("workspace pin lost")
 		}
 		podman := binding.AgentTemplate.SandboxProfile.SandboxProfileID == "podman"
+		if (binding.SandboxEnvironment == stage.SandboxEnvironment) != podman {
+			t.Fatal("environment escaped its binding")
+		}
 		if resolved.SandboxWorkspaceCompatible(binding.AgentTemplate, binding.Workspace, memory) == podman {
 			t.Fatal("incorrect memory placement")
 		}

@@ -132,6 +132,7 @@ For example, `--podman-command-max-seconds` is
 |---|---|---|
 | `--podman-enabled` | `false` | Explicit `true` or `false` |
 | `--podman-image` | unset | One approved Python 3 image required when enabled, at most 512 characters, `repository@sha256:` plus 64 lowercase hex digits |
+| `--podman-image-policy` | unset | Operator file containing approved image references and storage bounds for named environments |
 | `--podman-owner` | unset | Required when enabled; stable unique service ID, `[a-z0-9][a-z0-9_-]{0,62}` |
 | `--podman-cpus` | 2 | Finite positive number, at most 64 |
 | `--podman-memory-bytes` | 2147483648 | Positive integer, at most 64 GiB |
@@ -153,12 +154,121 @@ validated even when disabled. Enabled policy also requires
 Parsing verifies syntax only; the engine and startup probe verify image
 availability and service-owner locking before capability advertisement.
 
-There are no image/resource/environment fields in Workflow or model tool input.
+Only Workflow Stages select an installed environment by version. Models cannot
+set images, resources, or environment variables through tool input.
 Network is fixed to `none` for `podman@1` and `pasta` for `podman-network@1`;
 engine access is local rootless Podman, shell is
 `/bin/sh -c`, and mounts/user mapping are operator-owned implementation policy.
 No remote engine, host socket, arbitrary mount, host environment inheritance,
 privileged mode or skill-script mount is introduced.
+
+## Selected environments
+
+Leave the policy unset for a deployment with only the fixed bootstrap image.
+To enable two environments on one host, prepare both with the same trusted
+PID 1, keep-id support and Python probe contract. Keep the bootstrap image
+installed under its exact repository digest. The following example uses
+illustrative digests on amd64. Replace them with **platform manifest**
+digests, never image IDs, tags or multi-platform indexes.
+
+1. Add `sandbox-environments.json` in the operator catalog root. A second
+   platform can have a distinct `arm64` digest on the same entry.
+
+   ```json
+   [
+     {"ref":"python@1","amd64":"sha256:1111111111111111111111111111111111111111111111111111111111111111"},
+     {"ref":"math@1","amd64":"sha256:2222222222222222222222222222222222222222222222222222222222222222"}
+   ]
+   ```
+
+2. On each relevant Workflow version set `sandboxEnvironment: python@1` or
+   `sandboxEnvironment: math@1` beside `planner` on the Stage. Keep the
+   AgentTemplate's sandbox profile and direct workspace. Update the operator
+   catalog lock with `go run ./cmd/contractor-server config lock --root ./configs` and
+   run `contractor server config validate --root ./configs`. Keep old
+   environment pins available while snapshots can still run.
+3. Put this JSON in a private operator file on the Runtime machine and set
+   `CONTRACTOR_PODMAN_IMAGE_POLICY` to its absolute path. Use the first
+   image as `CONTRACTOR_PODMAN_IMAGE`. Size the backing filesystem and
+   limits for the actual images before enabling the policy.
+
+   ```json
+   {
+     "quota_bytes": 107374182400,
+     "reserve_bytes": 4294967296,
+     "images": [
+       {"image":"registry.example.org/tools/python@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "compressed_bytes":134217728,"expanded_bytes":536870912,"preload":true},
+       {"image":"registry.example.org/tools/math@sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "compressed_bytes":8589934592,"expanded_bytes":21474836480,"preload":true}
+     ]
+   }
+   ```
+
+The Runtime starts preload in file order after discovery, before registration.
+Set `preload` to `false` for demand only. Either mode uses the same rootless
+Podman store, one acquisition at a time per UID. The selected Stage waits
+without occupying a model place or allocation. Startup preload continues
+independently when a Run cancels. A healthy local hit needs no registry access.
+No allocation can trigger an implicit pull.
+
+For misses, install `/usr/bin/skopeo` for local OCI import and allow **the host
+Runtime** HTTPS reads from the configured repository. Use a trusted mirror
+serving anonymous OCI Distribution manifest and blob requests without
+authentication or redirects, with a system-trusted certificate. Both plain
+tar and gzip layers are supported. Docker schema 2, indexes, zstd, private
+tokens, proxy settings and registry credentials are unsupported. Publish all
+content on that origin. The isolated workload receives no registry access.
+Transfer uses a temporary verified layout on the store filesystem, then
+`skopeo copy --preserve-digests` into containers-storage. The warm cache is
+Podman itself. A miss downloads the full image, including shared layers.
+
+Use a dedicated quota-bounded filesystem for Podman's graph root.
+`quota_bytes` is the maximum reported filesystem capacity (up to 1 TiB),
+not a quota installed by Runtime. Free space must cover the reserve plus
+compressed and expanded bounds before a miss. Each bound is at most 64 GiB.
+Allow filesystem overhead in the reserve. Limit the file to 16 KiB and
+eight references including bootstrap. To evict an image, drain preparations
+and remove only the unreferenced repository digest as the service user.
+Never force removal or globally prune. Heartbeats detect eviction.
+
+Inspect `podmanImageDigest`, `podmanImageState`, `podmanImageCache`,
+`podmanFetchBytes` and `durationMs` in Runtime logs. `offline` means the
+isolated probe passed but the networked probe failed. A failed transfer
+gets at most two attempts in ten minutes. Storage, registry and timeout
+failures can accept fresh demand after a one-minute cooldown. For
+incompatibility correct the image or policy and restart discovery. Changing
+the content requires new pins and a versioned catalog entry.
+
+### Local verification
+
+In a disposable Linux rootless store set `CONTRACTOR_TEST_PODMAN_IMAGE` to
+the preinstalled approved image. Build a test derivative containing the
+text `v566-043` in `/etc/ct-example` and export it with `skopeo copy` to
+a single-image OCI layout. The derivative must be absent from the test store
+before the test. Set `CONTRACTOR_TEST_PODMAN_OCI` to the layout directory.
+From `runtime/` run `uv run --locked pytest tests/test_podman_image_linux.py`.
+The test uses scripted model and Artifact peers, a local HTTP transport
+fixture and a real two-slot AllocationService, ADK Workers, Podman, skopeo,
+owner and probes. It removes its own imported reference. The marker distinguishes
+two test environments without downloading large toolchains.
+
+### Two installed environments
+
+On a Linux amd64 host with idle resources, set
+`CONTRACTOR_TEST_PODMAN_IMAGE` and `CONTRACTOR_TEST_PODMAN_MATH_IMAGE` to
+approved, already installed Python and Lean/SageMath repository digests.
+Set `CONTRACTOR_TEST_PODMAN_REPLAY` to an offline fixture directory with
+the trusted [checker](../docs/research/lean-sage-20261216/check.py),
+`Problems/imo_1984_p2.txt` from the
+[prepared material](../docs/research/lean-sage-20261216/environment.md)
+and an accepted `report.json` containing answers and a proof. From
+`runtime/` run
+`uv run --locked pytest tests/test_podman_environment_replay.py`.
+Two scripted Workers share one two-slot Runtime. Both invocations start
+behind a barrier after preparation. The test checks the Python report and
+runs the theorem checker in replay mode twice. It fails on any registry
+request. No Server or model endpoint is required.
 
 ## Workspace quota
 

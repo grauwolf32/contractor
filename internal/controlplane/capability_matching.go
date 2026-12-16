@@ -59,6 +59,10 @@ func completeCapabilityAssignmentWithEdges(
 type candidateEdgeKey struct{ logicalAgentName, runtimeAgentInstanceID string }
 
 func buildCapabilityCandidates(available []*agentEntry, bindings []BindingRequirement, edges []CandidateEdge) ([][]int, bool) {
+	return capabilityCandidates(available, bindings, edges, (*agentEntry).imageReady)
+}
+
+func capabilityCandidates(available []*agentEntry, bindings []BindingRequirement, edges []CandidateEdge, accept func(*agentEntry, BindingRequirement) bool) ([][]int, bool) {
 	edgeSet := make(map[candidateEdgeKey]CandidateEdge, len(edges))
 	for _, edge := range edges {
 		edgeSet[candidateEdgeKey{edge.LogicalAgentName, edge.RuntimeAgentInstanceID}] = edge
@@ -83,6 +87,9 @@ func buildCapabilityCandidates(available []*agentEntry, bindings []BindingRequir
 					!containsRuntimeAdapters(entry.registration.SupportedRuntimeAdapters, edge.RequiredRuntimeAdapters) {
 					continue
 				}
+			}
+			if !accept(entry, binding) {
+				continue
 			}
 			for slot := first; slot < next; slot++ {
 				candidates[bindingIndex] = append(candidates[bindingIndex], slot)
