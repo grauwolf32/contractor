@@ -5,9 +5,10 @@ milestone: strategy-research-pilot-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: pending
+status: completed
+implementation_commit: a469d0b802e73fe2ce4ae1283f39d71a189bdd34
 depends_on: [V584-001, V584-002, V474-013]
-languages: [yaml, markdown, python]
+languages: [yaml, markdown, python, go]
 goal: >-
   Give a researcher a two-Stage Workflow that saves Python code, parameters
   and tests and can rerun them from the saved directory after workspace cleanup.
@@ -21,7 +22,8 @@ context:
   authority: >-
     On 2026-12-17 the user requested a first trading strategy pilot using
     existing tools. Two sequential Workers and the control cases are
-    proposed in 0067. No new tool or evaluator service is needed.
+    proposed in 0067. The user selected gw-home with math@2 for both
+    controls on 2026-12-17. No new tool or evaluator service is needed.
   proposal: docs/proposals/0067-research-cycle.md
   specification:
     - docs/spec/artifacts/projects.md#PRJ-R24
@@ -121,3 +123,37 @@ tests:
     covers: [A1, A2, A3]
   - command: python3 docs/research/moex-strategy/verify_workflow.py
     covers: [A1, A2]
+  - command: cd runtime && uv run --locked pytest tests/test_projectfs_zip.py::test_zip_limits_are_exact_and_compression_bombs_fail_closed tests/test_source_analysis_toolset.py::test_workspace_preparation_rejects_links_invalid_zip_media_and_versionless_refs
+    covers: [A3]
+verification:
+  date: "2026-12-17"
+  platform: gw-home, Linux amd64, rootless Podman, disposable PostgreSQL 17
+  report: docs/research/moex-strategy/replay.md
+  evidence: docs/research/moex-strategy/replay-evidence.json
+  decision: >-
+    The immediately following Stage pins author/strategy before the
+    transaction that creates outputs/strategy. An earlier test draft
+    attempting to mount the latter interrupted replay during preparation
+    with context_artifact_missing. Use the single-writer Stage binding
+    for the handoff and keep the external output fork for download.
+    Check both against the accepted revision. Revisit for concurrent
+    writers or another publication to the same binding.
+  results: >-
+    Both process controls passed on math@2 without network. The complete
+    control advanced Project prices and lost a committed strategy write
+    acknowledgement. The accepted revision survived. All five outputs
+    were frozen with the expected lineage. Both report pairs matched
+    their known hashes and the independent comparison process agreed.
+    The second Run failed as designed after replay was interrupted with a
+    non-retryable result_contract_violation. Missing ranking.py
+    produced exit 1 during unittest with no replay report or comparison.
+    The three author outputs survived. All allocations were released.
+  checks: >-
+    Both controls passed verify_workflow.py locally and on gw-home.
+    The targeted Linux Runtime selection passed 20 tests. The kit passed
+    14 tests. The isolated catalog lock and validation, release graph,
+    four reachability checks, Ruff and formatting passed. No full suite.
+  limits: >-
+    Scripted replies and synthetic bars only. Both working copies are
+    writable. A live model, historical conclusions and demo publication
+    remain outside this task.
