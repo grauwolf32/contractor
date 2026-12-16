@@ -5,13 +5,16 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: pending
+status: completed
+implementation_commit: a9278bb5b58c2fc833ad4638051c26db82389a3a
 depends_on: [V564-185]
 languages: [python]
 goal: >-
   Find neutral tasks on which single-pass errors are reproducible and a
   specific witness can discriminate a wrong explanation from the right one.
 context:
+  verification: >-
+    Independently checked 72 visible texts, replacement outcomes, omission witnesses and redundant controls. Replayed all decision gates and checked document separation, extra holdout rules and balanced truth types. No live resources created for this task.
   authority: >-
     Proposed on 2026-12-16 after the user's request for frequent baseline
     errors and a matched comparison of verification strategies. The next

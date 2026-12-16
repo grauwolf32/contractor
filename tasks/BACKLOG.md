@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 24 in progress, 102 pending, 4 partial, 18 deferred. 2438 finished: 2413 completed, 25 archived.
+147 open tasks: 24 in progress, 101 pending, 4 partial, 18 deferred. 2441 finished: 2416 completed, 25 archived.
 
 ## In progress
 
@@ -170,7 +170,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-183](v564-183-check-whole-claim-at-review.yml) | chore | P1 | — | Measure disagreement between the selected claim and the reviewer's reasoning |
 | [V564-186](v564-186-measure-open-answer-publication.yml) | chore | P2 | — | Compare typed answer and abstention decisions against the long reading text format |
 | [V564-187](v564-187-measure-bounded-revision.yml) | chore | P1 | — | Measure when to stop revising a submitted answer |
-| [V564-188](v564-188-calibrate-hidden-exceptions.yml) | chore | P1 | — | Calibrate competing explanations before comparing repairs |
 | [V564-192](v564-192-explain-fork-stage-wait.yml) | chore | P1 | — | Attribute reader stage wait before Planner startup |
 | [V564-193](v564-193-compare-staggered-fork.yml) | chore | P1 | — | Compare a useful first reader followed by simultaneous remaining readers |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
@@ -279,7 +278,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 9 | 92 | 47 | 40 | 71 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 55 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 44 | 67 | 74 | 139 | 102 |
+| Evaluations (`evals`) | 43 | 67 | 74 | 141 | 102 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 92 | 106 | 58 | 114 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |

@@ -8,6 +8,10 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[G49 · Выбор портфеля](portfolio-search-20261216/README.md) · [Условия](portfolio-search-20261216/plan.md) · [Метрики](portfolio-search-20261216/metrics.json)
+
+[G48 · Скрытое расписание](hidden-assignments-20261216/README.md) · [Условия](hidden-assignments-20261216/plan.md) · [Метрики](hidden-assignments-20261216/metrics.json)
+
 [G47 · Три маршрута и длинные рассуждения](long-route-20261216/README.md) · [Все документы](long-route-20261216/triples.md) · [Метрики](long-route-20261216/metrics.json)
 
 [G46 · Ключ сессии, провайдер и параллельность](fork-routing-20261216/README.md) · [Все условия](fork-routing-20261216/cells.md) · [Метрики](fork-routing-20261216/metrics.json)

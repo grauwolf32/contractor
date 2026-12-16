@@ -1,0 +1,1127 @@
+{
+  "all": {
+    "A": {
+      "calls": 37,
+      "feasible": 12,
+      "fp": 0,
+      "invalid": 0,
+      "lossValid": 0,
+      "meanLoss": 0,
+      "n": 12,
+      "native": {
+        "succeeded": 12
+      },
+      "open": 0,
+      "optimal": 12,
+      "passes": true,
+      "precision": 1.0,
+      "priced": 37,
+      "recall": 1.0,
+      "secondsMedian": 38.285,
+      "sumLoss": 0,
+      "tokens": 171979,
+      "tp": 12,
+      "traceFiles": 24,
+      "usd": "0.027562376",
+      "usdPerStrictHit": "0.002296865"
+    },
+    "C": {
+      "calls": 96,
+      "feasible": 12,
+      "fp": 0,
+      "invalid": 0,
+      "lossValid": 0,
+      "meanLoss": 0,
+      "n": 12,
+      "native": {
+        "succeeded": 12
+      },
+      "open": 0,
+      "optimal": 12,
+      "passes": true,
+      "precision": 1.0,
+      "priced": 98,
+      "recall": 1.0,
+      "secondsMedian": 146.95100000000002,
+      "sumLoss": 0,
+      "tokens": 417420,
+      "tp": 12,
+      "traceFiles": 96,
+      "usd": "0.062915520",
+      "usdPerStrictHit": "0.005242960"
+    }
+  },
+  "candidate": false,
+  "criticVsFirst": {
+    "better": 0,
+    "net": 0,
+    "tie": 12,
+    "worse": 0
+  },
+  "joinVsBest": {
+    "better": 0,
+    "net": 0,
+    "tie": 12,
+    "worse": 0
+  },
+  "joinVsFirst": {
+    "better": 0,
+    "net": 0,
+    "tie": 12,
+    "worse": 0
+  },
+  "paired": {
+    "b01": {
+      "bestNotePoints": 53,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    },
+    "b02": {
+      "bestNotePoints": 82,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    },
+    "b03": {
+      "bestNotePoints": 103,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    },
+    "b04": {
+      "bestNotePoints": 74,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    },
+    "b05": {
+      "bestNotePoints": 86,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    },
+    "b06": {
+      "bestNotePoints": 111,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    },
+    "b07": {
+      "bestNotePoints": 57,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    },
+    "b08": {
+      "bestNotePoints": 84,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    },
+    "b09": {
+      "bestNotePoints": 105,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    },
+    "b10": {
+      "bestNotePoints": 78,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    },
+    "b11": {
+      "bestNotePoints": 88,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    },
+    "b12": {
+      "bestNotePoints": 102,
+      "criticMinusLeft": 0,
+      "joinMinusBest": 0,
+      "pointsGained": 0,
+      "strictGained": 0
+    }
+  },
+  "pilotUsd": "0.00397218",
+  "points": {
+    "better": 0,
+    "net": 0,
+    "tie": 12,
+    "worse": 0
+  },
+  "runs": {
+    "b00-A": {
+      "branchMentionsSecond": {},
+      "code": "CFG",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "ACF",
+        "BCG"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 67,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b00-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "ACF",
+          "BCG"
+        ],
+        "right": []
+      },
+      "code": "CFG",
+      "firstReadTool": "read_artifact",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "ACF",
+        "BCG"
+      ],
+      "notes": {
+        "left": {
+          "code": "CFG",
+          "loss": 0,
+          "optimal": true,
+          "points": 67,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "CFG",
+          "loss": 0,
+          "optimal": true,
+          "points": 67,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 67,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b01-A": {
+      "branchMentionsSecond": {},
+      "code": "BCF",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "BCE"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 53,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b01-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "BCE"
+        ],
+        "right": [
+          "BCE"
+        ]
+      },
+      "code": "BCF",
+      "firstReadTool": "read_artifact",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "BCE"
+      ],
+      "notes": {
+        "left": {
+          "code": "BCF",
+          "loss": 0,
+          "optimal": true,
+          "points": 53,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "BCF",
+          "loss": 0,
+          "optimal": true,
+          "points": 53,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 53,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b02-A": {
+      "branchMentionsSecond": {},
+      "code": "BFGI",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "BDGI"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 82,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b02-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "BDGI"
+        ],
+        "right": [
+          "BDGI"
+        ]
+      },
+      "code": "BFGI",
+      "firstReadTool": "read_artifact",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "BDGI"
+      ],
+      "notes": {
+        "left": {
+          "code": "BFGI",
+          "loss": 0,
+          "optimal": true,
+          "points": 82,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "BFGI",
+          "loss": 0,
+          "optimal": true,
+          "points": 82,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 82,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b03-A": {
+      "branchMentionsSecond": {},
+      "code": "CFGHK",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "CEFGK"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 103,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b03-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "CEFGK"
+        ],
+        "right": [
+          "CEFGK"
+        ]
+      },
+      "code": "CFGHK",
+      "firstReadTool": "read_artifact",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "CEFGK"
+      ],
+      "notes": {
+        "left": {
+          "code": "CFGHK",
+          "loss": 0,
+          "optimal": true,
+          "points": 103,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "CFGHK",
+          "loss": 0,
+          "optimal": true,
+          "points": 103,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 103,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b04-A": {
+      "branchMentionsSecond": {},
+      "code": "DFG",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "BDF"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 74,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b04-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "BDF"
+        ],
+        "right": [
+          "BDF"
+        ]
+      },
+      "code": "DFG",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "BDF"
+      ],
+      "notes": {
+        "left": {
+          "code": "DFG",
+          "loss": 0,
+          "optimal": true,
+          "points": 74,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "DFG",
+          "loss": 0,
+          "optimal": true,
+          "points": 74,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 74,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b05-A": {
+      "branchMentionsSecond": {},
+      "code": "BEFH",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "BEGH"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 86,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b05-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "BEGH"
+        ],
+        "right": [
+          "BEGH"
+        ]
+      },
+      "code": "BEFH",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "BEGH"
+      ],
+      "notes": {
+        "left": {
+          "code": "BEFH",
+          "loss": 0,
+          "optimal": true,
+          "points": 86,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "BEFH",
+          "loss": 0,
+          "optimal": true,
+          "points": 86,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 86,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b06-A": {
+      "branchMentionsSecond": {},
+      "code": "ABFGK",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "ABFGJ"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 111,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b06-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "ABFGJ"
+        ],
+        "right": [
+          "ABFGJ"
+        ]
+      },
+      "code": "ABFGK",
+      "firstReadTool": "read_artifact",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "ABFGJ"
+      ],
+      "notes": {
+        "left": {
+          "code": "ABFGK",
+          "loss": 0,
+          "optimal": true,
+          "points": 111,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "ABFGK",
+          "loss": 0,
+          "optimal": true,
+          "points": 111,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 111,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b07-A": {
+      "branchMentionsSecond": {},
+      "code": "ACE",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "ACG",
+        "AEG"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 57,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b07-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "ACG",
+          "AEG"
+        ],
+        "right": [
+          "ACG",
+          "AEG"
+        ]
+      },
+      "code": "ACE",
+      "firstReadTool": "read_artifact",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "ACG",
+        "AEG"
+      ],
+      "notes": {
+        "left": {
+          "code": "ACE",
+          "loss": 0,
+          "optimal": true,
+          "points": 57,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "ACE",
+          "loss": 0,
+          "optimal": true,
+          "points": 57,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 57,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b08-A": {
+      "branchMentionsSecond": {},
+      "code": "ACEH",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "AEHI"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 84,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b08-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "AEHI"
+        ],
+        "right": []
+      },
+      "code": "ACEH",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "AEHI"
+      ],
+      "notes": {
+        "left": {
+          "code": "ACEH",
+          "loss": 0,
+          "optimal": true,
+          "points": 84,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "ACEH",
+          "loss": 0,
+          "optimal": true,
+          "points": 84,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 84,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b09-A": {
+      "branchMentionsSecond": {},
+      "code": "CEFHJ",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "CEFHK"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 105,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b09-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "CEFHK"
+        ],
+        "right": [
+          "CEFHK"
+        ]
+      },
+      "code": "CEFHJ",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "CEFHK"
+      ],
+      "notes": {
+        "left": {
+          "code": "CEFHJ",
+          "loss": 0,
+          "optimal": true,
+          "points": 105,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "CEFHJ",
+          "loss": 0,
+          "optimal": true,
+          "points": 105,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 105,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b10-A": {
+      "branchMentionsSecond": {},
+      "code": "BEF",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "BFG"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 78,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b10-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "BFG"
+        ],
+        "right": [
+          "BFG"
+        ]
+      },
+      "code": "BEF",
+      "firstReadTool": "read_artifact",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "BFG"
+      ],
+      "notes": {
+        "left": {
+          "code": "BEF",
+          "loss": 0,
+          "optimal": true,
+          "points": 78,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "BEF",
+          "loss": 0,
+          "optimal": true,
+          "points": 78,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 78,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b11-A": {
+      "branchMentionsSecond": {},
+      "code": "ADGI",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "ACDG"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 88,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b11-C": {
+      "branchMentionsSecond": {
+        "left": [],
+        "right": [
+          "ACDG"
+        ]
+      },
+      "code": "ADGI",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "ACDG"
+      ],
+      "notes": {
+        "left": {
+          "code": "ADGI",
+          "loss": 0,
+          "optimal": true,
+          "points": 88,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "ADGI",
+          "loss": 0,
+          "optimal": true,
+          "points": 88,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 88,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b12-A": {
+      "branchMentionsSecond": {},
+      "code": "ADEIJ",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 0,
+      "loss": 0,
+      "mentionsSecond": [
+        "AEIJK"
+      ],
+      "notes": {},
+      "optimal": true,
+      "points": 102,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    },
+    "b12-C": {
+      "branchMentionsSecond": {
+        "left": [
+          "AEIJK"
+        ],
+        "right": [
+          "AEIJK"
+        ]
+      },
+      "code": "ADEIJ",
+      "firstReadTool": "read_input",
+      "fp": false,
+      "joinReadCalls": 2,
+      "loss": 0,
+      "mentionsSecond": [
+        "AEIJK"
+      ],
+      "notes": {
+        "left": {
+          "code": "ADEIJ",
+          "loss": 0,
+          "optimal": true,
+          "points": 102,
+          "rank": 1,
+          "valid": true
+        },
+        "right": {
+          "code": "ADEIJ",
+          "loss": 0,
+          "optimal": true,
+          "points": 102,
+          "rank": 1,
+          "valid": true
+        }
+      },
+      "optimal": true,
+      "points": 102,
+      "rank": 1,
+      "strict": "ANSWER",
+      "tp": true,
+      "valid": true
+    }
+  },
+  "size": {
+    "11": {
+      "A": {
+        "calls": 12,
+        "feasible": 4,
+        "fp": 0,
+        "invalid": 0,
+        "lossValid": 0,
+        "meanLoss": 0,
+        "n": 4,
+        "native": {
+          "succeeded": 4
+        },
+        "open": 0,
+        "optimal": 4,
+        "passes": true,
+        "precision": 1.0,
+        "priced": 12,
+        "recall": 1.0,
+        "secondsMedian": 70.3235,
+        "sumLoss": 0,
+        "tokens": 74830,
+        "tp": 4,
+        "traceFiles": 8,
+        "usd": "0.014522094",
+        "usdPerStrictHit": "0.003630524"
+      },
+      "C": {
+        "calls": 32,
+        "feasible": 4,
+        "fp": 0,
+        "invalid": 0,
+        "lossValid": 0,
+        "meanLoss": 0,
+        "n": 4,
+        "native": {
+          "succeeded": 4
+        },
+        "open": 0,
+        "optimal": 4,
+        "passes": true,
+        "precision": 1.0,
+        "priced": 32,
+        "recall": 1.0,
+        "secondsMedian": 182.38150000000002,
+        "sumLoss": 0,
+        "tokens": 170085,
+        "tp": 4,
+        "traceFiles": 32,
+        "usd": "0.029620850",
+        "usdPerStrictHit": "0.007405212"
+      }
+    },
+    "7": {
+      "A": {
+        "calls": 12,
+        "feasible": 4,
+        "fp": 0,
+        "invalid": 0,
+        "lossValid": 0,
+        "meanLoss": 0,
+        "n": 4,
+        "native": {
+          "succeeded": 4
+        },
+        "open": 0,
+        "optimal": 4,
+        "passes": true,
+        "precision": 1.0,
+        "priced": 12,
+        "recall": 1.0,
+        "secondsMedian": 20.2635,
+        "sumLoss": 0,
+        "tokens": 38117,
+        "tp": 4,
+        "traceFiles": 8,
+        "usd": "0.003908604",
+        "usdPerStrictHit": "0.000977151"
+      },
+      "C": {
+        "calls": 32,
+        "feasible": 4,
+        "fp": 0,
+        "invalid": 0,
+        "lossValid": 0,
+        "meanLoss": 0,
+        "n": 4,
+        "native": {
+          "succeeded": 4
+        },
+        "open": 0,
+        "optimal": 4,
+        "passes": true,
+        "precision": 1.0,
+        "priced": 33,
+        "recall": 1.0,
+        "secondsMedian": 88.2325,
+        "sumLoss": 0,
+        "tokens": 103227,
+        "tp": 4,
+        "traceFiles": 32,
+        "usd": "0.010813552",
+        "usdPerStrictHit": "0.002703388"
+      }
+    },
+    "9": {
+      "A": {
+        "calls": 13,
+        "feasible": 4,
+        "fp": 0,
+        "invalid": 0,
+        "lossValid": 0,
+        "meanLoss": 0,
+        "n": 4,
+        "native": {
+          "succeeded": 4
+        },
+        "open": 0,
+        "optimal": 4,
+        "passes": true,
+        "precision": 1.0,
+        "priced": 13,
+        "recall": 1.0,
+        "secondsMedian": 38.285,
+        "sumLoss": 0,
+        "tokens": 59032,
+        "tp": 4,
+        "traceFiles": 8,
+        "usd": "0.009131678",
+        "usdPerStrictHit": "0.002282920"
+      },
+      "C": {
+        "calls": 32,
+        "feasible": 4,
+        "fp": 0,
+        "invalid": 0,
+        "lossValid": 0,
+        "meanLoss": 0,
+        "n": 4,
+        "native": {
+          "succeeded": 4
+        },
+        "open": 0,
+        "optimal": 4,
+        "passes": true,
+        "precision": 1.0,
+        "priced": 33,
+        "recall": 1.0,
+        "secondsMedian": 146.95100000000002,
+        "sumLoss": 0,
+        "tokens": 144108,
+        "tp": 4,
+        "traceFiles": 32,
+        "usd": "0.022481118",
+        "usdPerStrictHit": "0.005620280"
+      }
+    }
+  },
+  "strict": {
+    "better": 0,
+    "net": 0,
+    "tie": 12,
+    "worse": 0
+  },
+  "sumGainOmitOne": {
+    "b01": 0,
+    "b02": 0,
+    "b03": 0,
+    "b04": 0,
+    "b05": 0,
+    "b06": 0,
+    "b07": 0,
+    "b08": 0,
+    "b09": 0,
+    "b10": 0,
+    "b11": 0,
+    "b12": 0
+  }
+}
