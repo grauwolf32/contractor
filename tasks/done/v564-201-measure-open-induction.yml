@@ -5,11 +5,17 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: d3b1f309a72d4d75f2ec24c050bef4a572adf77d
 depends_on: [V564-199]
 languages: [python]
 goal: Measure recovery from missing mathematical explanations when DeepSeek must construct all rules from observations.
 context:
+  report: docs/research/induction-20261217/README.md
+  verification: >-
+    70 ordinary Runs, including 10 calibration Runs. All 140 trace files and 592 model calls reconciled. The same seed is charged to both paths.
+    Offline recount, research map build and link validation, focused
+    browser checks (21 tests) and task validation passed.
   authority: >-
     User 2026-12-17 asks for a full cycle with self-generated hypotheses,
     two rounds of questions and both strategies on new problems after
