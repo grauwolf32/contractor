@@ -1,0 +1,35 @@
+schema_version: "1.0"
+id: V581-020
+title: "Require an artifact writer for mandatory author and join results"
+milestone: worker-conversation-branches-2026-12
+epic: workflows
+kind: defect
+introduced_by: V581-004
+priority: P2
+status: in_progress
+depends_on: [V581-004]
+languages: [go, markdown]
+goal: "Require an artifact writer for mandatory author and join results."
+context:
+  authority: User request on 2026-12-16 to fix the eight checkpoint review findings and repeat the review.
+  severity: medium
+  finding: >-
+    internal/contracts/worker_checkpoint.go:130 permits a read-only question author. The related V581-009 check at line 52 also permits a read-only join with a mandatory report.
+  siblings: >-
+    Enforce tool capability in the resolved graph on publication and snapshot reads. Only the graph knows mandatory result slots, including fresh joins without an allocation checkpoint. A file publisher requires a workspace and cannot supply these results. Keep assignment checks on the allowed tool set and leave independent capture read-only.
+scope:
+  in:
+    - "The catalog rejects mandatory results for question authors or joins that cannot write their own artifacts."
+    - "Snapshot validation applies the same rule and supported writers and independent read-only captures stay usable."
+  out:
+    - Changing the public wire shape, configured models, allocation hold duration or user data.
+acceptance_criteria:
+  - id: A1
+    text: "The catalog rejects mandatory results for question authors or joins that cannot write their own artifacts."
+  - id: A2
+    text: "Snapshot validation applies the same rule and supported writers and independent read-only captures stay usable."
+  - id: A3
+    text: The targeted regression fails on the original behavior and passes with the fix.
+tests:
+  - command: "go test -count=1 -tags=integration ./internal/config ./internal/controlplane -run '^Test(ConversationFork|WorkerCheckpoint|HumanInput|SharedWorkerCheckpoint)'"
+    covers: [A1, A2, A3]

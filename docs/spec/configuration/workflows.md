@@ -1527,7 +1527,8 @@ owner input limits. The declared question describes the intended decision.
 The Worker supplies the actual question to display. The choices and timeout
 are immutable. Require one isolated ADK author with effective context strategy `none` or
 `compact@1` with `includeReasoning: false`,
-one required report and output, required input pins only, no workspace,
+one required report and output, `text-artifacts@1.write_text_artifact`,
+required input pins only, no workspace,
 documents, Skills, terminal summary, nested action menu, Audit or Run token
 grant. Pin the same context policy and compactor model on the continuation.
 Only ordinary Run creation with the encryption key configured is eligible.
@@ -1585,6 +1586,9 @@ an explicit stage timeout and apply the common ceiling in SCH-R198.
 The entry Stage reads required exact Run inputs and has no result slot.
 Each branch starts with an empty artifact map and produces one mandatory
 artifact in its own namespace. The join alone maps Workflow outputs.
+Each branch and any join with a mandatory result must select
+`text-artifacts@1.write_text_artifact`. A file publisher requires a workspace
+and cannot satisfy this requirement. A capture without a result can be read-only.
 Disallow owner questions, compaction, nested calls, escalation, automatic
 retries, workspaces, document bindings and Audit execution in this graph.
 Reconsider multiple destinations when Workflow authorization can describe

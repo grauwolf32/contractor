@@ -10,7 +10,8 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
-func TestConversationFork(t *testing.T) {
+func forkConfigRoot(t *testing.T) string {
+	t.Helper()
 	root := copyCoreFixture(t)
 	for _, role := range []string{"editor", "architect", "writer"} {
 		for dest, src := range map[string]string{"agent-templates/fork-" + role + ".yaml": role + ".yaml", "instructions/fork-" + role + ".md": "fork-" + role + ".md"} {
@@ -19,7 +20,11 @@ func TestConversationFork(t *testing.T) {
 			}
 		}
 	}
-	catalog, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+	return root
+}
+
+func TestConversationFork(t *testing.T) {
+	catalog, err := LoadUnionReadOnly(forkConfigRoot(t), filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}

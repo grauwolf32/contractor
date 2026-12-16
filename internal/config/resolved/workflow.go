@@ -237,6 +237,9 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		if err := ValidateStageExecutor(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
+		if err := validateCheckpointOutputs(stage); err != nil {
+			return fmt.Errorf("Stage %q: %w", name, err)
+		}
 		if err := validateResearchHandoff(workflow, name, stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
