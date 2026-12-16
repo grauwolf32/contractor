@@ -5,7 +5,7 @@ milestone: strategy-research-pilot-2026-12
 epic: sandbox
 kind: feature
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V566-043]
 languages: [python, shell, markdown]
 goal: >-

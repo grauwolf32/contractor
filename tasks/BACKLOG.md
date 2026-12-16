@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-154 open tasks: 24 in progress, 108 pending, 4 partial, 18 deferred. 2452 finished: 2427 completed, 25 archived.
+154 open tasks: 26 in progress, 106 pending, 4 partial, 18 deferred. 2452 finished: 2427 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,8 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V584-001](v584-001-prepare-moex-research-kit.yml) | evals | chore | P1 | Freeze the seven-stock MOEX inputs and a reproducible strategy comparison |
+| [V584-002](v584-002-qualify-math-data-stack.yml) | sandbox | feature | P1 | Qualify pandas, PyArrow and scikit-learn in an offline math environment |
 
 ## Pending
 
@@ -176,7 +178,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-192](v564-192-explain-fork-stage-wait.yml) | chore | P1 | — | Attribute reader stage wait before Planner startup |
 | [V564-193](v564-193-compare-staggered-fork.yml) | chore | P1 | — | Compare a useful first reader followed by simultaneous remaining readers |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
-| [V584-001](v584-001-prepare-moex-research-kit.yml) | chore | P1 | — | Freeze the seven-stock MOEX inputs and a reproducible strategy comparison |
 | [V584-004](v584-004-run-moex-strategy-pilot.yml) | chore | P1 | V584-003 | Run and document the first seven-stock strategy replay on the demo |
 
 ### Podman sandbox (`sandbox`)
@@ -186,7 +187,6 @@ the epics are in [epics.yml](epics.yml).
 | [V411-013](v411-013-pentest-sandbox-integration.yml) | feature | P1 | — | Compose the existing networked sandbox into HTTP investigations |
 | [V469-003](v469-003-opencode-audit-recovery.yml) | chore | P1 | V469-002 | Verify retained environment recovery and deletion across owner failures |
 | [V566-044](v566-044-distinguish-command-exit.yml) | feature | P2 | — | Distinguish a missing sandbox command from loss of execution status |
-| [V584-002](v584-002-qualify-math-data-stack.yml) | feature | P1 | — | Qualify pandas, PyArrow and scikit-learn in an offline math environment |
 
 ### Web UI (`ui`)
 
