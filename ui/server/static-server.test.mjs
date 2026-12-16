@@ -126,6 +126,8 @@ test("known client routes get no-store index and a derived CSP", async (t) => {
   for (const route of [
     "/",
     "/login",
+    "/assistant",
+    "/projects/project_example?assistant=open",
     "/checks",
     "/checks?state=waiting_review&project=project_example&check=audit_example",
     "/checks/new",
@@ -501,6 +503,7 @@ test("API-looking, missing asset, extension, retired and unknown routes never fa
     "/assets/missing-12345678.js",
     "/settings",
     "/unknown",
+    "/assistant/unknown",
     "/manifest.json",
     "/queue?membership=project",
     "/workflows",

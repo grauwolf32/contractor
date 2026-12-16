@@ -6,6 +6,7 @@ import { extname, resolve, sep } from "node:path";
 const CLIENT_ROUTES = new Set([
   "/",
   "/login",
+  "/assistant",
   "/checks",
   "/checks/new",
   "/issues",
