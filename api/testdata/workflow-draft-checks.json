@@ -111,7 +111,7 @@
       "before": "  executionConfig:",
       "after": "  executionConfig:\n    planner: {}",
       "path": "spec.executionConfig",
-      "local": ""
+      "local": "Remove the empty selection to inherit its defaults."
     }
   ]
 }

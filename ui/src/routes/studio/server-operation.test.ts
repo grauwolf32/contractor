@@ -20,6 +20,78 @@ const source = readFileSync(
 );
 
 describe("shared server operation stage contract", () => {
+  it("keeps the owner's format question wired when renamed and validates both conditional results", () => {
+    const draft = readDraft(
+      readFileSync("../testdata/human-input/workflow.yaml", "utf8"),
+    );
+    const errors = (d: typeof draft) =>
+      validateDraft(d).filter((p) => p.severity === "error");
+    expect(errors(draft)).toEqual([]);
+    const renamed = renameBlock(draft, ["spec", "stages", "decide"], "choose");
+    expect(errors(renamed)).toEqual([]);
+    const output = ["spec", "stages", "compare", "result", "artifacts", "diff"];
+    for (const bad of [
+      patchDraft(draft, [...output, "required"], true),
+      patchDraft(draft, output, null),
+      patchDraft(draft, ["spec", "outputs", "report", "required"], true),
+      patchDraft(
+        draft,
+        [
+          "spec",
+          "stages",
+          "compare",
+          "operation",
+          "arguments",
+          "format_from",
+          "value",
+        ],
+        "unknown",
+      ),
+      patchDraft(
+        draft,
+        [
+          "spec",
+          "stages",
+          "decide",
+          "operation",
+          "arguments",
+          "options",
+          "value",
+        ],
+        "json,json",
+      ),
+    ])
+      expect(errors(bad).length).toBeGreaterThan(0);
+    expect(
+      buildGraph(draft).nodes.find((node) => node.title === "decide")?.subtitle,
+    ).toContain("Ask owner");
+  });
+  it("validates the author form without treating it as a comparison", () => {
+    const draft = readDraft(
+      readFileSync("../testdata/human-input/author.yaml", "utf8"),
+    );
+    expect(validateDraft(draft).filter((p) => p.severity === "error")).toEqual(
+      [],
+    );
+    for (const [key, value] of Object.entries({
+      timeoutSeconds: 86401,
+      question: "😀".repeat(513),
+      maxQuestions: 3,
+      options: ["yes", "no", "no"],
+    })) {
+      const bad = patchDraft(
+        draft,
+        ["spec", "stages", "copy", "askHuman", key],
+        value,
+      );
+      expect(
+        validateDraft(bad).some(
+          (p) => p.severity === "error" && p.path.includes("askHuman"),
+        ),
+      ).toBe(true);
+    }
+  });
+
   it("preserves paired publication bindings and distinct outcomes through a Studio edit", () => {
     const initial = readDraft(publication.workflow);
     const path = ["spec", "stages"];

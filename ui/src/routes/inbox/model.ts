@@ -11,6 +11,7 @@ import type {
   CrossProjectIssue,
   CrossProjectReport,
 } from "../../api/cross-project";
+import type { QueueItem } from "../../api/queue";
 import type { RunStatus, RunSummary } from "../../api/runs";
 import {
   INBOX_AUDIT_STATES,
@@ -38,7 +39,7 @@ export type InboxRef =
 type CheckReason = "paused" | "failed" | "gaps" | "running" | "finished";
 
 /** Why a Run is listed. */
-type RunReason = "model" | "failed" | "finished";
+type RunReason = "answer" | "model" | "failed" | "finished";
 
 interface RowBase {
   /**
@@ -63,6 +64,8 @@ export type InboxRow =
       type: "run";
       run: RunSummary;
       reason: RunReason;
+      expiresAt?: string;
+      projectName?: string;
       status: RunStatus | undefined;
     });
 
@@ -93,6 +96,7 @@ interface InboxInput {
   /** Succeeded Runs of the last 7 days. */
   succeededRuns: Shown<RunSummary>;
   /** Runs waiting for the model on the first active page. */
+  questions?: readonly QueueItem[] | undefined;
   waitingRuns: readonly RunSummary[];
   /** Run status by Run ID, where it has been read. */
   runStatuses: ReadonlyMap<string, RunStatus>;
@@ -284,7 +288,7 @@ function runRow(
   run: RunSummary,
   reason: RunReason,
   statuses: ReadonlyMap<string, RunStatus>,
-): InboxRow {
+): InboxRowOf<"run"> {
   const ref: InboxRef = { kind: "run", runId: run.runId };
   return {
     key: refKey(ref),
@@ -302,6 +306,28 @@ export function buildInbox(input: InboxInput): InboxModel {
   const { now, workspaces, runStatuses } = input;
 
   const decide: InboxRow[] = [
+    ...(input.questions ?? [])
+      .flatMap((item): (InboxRowOf<"run"> & { expiresAt: string })[] => {
+        if (!item.awaiting_input || !item.inputExpiresAt) return [];
+        const { project, inputExpiresAt, ...run } = item;
+        return [
+          {
+            ...runRow(
+              "decide",
+              {
+                ...run,
+                deletable: false,
+                ...(project && { projectId: project.projectId }),
+              },
+              "answer",
+              runStatuses,
+            ),
+            ...(project && { projectName: project.name }),
+            expiresAt: inputExpiresAt,
+          },
+        ];
+      })
+      .sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt)),
     ...input.issues.map((issue): InboxRow => {
       const ref: InboxRef = {
         kind: "issue",

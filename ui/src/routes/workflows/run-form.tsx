@@ -323,6 +323,17 @@ function WorkflowRunFormBody({
     );
   }
   const currentValidation = validate();
+  // Show constraint violations as the user edits, including retained drafts.
+  // Keep the existing submit-time guidance for untouched required fields.
+  const parameterErrors = Object.fromEntries(
+    Object.keys(workflow.parameters).flatMap((name) => {
+      const key = `parameter:${name}`;
+      const message = currentValidation.errors[key];
+      return draft.parameters[name] !== undefined && message
+        ? [[key, message] as const]
+        : [];
+    }),
+  );
 
   const mutation = useMutation({
     mutationFn: ({
@@ -472,7 +483,7 @@ function WorkflowRunFormBody({
         slots={slots}
         title={title}
         parameters={draft.parameters}
-        errors={errors}
+        errors={{ ...errors, ...parameterErrors }}
         onChange={(name, value) => {
           change("parameters", (current) => ({ ...current, [name]: value }));
           clearError(`parameter:${name}`);
@@ -676,6 +687,7 @@ function WorkflowRunFormBody({
               projectId === undefined ? "Submitting…" : "Starting Project Run…"
             }
             disabled={
+              Object.keys(parameterErrors).length > 0 ||
               previewBlocked ||
               unresolvedStored.size > 0 ||
               readiness.repeatReviewPending ||

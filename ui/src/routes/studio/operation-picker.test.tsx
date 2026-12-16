@@ -37,6 +37,59 @@ function yaml() {
 }
 
 describe("Server operation catalog", () => {
+  it("retains the author when editing an optional second question", () => {
+    mount();
+    apply(readFileSync("../testdata/human-input/author.yaml", "utf8"));
+    fireEvent.click(screen.getByRole("button", { name: /^copy\s*Entry/ }));
+    expect(screen.getByLabelText("Decision to clarify")).toHaveValue(
+      "Which report format?",
+    );
+    fireEvent.change(screen.getByLabelText("Maximum questions"), {
+      target: { value: "2" },
+    });
+    click("Add choice");
+    fireEvent.blur(screen.getByLabelText("Choice 4"), {
+      target: { value: "summary" },
+    });
+    const stage = parse(yaml()).spec.stages.copy;
+    expect(stage.askHuman).toEqual({
+      question: "Which report format?",
+      options: ["markdown", "json", "both", "summary"],
+      timeoutSeconds: 3600,
+      maxQuestions: 2,
+    });
+    expect(stage.planner).toBe("passthrough@1");
+  });
+
+  it("edits a question, rewires both result flags together and preserves the exact producer", () => {
+    mount();
+    apply(readFileSync("../testdata/human-input/workflow.yaml", "utf8"));
+    fireEvent.click(screen.getByRole("button", { name: /^decide\s*Entry/ }));
+    expect(screen.getByLabelText("Question")).toHaveValue(
+      "Which report format?",
+    );
+    fireEvent.click(screen.getByLabelText("Both"));
+    const current = () => parse(yaml()).spec;
+    expect(current().stages.decide.operation.arguments.options.value).toBe(
+      "markdown,json",
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^compare\s*openapi/ }));
+    const choice = () => screen.getByLabelText("Report format");
+    fireEvent.change(choice(), { target: { value: "" } });
+    expect(current().stages.compare.result.artifacts.diff.required).toBe(true);
+    fireEvent.change(choice(), { target: { value: "decide" } });
+    const result = current().stages.compare.result.artifacts;
+    expect(result.diff.required).toBe(false);
+    expect(result.report.required).toBe(false);
+    expect(result.report.from).toEqual({
+      namespace: "compared",
+      name: "report",
+    });
+    expect(
+      validateDraft(readDraft(yaml())).filter((p) => p.severity === "error"),
+    ).toEqual([]);
+  });
+
   it("offers exactly the action and retained comparison paths for a research update", () => {
     const op = operationFor("apply-action-result@1")!;
     expect(op.inputs).toHaveLength(2);

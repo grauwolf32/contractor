@@ -190,6 +190,13 @@ export function renameBlock(draft: Draft, path: Path, name: string): Draft {
           "stages",
           section === "stages" && stageName === old ? name : stageName,
         ];
+      const format = ["operation", "arguments", "format_from", "value"];
+      if (
+        section === "stages" &&
+        record(stage.operation).ref === "openapi-diff@1" &&
+        at(stage, format) === old
+      )
+        document.setIn([...p, ...format], name);
       for (const outcome of OUTCOMES) {
         const action = record(record(stage.on)[outcome]);
         for (const nested of [[], ["retry", "then"], ["escalate", "then"]]) {

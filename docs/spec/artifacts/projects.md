@@ -776,7 +776,12 @@ placement and another Server process can change which Run advances next.
 **PRJ-R93.** The owner-scoped `/v1/queue` endpoint uses stable
 oldest-first keyset pagination and never exposes foreign Projects or Runs.
 Each page reads the owner's nonterminal Runs through an index restricted to
-those states, never the owner's whole Run history.
+those states, never the owner's whole Run history. The optional
+`awaiting_input=true` predicate selects pending owner questions before limiting
+the result and composes with the state and membership filters. Bind all three
+filters into the cursor. Reject other values, repeated filters and incompatible
+cursors with HTTP 400. The projection uses the existing pending-question index
+and contains the deadline under [API-R115](../api/public-api.md#API-R115).
 
 **PRJ-R94.** Live invalidation may reuse the existing Run event
 channel; polling remains a correct fallback.

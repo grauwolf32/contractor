@@ -7303,6 +7303,21 @@ func (e PublishAuditMaterialParamsIfNoneMatch) Valid() bool {
 	}
 }
 
+// Defines values for ListRunQueueParamsAwaitingInput.
+const (
+	ListRunQueueParamsAwaitingInputTrue ListRunQueueParamsAwaitingInput = true
+)
+
+// Valid indicates whether the value is a known member of the ListRunQueueParamsAwaitingInput enum.
+func (e ListRunQueueParamsAwaitingInput) Valid() bool {
+	switch e {
+	case ListRunQueueParamsAwaitingInputTrue:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetReviewAnalyticsParamsDays.
 const (
 	GetReviewAnalyticsParamsDaysN30 GetReviewAnalyticsParamsDays = 30
@@ -12812,6 +12827,9 @@ type RunQueueItem struct {
 	CreatedAt     time.Time   `json:"createdAt"`
 	EventCursor   EventCursor `json:"eventCursor"`
 
+	// InputExpiresAt Reply deadline present only for a pending question.
+	InputExpiresAt *time.Time `json:"inputExpiresAt,omitempty"`
+
 	// Labels Immutable ordinary key/value labels. cloud and local derive Runtime placement; an empty value selects the namespace and a non-empty value selects its provider/site child path. Other keys are descriptive.
 	Labels    RunMetadataLabels           `json:"labels"`
 	Project   *RunQueueProject            `json:"project,omitempty"`
@@ -15938,7 +15956,13 @@ type ListRunQueueParams struct {
 	Cursor     *Cursor                      `form:"cursor,omitempty" json:"cursor,omitempty"`
 	State      *NonTerminalWorkflowRunState `form:"state,omitempty" json:"state,omitempty"`
 	Membership *RunQueueMembership          `form:"membership,omitempty" json:"membership,omitempty"`
+
+	// AwaitingInput Limit the page to Runs awaiting an answer from their owner before pagination.
+	AwaitingInput *ListRunQueueParamsAwaitingInput `form:"awaiting_input,omitempty" json:"awaiting_input,omitempty"`
 }
+
+// ListRunQueueParamsAwaitingInput defines parameters for ListRunQueue.
+type ListRunQueueParamsAwaitingInput bool
 
 // PutOwnerQueueControlParams defines parameters for PutOwnerQueueControl.
 type PutOwnerQueueControlParams struct {
@@ -36776,6 +36800,18 @@ func NewListRunQueueRequest(server string, params *ListRunQueueParams) (*http.Re
 		if params.Membership != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "membership", *params.Membership, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.AwaitingInput != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "awaiting_input", *params.AwaitingInput, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {

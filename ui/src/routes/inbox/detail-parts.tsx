@@ -3,7 +3,7 @@
  * previous / next, the heading block, titled blocks and the "Decision
  * recorded" line.
  */
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useRef, type RefObject, type ReactNode } from "react";
 
 import { ContextLink } from "../../app/context-navigation";
 import { Icon } from "../../app/icon";
@@ -119,6 +119,7 @@ export function Recorded({ text }: { text: string }) {
 
 /** Heading block of a detail: state chip, title and a meta line. */
 export function Head({
+  heading,
   tone,
   state,
   title,
@@ -126,13 +127,20 @@ export function Head({
 }: {
   tone: StatusTone;
   state: string;
+  heading?: RefObject<HTMLHeadingElement | null>;
   title: ReactNode;
   meta?: ReactNode;
 }) {
   return (
     <header className="inbox-head">
       <StatusChip tone={tone}>{state}</StatusChip>
-      <h2 className="inbox-title">{title}</h2>
+      <h2
+        ref={heading}
+        tabIndex={heading ? -1 : undefined}
+        className="inbox-title"
+      >
+        {title}
+      </h2>
       {meta === undefined ? null : (
         <div className="inbox-head-meta">{meta}</div>
       )}

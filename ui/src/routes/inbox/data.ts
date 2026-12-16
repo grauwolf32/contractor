@@ -42,7 +42,11 @@ import {
 } from "../../api/report-availability";
 
 import { queryKeys } from "../../api/query-keys";
-import { getOwnerQueueControl, type OwnerQueueControl } from "../../api/queue";
+import {
+  listRunQueue,
+  getOwnerQueueControl,
+  type OwnerQueueControl,
+} from "../../api/queue";
 import {
   listRuns,
   type RunPage,
@@ -293,6 +297,13 @@ export function useInboxData(): InboxData {
     queryFn: () => listRuns(api, { lifecycle: "active" }),
     ...POLLED,
   });
+  // At most 32 pending questions per owner. The unfiltered active page
+  // can be full of unrelated Runs.
+  const questions = useQuery({
+    queryKey: queryKeys.queue.list(undefined, undefined, undefined, true),
+    queryFn: ({ signal }) => listRunQueue(api, { awaitingInput: true }, signal),
+    ...POLLED,
+  });
   const queue = useQuery({
     queryKey: queryKeys.queue.control,
     queryFn: () => getOwnerQueueControl(api),
@@ -406,6 +417,7 @@ export function useInboxData(): InboxData {
       buildInbox({
         now,
         issues: issues.issues,
+        questions: questions.data?.items,
         checks: checks.checks,
         availability: reportReads.byCheck,
         workspaces: workspaces.byCheck,
@@ -418,6 +430,7 @@ export function useInboxData(): InboxData {
       checks.checks,
       failedRecent,
       issues.issues,
+      questions.data,
       now,
       reportReads.byCheck,
       runStatuses.byRun,
@@ -429,7 +442,7 @@ export function useInboxData(): InboxData {
 
   const indexFailed = checks.error !== null;
   const pending: Record<InboxSectionId, boolean> = {
-    decide: issues.isPending,
+    decide: issues.isPending || questions.isPending,
     unblock:
       checks.isPending ||
       failed.isPending ||
@@ -440,7 +453,7 @@ export function useInboxData(): InboxData {
     running: checks.isPending || active.isPending,
   };
   const unavailable: Record<InboxSectionId, boolean> = {
-    decide: issues.partial || issues.error !== null,
+    decide: questions.isError || issues.partial || issues.error !== null,
     unblock:
       checks.partial ||
       indexFailed ||
@@ -458,7 +471,7 @@ export function useInboxData(): InboxData {
   // Runs sort by creation time. No finish time on page one can rule out a
   // recent completion later in the list.
   const limited = {
-    decide: issues.truncated,
+    decide: issues.truncated || !!questions.data?.page.hasMore,
     unblock:
       checks.truncated ||
       !!active.data?.page.hasMore ||
@@ -492,7 +505,7 @@ export function useInboxData(): InboxData {
           query.state.status === "error" || query.queryKey[1] === "list",
       }),
       queryClient.refetchQueries({
-        queryKey: queryKeys.queue.control,
+        queryKey: queryKeys.queue.all,
         type: "active",
       }),
     ]);

@@ -9,6 +9,7 @@ import { ErrorNotice } from "../../app/error-notice";
 import { formatBytes, formatTimestamp } from "../../app/format";
 import { Icon } from "../../app/icon";
 import { LoadMoreButton } from "../../app/load-more";
+import { parameterHint } from "../../run-drafts/parameters";
 import type { RunDraftState } from "../../run-drafts/memory";
 import {
   artifactAccepts,
@@ -72,7 +73,10 @@ export function ParameterFields({
           {[...slots]
             .sort(([left], [right]) => left.localeCompare(right))
             .map(([name, slot]) => {
-              const included = parameters[name] !== undefined;
+              const value = parameters[name];
+              const included = value !== undefined;
+              const selected =
+                slot.enum?.findIndex((option) => option === value) ?? -1;
               const Control = ["objective", "authorization_scope"].includes(
                 name,
               )
@@ -95,21 +99,48 @@ export function ParameterFields({
                   <Field
                     id={`parameter-${name}`}
                     label={<SlotLabel name={name} required={slot.required} />}
+                    hint={parameterHint(slot)}
                     error={errors[`parameter:${name}`]}
                   >
-                    {(control) => (
-                      <Control
-                        {...control}
-                        name={`parameter-${name}`}
-                        {...(Control === "textarea"
-                          ? { rows: 3 }
-                          : { type: "text" })}
-                        placeholder={PARAMETER_HINTS[name]}
-                        disabled={!slot.required && !included}
-                        value={parameters[name] ?? ""}
-                        onChange={(event) => onChange(name, event.target.value)}
-                      />
-                    )}
+                    {(control) =>
+                      slot.enum ? (
+                        <select
+                          {...control}
+                          name={`parameter-${name}`}
+                          disabled={!slot.required && !included}
+                          value={selected < 0 ? "" : String(selected)}
+                          onChange={(event) =>
+                            onChange(
+                              name,
+                              slot.enum?.[Number(event.target.value)],
+                            )
+                          }
+                        >
+                          <option value="" disabled>
+                            Choose a value
+                          </option>
+                          {slot.enum.map((option, i) => (
+                            <option value={i} key={option}>
+                              {option || "(empty string)"}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <Control
+                          {...control}
+                          name={`parameter-${name}`}
+                          {...(Control === "textarea"
+                            ? { rows: 3 }
+                            : { type: "text" })}
+                          placeholder={PARAMETER_HINTS[name]}
+                          disabled={!slot.required && !included}
+                          value={parameters[name] ?? ""}
+                          onChange={(event) =>
+                            onChange(name, event.target.value)
+                          }
+                        />
+                      )
+                    }
                   </Field>
                 </div>
               );

@@ -17,6 +17,7 @@ import {
 import { nodeValue, type StudioNode } from "./graph";
 
 import { CatalogField, type CatalogKind } from "./catalog-picker";
+import { QuestionEditor, CallTargets } from "./question-editor";
 import { OperationInspector } from "./operation-picker";
 import { operationFor } from "../../api/operation-catalog";
 import { resultFor } from "./operations";
@@ -160,6 +161,8 @@ export function Inspector({
               </Button>
               {value.operation !== undefined ? (
                 <OperationInspector editor={editor} path={p} />
+              ) : value.call !== undefined ? (
+                <CallTargets editor={editor} path={p} />
               ) : (
                 <>
                   {field("Planner", [...p, "planner"])}
@@ -170,6 +173,14 @@ export function Inspector({
                     "isolated",
                   )}
                   {field("Instructions file", [...p, "instructions", "ref"])}
+                  {(value.askHuman !== undefined ||
+                    (value.planner === "passthrough@1" &&
+                      Object.keys(record(value.agents)).length === 1 &&
+                      value.session !== "shared" &&
+                      Object.keys(record(record(draft.value.spec).stages))
+                        .length === 1)) && (
+                    <QuestionEditor editor={editor} path={p} />
+                  )}
                   <h3>Agents</h3>
                   {Object.keys(record(value.agents)).map((name) => (
                     <div key={name} className="studio-group">
@@ -447,10 +458,17 @@ export function Inspector({
                     <Button
                       key={slot.name}
                       onClick={() =>
-                        onPatch(
-                          [...p, "result", "artifacts", slot.name],
-                          resultFor(slot, node.title),
-                        )
+                        onPatch([...p, "result", "artifacts", slot.name], {
+                          ...resultFor(slot, node.title),
+                          required: !(
+                            operation.ref === "openapi-diff@1" &&
+                            at(value, [
+                              "operation",
+                              "arguments",
+                              "format_from",
+                            ]) !== undefined
+                          ),
+                        })
                       }
                     >
                       Add result {slot.name}
@@ -521,7 +539,7 @@ export function Inspector({
                   </select>
                 )}
               </Field>
-              {value.operation === undefined && (
+              {value.operation === undefined && value.call === undefined && (
                 <>
                   {" "}
                   <WorkspaceForm editor={editor} stagePath={p} />

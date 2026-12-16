@@ -114,7 +114,7 @@ func writeOwnerQueueControl(w http.ResponseWriter, status int, control runstore.
 }
 
 func (h *queueHandlers) listRunQueue(w http.ResponseWriter, r *http.Request) error {
-	query, limit, encodedCursor, err := pageQuery(r.URL.RawQuery, "state", "membership")
+	query, limit, encodedCursor, err := pageQuery(r.URL.RawQuery, "state", "membership", "awaiting_input")
 	if err != nil {
 		return err
 	}
@@ -135,13 +135,19 @@ func (h *queueHandlers) listRunQueue(w http.ResponseWriter, r *http.Request) err
 		membership = &candidate
 	}
 	cursorKind := runQueueCursorKind(state, membership)
+	if query.Has("awaiting_input") {
+		if query.Get("awaiting_input") != "true" {
+			return fmt.Errorf("%w: awaiting_input must be true when supplied", errInvalidRequest)
+		}
+		cursorKind += ":awaiting_input"
+	}
 	cursor, err := h.cursors.decodePageCursor(encodedCursor, cursorKind, 2)
 	if err != nil {
 		return err
 	}
 	params := runstore.ListRunQueueParams{
 		OwnerID: principalUserID(r.Context()), State: state,
-		Membership: membership, Limit: pagelimit.FetchRows(limit),
+		AwaitingInput: query.Has("awaiting_input"), Membership: membership, Limit: pagelimit.FetchRows(limit),
 	}
 	if len(cursor) != 0 {
 		after, parseErr := time.Parse(time.RFC3339Nano, cursor[0])
@@ -165,7 +171,7 @@ func (h *queueHandlers) listRunQueue(w http.ResponseWriter, r *http.Request) err
 	for _, run := range runs {
 		item := queueItemResponse{
 			RunID: run.RunID, Workflow: run.WorkflowName + "@" + run.WorkflowVersion,
-			AwaitingInput: run.AwaitingInput, State: run.State, Labels: run.MetadataLabels.Clone(),
+			InputExpiresAt: run.InputExpiresAt, AwaitingInput: run.AwaitingInput, State: run.State, Labels: run.MetadataLabels.Clone(),
 			EventCursor: eventCursorResponse{
 				Generation: run.EventCursor.Generation,
 				Sequence:   strconv.FormatInt(run.EventCursor.Sequence, 10),

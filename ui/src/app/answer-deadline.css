@@ -1,0 +1,16 @@
+.answer-deadline {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.answer-deadline span {
+  white-space: nowrap;
+}
+.answer-deadline span[data-urgent] {
+  color: var(--warning);
+  font-weight: 600;
+}
+.run-list-state-cell .answer-deadline {
+  display: block;
+  margin-top: var(--space-1);
+}

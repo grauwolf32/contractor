@@ -1,3 +1,4 @@
+import { parameterSummary } from "../../run-drafts/parameters";
 import { useId } from "react";
 import { Link } from "react-router";
 
@@ -237,7 +238,7 @@ export function WorkflowCard({
                     Parameter <code>{name}</code>
                   </>
                 ),
-                value: `${slot.required ? "Required" : "Optional"} string`,
+                value: parameterSummary(slot),
               })),
             ]}
           />

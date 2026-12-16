@@ -164,6 +164,7 @@ func (m RunQueueMembership) Valid() bool {
 // non-terminal Run. Project metadata is safe display data and event cursor is
 // the exact starting point for an optional read-only UI subscription.
 type WorkflowRunQueueItem struct {
+	InputExpiresAt  *time.Time
 	AwaitingInput   bool
 	RunID           string
 	ProjectID       *string
@@ -276,6 +277,7 @@ type ListRunsParams struct {
 // ListRunQueueParams is an immutable-created-at, oldest-first keyset query.
 // AfterCreatedAt and AfterRunID are either both set or both absent.
 type ListRunQueueParams struct {
+	AwaitingInput  bool
 	OwnerID        string
 	State          *WorkflowRunState
 	Membership     *RunQueueMembership

@@ -32,6 +32,41 @@ func populateDormantRuns(t *testing.T, pool *pgxpool.Pool) {
 	}
 }
 
+func TestPostgresRunQueueQuestions(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedRunStorePool(t, ctx)
+	populateDormantRuns(t, pool)
+	store := NewPostgresStore(pool, nil)
+	params := ListRunQueueParams{OwnerID: "dormant-owner-1", Limit: 50}
+	all, err := store.ListRunQueue(ctx, params)
+	if err != nil || len(all) != 32 {
+		t.Fatal(len(all), err)
+	}
+	// Only the last row still needs an answer. Accepted answers retain their
+	// private expiration for replay without showing it in the Queue.
+	last := all[len(all)-1]
+	if _, err = pool.Exec(ctx, `UPDATE workflow_runs SET input_answered_at=clock_timestamp()
+ WHERE owner_id=$1 AND run_id<>$2`, params.OwnerID, last.RunID); err != nil {
+		t.Fatal(err)
+	}
+	params.Limit = 1
+	first, err := store.ListRunQueue(ctx, params)
+	if err != nil || len(first) != 1 || first[0].AwaitingInput || first[0].InputExpiresAt != nil {
+		t.Fatal(first, err)
+	}
+	params.AwaitingInput = true
+	got, err := store.ListRunQueue(ctx, params)
+	if err != nil || len(got) != 1 || got[0].RunID != last.RunID || !got[0].AwaitingInput || got[0].InputExpiresAt == nil {
+		t.Fatal(got, err)
+	}
+	params.AfterCreatedAt = &last.CreatedAt
+	params.AfterRunID = last.RunID
+	got, err = store.ListRunQueue(ctx, params)
+	if err != nil || len(got) != 0 {
+		t.Fatal(got, err)
+	}
+}
+
 func TestHumanInputDormantIndexAndBounds(t *testing.T) {
 	ctx := t.Context()
 	pool := isolatedRunStorePool(t, ctx)

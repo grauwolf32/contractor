@@ -348,8 +348,15 @@ bottom) with the destinations and routes shown in [Navigation](#navigation).
 **UI-R38.** The rail is the main navigation; the user journeys in
 [UI journeys](journeys.md) add no navigation items.
 
-**UI-R39.** The Inbox at `/` puts optional Project Finding annotations first,
-then blocked work, finished results and running checks. Its rail badge counts
+**UI-R39.** The Inbox at `/` puts pending owner questions first, then optional
+Project Finding annotations, blocked work, finished results and running checks.
+Decide shows the owner's pending Run questions in earliest-deadline order
+with a separate question count. Include them in the decision total without
+counting them again as other active Runs. Age bands, severity, annotation
+shortcuts and review statistics apply only to Findings. The question list
+uses the owner Queue filtered before pagination (one 50-row page covers the
+32-question per-owner bound). Load private question content on selection.
+A failed or incomplete read qualifies the total and the empty state. Its rail badge counts
 canonical unassessed Project Findings through the owner-scoped Finding list.
 The Inbox, its badge and ordinary Issues use ordinary discovery even when
 the same owner has active Evals. Annotations do not block execution or completion. There are no item approval or
@@ -794,7 +801,11 @@ fetch input inventories until setup opens.
 
 **UI-R76.** Before execution settings, the Run form presents declared
 parameters and exact Artifact inputs: Artifact inputs and required parameters
-precede collapsed optional parameters and advanced settings.
+precede collapsed optional parameters and advanced settings. Show the declared
+description, length constraints and exact enumerated choices. Use a selector
+for finite choices. Validate included strings, including repeated drafts,
+against those constraints before showing readiness or sending a request.
+Count Unicode code points and distinguish an omitted value from an empty one.
 
 **UI-R77.** The drawer reuses the shared modal stack, inert background,
 keyboard focus containment and focus restoration; closed disclosure contents
@@ -863,7 +874,10 @@ request uses that same identity (FAIL-UI-4).
 existing Run, while a terminal failure has no implied retry.
 
 **UI-R263.** Use the owner input projection of [API-R115](../api/public-api.md)
-in Run lists, Queue and detail. While `awaiting_input` is set, show a distinct
+in Run lists, Queue, Inbox and detail. Inbox reuses the Run reader's question,
+reply and receipt controls. Show time remaining with the absolute deadline,
+highlight the final five minutes and order the choices as published.
+While `awaiting_input` is set, show a distinct
 waiting label and put the owner question before other detail sections. Show
 the absolute deadline and all choices. Require one explicit selection and a
 separate submission. Support keyboard use, narrow screens and all themes.
@@ -1011,7 +1025,9 @@ group. Its views are Queue (default), Completed, Failures, Spend and Performance
 
 **UI-R103.** Queue renders the owner-scoped `/v1/queue` read projection of
 [Projects](../artifacts/projects.md) (PRJ-R89 to PRJ-R94), including its
-optional Project display context.
+optional Project display context. The Needs answer filter uses
+`awaiting_input=true`, independent of model recovery in the Waiting state.
+Keep the membership filter and the filtered source list on opening a Run.
 
 **UI-R104.** Completed uses the ordinary newest-first `/v1/runs` collection
 with an additive `lifecycle=terminal` filter. Offer All, Projects (default)
@@ -2387,6 +2403,15 @@ convert a Planner implicitly. Changing a selector edits only its reference.
 Keep incompatible bindings, transitions, gates and unknown fields visible
 for correction in the inspector or block YAML. Check the local shape under
 UI-R259. Only the Server can confirm support and publish the draft.
+
+Show the difference between author questions and direct owner choices in
+the graph and inspector. Offer the question, fixed choices and timeout,
+and show the configured question count for authors. For a comparison
+consuming a question under [SOP-R47](../execution/server-operations.md#SOP-R47),
+keep both declared result slots and mark them and mapped outputs optional.
+Preserve the producer bindings on a format change and the source reference
+on a stage rename. Distinguish Agent and Workflow targets, decision fields and
+successors in Library, and show authored action targets in the Studio inspector.
 
 **UI-R252.** Node Studio offers Publish for an applied Workflow draft to a
 principal with Operations capability, through CAT-R83. Server is the definitive

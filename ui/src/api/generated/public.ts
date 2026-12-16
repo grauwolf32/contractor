@@ -6740,6 +6740,11 @@ export interface components {
             kind: components["schemas"]["ProjectKind"];
         };
         RunQueueItem: {
+            /**
+             * Format: date-time
+             * @description Reply deadline present only for a pending question.
+             */
+            inputExpiresAt?: string;
             /** @description Present and true while this running check awaits its owner. */
             awaiting_input?: boolean;
             runId: components["schemas"]["ResourceId"];
@@ -12914,6 +12919,8 @@ export interface operations {
                 cursor?: components["parameters"]["Cursor"];
                 state?: components["schemas"]["NonTerminalWorkflowRunState"];
                 membership?: components["schemas"]["RunQueueMembership"];
+                /** @description Limit the page to Runs awaiting an answer from their owner before pagination. */
+                awaiting_input?: true;
             };
             header?: never;
             path?: never;

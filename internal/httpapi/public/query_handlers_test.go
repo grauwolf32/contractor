@@ -326,6 +326,7 @@ func TestRunQueueIsOwnedStableFilteredAndDropsTerminalRuns(t *testing.T) {
 	}
 	projectID, evaluationID := "project-queue", "evaluation-queue"
 	standalone := queryRun("run-standalone", "user-1", runstore.RunRunning, base)
+	standalone.AwaitingInput = true
 	projectRun := queryRun("run-project", "user-1", runstore.RunInitializing, base.Add(time.Minute))
 	projectRun.ProjectID = &projectID
 	projectRun.MetadataLabels = runstore.RunMetadataLabels{"purpose": "manual"}
@@ -370,6 +371,7 @@ func TestRunQueueIsOwnedStableFilteredAndDropsTerminalRuns(t *testing.T) {
 	}
 
 	for target, wantRun := range map[string]string{
+		"/v1/queue?awaiting_input=true":   standalone.RunID,
 		"/v1/queue?state=running":         standalone.RunID,
 		"/v1/queue?membership=standalone": standalone.RunID,
 		"/v1/queue?membership=project":    projectRun.RunID,
@@ -383,6 +385,9 @@ func TestRunQueueIsOwnedStableFilteredAndDropsTerminalRuns(t *testing.T) {
 		}
 	}
 
+	if !page.Items[0].AwaitingInput || page.Items[0].InputExpiresAt == nil || page.Items[1].InputExpiresAt != nil {
+		t.Fatal("missing or misplaced owner deadline")
+	}
 	projectRun.State = runstore.RunSucceeded
 	fixture.runs.runs[projectRun.RunID] = projectRun
 	disappeared := serveQuery(t, fixture.handler, "/v1/queue?membership=project")
@@ -393,6 +398,9 @@ func TestRunQueueIsOwnedStableFilteredAndDropsTerminalRuns(t *testing.T) {
 	}
 
 	for _, target := range []string{
+		"/v1/queue?awaiting_input=true&cursor=" + url.QueryEscape(*page.Page.NextCursor),
+		"/v1/queue?awaiting_input=false",
+		"/v1/queue?awaiting_input=true&awaiting_input=true",
 		"/v1/queue?state=succeeded",
 		"/v1/queue?membership=unknown",
 		"/v1/queue?ownerId=user-2",
