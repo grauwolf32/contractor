@@ -202,6 +202,10 @@ OPT_IN_E2E_TESTS = {
         "test-strategy-replay-e2e",
         "requires rootless Podman with the pinned Linux amd64 math@2 image and host PyArrow",
     ),
+    "TestIndependentDataResearchAcrossProductionProcesses": (
+        "test-independent-data-research-e2e",
+        "requires rootless Podman and the installed Linux amd64 math@2 environment",
+    ),
     "TestSemgrepFindingsAcrossProductionProcesses": (
         "test-semgrep-e2e",
         "requires the reviewed external Semgrep engine on PATH",

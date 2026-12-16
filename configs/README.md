@@ -180,7 +180,15 @@ the original exact Workflow is absent. Removing a bundled resource does not
 remove copies published into a separate managed or operator catalog. Frozen
 instruction-evaluation inputs retain their own exact catalog under `tests/eval`.
 
-For general research use [research-cycle@2](audit-profiles/research_cycle.yaml)
+For a question about arbitrary files, start [research-data@1](workflows/research_data.yaml)
+with one `question` parameter and one `data` ZIP. Offline Workers inspect the
+files, propose alternatives, register and run up to three tests and pass the
+work to a fresh Reviewer. Download `report` and `notebook` from the Run.
+The [launch guide](../docs/guides/independent-data-research.md) covers
+the Project form, API and required local `math@2` image. Every Worker can
+see the entire input.
+
+For research with a shared vocabulary use [research-cycle@2](audit-profiles/research_cycle.yaml)
 with `material` and `vocabulary`. Two [research-branch@1](workflows/research_branch.yaml)
 Runs investigate patterns and alternative explanations. Continue from
 accepted versions with [research-predict@3](workflows/research_predict_v3.yaml),
