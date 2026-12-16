@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V581-003
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: c06f5ad6baad0de104899380702b20b7736b8eb8
 depends_on: [V581-003]
 languages: [typescript]
 goal: "Keep held questions visible and distinguish exact answer choices."
@@ -33,3 +34,5 @@ acceptance_criteria:
 tests:
   - command: "cd ui && corepack pnpm exec vitest run src/routes/runs/HumanInput.test.tsx src/api/runs.test.ts"
     covers: [A1, A2, A3]
+verification: >-
+  Both new cases failed before the change. All 33 focused UI tests passed, including repeated replies on one active Stage and exact label collisions. TypeScript and targeted ESLint passed.
