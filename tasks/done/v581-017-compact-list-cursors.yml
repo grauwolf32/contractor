@@ -6,7 +6,8 @@ epic: planner-worker
 kind: defect
 introduced_by: V581-008
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: c24ce26d86f51efa3fc5ba37220cbe6be80a64e3
 depends_on: [V581-008]
 languages: [python]
 goal: "Preserve cursor-free artifact listings across compacted pauses."
@@ -33,3 +34,5 @@ acceptance_criteria:
 tests:
   - command: "cd runtime && uv run --locked python -m pytest -o addopts='' -q tests/test_checkpoint_compaction.py tests/test_worker_checkpoint.py tests/test_checkpoint_parts.py"
     covers: [A1, A2, A3]
+verification: >-
+  The two last-page cases failed before the change. Real ADK pause, archive restore and history access passed using the artifact tool. Non-null requests and responses remain rejected. Targeted Runtime tests, Ruff and import-linter passed.
