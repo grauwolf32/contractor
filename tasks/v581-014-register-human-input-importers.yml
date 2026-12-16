@@ -1,0 +1,34 @@
+schema_version: "1.0"
+id: V581-014
+title: "Record the owner decision operation consumers in the architecture check"
+milestone: worker-conversation-branches-2026-12
+epic: quality
+kind: chore
+introduced_by: V581-002
+priority: P2
+status: in_progress
+depends_on: [V581-002]
+languages: [go]
+goal: "Check both direct users of the shared human-input operation identity."
+context:
+  review: "Targeted architecture checks while testing the owner wait timeouts, 2026-12-16."
+  finding: >-
+    The guard in internal/archtest/contracts_importers_test.go:33 omits the module at
+    internal/operations/humaninput/operation.go:27 and the existing catalog generator
+    using that same identity at tools/operationcatalog/catalog.go:101. Both call sites
+    use the shared HumanInputOperation constant as of 1c22c624b.
+scope:
+  in:
+    - "List both consumers and the contract symbols they require. Keep the AST checks intact."
+  out:
+    - "No changes to operation execution, catalog generation, operation identity or layering."
+acceptance_criteria:
+  - id: A1
+    text: "The guard verifies the two real consumers and keeps detecting unlisted imports."
+  - id: A2
+    text: "The human input wait and catalog binding tests pass unchanged."
+tests:
+  - command: "go test -count=1 ./internal/archtest -run '^Test(ContractsKernelImporters|ContractsImporterCheck)'"
+    covers: [A1]
+  - command: "go test -count=1 ./internal/operations ./tools/operationcatalog -run '^Test(HumanInputWait|CatalogBindings)'"
+    covers: [A2]
