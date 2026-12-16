@@ -188,6 +188,24 @@ operation or instruction may require the model to open, unpack, switch or
 assemble a ZIP. Runtime owns packaging of generated artifact files. Separate
 inputs use disjoint targets (WSP-R13).
 
+**WSP-R187.** For the directory writer in
+[ART-R31](../artifacts/artifact-store.md#ART-R31), select one non-root
+directory under the workspace path rules (WSP-R13). Use the same allocation
+reader as for a file. Exclude reference-only mounts (WSP-R184). Include every
+descendant, including hidden files and empty child directories. Require at
+least one regular file. Reject links, special or unreadable entries, unavailable
+binary content, unsafe relative member names and detected changes to the tree.
+Never emit a partial result. Local reads use the execution guard and verify the
+selected tree before and after capture. Managed reads hold the session lock.
+Perform packaging off the event loop and join outstanding work on cancellation.
+
+Store members relative to the selected directory in sorted path order with
+fixed timestamps, ordinary permissions and the available file execute bits.
+Store exact bytes without compression so highly repetitive content can pass
+the normal workspace compression-ratio check. Enforce workspace entry, file
+and expanded byte bounds and the Artifact byte limit including ZIP metadata.
+Complete the archive before a write. No output file is created in the workspace.
+
 **WSP-R2.** Scheduler pins exact Run artifacts for the workspace
 ([Scheduler](../execution/scheduler.md)), and the Control Plane sends one
 immutable construction manifest to each allocation.

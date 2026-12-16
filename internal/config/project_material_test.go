@@ -2,6 +2,7 @@ package config
 
 import (
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -47,5 +48,31 @@ func TestWorkflowProjectMaterialRejectsConflictingMappings(t *testing.T) {
 	w, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
 	if err == nil || w != nil || !strings.Contains(err.Error(), "conflicting alias") {
 		t.Fatalf("expected conflicting alias rejection: %v", err)
+	}
+}
+
+func TestWorkspaceDirectoryRunOutput(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "config")
+	if err := os.CopyFS(root, os.DirFS(coreFixtureRoot)); err != nil {
+		t.Fatal(err)
+	}
+	template := filepath.Join(root, "agent-templates/artifact_builder.yaml")
+	replaceFile(t, template, "tools: [list_artifacts, read_artifact, write_artifact]", "tools: [write_directory_artifact]")
+	path := filepath.Join(root, "workflows/artifact_copy.yaml")
+	replaceFile(t, path, "      context:\n", "      context:\n        workspace:\n          mode: direct\n          sources: [{artifact: source, target: \"\"}]\n")
+	replaceFile(t, path, "source: {required: true, mediaTypes: [text/plain]}", "source: {required: true, mediaTypes: [application/zip]}")
+	replaceFile(t, path, "primary: true, mediaTypes: [text/plain]", "primary: true, mediaTypes: [application/zip]")
+	replaceFile(t, path, "copied: {required: true, mediaTypes: [text/plain]", "copied: {required: true, mediaTypes: [application/zip]")
+	catalog, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	w, err := catalog.Workflow("artifact-copy@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	output := w.Outputs["result"]
+	if !output.Required || !equalStrings(output.MediaTypes, []string{"application/zip"}) || output.ProjectMaterial != nil {
+		t.Fatalf("expected an ordinary Run archive: %+v", output)
 	}
 }

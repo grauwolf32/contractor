@@ -41,6 +41,7 @@ from contractor_runtime.core.tool_metrics import ToolMetrics
 from contractor_runtime.llm.image_parts import (
     ARTIFACT_IMAGE_PART,
 )
+from contractor_runtime.projectfs.hydrate import WORKSPACE_SOURCE_MEDIA_TYPE
 from contractor_runtime.projectfs.storage import WorkspaceReader, WorkspaceStorageError
 from contractor_runtime.redaction import runtime_secrets
 from contractor_runtime.shared_config import artifact_list_max_items, artifact_payload_max_bytes
@@ -91,7 +92,9 @@ LIST_PAGE_SIZE = 100
 class RunArtifactsToolsetFactory:
     ref = "run-artifacts@1"
     workspace_access = "read"
-    exported_tools = frozenset({"list_artifacts", "read_artifact", "write_artifact"})
+    exported_tools = frozenset(
+        {"list_artifacts", "read_artifact", "write_artifact", "write_directory_artifact"}
+    )
     infrastructure_channels = MappingProxyType({})
 
     def __init__(self, client_factory: ArtifactClientFactory | None = None) -> None:
@@ -131,6 +134,9 @@ class RunArtifactsToolsetFactory:
                 inputs=lambda: resources.invocation_artifacts,
             ),
             "write_artifact": partial(WriteArtifactTool, source=project_workspace),
+            "write_directory_artifact": partial(
+                WriteDirectoryArtifactTool, namespace=namespace, source=project_workspace
+            ),
         }
         return {name: constructors[name](client, metrics, secrets) for name in selected}
 
@@ -540,52 +546,33 @@ def _refuse_binary_media_type(media_type: str) -> None:
         raise ToolInputError(f"artifact is binary ({media_type}) and is not valid UTF-8")
 
 
-class WriteArtifactTool(ArtifactTool):
+class _WorkspaceArtifactTool(ArtifactTool):
     result_correction_tool = True
-    name = "write_artifact"
-    description = f"""Publish an existing workspace file as an artifact in this Workflow Run.
-
-    Runtime reads and publishes the actual file bytes. An available project
-    workspace is required. Read an existing destination before replacing it.
-    Runtime checks its version.
-
-    Args:
-        namespace: Destination artifact namespace. {BINDING_FORMAT}
-        name: Destination artifact binding name. {BINDING_FORMAT}
-        source_path: Existing file path relative to the Worker's project workspace.
-        media_type: {MEDIA_TYPE_FORMAT}
-
-    Returns:
-        Saved artifact metadata with its exact revision, mediaType and size.
-    """
 
     def __init__(self, client, metrics, secrets, *, source: WorkspaceReader | None = None):
         super().__init__(client, metrics, secrets)
         self._source = source
 
-    async def __call__(
-        self,
-        namespace: str,
-        name: str,
-        source_path: str,
-        media_type: str,
+    async def _publish(
+        self, namespace: str, name: str, source_path: str, media_type: str, *, directory: bool
     ) -> dict[str, Any]:
-        arguments = {
-            "namespace": namespace,
-            "name": name,
-            "source_path": source_path,
-            "media_type": media_type,
-        }
+        arguments = {"name": name, "source_path": source_path}
+        if not directory:
+            arguments.update(namespace=namespace, media_type=media_type)
         with self._recorded(arguments) as call:
             target = model_write_target(namespace, name, media_type)
             if self._source is None:
-                raise ToolInputError("source_path requires an available project workspace")
+                raise ToolInputError("source_path requires an available workspace")
             expected_revision = self._client.versions.base(namespace, name)
+            limit = artifact_payload_max_bytes()
             try:
-                data = await self._source.read_bytes(source_path)
+                if directory:
+                    data = await self._source.read_directory_archive(source_path, max_bytes=limit)
+                else:
+                    data = await self._source.read_bytes(source_path)
             except WorkspaceStorageError as error:
                 raise ToolInputError(f"source_path is unavailable ({error})") from None
-            if len(data) > artifact_payload_max_bytes():
+            if len(data) > limit:
                 raise ToolInputError("source file exceeds the configured Artifact limit")
             self._client.versions.admit_write(target)
             result = await write_artifact_exact(
@@ -594,7 +581,7 @@ class WriteArtifactTool(ArtifactTool):
                 data=data,
                 media_type=media_type,
                 expected_revision=expected_revision,
-                max_bytes=artifact_payload_max_bytes(),
+                max_bytes=limit,
                 reject_first=definite_write_rejection,
                 reject_replay=lambda error: (
                     definite_write_rejection(error) and error.code != "artifact_conflict"
@@ -617,6 +604,66 @@ class WriteArtifactTool(ArtifactTool):
                 }
             )
             return serialized
+
+
+class WriteArtifactTool(_WorkspaceArtifactTool):
+    name = "write_artifact"
+    description = f"""Save an existing workspace file as an artifact.
+
+    Runtime reads the actual file bytes from the workspace.
+    Read an existing destination before replacing it.
+    Runtime checks its version.
+
+    Args:
+        namespace: Destination artifact namespace. {BINDING_FORMAT}
+        name: Destination artifact binding name. {BINDING_FORMAT}
+        source_path: Existing workspace-relative file path. For /workspace/out/file use out/file.
+        media_type: {MEDIA_TYPE_FORMAT}
+
+    Returns:
+        Saved artifact metadata with its exact revision, mediaType and size.
+    """
+
+    async def __call__(
+        self,
+        namespace: str,
+        name: str,
+        source_path: str,
+        media_type: str,
+    ) -> dict[str, Any]:
+        return await self._publish(namespace, name, source_path, media_type, directory=False)
+
+
+class WriteDirectoryArtifactTool(_WorkspaceArtifactTool):
+    name = "write_directory_artifact"
+    description = f"""Save one workspace folder's contents as a single artifact.
+
+    Use a dedicated folder with at least one regular file and no links.
+    All nested files, including hidden files, are included. Use a fresh name
+    or read an existing destination before replacing it.
+
+    Args:
+        name: Result name. {BINDING_FORMAT}
+        source_path: Existing workspace-relative folder. For /workspace/out use out.
+
+    Returns:
+        Saved name, revision, mediaType and size in bytes.
+    """
+
+    def __init__(self, client, metrics, secrets, *, namespace: str, source: WorkspaceReader | None):
+        super().__init__(client, metrics, secrets, source=source)
+        self._namespace = namespace
+
+    async def __call__(self, name: str, source_path: str) -> dict[str, Any]:
+        saved = await self._publish(
+            self._namespace, name, source_path, WORKSPACE_SOURCE_MEDIA_TYPE, directory=True
+        )
+        return {
+            "name": saved["artifact"]["name"],
+            "revision": saved["artifact"]["revision"],
+            "mediaType": saved["mediaType"],
+            "size": saved["size"],
+        }
 
 
 def _validate_line_window(start_line: int, max_lines: int, line_offset: int) -> None:

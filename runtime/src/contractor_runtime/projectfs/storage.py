@@ -13,6 +13,7 @@ import jcs
 from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.base import WorkspaceMode
 from contractor_runtime.projectfs.config import WorkspaceLimits
+from contractor_runtime.projectfs.directory import directory_archive
 from contractor_runtime.projectfs.errors import WorkspaceStorageError as WorkspaceStorageError
 from contractor_runtime.projectfs.paths import (
     ProjectPathError,
@@ -132,6 +133,8 @@ class WorkspaceReader(Protocol):
 
     async def read_bytes(self, path: str) -> bytes: ...
 
+    async def read_directory_archive(self, path: str, *, max_bytes: int) -> bytes: ...
+
     async def observation_metadata(self) -> WorkspaceObservationMetadata: ...
 
 
@@ -187,6 +190,9 @@ class WorkspaceReaderView:
 
     async def read_bytes(self, path: str) -> bytes:
         return await self.__reader.read_bytes(path)
+
+    async def read_directory_archive(self, path: str, *, max_bytes: int) -> bytes:
+        return await self.__reader.read_directory_archive(path, max_bytes=max_bytes)
 
     async def observation_metadata(self) -> WorkspaceObservationMetadata:
         return await self.__reader.observation_metadata()
@@ -305,6 +311,9 @@ class WorkspaceWriterView:
 
     async def read_bytes(self, path: str) -> bytes:
         return await self.__writer.read_bytes(path)
+
+    async def read_directory_archive(self, path: str, *, max_bytes: int) -> bytes:
+        return await self.__writer.read_directory_archive(path, max_bytes=max_bytes)
 
     async def observation_metadata(self) -> WorkspaceObservationMetadata:
         return await self.__writer.observation_metadata()
@@ -507,6 +516,40 @@ class DirectWorkspaceSession:
             digest=workspace_digest(self._tree.directories, self._tree.text_files),
             managed_text_paths=tuple(sorted(self._tree.text_files)),
         )
+
+    async def read_directory_archive(self, path: str, *, max_bytes: int) -> bytes:
+        if self._local is not None:
+            self._require_open()
+            return await self._local.read_directory_archive(path, max_bytes=max_bytes)
+        path = _normalized_path(path)
+
+        def pack() -> bytes:
+            tree = self._tree
+            if path not in tree.directories:
+                raise WorkspaceStorageError(
+                    "workspace_not_found" if tree.kind(path) is None else "workspace_type_conflict"
+                )
+            selected = _subtree_paths(tree, path) - {path}
+            if selected & tree.binary_paths:
+                raise WorkspaceStorageError("binary_file_unsupported")
+            members = (
+                (
+                    name[len(path) + 1 :],
+                    None
+                    if name in tree.directories
+                    else _validate_managed_text(tree.text_files[name], self._limits),
+                    0,
+                )
+                for name in sorted(selected)
+            )
+            return directory_archive(members, self._limits, max_bytes)
+
+        try:
+            async with asyncio.timeout(self._storage.operation_timeout_seconds), self._lock:
+                self._require_open()
+                return await to_thread_until_done(pack, name="workspace-directory-archive")
+        except TimeoutError:
+            raise WorkspaceStorageError("workspace_unavailable") from None
 
     async def read_bytes(self, path: str) -> bytes:
         if self._local is not None:

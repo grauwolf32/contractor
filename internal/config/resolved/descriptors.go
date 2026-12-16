@@ -272,7 +272,7 @@ func builtInDescriptors() descriptorTable {
 				},
 			},
 			"run-artifacts@1": {
-				Tools: []string{"list_artifacts", "read_artifact", "write_artifact"},
+				Tools: []string{"list_artifacts", "read_artifact", "write_artifact", "write_directory_artifact"},
 			},
 			"sitemap@1": {Tools: contracts.SitemapToolNames()},
 			"scan@1": {

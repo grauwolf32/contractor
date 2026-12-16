@@ -376,7 +376,8 @@
       "tools": [
         "list_artifacts",
         "read_artifact",
-        "write_artifact"
+        "write_artifact",
+        "write_directory_artifact"
       ],
       "infrastructureChannels": {},
       "requiresWorkspace": false,

@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import BinaryIO
 
 from contractor_runtime.projectfs.config import WorkspaceLimits
+from contractor_runtime.projectfs.directory import directory_archive
 from contractor_runtime.projectfs.errors import WorkspaceStorageError
 from contractor_runtime.projectfs.paths import ProjectPathError, normalize_project_path
 
@@ -110,6 +111,34 @@ class RootedLocalFilesystem:
             if data is None:
                 raise RuntimeError("unclassified local read returned no content")
             return data
+
+    def read_directory_archive(self, path: str, *, max_bytes: int, deadline: float) -> bytes:
+        path = _path(path)
+        with _safe_errors(), self._opened_root() as root:
+            tree = self._scan(root, path, deadline, contents=False)
+            _refuse_opaque(tree)
+            if not tree.entries[path].directory:
+                raise WorkspaceStorageError("workspace_type_conflict")
+            if tree.expanded_bytes > max_bytes:
+                raise WorkspaceStorageError("workspace_limit_exceeded")
+
+            def members() -> Iterator[tuple[str, bytes | None, int]]:
+                for name in sorted(tree.entries):
+                    _check_deadline(deadline)
+                    if name == path:
+                        continue
+                    item = tree.entries[name]
+                    data = None
+                    if not item.directory:
+                        data = self._read(root, name, deadline, expected=item)
+                        if data is None:
+                            raise WorkspaceStorageError("workspace_unavailable")
+                    yield name[len(path) + 1 :], data, item.mode
+
+            payload = directory_archive(members(), self.limits, max_bytes)
+            if self._scan(root, path, deadline, contents=False).entries != tree.entries:
+                raise WorkspaceStorageError("workspace_unavailable")
+            return payload
 
     def read_classified(
         self, path: str, *, deadline: float, expected: LocalEntry

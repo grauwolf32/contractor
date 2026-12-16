@@ -317,14 +317,19 @@ def test_file_publication_enforces_artifact_ceiling_before_write(tmp_path, monke
     asyncio.run(scenario())
 
 
-def test_cancelled_file_publication_never_writes_and_workspace_joins_read(tmp_path, monkeypatch):
+@pytest.mark.parametrize("directory", [False, True])
+def test_cancelled_file_publication_never_writes_and_workspace_joins_read(
+    tmp_path, monkeypatch, directory
+):
     import threading
 
     from contractor_runtime.projectfs.local_io import RootedLocalFilesystem
 
     async def scenario():
         entered, release, finished = threading.Event(), threading.Event(), threading.Event()
-        original = RootedLocalFilesystem.read
+        method = "read_directory_archive" if directory else "read"
+        original = getattr(RootedLocalFilesystem, method)
+        writer = "write_directory_artifact" if directory else "write_artifact"
 
         def read(*args, **kwargs):
             entered.set()
@@ -334,17 +339,22 @@ def test_cancelled_file_publication_never_writes_and_workspace_joins_read(tmp_pa
             finally:
                 finished.set()
 
-        async with local_source(tmp_path) as (source, _root):
-            monkeypatch.setattr(RootedLocalFilesystem, "read", read)
+        async with local_source(tmp_path) as (source, root):
+            monkeypatch.setattr(RootedLocalFilesystem, method, read)
+            if directory:
+                (root / "out").mkdir()
+                (root / "report.json").rename(root / "out/report.json")
             client = FakeArtifactClient()
             tools = await create_tools(
                 RunArtifactsToolsetFactory(lambda *_: client),
                 WorkerState(),
-                ["write_artifact"],
+                [writer],
                 source=source,
             )
             pending = asyncio.create_task(
-                tools["write_artifact"]("builder", "result", "report.json", "text/plain")
+                tools[writer]("result", "out")
+                if directory
+                else tools[writer]("builder", "result", "report.json", "text/plain")
             )
             try:
                 assert await asyncio.to_thread(entered.wait, 30)
@@ -777,10 +787,19 @@ def test_file_publication_rejects_inline_content_even_with_a_valid_path(tmp_path
     asyncio.run(scenario())
 
 
-def test_file_publication_reconciles_lost_reply_with_exact_source_bytes(tmp_path):
+@pytest.mark.parametrize("directory", [False, True])
+def test_file_publication_reconciles_lost_reply_with_exact_source_bytes(tmp_path, directory):
+    import io
+    import zipfile
+
     class LostReplyClient(FakeArtifactClient):
         async def write_artifact(self, target, *, data, media_type, expected_revision):
             self.write_calls += 1
+            if self.write_calls == 2:
+                assert data == self.saved.data and media_type == self.saved.media_type
+                raise ArtifactAPIError(
+                    grpc.StatusCode.FAILED_PRECONDITION, "artifact_conflict", False
+                )
             self.saved = ArtifactValue(
                 target.model_copy(update={"revision": "committed-r1"}),
                 media_type,
@@ -788,9 +807,8 @@ def test_file_publication_reconciles_lost_reply_with_exact_source_bytes(tmp_path
                 datetime.now(UTC),
                 datetime.now(UTC),
             )
-            if self.write_calls == 1:
-                raise ArtifactTransportError("response lost after commit")
-            raise ArtifactAPIError(grpc.StatusCode.FAILED_PRECONDITION, "artifact_conflict", False)
+            self.file.write_bytes(b"changed after commit")
+            raise ArtifactTransportError("response lost after commit")
 
         async def read_artifact(self, ref, *, max_bytes=None):
             self.read_calls += 1
@@ -799,17 +817,28 @@ def test_file_publication_reconciles_lost_reply_with_exact_source_bytes(tmp_path
 
     async def scenario():
         data = "é😀\\n  ".encode()
-        async with local_source(tmp_path, data) as (source, _root):
+        async with local_source(tmp_path, data) as (source, root):
             client = LostReplyClient()
+            client.file = root / "report.json"
+            if directory:
+                (root / "out").mkdir()
+                client.file = client.file.rename(root / "out/report.json")
+            writer = "write_directory_artifact" if directory else "write_artifact"
             tools = await create_tools(
                 RunArtifactsToolsetFactory(lambda *_: client),
                 WorkerState(),
-                ["write_artifact"],
+                [writer],
                 source=source,
             )
-            result = await tools["write_artifact"]("builder", "result", "report.json", "text/plain")
-            assert result["artifact"]["revision"] == "committed-r1"
-            assert client.saved.data == data
+            if directory:
+                result = await tools[writer]("result", "out")
+                assert result["revision"] == "committed-r1"
+                with zipfile.ZipFile(io.BytesIO(client.saved.data)) as saved:
+                    assert saved.read("report.json") == data
+            else:
+                result = await tools[writer]("builder", "result", "report.json", "text/plain")
+                assert result["artifact"]["revision"] == "committed-r1"
+                assert client.saved.data == data
             assert client.write_calls == 2 and client.read_calls == 1
 
     asyncio.run(scenario())
