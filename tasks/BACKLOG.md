@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-151 open tasks: 27 in progress, 102 pending, 4 partial, 18 deferred. 2455 finished: 2430 completed, 25 archived.
+150 open tasks: 26 in progress, 102 pending, 4 partial, 18 deferred. 2456 finished: 2431 completed, 25 archived.
 
 ## In progress
 
@@ -32,7 +32,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-201](v564-201-measure-open-induction.yml) | evals | chore | P1 | Compare independent hypothesis revision from a common model-generated pool |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
-| [V566-046](v566-046-default-command-timeout.yml) | sandbox | feature | P1 | Default a sandbox command to five minutes |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
@@ -283,7 +282,7 @@ tasks in `introduced_by`.
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 56 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 45 | 67 | 74 | 146 | 102 |
-| Podman sandbox (`sandbox`) | 7 | 20 | 2 | 6 | 7 |
+| Podman sandbox (`sandbox`) | 6 | 20 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 98 | 108 | 58 | 116 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |

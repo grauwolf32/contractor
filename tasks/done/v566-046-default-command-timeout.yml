@@ -5,7 +5,8 @@ milestone: podman-allocation-execution
 epic: sandbox
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 1eb1221db2e11379e9a5c8850b18b47e1a4205b7
 depends_on: [V566-045]
 languages: [python]
 goal: Give an ordinary or interactive command 300 seconds unless the Worker sets another duration.
@@ -13,6 +14,12 @@ demonstration: >-
   With a 600 second maximum, omit timeout_seconds and check the advertised
   and effective deadline. Pass 120 then 600 explicitly and verify both.
 context:
+  validation: >-
+    The five focused suites passed 201 tests on gw-home. On macOS
+    185 passed and 16 Linux-only tests skipped. ADK default and
+    description, deterministic run and start deadlines (omitted, 120,
+    600), session validation and operator boundaries were checked.
+    Scoped Ruff, specification and task validators passed.
   authority: >-
     User 2026-12-17 selects a 300 second default. Keep the existing 600
     second gw-home maximum and explicit per-command overrides. The G53
