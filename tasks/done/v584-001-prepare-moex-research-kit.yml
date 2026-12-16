@@ -5,7 +5,8 @@ milestone: strategy-research-pilot-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: dbdea9a68e29d015649addaca9cc7cda9b745238
 depends_on: []
 languages: [python, markdown]
 goal: >-
@@ -127,3 +128,26 @@ tests:
     covers: [A1]
   - command: python3 -m unittest discover -s docs/research/moex-strategy -p 'test_kit*.py'
     covers: [A1, A2, A3]
+verification:
+  date: "2026-12-17"
+  report: docs/research/moex-strategy/README.md
+  protocol: moex-prices-v1
+  kit_sha256: 07a3d78266577ebcde0b88ee1238c63b0eb1fc5ae6223db7333ea48a11d5d9ff
+  control_prices_sha256: 7d97375b1c2d0f0863ab6807c440f9ce3ce99a56e6471023f65a96a20ce16b3d
+  checks: >-
+    Offline verification checked all 128 source pages and 12348 rows in
+    the recorded local inputs. Both commands passed with Python 3.13 and
+    PyArrow 26.0.1. All 14 unit tests passed including independent control
+    trades, split and suspension accounting, changed future prices, bounded
+    comparison and tolerance edges. Targeted Ruff and format checks passed.
+  integration: >-
+    Local direct hydration prepared both input variants. Two independent
+    rootless offline Linux containers using the candidate math@2 pin ran
+    the synthetic kit and a study-owned tie fixture. Both reports matched
+    byte for byte and verified against the hand calculation.
+  limits: >-
+    The historical files remain local. The available materials did not
+    establish rights for a shared demo or model transfer. Verify those
+    before the historical pilot. No live Run, performance measurement or
+    independent strategy validation. The proposed jump test recorded only
+    calendar coverage, without computing labels or selecting a model.
