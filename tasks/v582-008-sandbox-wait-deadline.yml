@@ -1,0 +1,48 @@
+schema_version: "1.0"
+id: V582-008
+title: Preserve the original image wait deadline across competing claims
+milestone: podman-allocation-execution
+epic: sandbox
+kind: defect
+introduced_by: V566-043
+priority: P1
+status: pending
+depends_on: []
+languages: [go]
+goal: Stop a Run that has already spent ten minutes waiting even if another Run requested the same Runtime first.
+context:
+  authority: User requested a Server and Runtime release review on 2026-12-17.
+  specification: docs/spec/execution/scheduler.md#SCH-R199
+  severity: medium
+  finding: >-
+    internal/controlplane/sandbox_images.go:181 deletes all expired entries when a
+    different Run enters setImageDemand. Lines 112-120 then give an expired Run a new
+    ten minutes. In TestPodmanSandboxImageWaitersPlacementAndReplay, request another
+    cold Run between heartbeat 66 and the check of wait-0. The expected timeout becomes
+    ErrInsufficientCapacity. Reproduced on e34e78bc7 with the registry test clock.
+  siblings: >-
+    Keep requestedImages limited to live pins. Check reassignment and registry retirement,
+    owner pause, readiness, rejection and cancellation. The Runtime timer on a shared job
+    cannot enforce an individual Run deadline.
+  decision_needed: >-
+    Decide the lifecycle of the original wait across a paused owner and agent retirement.
+    A proposal is to preserve the first deadline on the active Stage while independently
+    releasing demand. Keeping expired entries against the eight-place limit alone can
+    starve other owners while a paused Run cannot be reclaimed. Do not start the deadline
+    at Stage creation since no compatible fleet can exist for the first part of the wait.
+scope:
+  in:
+    - Keep the existing ten-minute bound independent of other Runs and preserve the eight-waiter bound.
+    - Cover several claims at the same clock instant, ordinary placement, cancellation and paused queues.
+  out:
+    - Image policy, transfer logic, live machines and new scheduling policy.
+acceptance_criteria:
+  - id: A1
+    text: A fresh Run after ten minutes cannot renew the expired Run. The latter fails with timeout.
+  - id: A2
+    text: Expired pins disappear from heartbeats, and paused or cancelled work cannot occupy demand indefinitely.
+  - id: A3
+    text: Exercise the interleaving with the Registry clock and the actual placement path against PostgreSQL.
+tests:
+  - command: go test -count=1 ./internal/controlplane -run '^TestPodmanSandboxImage'
+    covers: [A1, A2, A3]
