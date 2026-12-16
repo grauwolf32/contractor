@@ -8,6 +8,8 @@
 
 [Целевой исследовательский цикл и задачи](../proposals/0067-research-cycle.md) · [Реализованный выбор проверки](../spec/execution/server-operations.md#sop-r29)
 
+[G54 · Свои гипотезы](induction-20261217/README.md) · [Условия](induction-20261217/plan.md) · [Метрики](induction-20261217/results.json)
+
 [G53 · Ошибка всего пула](challenger-20261217/README.md) · [Условия](challenger-20261217/plan.md) · [Метрики](challenger-20261217/results.json)
 
 [G52 · Редкие исключения](rare-counterexamples-20261217/README.md) · [Условия](rare-counterexamples-20261217/plan.md) · [Метрики](rare-counterexamples-20261217/metrics.json)

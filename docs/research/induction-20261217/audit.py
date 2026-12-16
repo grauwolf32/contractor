@@ -73,7 +73,9 @@ def check_costs(runs, costs):
         bill = costs[label(r)]
         require(
             r["coverage"] == "complete"
-            and r["calls"] == int(r["priced"]) == bill["total"],
+            # OBS-R122 counts physical attempts, including internal retries.
+            and int(r["priced"]) == bill["transport"]
+            and bill["transport"] >= r["calls"] == bill["total"],
             "metering",
         )
         calls = bill["matches"]

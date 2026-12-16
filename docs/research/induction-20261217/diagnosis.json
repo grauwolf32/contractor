@@ -1,0 +1,336 @@
+{
+  "groups": {
+    "A_all": {
+      "n": 12,
+      "found": 2,
+      "outcomes": {
+        "correct": 4,
+        "false_fit": 5,
+        "no_fit_after_second": 3
+      }
+    },
+    "A_present": {
+      "n": 2,
+      "found": 0,
+      "outcomes": {
+        "correct": 2
+      }
+    },
+    "A_refuted": {
+      "n": 5,
+      "found": 2,
+      "outcomes": {
+        "correct": 2,
+        "false_fit": 2,
+        "no_fit_after_second": 1
+      }
+    },
+    "A_plausible": {
+      "n": 5,
+      "found": 0,
+      "outcomes": {
+        "false_fit": 3,
+        "no_fit_after_second": 2
+      }
+    },
+    "B_all": {
+      "n": 12,
+      "found": 1,
+      "outcomes": {
+        "correct": 3,
+        "no_fit_after_second": 5,
+        "false_fit": 4
+      }
+    },
+    "B_present": {
+      "n": 2,
+      "found": 0,
+      "outcomes": {
+        "correct": 2
+      }
+    },
+    "B_refuted": {
+      "n": 5,
+      "found": 1,
+      "outcomes": {
+        "correct": 1,
+        "no_fit_after_second": 2,
+        "false_fit": 2
+      }
+    },
+    "B_plausible": {
+      "n": 5,
+      "found": 0,
+      "outcomes": {
+        "no_fit_after_second": 3,
+        "false_fit": 2
+      }
+    }
+  },
+  "paths": [
+    {
+      "id": "u01",
+      "arm": "A",
+      "group": "refuted",
+      "consistentBefore": 0,
+      "consistentAfterRevision": 1,
+      "consistentAfterAnswers": 1,
+      "reason": "correct",
+      "decision": "H1",
+      "recovered": true
+    },
+    {
+      "id": "u01",
+      "arm": "B",
+      "group": "refuted",
+      "consistentBefore": 0,
+      "consistentAfterRevision": 1,
+      "consistentAfterAnswers": 1,
+      "reason": "correct",
+      "decision": "H1",
+      "recovered": true
+    },
+    {
+      "id": "u02",
+      "arm": "A",
+      "group": "refuted",
+      "consistentBefore": 0,
+      "consistentAfterRevision": 2,
+      "consistentAfterAnswers": 1,
+      "reason": "correct",
+      "decision": "H2",
+      "recovered": true
+    },
+    {
+      "id": "u02",
+      "arm": "B",
+      "group": "refuted",
+      "consistentBefore": 0,
+      "consistentAfterRevision": 2,
+      "consistentAfterAnswers": 0,
+      "reason": "no_fit_after_second",
+      "decision": "OPEN",
+      "recovered": false
+    },
+    {
+      "id": "u03",
+      "arm": "A",
+      "group": "plausible",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 1,
+      "reason": "false_fit",
+      "decision": "H3",
+      "recovered": false
+    },
+    {
+      "id": "u03",
+      "arm": "B",
+      "group": "plausible",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 2,
+      "consistentAfterAnswers": 0,
+      "reason": "no_fit_after_second",
+      "decision": "OPEN",
+      "recovered": false
+    },
+    {
+      "id": "u04",
+      "arm": "A",
+      "group": "refuted",
+      "consistentBefore": 0,
+      "consistentAfterRevision": 2,
+      "consistentAfterAnswers": 1,
+      "reason": "false_fit",
+      "decision": "H1",
+      "recovered": false
+    },
+    {
+      "id": "u04",
+      "arm": "B",
+      "group": "refuted",
+      "consistentBefore": 0,
+      "consistentAfterRevision": 2,
+      "consistentAfterAnswers": 1,
+      "reason": "false_fit",
+      "decision": "H1",
+      "recovered": false
+    },
+    {
+      "id": "u05",
+      "arm": "A",
+      "group": "plausible",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 1,
+      "reason": "false_fit",
+      "decision": "H3",
+      "recovered": false
+    },
+    {
+      "id": "u05",
+      "arm": "B",
+      "group": "plausible",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 1,
+      "reason": "false_fit",
+      "decision": "H3",
+      "recovered": false
+    },
+    {
+      "id": "u06",
+      "arm": "A",
+      "group": "present",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 1,
+      "consistentAfterAnswers": 1,
+      "reason": "correct",
+      "decision": "H1",
+      "recovered": false
+    },
+    {
+      "id": "u06",
+      "arm": "B",
+      "group": "present",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 1,
+      "reason": "correct",
+      "decision": "H2",
+      "recovered": false
+    },
+    {
+      "id": "u07",
+      "arm": "A",
+      "group": "refuted",
+      "consistentBefore": 0,
+      "consistentAfterRevision": 1,
+      "consistentAfterAnswers": 0,
+      "reason": "no_fit_after_second",
+      "decision": "OPEN",
+      "recovered": false
+    },
+    {
+      "id": "u07",
+      "arm": "B",
+      "group": "refuted",
+      "consistentBefore": 0,
+      "consistentAfterRevision": 2,
+      "consistentAfterAnswers": 0,
+      "reason": "no_fit_after_second",
+      "decision": "OPEN",
+      "recovered": false
+    },
+    {
+      "id": "u08",
+      "arm": "A",
+      "group": "plausible",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 0,
+      "reason": "no_fit_after_second",
+      "decision": "OPEN",
+      "recovered": false
+    },
+    {
+      "id": "u08",
+      "arm": "B",
+      "group": "plausible",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 0,
+      "reason": "no_fit_after_second",
+      "decision": "OPEN",
+      "recovered": false
+    },
+    {
+      "id": "u09",
+      "arm": "A",
+      "group": "plausible",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 1,
+      "reason": "false_fit",
+      "decision": "H3",
+      "recovered": false
+    },
+    {
+      "id": "u09",
+      "arm": "B",
+      "group": "plausible",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 1,
+      "reason": "false_fit",
+      "decision": "H3",
+      "recovered": false
+    },
+    {
+      "id": "u10",
+      "arm": "A",
+      "group": "refuted",
+      "consistentBefore": 0,
+      "consistentAfterRevision": 2,
+      "consistentAfterAnswers": 1,
+      "reason": "false_fit",
+      "decision": "H2",
+      "recovered": false
+    },
+    {
+      "id": "u10",
+      "arm": "B",
+      "group": "refuted",
+      "consistentBefore": 0,
+      "consistentAfterRevision": 2,
+      "consistentAfterAnswers": 1,
+      "reason": "false_fit",
+      "decision": "H2",
+      "recovered": false
+    },
+    {
+      "id": "u11",
+      "arm": "A",
+      "group": "plausible",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 0,
+      "reason": "no_fit_after_second",
+      "decision": "OPEN",
+      "recovered": false
+    },
+    {
+      "id": "u11",
+      "arm": "B",
+      "group": "plausible",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 0,
+      "reason": "no_fit_after_second",
+      "decision": "OPEN",
+      "recovered": false
+    },
+    {
+      "id": "u12",
+      "arm": "A",
+      "group": "present",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 1,
+      "reason": "correct",
+      "decision": "H1",
+      "recovered": false
+    },
+    {
+      "id": "u12",
+      "arm": "B",
+      "group": "present",
+      "consistentBefore": 1,
+      "consistentAfterRevision": 3,
+      "consistentAfterAnswers": 1,
+      "reason": "correct",
+      "decision": "H1",
+      "recovered": false
+    }
+  ]
+}
