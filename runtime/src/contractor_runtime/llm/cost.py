@@ -121,6 +121,7 @@ class CostCollector:
     def __init__(self) -> None:
         self._lock = Lock()
         self._calls = 0
+        self._last_charge: tuple[CostPhase, str, str] | None = None
         self._groups: dict[tuple[str, str, str], LLMCostGroup] = {}
 
     def observe(self, model: str, headers: Mapping[str, str], body: bytes | ProviderCost) -> None:
@@ -131,6 +132,7 @@ class CostCollector:
             # A rejected amount still belongs to a physical attempt (OBS-R122).
             priced = None
         with self._lock:
+            self._last_charge = None
             if self._calls == MAX_EXACT_INTEGER:
                 return
             self._calls += 1
@@ -147,6 +149,7 @@ class CostCollector:
                 if total is not None:
                     prior.amount = total
                     prior.calls += 1
+                    self._last_charge = (phase, source, amount)
                 return
             if len(self._groups) >= MAX_LLM_COST_GROUPS:
                 return
@@ -157,6 +160,21 @@ class CostCollector:
             except ValueError:
                 return
             self._groups[key] = group
+            self._last_charge = (phase, source, amount)
+
+    def attempt_count(self) -> int:
+        with self._lock:
+            return self._calls
+
+    def single_charge_since(self, before: int, phase: CostPhase) -> tuple[str, str] | None:
+        """Only attribute a price to a serialized interval with one priced attempt."""
+        with self._lock:
+            if self._calls == MAX_EXACT_INTEGER or self._calls != before + 1:
+                return None
+            if self._last_charge is None or self._last_charge[0] != phase:
+                return None
+            _, source, amount = self._last_charge
+            return source, amount
 
     def snapshot(self, minimum_calls: int) -> LLMCost:
         with self._lock:

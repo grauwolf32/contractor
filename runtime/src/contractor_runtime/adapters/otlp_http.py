@@ -79,6 +79,8 @@ _ALLOWED_SPAN_ATTRIBUTES = frozenset(
         "gen_ai.usage.input_tokens",
         "gen_ai.usage.output_tokens",
         "gen_ai.usage.cache_read.input_tokens",
+        "contractor.cost.source",
+        "contractor.cost.usd",
         "counts.model_calls",
         "counts.tool_calls",
     }

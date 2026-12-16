@@ -910,7 +910,14 @@ correlation IDs, the logical Worker name, the exact adapter and configuration
 refs and safe label names.
 
 **OBS-R48.** Span attributes may contain the operation kind, model alias,
-tool name, outcome, duration and token and count aggregates.
+tool name, outcome, duration and token and count aggregates. On a serialized
+Worker ADK model response the Runtime may include `contractor.cost.usd`
+(canonical string, OBS-R121) and `contractor.cost.source` (`provider` or
+`gateway`) for one priced physical attempt observed in the same allocation
+and phase between the paired callbacks. Omit both when no charge is known,
+the interval contains retries or the physical counter saturates. A reported
+zero remains zero. These two attributes are diagnostic only. The existing
+allocation report is authoritative and includes all attempts (OBS-R122).
 
 **OBS-R49.** One span has at most 64 attributes (LIM-OBS-9). Metadata
 strings are at most 256 UTF-8 bytes (LIM-OBS-10).
