@@ -1,0 +1,58 @@
+schema_version: "1.0"
+id: V581-012
+title: "Probe one owner answer inside the same live Worker allocation"
+milestone: worker-conversation-branches-2026-12
+epic: planner-worker
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V581-006]
+languages: [python, markdown]
+goal: >-
+  Establish whether an isolated document author can resume the same joined ADK turn after
+  a short owner wait without loading the history back, and what is lost by deferring its upload.
+context:
+  authority: >-
+    On 2026-12-16 the user asked to try holding an allocation for five minutes and resuming
+    in it. The user asked whether upload could wait until expiry. The test-only comparison is
+    an agent proposal. Neither the upload timing nor capacity default is settled by this test.
+    Workspace files still never move between allocations.
+  review: docs/proposals/0073-worker-conversation-checkpoints.md
+  specification:
+    - docs/spec/execution/worker.md#WRK-R72
+    - docs/spec/execution/worker.md#WRK-R211
+    - docs/spec/execution/control-plane.md#CTL-R102
+    - docs/spec/execution/scheduler.md#SCH-R195
+    - docs/spec/execution/scheduler.md#SCH-R196
+  finding: >-
+    WorkerSessionLifecycle.finish_invocation deletes the isolated Session. Finalization in
+    Scheduler closes the Worker before human-input admission. Delaying release alone cannot
+    keep the turn live. Identify the point where a live resume must diverge.
+scope:
+  in:
+    - >-
+      Compare fast reply, expiry and cancellation on the real ADK Worker with a scripted
+      model, injected time and a test transport. Compare eager and deferred snapshot traffic.
+    - >-
+      Verify one read, one answer, no new inference while waiting, preserved accounting and
+      cleanup. Document the boundary, failure outcome and prerequisites for the Server path.
+  out:
+    - >-
+      No production wait policy, new grants, timer service, recovery claim, live deployment,
+      workspace transfer, real-time delay or assertion of process-level readiness.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A timely reply continues in the same Worker, Runner, allocation and Session with no
+      checkpoint read. Compare its model messages with the fresh Worker control. Demonstrate
+      the effect of delaying the upload on recovery availability.
+  - id: A2
+    text: >-
+      At the five-minute boundary continue only in a fresh Worker from the saved checkpoint.
+      Cancellation admits no model call. Both paths release the original session. Document
+      the limits of the test adapter and outstanding integration choices.
+tests:
+  - command: "cd runtime && uv run python -m pytest -o addopts='' -q tests/test_worker_live_wait.py tests/test_worker_checkpoint.py tests/test_adk_runtime_history.py"
+    covers: [A1, A2]
+  - command: "cd runtime && uv run ruff check tests/test_worker_live_wait.py"
+    covers: [A1, A2]
