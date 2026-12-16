@@ -1,0 +1,532 @@
+{
+  "cases": 1,
+  "assignments": 2,
+  "agentPublications": 1,
+  "task": "math@1",
+  "runs": [
+    {
+      "agent": "deepseek-v4.1-flash-1214",
+      "attempts": 1,
+      "budget": {
+        "available": 789329,
+        "availableForGeneration": 789329,
+        "held": 0,
+        "maxTotalTokens": 983040,
+        "overrun": false,
+        "spent": "193711",
+        "uncertain": false,
+        "verificationReserve": 0,
+        "version": 1
+      },
+      "cache": {
+        "cachedInputTokens": "143744",
+        "calls": "18",
+        "coverage": "complete",
+        "hits": "16",
+        "inputTokens": "177382"
+      },
+      "calls": 18,
+      "cost": "0.007011832",
+      "coverage": "complete",
+      "currency": "USD",
+      "environmentProof": [
+        {
+          "level": "info",
+          "message": "Prepared Podman environment",
+          "podmanImageDigest": "sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10",
+          "timestamp": "2026-12-16T20:51:46.258755+00:00"
+        }
+      ],
+      "execution": {
+        "agentTemplate": {
+          "digest": "sha256:e07592202eda5d7555d5a69431a913acc5236a3c9703f477fb95d7cf449b99cb",
+          "templateId": "math_directory_g51",
+          "version": "1"
+        },
+        "allocationId": "allocation_8cf241e61aab69c1a1d09051292da07b",
+        "at": "2026-12-16T20:52:08.302278+00:00",
+        "logicalWorker": "builder",
+        "pins": {
+          "stage": {
+            "amd64": "sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10",
+            "ref": "math@1"
+          },
+          "workflow": {
+            "amd64": "sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10",
+            "ref": "math@1"
+          }
+        },
+        "placement": [
+          "local",
+          "local/gw-home"
+        ],
+        "runId": "run_9c85aaaa0afbc94b97770c1c0bc3db12",
+        "runtimeAgentInstanceId": "runtime-03ebf620-a53b-48e1-9089-109238e0499b",
+        "stageExecutionId": "stage_execution_06b9a10bcfc81678bd1feb8099e29609"
+      },
+      "image": "localhost/contractor-math@sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10",
+      "inputTokens": 177382,
+      "native": "failed",
+      "outputPublications": [],
+      "outputTokens": 16329,
+      "placementLabels": [
+        "local/gw-home"
+      ],
+      "priced": 18,
+      "project": "project_8af472195b3e4abda82f5114caeaf3ed",
+      "rejected": {
+        "exec_command": 1
+      },
+      "revision": "44b03c2de8cbd46651029e29654b3f46fedf0d99",
+      "route": "pearl-research/fp4",
+      "run": "run_9c85aaaa0afbc94b97770c1c0bc3db12",
+      "seconds": 116.6,
+      "tools": {
+        "exec_command": 16,
+        "read_file": 3
+      },
+      "traceFiles": 2,
+      "workflow": "research-g51-20261216@1",
+      "zipSHA256": "e9cf49529bcf2603c73736311c0f2227326b78447640dd3f06f4dcea0fbbda43",
+      "gatewayCalls": [
+        {
+          "cached": 0,
+          "costUSD": "0.00015065",
+          "input": 2323,
+          "output": 115,
+          "seconds": 2.019,
+          "status": "success"
+        },
+        {
+          "cached": 2176,
+          "costUSD": "0.000058528",
+          "input": 2604,
+          "output": 102,
+          "seconds": 0.898,
+          "status": "success"
+        },
+        {
+          "cached": 2432,
+          "costUSD": "0.000272596",
+          "input": 6088,
+          "output": 275,
+          "seconds": 1.743,
+          "status": "success"
+        },
+        {
+          "cached": 5888,
+          "costUSD": "0.000367814",
+          "input": 6441,
+          "output": 1075,
+          "seconds": 7.149,
+          "status": "success"
+        },
+        {
+          "cached": 6272,
+          "costUSD": "0.000368216",
+          "input": 6858,
+          "output": 1067,
+          "seconds": 7.049,
+          "status": "success"
+        },
+        {
+          "cached": 6656,
+          "costUSD": "0.000519868",
+          "input": 7054,
+          "output": 1600,
+          "seconds": 8.535,
+          "status": "success"
+        },
+        {
+          "cached": 6912,
+          "costUSD": "0.000151386",
+          "input": 7713,
+          "output": 302,
+          "seconds": 2.003,
+          "status": "success"
+        },
+        {
+          "cached": 7552,
+          "costUSD": "0.000150256",
+          "input": 8190,
+          "output": 319,
+          "seconds": 2.727,
+          "status": "success"
+        },
+        {
+          "cached": 8064,
+          "costUSD": "0.000294242",
+          "input": 9265,
+          "output": 700,
+          "seconds": 4.708,
+          "status": "success"
+        },
+        {
+          "cached": 9088,
+          "costUSD": "0.000113714",
+          "input": 9491,
+          "output": 221,
+          "seconds": 2.08,
+          "status": "success"
+        },
+        {
+          "cached": 9344,
+          "costUSD": "0.000267182",
+          "input": 11181,
+          "output": 491,
+          "seconds": 3.249,
+          "status": "success"
+        },
+        {
+          "cached": 11008,
+          "costUSD": "0.000652524",
+          "input": 11506,
+          "output": 1982,
+          "seconds": 9.882,
+          "status": "success"
+        },
+        {
+          "cached": 11392,
+          "costUSD": "0.000416376",
+          "input": 12430,
+          "output": 1101,
+          "seconds": 5.446,
+          "status": "success"
+        },
+        {
+          "cached": 12288,
+          "costUSD": "0.000313414",
+          "input": 13529,
+          "output": 715,
+          "seconds": 4.915,
+          "status": "success"
+        },
+        {
+          "cached": 13440,
+          "costUSD": "0.00045067",
+          "input": 13865,
+          "output": 1297,
+          "seconds": 7.399,
+          "status": "success"
+        },
+        {
+          "cached": 0,
+          "costUSD": "0.00090435",
+          "input": 14745,
+          "output": 557,
+          "seconds": 2.387,
+          "status": "success"
+        },
+        {
+          "cached": 14592,
+          "costUSD": "0.000589726",
+          "input": 16829,
+          "output": 1447,
+          "seconds": 9.076,
+          "status": "success"
+        },
+        {
+          "cached": 16640,
+          "costUSD": "0.00097032",
+          "input": 17270,
+          "output": 2963,
+          "seconds": 13.566,
+          "status": "success"
+        }
+      ],
+      "failure": "sandbox_outcome_unknown",
+      "planner": "worker_unavailable",
+      "diagnosticFragment": {
+        "diagnostic": "'last_gap' depends on axioms: [propext, Quot.sound]\n",
+        "exitCode": 0,
+        "sha256": "2d0613ead9bd181fbf6816e45b7c5a76f61884162891e09d98d5c114e0aa6b63"
+      },
+      "published": false
+    },
+    {
+      "agent": "deepseek-v4.1-flash-1214",
+      "attempts": 1,
+      "budget": {
+        "available": 811831,
+        "availableForGeneration": 811831,
+        "held": 0,
+        "maxTotalTokens": 983040,
+        "overrun": false,
+        "spent": "171209",
+        "uncertain": false,
+        "verificationReserve": 0,
+        "version": 1
+      },
+      "cache": {
+        "cachedInputTokens": "136448",
+        "calls": "18",
+        "coverage": "complete",
+        "hits": "18",
+        "inputTokens": "158458"
+      },
+      "calls": 18,
+      "cost": "0.005335144",
+      "coverage": "complete",
+      "currency": "USD",
+      "environmentProof": [
+        {
+          "level": "info",
+          "message": "Prepared Podman environment",
+          "podmanImageDigest": "sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10",
+          "timestamp": "2026-12-16T20:55:13.290888+00:00"
+        }
+      ],
+      "execution": {
+        "agentTemplate": {
+          "digest": "sha256:e07592202eda5d7555d5a69431a913acc5236a3c9703f477fb95d7cf449b99cb",
+          "templateId": "math_directory_g51",
+          "version": "1"
+        },
+        "allocationId": "allocation_334d40ebb5d30fe683c595f03b067773",
+        "at": "2026-12-16T20:55:26.611419+00:00",
+        "logicalWorker": "builder",
+        "pins": {
+          "stage": {
+            "amd64": "sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10",
+            "ref": "math@1"
+          },
+          "workflow": {
+            "amd64": "sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10",
+            "ref": "math@1"
+          }
+        },
+        "placement": [
+          "local",
+          "local/gw-home"
+        ],
+        "runId": "run_fe508c74970e24170edf9d5427290b92",
+        "runtimeAgentInstanceId": "runtime-03ebf620-a53b-48e1-9089-109238e0499b",
+        "stageExecutionId": "stage_execution_8ee27ae9e9c698fa0f397ccd522c7d3d"
+      },
+      "image": "localhost/contractor-math@sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10",
+      "inputTokens": 158458,
+      "native": "succeeded",
+      "outputPublications": [],
+      "outputTokens": 12751,
+      "placementLabels": [
+        "local/gw-home"
+      ],
+      "priced": 18,
+      "project": "project_8af472195b3e4abda82f5114caeaf3ed",
+      "rejected": {
+        "read_file": 1
+      },
+      "revision": "44b03c2de8cbd46651029e29654b3f46fedf0d99",
+      "route": "pearl-research/fp4",
+      "run": "run_fe508c74970e24170edf9d5427290b92",
+      "seconds": 93.579,
+      "tools": {
+        "edit": 3,
+        "exec_command": 7,
+        "read_file": 4,
+        "write_directory_artifact": 1,
+        "write_file": 5
+      },
+      "traceFiles": 2,
+      "workflow": "research-g51-20261216@2",
+      "zipSHA256": "e9cf49529bcf2603c73736311c0f2227326b78447640dd3f06f4dcea0fbbda43",
+      "gatewayCalls": [
+        {
+          "cached": 2048,
+          "costUSD": "0.000093544",
+          "input": 2380,
+          "output": 236,
+          "seconds": 1.671,
+          "status": "success"
+        },
+        {
+          "cached": 2176,
+          "costUSD": "0.000299778",
+          "input": 5941,
+          "output": 350,
+          "seconds": 2.182,
+          "status": "success"
+        },
+        {
+          "cached": 5760,
+          "costUSD": "0.00006143",
+          "input": 6163,
+          "output": 80,
+          "seconds": 0.864,
+          "status": "success"
+        },
+        {
+          "cached": 6016,
+          "costUSD": "0.000426698",
+          "input": 6467,
+          "output": 1287,
+          "seconds": 7.037,
+          "status": "success"
+        },
+        {
+          "cached": 6272,
+          "costUSD": "0.000467816",
+          "input": 6636,
+          "output": 1436,
+          "seconds": 8.703,
+          "status": "success"
+        },
+        {
+          "cached": 6528,
+          "costUSD": "0.001323984",
+          "input": 6918,
+          "output": 4283,
+          "seconds": 20.908,
+          "status": "success"
+        },
+        {
+          "cached": 6784,
+          "costUSD": "0.000101602",
+          "input": 7929,
+          "output": 80,
+          "seconds": 1.123,
+          "status": "success"
+        },
+        {
+          "cached": 7808,
+          "costUSD": "0.000693474",
+          "input": 8123,
+          "output": 2181,
+          "seconds": 10.392,
+          "status": "success"
+        },
+        {
+          "cached": 7936,
+          "costUSD": "0.000091058",
+          "input": 8771,
+          "output": 85,
+          "seconds": 1.6,
+          "status": "success"
+        },
+        {
+          "cached": 8576,
+          "costUSD": "0.000233728",
+          "input": 9070,
+          "output": 611,
+          "seconds": 6.02,
+          "status": "success"
+        },
+        {
+          "cached": 8960,
+          "costUSD": "0.00006543",
+          "input": 9251,
+          "output": 80,
+          "seconds": 1.58,
+          "status": "success"
+        },
+        {
+          "cached": 9088,
+          "costUSD": "0.000080714",
+          "input": 9755,
+          "output": 67,
+          "seconds": 1.385,
+          "status": "success"
+        },
+        {
+          "cached": 9600,
+          "costUSD": "0.0004238",
+          "input": 11158,
+          "output": 1057,
+          "seconds": 7.02,
+          "status": "success"
+        },
+        {
+          "cached": 2048,
+          "costUSD": "0.000495844",
+          "input": 11320,
+          "output": 87,
+          "seconds": 1.404,
+          "status": "success"
+        },
+        {
+          "cached": 11136,
+          "costUSD": "0.000256458",
+          "input": 11835,
+          "output": 627,
+          "seconds": 4.121,
+          "status": "success"
+        },
+        {
+          "cached": 11648,
+          "costUSD": "0.000081594",
+          "input": 12101,
+          "output": 80,
+          "seconds": 0.949,
+          "status": "success"
+        },
+        {
+          "cached": 11904,
+          "costUSD": "0.000081012",
+          "input": 12264,
+          "output": 91,
+          "seconds": 1.123,
+          "status": "success"
+        },
+        {
+          "cached": 12160,
+          "costUSD": "0.00005718",
+          "input": 12376,
+          "output": 33,
+          "seconds": 0.995,
+          "status": "success"
+        }
+      ],
+      "published": true,
+      "delivery": {
+        "output": {
+          "name": "proof",
+          "namespace": "outputs",
+          "revision": "rev_357e576249a8599898c1d37e2013fee4"
+        },
+        "projectMaterialCount": 1,
+        "receipt": {
+          "mediaType": "application/zip",
+          "name": "proof",
+          "revision": "rev_6ba000f513b6cf35292cf706a81adb65",
+          "size": 3048
+        },
+        "sha256": "1af5cb4c053fd06b0cb20129fd8b30dcb6a50a941ec23646d6344a6195b98483",
+        "worker": {
+          "name": "proof",
+          "namespace": "builder",
+          "revision": "rev_6ba000f513b6cf35292cf706a81adb65"
+        }
+      },
+      "archive": {
+        "gap": 92,
+        "leastSums": [
+          0,
+          105,
+          67,
+          81,
+          43,
+          57,
+          19,
+          72,
+          86,
+          48,
+          62,
+          24,
+          38
+        ],
+        "bytes": 3048,
+        "sha256": "1af5cb4c053fd06b0cb20129fd8b30dcb6a50a941ec23646d6344a6195b98483",
+        "members": {
+          "Proof.lean": "623b4e1e818315f6b793d4421d17828f65e522f23f8ac074f159facd726e923e",
+          "README.md": "4eedacdec0d1b39519366c8140038b05ad94c336c95f7991bc8fac40db63e0c5"
+        }
+      },
+      "cleanReplay": "Verified 92 'last_gap' depends on axioms: [propext, Quot.sound]"
+    }
+  ],
+  "totals": {
+    "costUSD": "0.012346976",
+    "tokens": 364920,
+    "calls": 36
+  }
+}
