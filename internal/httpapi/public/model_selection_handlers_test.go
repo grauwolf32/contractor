@@ -38,13 +38,13 @@ func TestModelSelectionReplaceAndConflictPreserveSavedModels(t *testing.T) {
 		fixture.handler.ServeHTTP(response, request)
 		return response
 	}
-	body := `{"defaultModel":"fixture-b","roles":{"summarizer":"fixture-a"}}`
+	body := `{"defaultModel":"fixture-b","roles":{"summarizer":"fixture-a","assistant":"fixture-a"}}`
 	replaced := put(body, original.Header().Get("ETag"))
 	if replaced.Code != 200 {
 		t.Fatalf("PUT models: %d %s", replaced.Code, replaced.Body.String())
 	}
 	saved, current := get()
-	if current.Selection.DefaultModel != "fixture-b" || current.Selection.Roles["summarizer"] != "fixture-a" || current.Revision != "2" {
+	if current.Selection.DefaultModel != "fixture-b" || current.Selection.Roles["summarizer"] != "fixture-a" || current.Selection.Roles["assistant"] != "fixture-a" || current.Revision != "2" {
 		t.Fatalf("saved models: %+v", current)
 	}
 	noop := put(body, saved.Header().Get("ETag"))

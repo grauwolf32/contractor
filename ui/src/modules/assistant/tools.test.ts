@@ -46,6 +46,43 @@ describe("Assistant tool output", () => {
     expect(parseReply(reply(Array(17).fill(call)), "p")).toBeUndefined();
     expect(parseReply("plain answer", "p")).toBeUndefined();
   });
+  it("validates the project on each directory and suggestion link", () => {
+    const page = (pid: string, scope: string) =>
+      reply([
+        {
+          ...call,
+          tool: "list_review_findings",
+          view: {
+            ...view,
+            scope,
+            columns: [
+              "ID",
+              "Project ID",
+              "Project",
+              "Title",
+              "Review",
+              "Severity",
+            ],
+            rows: [
+              {
+                cells: [
+                  "issue_1",
+                  pid,
+                  "Example",
+                  "Billing",
+                  "unassessed",
+                  "unknown",
+                ],
+              },
+            ],
+          },
+        },
+      ]);
+    expect(parseReply(page("p", "project"), "p")).toBeDefined();
+    expect(parseReply(page("q", "project"), "p")).toBeUndefined();
+    expect(parseReply(page("q", "allProjects"), "")).toBeDefined();
+    expect(parseReply(page("../other", "allProjects"), "")).toBeUndefined();
+  });
   it("routes only known tools and keeps period and project filters", () => {
     for (const tool of Object.keys(allTools) as ToolCall["tool"][]) {
       expect(toolSource({ tool, durationMs: 3 }, "p")).toMatch(/^\/[a-z]/);

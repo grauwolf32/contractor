@@ -107,7 +107,7 @@ describe("Assistant", () => {
     await user.click(action);
     expect(await screen.findByText("Accepted answer")).toBeVisible();
     expect(payload).toMatchObject({
-      workflow: "assistant-chat@3",
+      workflow: "assistant-chat@4",
       labels: { "assistant.intent": "review" },
       parameters: {
         scope: "All projects",

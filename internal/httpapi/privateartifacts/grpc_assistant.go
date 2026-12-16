@@ -23,7 +23,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/runtimewire"
 )
 
-const maxAssistantViewBytes = 16 << 10
+const maxAssistantViewBytes = 256 << 10
 const assistantRows = 6
 
 type assistantQuery struct {
@@ -33,6 +33,7 @@ type assistantQuery struct {
 	Category   string `json:"category,omitempty"`
 	Revision   string `json:"revision,omitempty"`
 	Experiment string `json:"experiment,omitempty"`
+	Page       int    `json:"page,omitempty"`
 }
 
 func (q assistantQuery) valid() bool {
@@ -40,6 +41,20 @@ func (q assistantQuery) valid() bool {
 		if utf8.RuneCountInString(s) > 128 || strings.IndexFunc(s, func(r rune) bool { return !unicode.IsPrint(r) }) >= 0 {
 			return false
 		}
+	}
+	if q.Page != 0 {
+		if q.Page < 1 || q.Page > 64 || q != (assistantQuery{Tool: q.Tool, Page: q.Page, Revision: q.Revision}) {
+			return false
+		}
+		switch q.Tool {
+		case contracts.AssistantFindings, contracts.AssistantFacts, contracts.AssistantHypotheses, contracts.AssistantBreakdown:
+			if q.Page == 1 {
+				return q.Revision == ""
+			}
+			n, err := strconv.ParseInt(q.Revision, 10, 64)
+			return err == nil && strconv.FormatInt(n, 10) == q.Revision
+		}
+		return false
 	}
 	switch q.Tool {
 	case contracts.AssistantProjects:
@@ -116,6 +131,23 @@ func readAssistantView(ctx context.Context, s findingintake.AssistantScope, db p
 		v.Scope = "project"
 	}
 	switch q.Tool {
+	case contracts.AssistantFindings, contracts.AssistantFacts, contracts.AssistantHypotheses, contracts.AssistantBreakdown:
+		page, err := s.ReviewPage(ctx, db, q.Tool, q.Page, q.Revision)
+		if err != nil {
+			return assistantView{}, err
+		}
+		v.Note = page.Note
+		v.More = page.More
+		v.Columns = page.Columns
+		v.metric("Page", q.Page)
+		v.metric("Records", len(page.Rows))
+		v.metric("Shortened", page.Shortened)
+		if page.Revision != "" {
+			v.metric("Snapshot", page.Revision)
+		}
+		for _, cells := range page.Rows {
+			v.Rows = append(v.Rows, viewRow{Cells: cells})
+		}
 	case contracts.AssistantProjects:
 		rows, err := projectstore.NewPostgresStore(db).Directory(ctx, s.Owner, project, q.Query, assistantRows+1)
 		if err != nil {

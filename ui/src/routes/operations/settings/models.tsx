@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import {
   MODEL_ROLES,
+  modelPolicyRole,
+  followsWorker,
   type ModelSelectionValue,
 } from "../../../api/model-selection";
 import { labels, inheritedChoice, type Models } from "./selection";
@@ -75,24 +77,20 @@ function RoleEditor({
         title="Models by role"
         close={{ label: "Close role editor", onClose: close }}
       />
-      <p>
-        Override a role only when it needs a different model. The Summarizer
-        follows each Worker unless you choose another model.
-      </p>
+      <p>Choose a model for each role or keep the inherited choice.</p>
       {MODEL_ROLES.map((role) => {
         const choice = roles[role];
-        const fallback =
-          role === "summarizer"
-            ? (roles.worker ?? initial.defaultModel)
-            : initial.defaultModel;
+        const fallback = followsWorker(role)
+          ? (roles.worker ?? initial.defaultModel)
+          : initial.defaultModel;
         const effective = models.options.find(
           (m) => m.id === (choice ?? fallback),
         );
         const options = models.options.filter(
-          (m) => m.policies[role] !== undefined,
+          (m) => m.policies[modelPolicyRole(role)] !== undefined,
         );
         const inherit =
-          role === "summarizer" || options.some((m) => m.id === fallback);
+          followsWorker(role) || options.some((m) => m.id === fallback);
         return (
           <Field
             key={role}
@@ -102,10 +100,17 @@ function RoleEditor({
                 <>
                   {choice
                     ? "Custom"
-                    : role === "summarizer"
+                    : followsWorker(role)
                       ? "Follows Worker"
                       : "Inherited"}{" "}
                   · {formatNumber(effective.contextWindowTokens)} context tokens
+                  {role === "assistant" && (
+                    <>
+                      <br />
+                      Applies to new messages. A model set in the project takes
+                      priority.
+                    </>
+                  )}
                 </>
               )
             }

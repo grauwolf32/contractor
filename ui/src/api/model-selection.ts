@@ -12,9 +12,20 @@ interface ModelSelectionSnapshot {
 export const MODEL_ROLES = [
   "planner",
   "worker",
+  "assistant",
   "summarizer",
   "audit_completion_worker",
 ] as const;
+
+type Role = (typeof MODEL_ROLES)[number];
+
+export function modelPolicyRole(role: Role) {
+  return role === "assistant" ? "worker" : role;
+}
+
+export function followsWorker(role: Role) {
+  return role === "assistant" || role === "summarizer";
+}
 
 export function sameModelSelection(
   a: ModelSelectionValue,
@@ -34,11 +45,11 @@ export function compatibleModelSelection(
     models.some((model) => model.id === value.defaultModel) &&
     MODEL_ROLES.every(
       (role) =>
-        (role === "summarizer" && value.roles[role] === undefined) ||
+        (followsWorker(role) && value.roles[role] === undefined) ||
         models.some(
           (model) =>
             model.id === (value.roles[role] ?? value.defaultModel) &&
-            model.policies[role] !== undefined,
+            model.policies[modelPolicyRole(role)] !== undefined,
         ),
     )
   );

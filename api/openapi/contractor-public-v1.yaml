@@ -14665,10 +14665,11 @@ components:
         roles:
           type: object
           additionalProperties: false
-          maxProperties: 4
+          maxProperties: 5
           properties:
             planner: {$ref: '#/components/schemas/ModelProfileId'}
             worker: {$ref: '#/components/schemas/ModelProfileId'}
+            assistant: {$ref: '#/components/schemas/ModelProfileId'}
             summarizer: {$ref: '#/components/schemas/ModelProfileId'}
             audit_completion_worker: {$ref: '#/components/schemas/ModelProfileId'}
     DeployedModelChoice:

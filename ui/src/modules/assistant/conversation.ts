@@ -6,7 +6,12 @@ import {
 } from "../../api/runs";
 import type { PublicAPI } from "../../api/client";
 import type { ArtifactMetadata } from "../../api/artifacts";
-import { assistantWorkflow, parseReply, type ToolCall } from "./tools";
+import {
+  assistantWorkflow,
+  hasToolResults,
+  parseReply,
+  type ToolCall,
+} from "./tools";
 import type { Activity } from "./activity";
 import { createMutationIdempotencyKey } from "../../mutations/idempotency";
 
@@ -15,7 +20,9 @@ export const maxQuestion = 4000;
 export const workflow = assistantWorkflow;
 // History and deletion cover only exact, published Assistant workflows.
 export const isChatWorkflow = (ref: string) =>
-  ref === workflow || ref === "assistant-chat@2" || ref === "assistant-chat@1";
+  hasToolResults(ref) ||
+  ref === "assistant-chat@2" ||
+  ref === "assistant-chat@1";
 export const label = { key: "assistant.ui", value: "chat" };
 export const prompts = {
   brief: [
@@ -159,7 +166,7 @@ export function readTurn(run: RunStatus, chat: Conversation): Turn {
       !result.summarized
         ? result.summary.trim()
         : "";
-    if (answer && run.workflow === workflow) {
+    if (answer && hasToolResults(run.workflow)) {
       const reply = parseReply(answer, chat.projectId);
       if (reply) Object.assign(t, reply);
       else t.status = "Invalid Assistant response";

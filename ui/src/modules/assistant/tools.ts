@@ -1,8 +1,33 @@
-export const assistantWorkflow = "assistant-chat@3";
+import { RESOURCE_ID } from "../../api/contract";
+
+export const assistantWorkflow = "assistant-chat@4";
+export const hasToolResults = (ref: string) =>
+  ref === assistantWorkflow || ref === "assistant-chat@3";
 
 // Display names and destinations live in the client. A model response never
 // determines a navigation target, a method to call or a write.
 export const toolGroups = {
+  compare_review_projects: [
+    "Review by project",
+    "projects",
+    "Compare current counts and marked duplicates",
+  ],
+  list_review_hypotheses: [
+    "Hypotheses",
+    "checks",
+    "Read individual statements and revisions",
+  ],
+  list_review_facts: ["Facts", "docs", "Browse informational records"],
+  list_review_findings: [
+    "Findings",
+    "checklist",
+    "List titles, analyst decisions and severity",
+  ],
+  suggest_duplicates: [
+    "Find duplicates",
+    "copy",
+    "Ask the model to group similar findings",
+  ],
   find_projects: [
     "Projects",
     "projects",
@@ -69,10 +94,37 @@ function record(value: unknown): value is Record<string, unknown> {
 function cell(value: unknown): value is string {
   return typeof value === "string" && Array.from(value).length <= 240;
 }
-function validView(v: unknown, project: boolean): v is ToolView {
+export function isDirectory(tool: string) {
+  return (
+    tool.startsWith("list_review_") ||
+    tool === "compare_review_projects" ||
+    tool === "suggest_duplicates"
+  );
+}
+function recordCells(cells: unknown[], tool: string, projectId: string) {
+  if (
+    cells.length !== 6 ||
+    !cells.every((v) => typeof v === "string" && Array.from(v).length <= 256)
+  )
+    return false;
+  const pid =
+    tool === "suggest_duplicates"
+      ? 3
+      : tool === "compare_review_projects"
+        ? 0
+        : 1;
+  return (
+    (!projectId || projectId === cells[pid]) &&
+    RESOURCE_ID.test(String(cells[pid])) &&
+    (tool === "compare_review_projects" ||
+      RESOURCE_ID.test(String(cells[tool === "suggest_duplicates" ? 4 : 0]))) &&
+    (tool !== "list_review_hypotheses" || RESOURCE_ID.test(String(cells[4])))
+  );
+}
+function validView(v: unknown, projectId: string, tool: string): v is ToolView {
   if (
     !record(v) ||
-    v.scope !== (project ? "project" : "allProjects") ||
+    v.scope !== (projectId ? "project" : "allProjects") ||
     !cell(v.asOf) ||
     !Number.isFinite(Date.parse(v.asOf)) ||
     typeof v.more !== "boolean" ||
@@ -90,18 +142,20 @@ function validView(v: unknown, project: boolean): v is ToolView {
   const n = v.columns.length;
   return (
     Array.isArray(v.rows) &&
-    v.rows.length <= 6 &&
+    v.rows.length <= (isDirectory(tool) ? 128 : 6) &&
     v.rows.every(
       (row: unknown) =>
         record(row) &&
         Array.isArray(row.cells) &&
         n > 0 &&
         row.cells.length === n &&
-        row.cells.every(cell),
+        (isDirectory(tool)
+          ? recordCells(row.cells, tool, projectId)
+          : row.cells.every(cell)),
     )
   );
 }
-function validCall(c: unknown, project: boolean): c is ToolCall {
+function validCall(c: unknown, projectId: string): c is ToolCall {
   if (
     !record(c) ||
     typeof c.tool !== "string" ||
@@ -116,9 +170,11 @@ function validCall(c: unknown, project: boolean): c is ToolCall {
   if (!timed && c.days !== undefined) return false;
   if (timed && c.view !== undefined && c.days === undefined) return false;
   if (c.view === undefined) return true;
-  if (project ? c.tool === "get_eval_leaderboard" : c.tool === "find_materials")
+  if (
+    projectId ? c.tool === "get_eval_leaderboard" : c.tool === "find_materials"
+  )
     return false;
-  return validView(c.view, project);
+  return validView(c.view, projectId, c.tool);
 }
 
 export function parseReply(
@@ -134,7 +190,7 @@ export function parseReply(
       typeof data.omitted !== "boolean" ||
       !Array.isArray(data.calls) ||
       data.calls.length > 16 ||
-      !data.calls.every((c: unknown) => validCall(c, !!projectId))
+      !data.calls.every((c: unknown) => validCall(c, projectId))
     )
       return;
     return { answer: data.answer, calls: data.calls, omitted: data.omitted };
@@ -178,6 +234,14 @@ export function toolSource({ tool, days }: ToolCall, id: string) {
       return paths.spend + (id ? "&group=workflow" : "");
     case "get_eval_leaderboard":
       return "/evals/leaderboard";
+    case "compare_review_projects":
+      return project || "/projects";
+    case "suggest_duplicates":
+    case "list_review_findings":
+      return project ? project + "/findings" : "/issues";
+    case "list_review_hypotheses":
+      return project ? project + "/audits" : "/checks";
+    case "list_review_facts":
     case "get_facts_summary":
       return project ? project + "/facts" : "/issues";
     case "get_findings_summary":

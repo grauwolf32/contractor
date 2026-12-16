@@ -867,6 +867,7 @@ message AssistantQuery {
   optional string category = 4;
   optional string revision = 5;
   optional string experiment = 6;
+  optional int64 page = 7;
 }
 message AssistantView {
   optional string as_of = 1;

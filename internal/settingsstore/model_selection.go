@@ -34,12 +34,12 @@ type ModelSelectionValue struct {
 }
 
 func (v ModelSelectionValue) Validate() error {
-	if !modelIDPattern.MatchString(v.DefaultModel) || v.Roles == nil || len(v.Roles) > 4 {
+	if !modelIDPattern.MatchString(v.DefaultModel) || v.Roles == nil || len(v.Roles) > 5 {
 		return ErrModelSelectionInvalid
 	}
 	for role, model := range v.Roles {
 		switch role {
-		case "planner", "worker", "summarizer", "audit_completion_worker":
+		case "planner", "worker", "summarizer", "audit_completion_worker", "assistant":
 		default:
 			return ErrModelSelectionInvalid
 		}
