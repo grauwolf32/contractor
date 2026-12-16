@@ -576,6 +576,7 @@ class AdkWorkerRuntime:
                     self._agent.tools = [
                         tool for tool in self._agent.tools if tool.name != "ask_human"
                     ]
+            self._resources.assistant_trace.reset()
             budget.start()
             self._repeats.reset()
             if self._completion is not None:
@@ -612,6 +613,13 @@ class AdkWorkerRuntime:
                         diff_bytes=exported.diff_bytes,
                     )
                     outcome = exported.result
+            trace = self._resources.assistant_trace
+            if trace.enabled and isinstance(outcome, WorkerResult):
+                wrapped = trace.wrap(outcome.result)
+                if wrapped is None:
+                    outcome = _failure("worker_result_invalid", "Chat reply exceeds limit", False)
+                else:
+                    outcome = outcome.model_copy(update={"result": wrapped})
             invocation_phase = "succeeded" if isinstance(outcome, WorkerResult) else "failed"
             self._metrics.record_outcome(invocation_phase)
         except asyncio.CancelledError:
@@ -650,6 +658,7 @@ class AdkWorkerRuntime:
         finally:
             self._repeats.reset()
             self._guidance = None
+            self._resources.assistant_trace.reset()
             self._resources.invocation_artifacts = MappingProxyType({})
             self._resources.selected_versions.clear()
             self._resources.operation_sources.clear()

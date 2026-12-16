@@ -6,6 +6,8 @@ import {
   sameModelSelection,
   compatibleModelSelection,
   MODEL_ROLES,
+  modelPolicyRole,
+  followsWorker,
   type ModelSelectionValue,
 } from "../../../api/model-selection";
 import { queryKeys } from "../../../api/query-keys";
@@ -14,12 +16,13 @@ import { useSettingsDraft } from "./draft";
 export const labels = {
   planner: "Planner",
   worker: "Worker",
+  assistant: "Assistant",
   summarizer: "Summarizer",
   audit_completion_worker: "Audit completion",
 };
 type Role = (typeof MODEL_ROLES)[number];
 export function inheritedChoice(role: Role) {
-  return role === "summarizer" ? "Use Worker model" : "Use default";
+  return followsWorker(role) ? "Use Worker model" : "Use default";
 }
 
 export function useModels() {
@@ -70,7 +73,9 @@ export function useModels() {
     compatible,
     overrides,
     supported: (model: ModelOption) =>
-      MODEL_ROLES.filter((r) => model.policies[r]).map((r) => labels[r]),
+      MODEL_ROLES.filter((r) => model.policies[modelPolicyRole(r)]).map(
+        (r) => labels[r],
+      ),
     roleLabels: (id?: string) =>
       overrides
         .filter((r) => !id || value?.roles[r] === id)

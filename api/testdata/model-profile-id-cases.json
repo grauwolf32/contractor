@@ -1,4 +1,5 @@
 {
+  "selectionRoles": ["planner", "worker", "assistant", "summarizer", "audit_completion_worker"],
   "valid": [
     "a",
     "0",

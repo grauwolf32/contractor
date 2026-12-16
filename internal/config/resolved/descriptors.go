@@ -271,6 +271,10 @@ func builtInDescriptors() descriptorTable {
 					"validate_openapi",
 				},
 			},
+			"project-assistant@1": {Tools: []string{contracts.AssistantAnalytics, contracts.AssistantBreakdown, contracts.AssistantMaterials, contracts.AssistantProjects, contracts.AssistantChecks, contracts.AssistantEvals, contracts.AssistantReview, contracts.AssistantRuns, contracts.AssistantFacts, contracts.AssistantFindings, contracts.AssistantHypotheses, contracts.AssistantReport, contracts.AssistantDuplicates}},
+			"review-summaries@1": {
+				Tools: []string{contracts.FactsSummaryTool, contracts.FindingsSummaryTool, contracts.HypothesesSummaryTool},
+			},
 			"run-artifacts@1": {
 				Tools: []string{"list_artifacts", "read_artifact", "write_artifact", "write_directory_artifact"},
 			},

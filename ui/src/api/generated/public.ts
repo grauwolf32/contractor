@@ -4151,6 +4151,7 @@ export interface components {
             roles: {
                 planner?: components["schemas"]["ModelProfileId"];
                 worker?: components["schemas"]["ModelProfileId"];
+                assistant?: components["schemas"]["ModelProfileId"];
                 summarizer?: components["schemas"]["ModelProfileId"];
                 audit_completion_worker?: components["schemas"]["ModelProfileId"];
             };

@@ -1639,3 +1639,133 @@ class ListOfSandboxImage(_message.Message):
     VALUES_FIELD_NUMBER: _ClassVar[int]
     values: _containers.RepeatedCompositeFieldContainer[SandboxImage]
     def __init__(self, values: _Optional[_Iterable[_Union[SandboxImage, _Mapping]]] = ...) -> None: ...
+
+class ReviewSummaryRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class ReviewSummaryResponse(_message.Message):
+    __slots__ = ("as_of", "scope", "hypotheses", "facts", "findings", "severity")
+    AS_OF_FIELD_NUMBER: _ClassVar[int]
+    SCOPE_FIELD_NUMBER: _ClassVar[int]
+    HYPOTHESES_FIELD_NUMBER: _ClassVar[int]
+    FACTS_FIELD_NUMBER: _ClassVar[int]
+    FINDINGS_FIELD_NUMBER: _ClassVar[int]
+    SEVERITY_FIELD_NUMBER: _ClassVar[int]
+    as_of: str
+    scope: str
+    hypotheses: HypothesisCounts
+    facts: ReviewCounts
+    findings: ReviewCounts
+    severity: SeverityCounts
+    def __init__(self, as_of: _Optional[str] = ..., scope: _Optional[str] = ..., hypotheses: _Optional[_Union[HypothesisCounts, _Mapping]] = ..., facts: _Optional[_Union[ReviewCounts, _Mapping]] = ..., findings: _Optional[_Union[ReviewCounts, _Mapping]] = ..., severity: _Optional[_Union[SeverityCounts, _Mapping]] = ...) -> None: ...
+
+class HypothesisCounts(_message.Message):
+    __slots__ = ("total", "revisions", "checks_with_hypotheses", "in_finished_checks")
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    REVISIONS_FIELD_NUMBER: _ClassVar[int]
+    CHECKS_WITH_HYPOTHESES_FIELD_NUMBER: _ClassVar[int]
+    IN_FINISHED_CHECKS_FIELD_NUMBER: _ClassVar[int]
+    total: int
+    revisions: int
+    checks_with_hypotheses: int
+    in_finished_checks: int
+    def __init__(self, total: _Optional[int] = ..., revisions: _Optional[int] = ..., checks_with_hypotheses: _Optional[int] = ..., in_finished_checks: _Optional[int] = ...) -> None: ...
+
+class ReviewCounts(_message.Message):
+    __slots__ = ("total", "needs_review", "unassessed_info", "needs_evidence", "confirmed", "rejected", "duplicate", "analyst_rated")
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    NEEDS_REVIEW_FIELD_NUMBER: _ClassVar[int]
+    UNASSESSED_INFO_FIELD_NUMBER: _ClassVar[int]
+    NEEDS_EVIDENCE_FIELD_NUMBER: _ClassVar[int]
+    CONFIRMED_FIELD_NUMBER: _ClassVar[int]
+    REJECTED_FIELD_NUMBER: _ClassVar[int]
+    DUPLICATE_FIELD_NUMBER: _ClassVar[int]
+    ANALYST_RATED_FIELD_NUMBER: _ClassVar[int]
+    total: int
+    needs_review: int
+    unassessed_info: int
+    needs_evidence: int
+    confirmed: int
+    rejected: int
+    duplicate: int
+    analyst_rated: int
+    def __init__(self, total: _Optional[int] = ..., needs_review: _Optional[int] = ..., unassessed_info: _Optional[int] = ..., needs_evidence: _Optional[int] = ..., confirmed: _Optional[int] = ..., rejected: _Optional[int] = ..., duplicate: _Optional[int] = ..., analyst_rated: _Optional[int] = ...) -> None: ...
+
+class SeverityCounts(_message.Message):
+    __slots__ = ("critical", "high", "medium", "low", "informational", "unknown")
+    CRITICAL_FIELD_NUMBER: _ClassVar[int]
+    HIGH_FIELD_NUMBER: _ClassVar[int]
+    MEDIUM_FIELD_NUMBER: _ClassVar[int]
+    LOW_FIELD_NUMBER: _ClassVar[int]
+    INFORMATIONAL_FIELD_NUMBER: _ClassVar[int]
+    UNKNOWN_FIELD_NUMBER: _ClassVar[int]
+    critical: int
+    high: int
+    medium: int
+    low: int
+    informational: int
+    unknown: int
+    def __init__(self, critical: _Optional[int] = ..., high: _Optional[int] = ..., medium: _Optional[int] = ..., low: _Optional[int] = ..., informational: _Optional[int] = ..., unknown: _Optional[int] = ...) -> None: ...
+
+class AssistantQuery(_message.Message):
+    __slots__ = ("tool", "days", "query", "category", "revision", "experiment", "page")
+    TOOL_FIELD_NUMBER: _ClassVar[int]
+    DAYS_FIELD_NUMBER: _ClassVar[int]
+    QUERY_FIELD_NUMBER: _ClassVar[int]
+    CATEGORY_FIELD_NUMBER: _ClassVar[int]
+    REVISION_FIELD_NUMBER: _ClassVar[int]
+    EXPERIMENT_FIELD_NUMBER: _ClassVar[int]
+    PAGE_FIELD_NUMBER: _ClassVar[int]
+    tool: str
+    days: int
+    query: str
+    category: str
+    revision: str
+    experiment: str
+    page: int
+    def __init__(self, tool: _Optional[str] = ..., days: _Optional[int] = ..., query: _Optional[str] = ..., category: _Optional[str] = ..., revision: _Optional[str] = ..., experiment: _Optional[str] = ..., page: _Optional[int] = ...) -> None: ...
+
+class AssistantView(_message.Message):
+    __slots__ = ("as_of", "scope", "note", "more", "metrics", "columns", "rows")
+    AS_OF_FIELD_NUMBER: _ClassVar[int]
+    SCOPE_FIELD_NUMBER: _ClassVar[int]
+    NOTE_FIELD_NUMBER: _ClassVar[int]
+    MORE_FIELD_NUMBER: _ClassVar[int]
+    METRICS_FIELD_NUMBER: _ClassVar[int]
+    COLUMNS_FIELD_NUMBER: _ClassVar[int]
+    ROWS_FIELD_NUMBER: _ClassVar[int]
+    as_of: str
+    scope: str
+    note: str
+    more: bool
+    metrics: ListOfAssistantMetric
+    columns: ListOfString
+    rows: ListOfAssistantRow
+    def __init__(self, as_of: _Optional[str] = ..., scope: _Optional[str] = ..., note: _Optional[str] = ..., more: _Optional[bool] = ..., metrics: _Optional[_Union[ListOfAssistantMetric, _Mapping]] = ..., columns: _Optional[_Union[ListOfString, _Mapping]] = ..., rows: _Optional[_Union[ListOfAssistantRow, _Mapping]] = ...) -> None: ...
+
+class AssistantMetric(_message.Message):
+    __slots__ = ("label", "value")
+    LABEL_FIELD_NUMBER: _ClassVar[int]
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    label: str
+    value: str
+    def __init__(self, label: _Optional[str] = ..., value: _Optional[str] = ...) -> None: ...
+
+class AssistantRow(_message.Message):
+    __slots__ = ("cells",)
+    CELLS_FIELD_NUMBER: _ClassVar[int]
+    cells: ListOfString
+    def __init__(self, cells: _Optional[_Union[ListOfString, _Mapping]] = ...) -> None: ...
+
+class ListOfAssistantMetric(_message.Message):
+    __slots__ = ("values",)
+    VALUES_FIELD_NUMBER: _ClassVar[int]
+    values: _containers.RepeatedCompositeFieldContainer[AssistantMetric]
+    def __init__(self, values: _Optional[_Iterable[_Union[AssistantMetric, _Mapping]]] = ...) -> None: ...
+
+class ListOfAssistantRow(_message.Message):
+    __slots__ = ("values",)
+    VALUES_FIELD_NUMBER: _ClassVar[int]
+    values: _containers.RepeatedCompositeFieldContainer[AssistantRow]
+    def __init__(self, values: _Optional[_Iterable[_Union[AssistantRow, _Mapping]]] = ...) -> None: ...

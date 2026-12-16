@@ -724,9 +724,14 @@ are [LIM-CAT-6](../platform/limits.md), [LIM-CAT-10](../platform/limits.md) and
 [LIM-CAT-11](../platform/limits.md).
 
 **OPS-R224.** PostgreSQL owns one current server default model plus optional Planner,
-Worker, summarizer and Audit completion overrides. An omitted summarizer override
-uses each Worker’s own selected model; compactors similarly follow their owning
-Worker/Planner (TPL-R121). Startup initializes an absent
+Worker, Assistant, summarizer and Audit completion overrides. An omitted
+Assistant override follows the Worker selection. An explicit `roles.assistant`
+must support the deployed Worker policy. It applies to new Assistant messages
+in all-projects chats and Projects inheriting server settings. An explicit
+Project model takes precedence ([PRJ-R106](../artifacts/projects.md)).
+An omitted summarizer override uses each Worker’s own selected model.
+Compactors similarly follow their owning Worker/Planner (TPL-R121).
+Startup initializes an absent
 row from `model-selection.json` once; restarting with changed bootstrap selection
 must not replace saved operator choices. Every selected effective role must have
 a deployed compatible policy. Unknown or incompatible saved selection rejects

@@ -433,3 +433,24 @@ func (h allocationTestHarness) artifactRequest(t *testing.T, path string) *httpt
 	}
 	return response
 }
+
+func TestReviewSummaryRPCRejectsSelectorsAndMissingAccess(t *testing.T) {
+	owner := &handler{dependencies: Dependencies{Transfers: artifactpgtest.NewRuntime(), Registry: &fakeRegistry{grant: testGrant("run-a")}, Artifacts: artifacts.NewService(newMemoryRepository())}}
+	client, ctx := allocationRPCFixture(t, owner)
+	view := &pb.AssistantQuery{Tool: proto.String("get_runs"), Days: proto.Int64(7)}
+	if _, err := client.ReadAssistantView(ctx, view); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("ungranted view: %v", err)
+	}
+	view.ProtoReflect().SetUnknown([]byte{0x3a, 0x01, 'x'})
+	if _, err := client.ReadAssistantView(ctx, view); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("unexpected view selector: %v", err)
+	}
+	request := new(pb.ReviewSummaryRequest)
+	if _, err := client.ReadReviewSummary(ctx, request); status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("ungranted summary: %v", err)
+	}
+	request.ProtoReflect().SetUnknown([]byte{0x0a, 0x01, 'x'})
+	if _, err := client.ReadReviewSummary(ctx, request); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("unexpected selector: %v", err)
+	}
+}

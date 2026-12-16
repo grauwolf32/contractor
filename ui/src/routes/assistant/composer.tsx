@@ -198,6 +198,16 @@ export function Composer({ model, show }: { model: ChatModel; show: Show }) {
             click={() => show("launch")}
             disabled={!allowed || busy}
           />
+          <button
+            className="plain assistant-tools-button"
+            aria-label="Assistant tools"
+            title="Assistant tools"
+            onClick={() => show("tools")}
+            disabled={locked}
+          >
+            <Icon name="tool" size={16} />
+            <span>Tools</span>
+          </button>
           <i />
           <button
             className="scope"

@@ -15,7 +15,7 @@ import {
   label,
   prompts,
   readTurn,
-  workflow,
+  isChatWorkflow,
   type Conversation,
 } from "../../modules/assistant/conversation";
 import { DeleteChatButton } from "./delete-chat";
@@ -84,7 +84,11 @@ export function History({
   for (const p of query.data?.pages ?? [])
     for (const r of p.items) {
       const id = r.labels["assistant.chat"];
-      if (!id || r.workflow !== workflow || !/^chat-ui-[0-9a-f]{32}$/.test(id))
+      if (
+        !id ||
+        !isChatWorkflow(r.workflow) ||
+        !/^chat-ui-[0-9a-f]{32}$/.test(id)
+      )
         continue;
       const key = conversationKey(r.projectId ?? "", id);
       if (!seen.has(key)) {

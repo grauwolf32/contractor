@@ -316,7 +316,7 @@ export function LiveAttempts({
           <StageAttemptView
             diagnosticsEnabled={diagnosticsEnabled}
             key={attempt.stageExecutionId}
-            runId={run.runId}
+            run={run}
             attempt={attempt}
             active={run.activeStageExecutionId === attempt.stageExecutionId}
             projection={live.planners[attempt.stageExecutionId] ?? {}}

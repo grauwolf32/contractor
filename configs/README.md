@@ -1,14 +1,20 @@
 # Contractor configuration
 
-The shipped catalog has 26 AuditProfiles and 145 Workflow versions across
+The shipped catalog has 26 AuditProfiles and 148 Workflow versions across
 83 Workflow names. Select the exact published version. Removed identities stay
 reserved in `catalog.lock.json`. See [catalog selection](#catalog-selection)
 for the remaining alternatives and the impact on Repeat.
 
-The Assistant submits one `assistant-chat@1` Run for each message. Its
-`assistant_chat@1` Worker uses the configured model without tools. Context
-consists of submitted text and a bounded activity snapshot. Answers are
-terminal text. Separate, explicitly reviewed operations own all writes.
+The Assistant submits one `assistant-chat@4` Run for each message. Its
+`assistant_chat@4` Worker uses the configured model and the read-only
+[project-assistant@1 and review-summaries@1](../docs/spec/tools/toolsets.md)
+tools. Server derives the scope from the Run. Project chats can look up
+material metadata. Both scopes can page through named review records and
+compare counts by project. The model proposes duplicate groups from returned
+records without changing analyst decisions. Only the global chat can compare evaluation variants.
+Runtime packages the terminal answer with recorded tool results. The UI can
+also supply selected text and a seven-day activity snapshot. The user
+reviews and confirms any separate operation that writes data.
 
 This directory contains the executable default configuration for Contractor's
 Application Security orchestration platform. Versioned Workflows define checks

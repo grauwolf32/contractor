@@ -212,6 +212,12 @@ func (r *InMemoryRegistry) reserveAll(
 			if selection.Ref == (contracts.ToolsetRef{ToolsetID: "audit-results", Version: "2"}) && slices.Contains(selection.Tools, "submit_result") {
 				grant.HTTPResultEvidence = true
 			}
+			if selection.Ref == (contracts.ToolsetRef{ToolsetID: "project-assistant", Version: "1"}) {
+				grant.AssistantTools = append([]string(nil), selection.Tools...)
+			}
+			if selection.Ref == (contracts.ToolsetRef{ToolsetID: "review-summaries", Version: "1"}) {
+				grant.ReviewSummaryTools = append([]string(nil), selection.Tools...)
+			}
 			if selection.Ref == (contracts.ToolsetRef{ToolsetID: "security-findings", Version: "1"}) {
 				grant.FindingTools = append([]string(nil), selection.Tools...)
 			}

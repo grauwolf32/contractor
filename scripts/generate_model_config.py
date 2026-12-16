@@ -24,6 +24,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SELECTION_ROLES = ("planner", "worker", "summarizer", "audit_completion_worker")
+# Assistant can select a separate profile on the existing Worker policy.
+OVERRIDES = (*SELECTION_ROLES, "assistant")
 # Compact uses the parent route by default. Explicit compactor routes still consume capacity.
 ROLES = (*SELECTION_ROLES, "compactor")
 ONE_CALL_ROLES = ("summarizer", "compactor")
@@ -185,8 +187,8 @@ def render(root: Path) -> dict[str, bytes]:
     selection = load(root, "deploy/models/selection.yaml")
     fields(selection, {"defaultModel", "roles"})
     selected = selection["roles"]
-    if not isinstance(selected, dict) or selected.keys() - set(SELECTION_ROLES):
-        raise ConfigError("selection roles must name only the four supported roles")
+    if not isinstance(selected, dict) or selected.keys() - set(OVERRIDES):
+        raise ConfigError("selection contains unsupported roles")
     budgets = load(root, "deploy/models/roles.yaml")
     fields(budgets, set(ROLES))
     catalog = root / "deploy/models/catalog"
@@ -271,13 +273,14 @@ def render(root: Path) -> dict[str, bytes]:
                 "policies": policies,
             }
         )
-    for role in SELECTION_ROLES:
-        if role == "summarizer" and role not in selected:
+    for role in OVERRIDES:
+        if role in ("summarizer", "assistant") and role not in selected:
             continue
         model_id = selected.get(role, default)
         if not isinstance(model_id, str) or model_id not in models:
             raise ConfigError(f"{role}: must select an existing model profile")
-        if not any(item["id"] == model_id and role in item["policies"] for item in choices):
+        policy_role = "worker" if role == "assistant" else role
+        if not any(item["id"] == model_id and policy_role in item["policies"] for item in choices):
             raise ConfigError(
                 f"{role}: output limit exceeds selected model output capacity or context"
             )

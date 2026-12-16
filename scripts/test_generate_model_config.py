@@ -13,6 +13,7 @@ import yaml
 
 from generate_model_config import (
     MAX_BYTES,
+    OVERRIDES,
     ROLES,
     SELECTION_ROLES,
     ConfigError,
@@ -121,6 +122,7 @@ class ModelConfigurationTest(unittest.TestCase):
 
     def test_shared_model_profile_ids(self):
         cases = json.loads((Path(__file__).resolve().parents[1] / "api/testdata/model-profile-id-cases.json").read_text())
+        self.assertCountEqual(OVERRIDES, cases.pop("selectionRoles"))
         for group, values in cases.items():
             for value in values:
                 with self.subTest(value=value):
@@ -168,7 +170,7 @@ class ModelConfigurationTest(unittest.TestCase):
         original = render(self.root)
         catalog = "configs/model-selection.json"
         standards = {p: p.read_bytes() for p in (self.root / "configs/model-policies").glob("*.yaml")}
-        for role in (*SELECTION_ROLES, None):
+        for role in (*OVERRIDES, None):
             with self.subTest(role=role):
                 if role:
                     self.select(**{role: "small"})
@@ -281,7 +283,7 @@ class ModelConfigurationTest(unittest.TestCase):
                     render(self.root)
         self.write("deploy/models/roles.yaml", self.budgets)
         self.select(compactor="small")
-        with self.assertRaisesRegex(ConfigError, "four supported roles"):
+        with self.assertRaisesRegex(ConfigError, "selection contains unsupported roles"):
             render(self.root)
 
     def test_small_output_model_is_available_for_summary_without_reducing_worker_budgets(self):
@@ -297,9 +299,11 @@ class ModelConfigurationTest(unittest.TestCase):
         self.assertEqual(worker["contextWindowTokens"], 1000000)
         self.assertEqual(summary["maxOutputTokens"], 8192)
         self.assertEqual(summary["contextWindowTokens"], 118000)
-        self.select(worker="small")
-        with self.assertRaisesRegex(ConfigError, "output capacity"):
-            render(self.root)
+        for role in ("worker", "assistant"):
+            with self.subTest(role=role):
+                self.select(**{role: "small"})
+                with self.assertRaisesRegex(ConfigError, "output capacity"):
+                    render(self.root)
 
     def test_profiles_reject_literal_credentials_duplicate_keys_and_yaml_indirection(self):
         path = self.root / "deploy/models/catalog/large.yaml"

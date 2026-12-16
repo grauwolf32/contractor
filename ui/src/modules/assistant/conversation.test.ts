@@ -76,12 +76,28 @@ describe("Assistant requests", () => {
             apiVersion: "contractor/v1alpha1",
             outcome: "succeeded",
             artifacts: {},
-            summary: "Hello there.",
+            summary: JSON.stringify({
+              answer: "Hello there.",
+              calls: [],
+              omitted: false,
+            }),
           },
         }),
       ],
     });
     expect(readTurn(run, c).answer).toBe("Hello there.");
+    expect(readTurn({ ...run, workflow: "assistant-chat@3" }, c).answer).toBe(
+      "Hello there.",
+    );
+    for (const ref of ["assistant-chat@1", "assistant-chat@2"]) {
+      const older = structuredClone(run);
+      older.workflow = ref;
+      older.attempts[0]!.result!.summary = "Saved reply";
+      expect(readTurn(older, c).answer).toBe("Saved reply");
+    }
+    expect(() =>
+      readTurn({ ...run, workflow: "assistant-chat@5" }, c),
+    ).toThrow();
     for (const state of ["failed", "cancelled", "running"] as const)
       expect(readTurn({ ...run, state }, c).answer).toBeUndefined();
     expect(() => readTurn(run, { ...c, projectId: "other" })).toThrow();

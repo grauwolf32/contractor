@@ -1,0 +1,80 @@
+schema_version: "1.0"
+id: V37-016
+title: Give Assistant on-demand administrative summaries of hypotheses, facts and findings
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: completed
+implementation_commit: "70b73eeea8923410eba851fd2bdc3d4d4cff0657"
+depends_on: [V37-015]
+languages: [go, python, typescript, yaml, markdown]
+goal: >-
+  Ask for current counts and review status in a Project or across owned Projects
+  without sending the underlying records to the model.
+demonstration: >-
+  Ask for a review summary from either Assistant entry. The Worker can request
+  three views of one dated Server snapshot. Facts are included in findings
+  and revisions do not inflate the number of hypotheses.
+context:
+  authority: >-
+    User 2026-12-16 requested tools for summaries of hypotheses, facts and
+    findings. Implementation choice uses allocation-scoped Server counts
+    to avoid exposing record content or downloading pages into chat.
+  specification: docs/spec/ui/ui.md#UI-R264
+scope:
+  in:
+    - Read-only aggregate allocation RPC, selected Runtime tools, versioned Assistant and UI entry points.
+  out:
+    - Individual records, new permissions to edit or execute, new tables and deployment.
+requirements:
+  - id: R1
+    text: Derive visibility from the live allocation and durable Run. Omit evaluations and inactive Projects.
+  - id: R2
+    text: Count current records once, honour FND-R235, separate revision counts and distinguish missing data from zero.
+  - id: R3
+    text: Offer the summary from both chat views. Keep existing chat history and deletion scoped to published chat identities.
+failure_outcomes:
+  - operation: Read a review snapshot
+    permanent: Reject ungranted or stale allocations and malformed inputs. Report unavailable without record data.
+    retryable: Bounded storage transaction retries only. A new turn may request fresh data.
+    ambiguous: Read only. No side effects or mutation receipts.
+    cancelled: Propagate cancellation to the existing RPC and storage contexts.
+    timeout: Limit the aggregate read to ten seconds within the allocation deadline.
+cardinality:
+  - collection: Current owned ordinary project records
+    expected: Hundreds of canonical records spanning multiple checks
+    maximum: Existing owner data, one fixed aggregate result with three views per allocation
+    bound: No returned record lists. One lazy snapshot under 4 KiB, time-bounded SQL, no per-record calls.
+lifecycle:
+  - entity: Summary snapshot
+    delete: Discard with the allocation.
+    cascade: No holds or new entities. Assistant replies retain existing Run deletion rules.
+    retention: Reuse the snapshot only within one allocation.
+acceptance_criteria:
+  - id: A1
+    given: Owned, unrelated and out-of-scope records
+    when: An authorized Worker asks for totals
+    then: Counts and review buckets match the durable scope and include facts only once.
+  - id: A2
+    given: Multiple tool calls, bad data, lost authority or cancellation
+    when: The Worker requests a summary
+    then: Only authorized counts cross the wire, concurrent calls share work and failures never become empty counts.
+  - id: A3
+    given: Project and general chat entry points
+    when: A user asks for a summary or reopens saved history
+    then: Use the new pinned Assistant for new messages, retaining exact identities and chat boundaries.
+tests:
+  - command: go test -tags=integration ./internal/findingintake ./internal/httpapi/privateartifacts ./internal/controlplane ./internal/config/resolved ./internal/runtimewire ./internal/persistence -run 'ReviewSummar|TestSharedToolsetDescriptorParity|TestAllocationRPCRejectsAuthorityBeforeBody|TestSharedAllocationProtobufShapes|TestSQLPlacementKeepsLongStatementsInSQLFiles|TestSQLAccessFollowsTableOwnership|TestReservationRetryReturnsSameAllocationsAndGrantLifecycleIsExact' -count=1 -v
+    covers: [A1, A2]
+  - command: cd runtime && uv run pytest tests/test_review_summaries.py tests/test_capabilities.py tests/test_grpc_wire.py::test_shared_allocation_protobuf_shapes
+    covers: [A2]
+  - command: runtime/.venv/bin/python scripts/generate_runtime_wire.py --check
+    covers: [A2]
+  - command: go run ./cmd/contractor-server config validate --root ./configs
+    covers: [A2, A3]
+  - command: cd ui && corepack pnpm test --run src/modules/assistant src/routes/assistant
+    covers: [A3]
+  - command: >-
+      cd ui && node --input-type=module -e 'import { runBrowserGate } from "./server/browser-gate.mjs";await runBrowserGate("assistant-summaries","Assistant summaries",["e2e/assistant.spec.ts"])'
+    covers: [A3]

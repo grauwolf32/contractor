@@ -87,6 +87,10 @@ class ArtifactTransport(Protocol):
 
     async def check_artifact_access(self, allocation_id: str, value: Mapping) -> Mapping: ...
 
+    async def read_assistant_view(self, allocation_id: str, value: Mapping) -> Mapping: ...
+
+    async def read_review_summary(self, allocation_id: str) -> Mapping: ...
+
     async def list_findings(self, allocation_id: str, value: Mapping) -> Mapping: ...
 
     async def read_finding(self, allocation_id: str, value: Mapping) -> Mapping: ...
@@ -553,6 +557,12 @@ class MTLSArtifactTransport:
 
     async def check_artifact_access(self, allocation_id, value):
         return await self._rpc.check_artifact_access(allocation_id, value)
+
+    async def read_assistant_view(self, allocation_id, value):
+        return await self._rpc.read_assistant_view(allocation_id, value)
+
+    async def read_review_summary(self, allocation_id):
+        return await self._rpc.read_review_summary(allocation_id)
 
     async def list_findings(self, allocation_id, value):
         return await self._rpc.list_findings(allocation_id, value)

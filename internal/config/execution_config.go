@@ -136,7 +136,7 @@ func (s *Snapshot) resolveProjectRunWorkflow(ctx context.Context, raw string, cr
 	if err != nil {
 		return workflow, settingsstore.ModelSelectionPin{}, err
 	}
-	defaults, err := selection.defaults(ctx, s, id, resolved.WorkflowLaneClass(workflow) == resolved.LaneClassModel)
+	defaults, err := selection.defaults(ctx, s, id, resolved.WorkflowLaneClass(workflow) == resolved.LaneClassModel, workflow.Ref.Name)
 	if err != nil {
 		return workflow, defaults.pin, err
 	}

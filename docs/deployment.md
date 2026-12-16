@@ -347,19 +347,19 @@ keep the original database and binaries together and stop the transfer.
 
 Retain a verified copy of the pre-fold migrator and its source revision
 with the private recovery materials before retiring the old Git history.
-The binary from release/v.2.3 alone cannot reach version 16.
+The binary from release/v.2.3 alone cannot reach version 17.
 
 1. Pause admission, drain allocations and stop all writers. Take and verify
    a recoverable backup, including [external blobs](operations/artifact-blob-storage.md),
    managed configuration and installation keys. Keep the original unchanged.
 2. On an isolated restore of the source, run the pre-fold migrator from
-   `6704e5bf3e532b180898f5eeb362d607248c6c26` to version 16. A release/v.2.3
+   `412a1b2cbbac2348394910fa690a49e27788d40c` to version 17. A release/v.2.3
    database starts at version 1. Use that revision’s deployment instructions.
    For pending conversions supply the restored filesystem root to the old
    migrator with `--artifact-blob-path` and the complete reviewed allocation
    for the target model inventory with `--model-allocation` and matching
    configuration roots. Stop on drift, missing blobs, unresolved holds or
-   failed preflight. Confirm all 16 checksums and a zero-application replay.
+   failed preflight. Confirm all 17 checksums and a zero-application replay.
    The new migrator cannot perform those conversions.
 3. On a separate empty reference database run the new migrator. Compare
    `pg_dump -Ox --schema-only --exclude-table=public.contractor_schema_migrations`
@@ -374,7 +374,7 @@ The binary from release/v.2.3 alone cannot reach version 16.
    | File | Source | pg_dump options |
    | --- | --- | --- |
    | `pre.sql` | Fresh reference | `-Ox --section=pre-data` |
-   | `rows.sql` | Restored version 16 | `-Ox --data-only --exclude-table=public.contractor_schema_migrations` |
+   | `rows.sql` | Restored version 17 | `-Ox --data-only --exclude-table=public.contractor_schema_migrations` |
    | `ledger.sql` | Fresh reference | `-Ox --data-only --table=public.contractor_schema_migrations` |
    | `post.sql` | Fresh reference | `-Ox --section=post-data` |
 

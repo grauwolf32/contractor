@@ -96,7 +96,9 @@ describe("Assistant deletion", () => {
 
   it("checks all pages before deleting only the selected chat and scope", async () => {
     const all = Array.from({ length: 51 }, (_, i) => message("run_" + i));
+    all[0] = message("run_0", { workflow: "assistant-chat@1" });
     const excluded = [
+      message("run_unrecognized", { workflow: "assistant-chat@999" }),
       message("run_project", { projectId: "project_other" }),
       message("run_workflow", { workflow: "other@1" }),
       message("run_wrong", {

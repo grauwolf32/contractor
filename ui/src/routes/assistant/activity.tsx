@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { formatUSD } from "../../app/format";
 import { Icon } from "../../app/icon";
-import { sources, type Activity } from "../../modules/assistant/activity";
+import type { Activity } from "../../modules/assistant/activity";
+import { sources } from "../../modules/assistant/tools";
 
 export function ActivityCard({
   data,

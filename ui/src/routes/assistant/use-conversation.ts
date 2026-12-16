@@ -113,7 +113,9 @@ export function useConversation(projectId?: string) {
     try {
       if (!selected) {
         const activity =
-          chat.files.length && intent === "message"
+          intent === "review" ||
+          intent === "tools" ||
+          (chat.files.length && intent === "message")
             ? undefined
             : await readActivity(api, chat.projectId, job.signal);
         selected = submission(
@@ -164,7 +166,7 @@ export function useConversation(projectId?: string) {
           ? e.status === 412
             ? "Review the updated model selection before sending again."
             : e.status === 404
-              ? "Assistant or this project is unavailable. Check that assistant-chat@1 is installed."
+              ? `Assistant or this project is unavailable. Check that ${workflow} is installed.`
               : e.message
           : selected
             ? "Run creation was not confirmed. Retry with the same request to avoid a second charge."

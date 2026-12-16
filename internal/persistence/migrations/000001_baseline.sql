@@ -1,5 +1,5 @@
 -- Contractor schema baseline, folded on 2026-12-17.
--- Final objects and bootstrap rows from migrations 000001-000016.
+-- Final objects and bootstrap rows from migrations 000001-000017.
 -- Retired ledgers fail the unchanged strict drift check.
 -- Objects follow PostgreSQL dependency order.
 SET LOCAL check_function_bodies = false;
@@ -2822,7 +2822,7 @@ CREATE FUNCTION contractor_valid_model_selection(default_model text, roles jsonb
              WHEN (jsonb_typeof(roles) IS DISTINCT FROM 'object'::text) THEN false
              ELSE ((default_model ~ '^[a-z0-9][a-z0-9.-]{0,74}$'::text) AND (NOT (EXISTS ( SELECT 1
                 FROM jsonb_each(contractor_valid_model_selection.roles) r(key, value)
-               WHERE ((r.key <> ALL (ARRAY['planner'::text, 'worker'::text, 'summarizer'::text, 'audit_completion_worker'::text])) OR (jsonb_typeof(r.value) IS DISTINCT FROM 'string'::text) OR ((r.value #>> '{}'::text[]) !~ '^[a-z0-9][a-z0-9.-]{0,74}$'::text))))))
+               WHERE ((r.key <> ALL (ARRAY['planner'::text, 'worker'::text, 'summarizer'::text, 'audit_completion_worker'::text, 'assistant'::text])) OR (jsonb_typeof(r.value) IS DISTINCT FROM 'string'::text) OR ((r.value #>> '{}'::text[]) !~ '^[a-z0-9][a-z0-9.-]{0,74}$'::text))))))
          END AS "case";
 END;
 

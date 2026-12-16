@@ -1842,6 +1842,37 @@ describe("Run routes", () => {
     },
   );
 
+  it("shows only the Assistant answer in the terminal record", async () => {
+    const run = runFixture({
+      workflow: "assistant-chat@3",
+      state: "succeeded",
+      eventCursor: undefined,
+      activeStageExecutionId: undefined,
+      finishedAt: "2026-08-31T12:05:00Z",
+      attempts: [
+        stageAttempt("reply-1", {
+          stage: "reply",
+          state: "succeeded",
+          result: {
+            apiVersion: "contractor/v1alpha1",
+            outcome: "succeeded",
+            artifacts: {},
+            summary: JSON.stringify({
+              answer: "Your report is ready to review.",
+              calls: [{ tool: "prepare_report", durationMs: 43 }],
+              omitted: false,
+            }),
+          },
+        }),
+      ],
+    });
+    renderApplication("/runs/run-router", { server: runServer(() => run) });
+    expect(
+      await screen.findByText("Your report is ready to review."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/prepare_report/)).not.toBeInTheDocument();
+  });
+
   it("renders terminal attempts, escalation, safe metrics, and frozen outputs", async () => {
     const output = {
       namespace: "outputs",

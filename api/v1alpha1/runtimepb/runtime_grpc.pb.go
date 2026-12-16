@@ -217,6 +217,8 @@ const (
 	Allocation_ReadFinding_FullMethodName          = "/contractor.runtime.v1alpha1.Allocation/ReadFinding"
 	Allocation_SelectFindings_FullMethodName       = "/contractor.runtime.v1alpha1.Allocation/SelectFindings"
 	Allocation_CheckResultArtifacts_FullMethodName = "/contractor.runtime.v1alpha1.Allocation/CheckResultArtifacts"
+	Allocation_ReadReviewSummary_FullMethodName    = "/contractor.runtime.v1alpha1.Allocation/ReadReviewSummary"
+	Allocation_ReadAssistantView_FullMethodName    = "/contractor.runtime.v1alpha1.Allocation/ReadAssistantView"
 )
 
 // AllocationClient is the client API for Allocation service.
@@ -241,6 +243,8 @@ type AllocationClient interface {
 	ReadFinding(ctx context.Context, in *FindingReadRequest, opts ...grpc.CallOption) (*ProjectFinding, error)
 	SelectFindings(ctx context.Context, in *FindingSelectionRequest, opts ...grpc.CallOption) (*FindingSelectionResponse, error)
 	CheckResultArtifacts(ctx context.Context, in *ResultArtifactCheck, opts ...grpc.CallOption) (*ResultArtifactFeedback, error)
+	ReadReviewSummary(ctx context.Context, in *ReviewSummaryRequest, opts ...grpc.CallOption) (*ReviewSummaryResponse, error)
+	ReadAssistantView(ctx context.Context, in *AssistantQuery, opts ...grpc.CallOption) (*AssistantView, error)
 }
 
 type allocationClient struct {
@@ -391,6 +395,26 @@ func (c *allocationClient) CheckResultArtifacts(ctx context.Context, in *ResultA
 	return out, nil
 }
 
+func (c *allocationClient) ReadReviewSummary(ctx context.Context, in *ReviewSummaryRequest, opts ...grpc.CallOption) (*ReviewSummaryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReviewSummaryResponse)
+	err := c.cc.Invoke(ctx, Allocation_ReadReviewSummary_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *allocationClient) ReadAssistantView(ctx context.Context, in *AssistantQuery, opts ...grpc.CallOption) (*AssistantView, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AssistantView)
+	err := c.cc.Invoke(ctx, Allocation_ReadAssistantView_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AllocationServer is the server API for Allocation service.
 // All implementations must embed UnimplementedAllocationServer
 // for forward compatibility.
@@ -413,6 +437,8 @@ type AllocationServer interface {
 	ReadFinding(context.Context, *FindingReadRequest) (*ProjectFinding, error)
 	SelectFindings(context.Context, *FindingSelectionRequest) (*FindingSelectionResponse, error)
 	CheckResultArtifacts(context.Context, *ResultArtifactCheck) (*ResultArtifactFeedback, error)
+	ReadReviewSummary(context.Context, *ReviewSummaryRequest) (*ReviewSummaryResponse, error)
+	ReadAssistantView(context.Context, *AssistantQuery) (*AssistantView, error)
 	mustEmbedUnimplementedAllocationServer()
 }
 
@@ -464,6 +490,12 @@ func (UnimplementedAllocationServer) SelectFindings(context.Context, *FindingSel
 }
 func (UnimplementedAllocationServer) CheckResultArtifacts(context.Context, *ResultArtifactCheck) (*ResultArtifactFeedback, error) {
 	return nil, status.Error(codes.Unimplemented, "method CheckResultArtifacts not implemented")
+}
+func (UnimplementedAllocationServer) ReadReviewSummary(context.Context, *ReviewSummaryRequest) (*ReviewSummaryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadReviewSummary not implemented")
+}
+func (UnimplementedAllocationServer) ReadAssistantView(context.Context, *AssistantQuery) (*AssistantView, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReadAssistantView not implemented")
 }
 func (UnimplementedAllocationServer) mustEmbedUnimplementedAllocationServer() {}
 func (UnimplementedAllocationServer) testEmbeddedByValue()                    {}
@@ -738,6 +770,42 @@ func _Allocation_CheckResultArtifacts_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Allocation_ReadReviewSummary_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReviewSummaryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AllocationServer).ReadReviewSummary(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Allocation_ReadReviewSummary_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AllocationServer).ReadReviewSummary(ctx, req.(*ReviewSummaryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Allocation_ReadAssistantView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AssistantQuery)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AllocationServer).ReadAssistantView(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Allocation_ReadAssistantView_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AllocationServer).ReadAssistantView(ctx, req.(*AssistantQuery))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Allocation_ServiceDesc is the grpc.ServiceDesc for Allocation service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -800,6 +868,14 @@ var Allocation_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CheckResultArtifacts",
 			Handler:    _Allocation_CheckResultArtifacts_Handler,
+		},
+		{
+			MethodName: "ReadReviewSummary",
+			Handler:    _Allocation_ReadReviewSummary_Handler,
+		},
+		{
+			MethodName: "ReadAssistantView",
+			Handler:    _Allocation_ReadAssistantView_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
