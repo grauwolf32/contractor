@@ -13,6 +13,9 @@ context:
   authority: >-
     User 2026-12-17 requests a live DeepSeek comparison on gw-home at
     1200000 tokens per path when every initial hypothesis is wrong.
+    On the same date the user selected a ten-minute maximum for a single
+    sandbox command. Use the existing operator limit on gw-home and qualify a
+    separate common math template before opening the main cases.
   review: >-
     G52 allowed exhaustive local computation. Hold back the exact rule in
     the evaluator. Give both designers the same inputs and a common blind
@@ -26,7 +29,7 @@ scope:
     - Run on the existing demo with ordinary traced research Runs and pinned math sandbox.
     - Check all forecasts, counterexamples and final answers against the exact worlds.
   out:
-    - No deployment, product changes, extra models, cloud execution or Managed Eval claims.
+    - No product release, source changes to Server or Runtime, extra models, cloud execution or Managed Eval claims.
 acceptance_criteria:
   - {id: A1, text: "Check hiding, ground truth, possibility of a common counterexample and control outcomes on separate calibration cases."}
   - {id: A2, text: "Compare paired selection and final decisions, preserving delivery failures, false alarms, evidence, trace coverage and token cost."}
