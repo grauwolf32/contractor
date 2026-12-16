@@ -794,12 +794,14 @@ or `stop` without either member. Never dispatch from the tool. Apply
 including duplicate calls in one response.
 
 **TLS-R51.** Runtime supplies the ADK long-running `ask_human(question)`
-only to the first author under [WFL-R114](../configuration/workflows.md).
+only at an author position with a remaining wait under
+[WFL-R114](../configuration/workflows.md).
 Document the pinned choices in its declaration. Limit template tools to
 `run-artifacts@1` listing, reading and writing and
 `text-artifacts@1.write_text_artifact`. A question may accompany completed
-reads. Reject a checkpoint after a write, a second question or an unsettled
-sibling. The answer is a single tool response with `choice` and the original
-`operationId`. A receiving author has no question tool.
+reads. Reject a checkpoint after a write or with multiple open questions
+or an unsettled sibling. The answer is a single tool response with
+`choice` and the original `operationId`. Only a designated intermediate
+receiver can ask again after that response.
 For `compact@1` the Runtime-owned `read_context_history` is available on both
 sides of the wait under [WRK-R212](../execution/worker.md).

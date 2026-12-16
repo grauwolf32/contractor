@@ -1,0 +1,16 @@
+[
+  {"name":"same-prefix","order":[0,1],"valid":true},
+  {"name":"swapped","order":[1,0],"valid":false},
+  {"name":"missing","order":[0],"valid":false},
+  {"name":"extra","order":[0,1,0],"valid":false},
+  {"name":"duplicate","order":[1,1],"valid":false},
+  {"name":"foreign","order":[0,1],"first":{"source":"foreign"},"valid":false},
+  {"name":"namespace","order":[0,1],"first":{"artifact":{"namespace":"outputs"}},"valid":false},
+  {"name":"floating","order":[0,1],"first":{"artifact":{"revision":null}},"valid":false},
+  {"name":"count","order":[0,1],"first":{"count":1},"valid":false},
+  {"name":"over-count","order":[0,1],"first":{"count":513},"valid":false},
+  {"name":"size","order":[0,1],"first":{"size":64},"valid":false},
+  {"name":"over-size","order":[0,1],"first":{"size":4194305},"valid":false},
+  {"name":"wrong-digest","order":[0,1],"first":{"digest":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"valid":false},
+  {"name":"version","order":[0,1],"version":2,"valid":false}
+]

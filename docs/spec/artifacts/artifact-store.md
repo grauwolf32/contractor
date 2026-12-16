@@ -2167,6 +2167,14 @@ against the source, allocation, invocation and keyed digest of the bytes.
 Return the same exact pin on a match despite randomized encryption.
 Reject any conflict without producing a second revision.
 
+When a second pause is enabled store a temporary encrypted manifest
+with the replacement header and an ordered list of one or two event
+parts. Each new part uses its own temporary frozen revision authenticated
+against Run, source and digest. Reuse an exact held part only within the
+same conversation. Reserve space for the new revisions before releasing
+the old ones. Recheck the root and parts on replay. Apply
+[DEL-R69](retention-and-deletion.md) to the entire set.
+
 **ART-R161.** The default binding policy is persistent. Only a trusted
 transactional writer may request temporary retention at creation in a
 private Run namespace. Never select retention from a name, media type,

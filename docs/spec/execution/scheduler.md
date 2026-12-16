@@ -2079,7 +2079,7 @@ inside a Server operation for a Worker.
 **SCH-R196.** For [WFL-R114](../configuration/workflows.md) accept a pause
 only with a matching admitted upload, invocation and remaining active time.
 Fence the producer. Commit acceptance with the physical candidate and
-transfer the single private pin with each ordinary `next` decision. The
+transfer the private root and its holds with each ordinary `next` decision. The
 first edge has no Workflow output mapping. Release the slot before opening
 the owner request. A successful upload alone cannot open a question.
 
@@ -2090,6 +2090,13 @@ the original StageContext pins. Never resolve a newer binding or transfer
 a workspace. The receiver can use a different Runtime. Neither transition
 consumes a failure retry. Only the finishing author publishes its report.
 
+For a second pause keep the existing capacity reservation. Carry forward
+the earlier active deadline of the resumed author and its own admission.
+Verify the immediate producer's release again. Open a new request only for
+that wait. The prior answer is covered by the new encrypted generation.
+Never use a previous acceptance to advance the new wait. Apply SCH-R195
+independently at each wait within the same parent deadline.
+
 **SCH-R197.** Record the absolute source deadline at upload from the
 admitted Stage and its allowance. Never extend it at restart. Recovery
 requires a committed Planner completion with the matching pause, invocation
@@ -2099,7 +2106,7 @@ release marker. Defer while cleanup is pending. A confirmed answer survives
 Queue Pause. Reuse its receipt and the selected successor on lost replies.
 After a receiver completion, reconcile its saved result under the remaining
 active deadline without dispatching it again. These rules ensure one
-accepted decision and one logical continuation target. They provide no
+accepted decision and one logical continuation target per wait. They provide no
 exactly-once guarantee for a physical Gateway call.
 
 At each release-monitor poll, attempt one expired upload outside Workflow

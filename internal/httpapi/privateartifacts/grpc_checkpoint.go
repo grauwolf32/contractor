@@ -27,6 +27,16 @@ func checkpointError(err error) error {
 	return err
 }
 
+func canWriteCheckpoint(g controlplane.AllocationGrant) bool {
+	if g.Lost || g.AskHuman == nil {
+		return false
+	}
+	if g.Checkpoint == nil {
+		return g.AskHuman.SourceStageExecutionID == g.StageExecutionID
+	}
+	return g.Checkpoint.Mode == contracts.ResumeAndAsk && g.AskHuman.SourceStageExecutionID != g.StageExecutionID
+}
+
 func (h *allocationRPCServer) checkCheckpointWriter(ctx context.Context, scope allocationRPCContext, input payloadWriteHeader) error {
 	g := scope.grant
 	binding := contracts.CheckpointBinding(g.RunID, g.StageExecutionID)
@@ -34,7 +44,7 @@ func (h *allocationRPCServer) checkCheckpointWriter(ctx context.Context, scope a
 		input.Artifact.Namespace != binding.Namespace || input.Artifact.Name != binding.Name {
 		return errInvalidRequest
 	}
-	if g.Lost || g.AskHuman == nil || g.Checkpoint != nil || g.AskHuman.SourceStageExecutionID != g.StageExecutionID || h.owner.dependencies.Checkpoints == nil {
+	if !canWriteCheckpoint(g) || h.owner.dependencies.Checkpoints == nil {
 		return errArtifactAccessDenied
 	}
 	bounded, cancel := artifacttransfer.StorageContext(ctx)
@@ -48,7 +58,7 @@ func (h *allocationRPCServer) writeCheckpoint(ctx context.Context, scope allocat
 		if _, err := h.owner.runStoreForGrant(scope.grant.AllocationID, g, scope.identity, true); err != nil {
 			return err
 		}
-		if g.Lost || g.AskHuman == nil || g.Checkpoint != nil || assignment(g) != assignment(scope.grant) {
+		if !canWriteCheckpoint(g) || assignment(g) != assignment(scope.grant) {
 			return errArtifactAccessDenied
 		}
 		var err error

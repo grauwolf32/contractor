@@ -158,15 +158,15 @@ class HumanQuestionPolicy(WireModel):
             raise ValueError("Invalid owner choices")
         return self
 
-    def binding(self, run_id: str) -> ArtifactRef:
+    def binding(self, run_id: str, *, source: str | None = None) -> ArtifactRef:
         digest = hashlib.sha256(
-            (run_id + chr(0) + self.source_stage_execution_id).encode()
+            (run_id + chr(0) + (source or self.source_stage_execution_id)).encode()
         ).hexdigest()
         return ArtifactRef(namespace=CHECKPOINT_NAMESPACE, name="conversation-" + digest)
 
 
 class WorkerCheckpoint(WireModel):
-    mode: Literal["resume"]
+    mode: Literal["resume", "resume_and_ask"]
     artifact: ArtifactRef
 
     @model_validator(mode="after")
@@ -337,6 +337,12 @@ class AllocationSpec(VersionedWireModel):
             self.checkpoint is None
         ):
             raise ValueError("Mismatched checkpoint generation")
+        if (
+            self.checkpoint is not None
+            and self.checkpoint.mode == "resume_and_ask"
+            and self.context_management.strategy != "none"
+        ):
+            raise ValueError("Repeated questions require uncompressed history")
         if (
             self.checkpoint is not None
             and self.checkpoint.artifact.name != self.ask_human.binding(self.run_id).name

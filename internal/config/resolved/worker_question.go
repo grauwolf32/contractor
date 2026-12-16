@@ -54,8 +54,8 @@ func validateAuthor(s ResolvedStage) error {
 
 // CompileHumanQuestion clones the one logical author after resolution. No
 // selector, input or model is looked up again when a reply arrives.
-func (w *ResolvedWorkflow) CompileHumanQuestion(name string, f HumanInputForm) error {
-	if len(w.Stages) != 1 || name != w.EntryStage || w.Stages[name].ActionGate != nil || name == "owner_input" || name == "resume_author" || f.Validate() != nil {
+func (w *ResolvedWorkflow) CompileHumanQuestion(name string, f HumanInputForm, limit int) error {
+	if limit < 1 || limit > 2 || limit == 2 && (name == "owner_follow_up" || name == "finish_author") || len(w.Stages) != 1 || name != w.EntryStage || w.Stages[name].ActionGate != nil || name == "owner_input" || name == "resume_author" || f.Validate() != nil {
 		return fmt.Errorf("askHuman requires one standalone author")
 	}
 	author := w.Stages[name]
@@ -84,37 +84,67 @@ func (w *ResolvedWorkflow) CompileHumanQuestion(name string, f HumanInputForm) e
 		Agents: map[string]ResolvedAgentBinding{}, ExecutionConfig: ResolvedStageExecutionConfig{Agents: map[string]ResolvedConsumerExecutionConfig{}},
 		WorkflowOutputs: map[string]string{}, On: StageTransitions{Succeeded: TransitionAction{Kind: TransitionNext, NextStage: "resume_author"}, Failed: fail, Interrupted: fail},
 	}
+	if limit == 2 {
+		second := cloneStage(author)
+		target := second.ActionGate.Choices[AskHumanAction]
+		target.NextStage = "owner_follow_up"
+		second.ActionGate.Choices[AskHumanAction] = target
+		follow := cloneStage(w.Stages["owner_input"])
+		follow.On.Succeeded.NextStage = "finish_author"
+		w.Stages["resume_author"] = second
+		w.Stages["owner_follow_up"] = follow
+		w.Stages["finish_author"] = resume
+	}
 	return nil
 }
 
 func (w ResolvedWorkflow) validateHumanQuestion() error {
-	for name, author := range w.Stages {
-		if !author.CanAskHuman() {
-			continue
-		}
-		if name != w.EntryStage || w.AuditTask != nil || w.TokenBudget != nil || len(w.Stages) != 3 {
-			return fmt.Errorf("askHuman requires an ordinary standalone author")
-		}
-		selected, err := author.SelectQuestion()
-		if err != nil {
-			return err
-		}
-		wait := w.Stages[selected.Next]
-		if wait.Operation == nil || wait.Operation.Ref != contracts.HumanInputOperation || wait.On.Succeeded.NextStage == name {
-			return fmt.Errorf("invalid owner input target")
-		}
-		form, err := InputForm(wait.Operation.Arguments)
-		if err != nil {
-			return err
-		}
-		for _, agent := range author.Agents {
-			if err := contracts.ValidateQuestionAuthor(form.Options, agent.Template, author.Session, contracts.EffectiveContextManagement(agent.ContextManagement, agent.Template)); err != nil {
-				return err
+	first := w.Stages[w.EntryStage]
+	if !first.CanAskHuman() {
+		for _, s := range w.Stages {
+			if s.CanAskHuman() {
+				return fmt.Errorf("askHuman must start at the entry stage")
 			}
 		}
-		author.ActionGate = nil
-		if !reflect.DeepEqual(author, w.Stages[wait.On.Succeeded.NextStage]) {
-			return fmt.Errorf("resumed author differs from the original")
+		return nil
+	}
+	if w.AuditTask != nil || w.TokenBudget != nil || len(w.Stages) != 3 && len(w.Stages) != 5 {
+		return fmt.Errorf("askHuman requires an ordinary standalone author")
+	}
+	// Rebuild the closed linear graph from the first exact author. This
+	// also checks the follow-up policy, both stop edges and the final author.
+	selected, err := first.SelectQuestion()
+	if err != nil {
+		return err
+	}
+	wait := w.Stages[selected.Next]
+	if wait.Operation == nil || wait.Operation.Ref != contracts.HumanInputOperation {
+		return fmt.Errorf("invalid owner input target")
+	}
+	form, err := InputForm(wait.Operation.Arguments)
+	if err != nil {
+		return err
+	}
+	for _, agent := range first.Agents {
+		management := contracts.EffectiveContextManagement(agent.ContextManagement, agent.Template)
+		if err := contracts.ValidateQuestionAuthor(form.Options, agent.Template, first.Session, management); err != nil {
+			return err
+		}
+		if len(w.Stages) == 5 && management.IsCompact() {
+			return fmt.Errorf("two owner questions require context strategy none")
+		}
+	}
+	first.ActionGate = nil
+	expected := w
+	expected.Stages = map[string]ResolvedStage{w.EntryStage: first}
+	if err := expected.CompileHumanQuestion(w.EntryStage, form, (len(w.Stages)-1)/2); err != nil {
+		return err
+	}
+	for name, stage := range expected.Stages {
+		other, ok := w.Stages[name]
+		if !ok || stage.Operation == nil && !reflect.DeepEqual(other, stage) ||
+			stage.Operation != nil && (!reflect.DeepEqual(other.Operation, stage.Operation) || !reflect.DeepEqual(other.On, stage.On)) {
+			return fmt.Errorf("invalid author graph at %q", name)
 		}
 	}
 	return nil

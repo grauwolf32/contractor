@@ -35,8 +35,18 @@ function setup(answer: Route) {
   return {
     user: view.user,
     server,
-    finish: () => {
-      current = runStatus("report", { inputAcceptance: accepted });
+    next: (form: typeof question) => {
+      current = runStatus("report", {
+        state: "running",
+        deletable: false,
+        awaiting_input: true,
+        humanInput: form,
+        activeStageExecutionId: form.requestId,
+        attempts: [stageAttempt(form.requestId, { state: "running" })],
+      });
+    },
+    finish: (receipt = accepted) => {
+      current = runStatus("report", { inputAcceptance: receipt });
     },
     cancel: () => {
       current = runStatus("report", { state: "cancelled" });
@@ -159,4 +169,39 @@ it("shows only the confirmed receipt when the other tab wins", async () => {
   await screen.findByText(/Answer accepted/);
   expect(screen.queryByRole("radio")).toBeNull();
   expect(screen.queryByText(question.question)).toBeNull();
+});
+
+it("requires a fresh choice and a separate receipt for a follow-up", async () => {
+  const followUp = {
+    ...question,
+    requestId: "question-two",
+    question: "Which appendix format?",
+  };
+  const writes: Request[] = [];
+  const h = setup(({ request }) => {
+    writes.push(request.clone());
+    if (writes.length === 1) {
+      h.next(followUp);
+      return json(accepted);
+    }
+    const receipt = { ...accepted, requestId: followUp.requestId };
+    h.finish(receipt);
+    return json(receipt);
+  });
+  await h.user.click(await select());
+  await h.user.click(submit());
+  await screen.findByText(followUp.question);
+  expect(await select()).not.toBeChecked();
+  expect(submit()).toBeDisabled();
+  await h.user.click(await select("Markdown"));
+  await h.user.click(submit());
+  await screen.findByText(/Answer accepted/);
+  expect(writes).toHaveLength(2);
+  const keys = writes.map((req) => req.headers.get("Idempotency-Key"));
+  expect(keys.every(Boolean)).toBe(true);
+  expect(keys[0]).not.toBe(keys[1]);
+  expect(await Promise.all(writes.map((req) => req.json()))).toEqual([
+    { requestId: question.requestId, choice: "both" },
+    { requestId: followUp.requestId, choice: "markdown" },
+  ]);
 });

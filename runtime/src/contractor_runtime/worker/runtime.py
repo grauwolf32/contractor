@@ -272,7 +272,7 @@ class AdkWorkerRuntime:
             self._conversation = Conversation(
                 context, feedback_client_factory(context.allocation_id, context.runtime_settings)
             )
-            if context.checkpoint is None:
+            if context.checkpoint is None or context.checkpoint.mode == "resume_and_ask":
                 adk_tools.append(question_tool(context.ask_human.options))
         allowed_tool_names = frozenset(tool.name for tool in adk_tools)
         if self._agent_skills is not None:

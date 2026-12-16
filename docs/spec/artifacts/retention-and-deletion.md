@@ -166,6 +166,7 @@ scope purge removes the revisions of its own scope whatever their holds
 | Run output publication, both ends | `workflow_run_output_publications` | Scheduler output publication | foreign keys and a counted hold | Run purge |
 | StageExecution context snapshot with its continuation, candidate StageResult and accepted StageResult | `stage_executions` | Scheduler and Stage finalization | strict | Run purge |
 | Planner session completed result, scan plan, scan inputs and reports | `planner_sessions.state` | Planner session store | lenient; the StageExecution's candidate proves what it accepts | the state that replaces them, or Run purge |
+| Private author root and distinct event parts | `workflow_runs.worker_checkpoint` | Scheduler and private upload | strict, DEL-R69 | atomic replacement or Run termination |
 | Run Skill sources | `workflow_runs.skill_snapshot` | Run creation | lenient; Run initialization reports a missing source | Run deletion |
 | Audit-owned input materialization exact local closure | `workflow_runs.audit_input_materialization.refs` | Audit materializer while the child remains initializing | strict; acquired atomically with progress | Run purge |
 | Settled-Round source pages/root and selected result/attachment copies | Protected frozen AuditScope bindings and existing retained ArtifactLinks | Audit capture/publication; ordinary collection/import retains selected sources | existing protected current pointers and source/target lineage; JSON source provenance is inert | Existing AuditScope and row purge after drain |
@@ -668,8 +669,12 @@ and a later read of deleted source bytes reports unavailable. The target edge
 leaves when its own destination is purged. Independent Project publication and
 Run input bytes survive until their owning lifecycles release them.
 
-**DEL-R69.** The Run holds one exact private snapshot through upload,
-acceptance, wait and continuation. Its PostgreSQL trigger applies acquired
+**DEL-R69.** The Run holds one exact private root and every distinct
+referenced event part through upload, acceptance, wait and continuation.
+Only the designated intermediate receiver may replace this set on its own
+upload for the same invocation. A shared revision keeps its single hold,
+including after replay or rollback. Close superseded bindings at commit.
+The PostgreSQL trigger applies acquired
 and released keys under DEL-R63 and DEL-R65 in the owning transaction,
 verifying the held revision even when the change nets to zero. Do not
 count Planner copies, allocation specs or grants. Cancel or terminate

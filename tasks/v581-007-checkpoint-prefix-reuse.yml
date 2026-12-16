@@ -5,7 +5,7 @@ milestone: worker-conversation-branches-2026-12
 epic: planner-worker
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V581-006]
 languages: [python, go, sql, yaml, markdown]
 goal: >-

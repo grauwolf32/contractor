@@ -124,11 +124,18 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 		if source.AskHuman.Kind == 0 {
 			continue
 		}
-		var form resolved.HumanInputForm
+		var form struct {
+			resolved.HumanInputForm `yaml:",inline"`
+			MaxQuestions            yaml.Node `yaml:"maxQuestions,omitempty"`
+		}
 		if source.AskHuman.Kind != yaml.MappingNode || source.AskHuman.Load(&form, yaml.WithKnownFields(), yaml.WithUniqueKeys()) != nil || form.Validate() != nil {
 			return resolved.ResolvedWorkflow{}, fmt.Errorf("invalid askHuman form on %q", name)
 		}
-		if err := workflow.CompileHumanQuestion(name, form); err != nil {
+		limit := 1
+		if n := form.MaxQuestions; n.Kind != 0 && (n.ShortTag() != "!!int" || n.Decode(&limit) != nil || limit < 1 || limit > 2) {
+			return resolved.ResolvedWorkflow{}, fmt.Errorf("askHuman.maxQuestions must be 1 or 2")
+		}
+		if err := workflow.CompileHumanQuestion(name, form.HumanInputForm, limit); err != nil {
 			return resolved.ResolvedWorkflow{}, err
 		}
 	}

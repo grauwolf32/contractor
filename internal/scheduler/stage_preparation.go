@@ -82,7 +82,8 @@ func (s *Scheduler) buildStageCreation(
 		if err != nil {
 			return NextStageCreation{}, err
 		}
-		if original.RunID != run.RunID || original.StageName != workflow.workflow.EntryStage {
+		target, err := workflow.workflow.Stages[original.StageName].SelectQuestion()
+		if err != nil || original.RunID != run.RunID || target.Next != configuration.previous.StageName || workflow.workflow.Stages[target.Next].On.Succeeded.NextStage != workflow.stageName {
 			return NextStageCreation{}, errInvalidRunState
 		}
 		configuration.context = &original.StageContext

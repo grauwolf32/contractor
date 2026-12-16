@@ -62,7 +62,7 @@ func validateInputConsumers(w ResolvedWorkflow, edges map[string]map[string]stru
 			continue
 		}
 		if s.Operation.Ref == contracts.HumanInputOperation {
-			if source := w.Stages[w.EntryStage]; source.CanAskHuman() && name == source.ActionGate.Choices[AskHumanAction].NextStage {
+			if w.Stages[w.EntryStage].CanAskHuman() { // The closed graph is validated by validateHumanQuestion.
 				continue
 			}
 			reader := w.Stages[s.On.Succeeded.NextStage].Operation

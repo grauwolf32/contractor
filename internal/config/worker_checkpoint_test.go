@@ -14,7 +14,19 @@ func TestWorkerCheckpointWorkflow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, change := range [][2]string{{"", ""}, {"json, both", "json, json"}, {"timeoutSeconds: 3600", "timeoutSeconds: 0"}, {"askHuman: {", "askHuman: {unknown: true, "}, {"planner: passthrough@1", "session: shared\n      planner: passthrough@1"}} {
+	for _, change := range [][2]string{
+		{"", ""},
+		{"askHuman: {", "askHuman: {maxQuestions: 1, "},
+		{"askHuman: {", "askHuman: {maxQuestions: 2, "},
+		{"askHuman: {", "askHuman: {maxQuestions: 0, "},
+		{"askHuman: {", "askHuman: {maxQuestions: 3, "},
+		{"askHuman: {", "askHuman: {maxQuestions: null, "},
+		{"askHuman: {", "askHuman: {maxQuestions: '2', "},
+		{"json, both", "json, json"},
+		{"timeoutSeconds: 3600", "timeoutSeconds: 0"},
+		{"askHuman: {", "askHuman: {unknown: true, "},
+		{"planner: passthrough@1", "session: shared\n      planner: passthrough@1"},
+	} {
 		root := copyCoreFixture(t)
 		for dir, file := range map[string]string{"instructions": "question-writer.md", "agent-templates": "question-writer.yaml"} {
 			b, err := os.ReadFile("../../testdata/human-input/" + file)
@@ -30,7 +42,11 @@ func TestWorkerCheckpointWorkflow(t *testing.T) {
 			t.Fatal(err)
 		}
 		catalog, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
-		if change[0] != "" {
+		stages := 3
+		if strings.Contains(change[1], "maxQuestions: 2") {
+			stages = 5
+		}
+		if change[0] != "" && stages == 3 && !strings.Contains(change[1], "maxQuestions: 1") {
 			if err == nil {
 				t.Fatalf("accepted %q", change)
 			}
@@ -53,7 +69,7 @@ func TestWorkerCheckpointWorkflow(t *testing.T) {
 		}
 		source := restored.Stages[restored.EntryStage]
 		choice, err := source.SelectQuestion()
-		if err != nil || len(restored.Stages) != 3 || source.On.Succeeded.Kind != resolved.TransitionSucceed {
+		if err != nil || len(restored.Stages) != stages || source.On.Succeeded.Kind != resolved.TransitionSucceed {
 			t.Fatal("missing choice", err)
 		}
 		target := restored.Stages[choice.Next].On.Succeeded.NextStage

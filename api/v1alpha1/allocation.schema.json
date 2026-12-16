@@ -580,7 +580,7 @@
           "type": "object", "additionalProperties": false,
           "required": ["mode", "artifact"],
           "properties": {
-            "mode": {"const": "resume"},
+            "mode": {"enum": ["resume", "resume_and_ask"]},
             "artifact": {
               "$ref": "common.schema.json#/$defs/exactArtifactRef",
               "properties": {"namespace": {"const": "checkpoints"}, "name": {"pattern": "^conversation-[a-f0-9]{64}$"}}

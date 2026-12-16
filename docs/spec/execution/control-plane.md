@@ -2208,9 +2208,11 @@ Only the pinned template and Stage determine authority. Omit configuration
 selectors, hidden parameters and input mappings from this document.
 
 **CTL-R182.** The private allocation policy `askHuman` pins the source
-StageExecution and choices. Omit `checkpoint` for the producer. Require
-`checkpoint.mode=resume` and an exact `checkpoint.artifact` in the same Run
-on the designated fresh receiver. Include both in reservation identity,
+StageExecution and choices. Omit `checkpoint` for the first producer.
+Require one exact `checkpoint.artifact` in the same Run on each fresh
+receiver. Use mode `resume_and_ask` only at the intermediate author of a
+two-question Workflow and `resume` at the final author. Pin the immediate
+producer for each read. Include mode and artifact in reservation identity,
 clones and preparation replay. Reject foreign, versionless, stale and
 unsupported targets. Derive the assigned name as `conversation-` plus the
 lowercase SHA-256 hex of Run ID, one NUL byte and source execution ID.
@@ -2230,3 +2232,16 @@ marker offsets and group boundaries, unique marker IDs, SDK continuation
 turns, pinned policy and remaining call windows. Require omission for the
 ordinary context strategy. Archive, summary and response use the same
 encrypted revision and lifetime. No additional Artifact read is needed.
+
+For the repeated form the single assigned root is a flat manifest. Each
+ordered descriptor pins an exact `artifact`, source execution ID, positive
+event count, UTF-8 byte size and lowercase SHA-256 digest of one compact JSON
+array of events in wire order. Derive part names like the root with prefix
+`events-`. On a second upload accept an optional `prefix` only if all fields
+equal the sole prior descriptor of the same consumer. Check the first reply's
+identity, choice, operation and call against the accepted decision before
+replacing the root. Reject version, identity, ordering, count, size or digest
+mismatches. Never follow a part as a manifest. The Server resolves only
+the held parts and returns the reconstructed snapshot plus ordered `parts`
+descriptors in the same private read. The receiver verifies these against
+the events before inference. No part grants an independent read.

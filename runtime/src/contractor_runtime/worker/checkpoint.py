@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from typing import TYPE_CHECKING, Any, Literal
@@ -9,9 +10,11 @@ from typing import TYPE_CHECKING, Any, Literal
 from google.adk.events import Event
 from google.adk.tools.long_running_tool import LongRunningFunctionTool
 from google.genai import types
-from pydantic import Field
+from pydantic import Field, TypeAdapter
 
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.base import WireModel
+from contractor_runtime.core.diagnostics import event as diagnostic_event
 from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.worker.compaction import (
     HISTORY_TOOL_NAME,
@@ -26,7 +29,6 @@ if TYPE_CHECKING:
     from google.adk.sessions.session import Session
 
     from contractor_runtime.artifacts import ArtifactClient
-    from contractor_runtime.contracts.artifacts import ArtifactRef
     from contractor_runtime.contracts.worker import StageContentRequest
     from contractor_runtime.factories import WorkerBuildContext
     from contractor_runtime.worker.budget import _InvocationBudget
@@ -50,6 +52,25 @@ def question_tool(options: list[str]) -> LongRunningFunctionTool:
     return LongRunningFunctionTool(ask_human)
 
 
+_events = TypeAdapter(list[dict[str, Any]])
+
+
+class Part(WireModel):
+    artifact: ArtifactRef
+    source: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$")
+    count: int = Field(ge=1, le=512)
+    size: int = Field(ge=2, le=LIMIT)
+    digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+    def matches(self, events: list[dict[str, Any]]) -> bool:
+        body = _events.dump_json(events)
+        return (
+            len(events) == self.count
+            and len(body) == self.size
+            and hashlib.sha256(body).hexdigest() == self.digest
+        )
+
+
 class Snapshot(WireModel):
     version: Literal[1]
     run_id: str
@@ -64,12 +85,17 @@ class Snapshot(WireModel):
     model_calls: int = Field(gt=0)
     tool_calls: int = Field(gt=0)
     total_tokens: int = Field(ge=0)
+    covered_reply: str | None = Field(
+        default=None, min_length=1, max_length=128, exclude_if=lambda v: v is None
+    )
+    prefix: Part | None = Field(default=None, exclude_if=lambda v: v is None)
     compact: CompactResume | None = Field(default=None, exclude_if=lambda v: v is None)
     events: list[dict[str, Any]] = Field(min_length=2, max_length=512)
 
 
 class Delivery(WireModel):
     snapshot: Snapshot
+    parts: list[Part] = Field(default_factory=list, min_length=1, max_length=2)
     answer: str
     request_id: str = Field(min_length=1, max_length=128)
 
@@ -191,7 +217,7 @@ def _validate_windows(s: Snapshot, c: WorkerBuildContext) -> dict[int, str]:
 
 
 def _validate(
-    s: Snapshot, c: WorkerBuildContext, request: StageContentRequest
+    s: Snapshot, c: WorkerBuildContext, request: StageContentRequest, *, exporting: bool = False
 ) -> tuple[list[Event], str]:
     policy = c.model_policy
     if (
@@ -199,7 +225,8 @@ def _validate(
         or policy is None
         or c.template_ref is None
         or s.run_id != c.run_id
-        or s.source != c.ask_human.source_stage_execution_id
+        or s.source
+        != (c.stage_execution_id if exporting else c.ask_human.source_stage_execution_id)
         or s.template_digest != c.template_ref.digest
         or s.model_digest != policy.ref.digest
         or s.total_tokens >= (policy.max_total_tokens or 0)
@@ -212,6 +239,7 @@ def _validate(
     seen = set()
     calls = {}
     pending = {}
+    covered = False
     numbers = {s.operation_id}
     turns = _validate_windows(s, c)
     sdk_id = s.invocation_id
@@ -234,7 +262,17 @@ def _validate(
             ):
                 raise ValueError("Invalid turn prompt")
         elif event.author == "user":
-            raise ValueError("Unexpected user event")
+            if (
+                not s.covered_reply
+                or covered
+                or event.id != "answer-" + s.covered_reply
+                or len(event.get_function_responses()) != 1
+                or not event.content
+                or len(event.content.parts or []) != 1
+                or event.content.role != "user"
+                or event.get_function_responses()[0].name != "ask_human"
+            ):
+                raise ValueError("Unexpected user event")
         if (
             not event.id
             or event.id in seen
@@ -253,7 +291,10 @@ def _validate(
             pending[call.id] = call.name
             if call.name == "ask_human" and (
                 call.id not in (event.long_running_tool_ids or ())
-                or call.args != {"question": s.question}
+                or not call.args
+                or set(call.args) != {"question"}
+                or ((not s.covered_reply or covered) and call.args != {"question": s.question})
+                or list(pending.values()).count("ask_human") != 1
             ):
                 raise ValueError("Invalid question")
         for response in event.get_function_responses():
@@ -261,14 +302,24 @@ def _validate(
             if (
                 not response.id
                 or pending.pop(response.id, None) != response.name
-                or response.name == "ask_human"
                 or type(number) is not int
                 or number in numbers
             ):
                 raise ValueError("Invalid tool response")
+            if response.name == "ask_human":
+                if (
+                    event.author != "user"
+                    or not response.response
+                    or set(response.response) != {"operationId", "choice"}
+                    or response.response["choice"] not in c.ask_human.options
+                    or number >= s.operation_id
+                ):
+                    raise ValueError("Invalid covered reply")
+                covered = True
             numbers.add(number)
     if (
-        list(pending.values()) != ["ask_human"]
+        covered != bool(s.covered_reply)
+        or list(pending.values()) != ["ask_human"]
         or len(calls) != s.tool_calls
         or numbers != set(range(1, s.tool_calls + 1))
     ):
@@ -284,6 +335,7 @@ def _encode(
     invocation: str,
     operation: int,
     compaction: CompactionCoordinator | None,
+    base: tuple[Part, str] | None,
 ) -> bytes:
     if (
         len(session.events) > 512
@@ -348,8 +400,8 @@ def _encode(
             for call in event.get_function_calls()
             if call.name == "ask_human"
         )
-    if len(asks) != 1:
-        raise ValueError("Expected one question")
+    if len(asks) != (2 if base else 1):
+        raise ValueError("Expected one new question")
     snapshot = Snapshot(
         version=1,
         runId=c.run_id,
@@ -360,25 +412,76 @@ def _encode(
         sdkInvocationId=items[-1]["invocation_id"],
         **({"compact": saved} if saved is not None else {}),
         sessionId=session.id,
-        question=asks[0],
+        question=asks[-1],
+        **({"coveredReply": base[1]} if base else {}),
         operationId=operation,
         modelCalls=budget.model_calls,
         toolCalls=budget.tool_calls,
         totalTokens=budget.total_tokens,
         events=items,
     )
-    _validate(snapshot, c, request)
-    return snapshot.model_dump_json(by_alias=True).encode()
+    _validate(snapshot, c, request, exporting=True)
+    if base:
+        part, _ = base
+        if part.matches(items[: part.count]):
+            snapshot = snapshot.model_copy(update={"events": items[part.count :], "prefix": part})
+    data = snapshot.model_dump_json(by_alias=True).encode()
+    if len(data) > LIMIT:
+        raise ValueError("Oversized upload")
+    diagnostic_event(
+        "worker_checkpoint_admission",
+        "encoded",
+        inputBytes=len(data),
+        messageCount=len(snapshot.events),
+        checkpointParts=1 + int(snapshot.prefix is not None),
+        reusedBytes=snapshot.prefix.size if snapshot.prefix else 0,
+    )
+    return data
+
+
+def _validate_parts(value: Delivery, c: WorkerBuildContext) -> None:
+    s = value.snapshot
+    if c.checkpoint is None or s.prefix is not None or value.request_id == s.covered_reply:
+        raise ValueError("Invalid checkpoint generation")
+    intermediate = c.checkpoint.mode == "resume_and_ask"
+    if intermediate and (len(value.parts) != 1 or s.covered_reply):
+        raise ValueError("Expected the first question")
+    if not value.parts and not s.covered_reply:
+        return
+    if (
+        not value.parts
+        or not (s.covered_reply or intermediate)
+        or value.parts[-1].source != s.source
+        or s.compact is not None
+    ):
+        raise ValueError("Missing or unexpected manifest")
+    offset = 0
+    sources = set()
+    for part in value.parts:
+        part.artifact.require_exact()
+        name = "events-" + hashlib.sha256((s.run_id + chr(0) + part.source).encode()).hexdigest()
+        if (
+            part.source in sources
+            or part.artifact.namespace != c.checkpoint.artifact.namespace
+            or part.artifact.name != name
+            or not part.matches(s.events[offset : offset + part.count])
+        ):
+            raise ValueError("Invalid checkpoint part")
+        sources.add(part.source)
+        offset += part.count
+    if offset != len(s.events):
+        raise ValueError("Incomplete checkpoint parts")
 
 
 def _decode(
     data: bytes, c: WorkerBuildContext, request: StageContentRequest
-) -> tuple[Snapshot, list[Event]]:
+) -> tuple[Delivery, list[Event]]:
     if len(data) > LIMIT + 4096:
         raise ValueError("Oversized checkpoint")
     value = Delivery.model_validate_json(data)
     if c.ask_human is None or value.answer not in c.ask_human.options:
         raise ValueError("Invalid answer")
+    _validate_parts(value, c)
     s = value.snapshot
     events, call_id = _validate(s, c, request)
     identity = "answer-" + value.request_id
@@ -403,7 +506,7 @@ def _decode(
             ),
         )
     )
-    return s, events
+    return value, events
 
 
 class Conversation:
@@ -411,7 +514,8 @@ class Conversation:
         self.context = context
         self.client = client
         self.pause: ArtifactRef | None = None
-        self.loaded: tuple[Snapshot, list[Event]] | None = None
+        self.loaded: tuple[Delivery, list[Event]] | None = None
+        self.base: tuple[Part, str] | None = None
 
     async def upload(
         self,
@@ -423,7 +527,14 @@ class Conversation:
         compaction: CompactionCoordinator | None,
     ) -> None:
         c = self.context
-        if c.ask_human is None or c.checkpoint is not None or self.pause is not None:
+        if (
+            c.ask_human is None
+            or (
+                c.checkpoint is not None
+                and (c.checkpoint.mode != "resume_and_ask" or self.base is None)
+            )
+            or self.pause is not None
+        ):
             raise ValueError("Unauthorized pause")
         data = await to_thread_until_done(
             _encode,
@@ -434,10 +545,11 @@ class Conversation:
             invocation,
             operation,
             compaction,
+            self.base,
             name="worker-export-conversation",
         )
         receipt = await self.client.write_artifact(
-            c.ask_human.binding(c.run_id),
+            c.ask_human.binding(c.run_id, source=c.stage_execution_id),
             data=data,
             media_type=MEDIA_TYPE,
             expected_revision=None,
@@ -457,16 +569,19 @@ class Conversation:
         self.loaded = await to_thread_until_done(
             _decode, response.data, self.context, request, name="worker-restore-conversation"
         )
-        return self.loaded[0]
+        delivery = self.loaded[0]
+        if target.mode == "resume_and_ask":
+            self.base = delivery.parts[0], delivery.request_id
+        return delivery.snapshot
 
     @property
     def sdk_id(self) -> str | None:
-        return self.loaded[0].sdk_invocation_id if self.loaded else None
+        return self.loaded[0].snapshot.sdk_invocation_id if self.loaded else None
 
     async def install(self, lifecycle: WorkerSessionLifecycle, budget: _InvocationBudget) -> None:
         if self.loaded is None:
             raise ValueError("Missing checkpoint")
-        s, _ = self.loaded
+        s = self.loaded[0].snapshot
         active = await lifecycle.active_session()
         if active.events or active.id != s.session_id:
             raise ValueError("Expected fresh isolated session")
@@ -487,7 +602,8 @@ class Conversation:
     ) -> None:
         if self.loaded is None:
             raise ValueError("Missing portable events")
-        snapshot, events = self.loaded
+        delivery, events = self.loaded
+        snapshot = delivery.snapshot
         self.loaded = None
         if compaction:
             if snapshot.compact is None:

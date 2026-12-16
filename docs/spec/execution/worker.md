@@ -1763,6 +1763,8 @@ only the bounded cause, never content.
 known to the invocation and selection cursors) lives only in the allocation's
 memory for the active invocation and is cleared when it ends; only the
 allocation-wide checkpoint count survives until release (LIFE-WRK-6).
+An explicit pause under WRK-R212 can retain the portable projection
+temporarily under LIFE-WRK-7. The in-memory index and cursors stay local.
 Besides the session's own events, which are not copied, one invocation holds
 at most the retained projection (LIM-WRK-34), one compactor input document
 (LIM-WRK-32; it is assembled off the event loop from per-group strings, so
@@ -2371,7 +2373,7 @@ receipt. Preserve cancellation, the deadline and actual model and tool usage.
 Apply WRK-R43 through WRK-R55 to the fixed receipt even on the last allowed
 call. The ordinary Planner and Scheduler checks still apply.
 
-### One isolated question
+### Isolated author questions
 
 **WRK-R211.** With [TLS-R51](../tools/toolsets.md), enable ADK resumability.
 After Runner joins the tools, require exactly one persisted, admitted,
@@ -2389,12 +2391,24 @@ deltas, thoughts, signatures, credentials, private cursors, duplicate tool
 history, observation authority, workspace data and process state.
 
 Before inference, validate the envelope, original task prompt, event pairing,
-one question, identity, answer, operation numbers and unspent model, token
+one open question, identity, answer, operation numbers and unspent model, token
 and tool budgets. Fail closed on any mismatch or missing target. Rebuild the
 isolated Session under the new grant, continue numbering without restoring
 citation authority, append one user FunctionResponse with a stable event ID
 derived from the accepted request and resume with `new_message=None`. Admit
 one logical invocation per such allocation. LIM-WRK-42 applies.
+
+On `resume_and_ask`, keep the authenticated first part descriptor and
+request ID. At a second pause, project the complete history and verify
+the original question was answered once before the new one. Compare
+the first array by count, encoded byte length and SHA-256. For an exact
+match send its descriptor, the new events beginning with the first answer
+and replacement header. Otherwise emit the whole projection as one part.
+Always carry the prior request ID in `coveredReply`. The current request ID
+must differ. Preserve the final counters directly, without replaying deltas.
+Record only aggregate part, event, upload and reused byte counts for transfer
+diagnostics. Reconsider combining repeat with compaction once marker changes
+and an intervening compaction have an equivalent verified replay path.
 
 **WRK-R212.** For an isolated author using `compact@1`, persist the original
 task, sanitized ADK events in order, active SDK turn, summary, exact marker

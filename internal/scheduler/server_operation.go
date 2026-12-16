@@ -41,7 +41,7 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 	}
 	// Terminal release may still be reconciling an unacknowledged edge.
 	// Its completion marker is monotone. Do not park a Run with a live slot.
-	if h := run.WorkerCheckpoint; h != nil && h.Phase == "waiting" && run.InputStageID == nil {
+	if h := run.WorkerCheckpoint; h != nil && h.Phase == "waiting" && (run.InputStageID == nil || *run.InputStageID != execution.StageExecutionID) {
 		if !s.now().Before(time.UnixMicro(h.DeadlineUS)) {
 			return fail("stage_deadline_exceeded", "Stage execution deadline expired", false)
 		}

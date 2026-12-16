@@ -31,6 +31,10 @@ func TestCompactedWorkerResume(t *testing.T) {
 	workerQuestionProcess(t, "compact")
 }
 
+func TestRepeatedHumanInput(t *testing.T) {
+	workerQuestionProcess(t, "twice")
+}
+
 func TestCheckpointFaults(t *testing.T) {
 	workerQuestionProcess(t, "faults")
 }
@@ -56,7 +60,7 @@ func workerQuestionProcess(t *testing.T, mode string) {
 	}
 	finish := finalGatewayStep("Done", map[string]domainArtifactBinding{"copied": {namespace: "builder", name: "copied"}})
 	author := []string{"ask_human", "read_artifact", "write_text_artifact"}
-	const expectedReport = "# Rivers\n\nRivers run downhill.\n\n" + `{"subject":"Rivers","direction":"downhill"}`
+	expectedReport := "# Rivers\n\nRivers run downhill.\n\n" + `{"subject":"Rivers","direction":"downhill"}`
 	report := write(expectedReport)
 	report.validate = func(req map[string]any) error {
 		body, _ := json.Marshal(req["messages"])
@@ -75,7 +79,32 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		{name: "direct", tools: author, steps: []domainGatewayStep{read, write("Direct report"), finish}},
 		{name: "resume", tools: []string{"read_artifact", "write_text_artifact"}, steps: []domainGatewayStep{report, finish}},
 	}
-	beforeWait, total := 2, 7
+	beforeWait, total, attempts := 2, 7, 3
+	const nextQuestion = "Which format should the appendix use?"
+	if mode == "twice" {
+		total, attempts = 8, 5
+		second := toolGatewayStep("ask_human", fixedArguments(map[string]any{"question": nextQuestion}))
+		second.validate = report.validate
+		expectedReport += "\n\n## Appendix\n\n- Direction: downhill"
+		report = write(expectedReport)
+		report.validate = func(req map[string]any) error {
+			// After two replies there must be two distinct tool calls.
+			body, _ := json.Marshal(req["messages"])
+			for _, want := range []string{"Rivers run downhill.", "How should the river report be formatted?", nextQuestion, "both", "markdown"} {
+				if strings.Count(string(body), want) != 1 {
+					return fmt.Errorf("incorrect restored history for %s", want)
+				}
+			}
+			if strings.Count(string(body), "ask_human") != 2 {
+				return fmt.Errorf("incorrect question count")
+			}
+			return nil
+		}
+		scripts[2].name = "follow-up"
+		scripts[2].tools = author
+		scripts[2].steps = []domainGatewayStep{second}
+		scripts = append(scripts, domainGatewayStage{name: "finish", tools: []string{"read_artifact", "write_text_artifact"}, steps: []domainGatewayStep{report, finish}})
+	}
 	if mode == "compact" {
 		beforeWait, total = 4, 12
 		history := func(group int) domainGatewayStep {
@@ -118,6 +147,9 @@ func workerQuestionProcess(t *testing.T, mode string) {
 			data, err := os.ReadFile(filepath.Join(repoRoot(t), "testdata/human-input", file))
 			if err != nil {
 				t.Fatal(err)
+			}
+			if mode == "twice" && dir == "workflows" {
+				data = []byte(strings.Replace(string(data), "askHuman: {", "askHuman: {maxQuestions: 2, ", 1))
 			}
 			if mode == "compact" && dir == "workflows" {
 				data = []byte(strings.NewReplacer("modelPolicy: worker@1", "modelPolicy: portable@1\n      compactorModelPolicy: compactor@1",
@@ -196,7 +228,20 @@ func workerQuestionProcess(t *testing.T, mode string) {
 			t.Fatalf("expected one compaction before the question, got %d", count)
 		}
 	}
-	check(id, 1, 1)
+	remaining := func() int64 {
+		var us int64
+		if err := pool.QueryRow(h.ctx, `SELECT input_remaining_us FROM workflow_runs WHERE run_id=$1`, id).Scan(&us); err != nil {
+			t.Fatal(err)
+		}
+		return us
+	}
+	var allowance int64
+	if mode == "twice" {
+		allowance = remaining()
+		check(id, 2, 2)
+	} else {
+		check(id, 1, 1)
+	}
 	other := create("direct")
 	waitForFindingsRun(t, h, other, "succeeded")
 	check(other, 0, 0)
@@ -218,7 +263,9 @@ func workerQuestionProcess(t *testing.T, mode string) {
 	if mode == "compact" {
 		h.restartServer()
 	}
-	h.restartRuntime()
+	if mode != "twice" {
+		h.restartRuntime()
+	}
 	var releaseCollection func()
 	if mode == "maintenance" {
 		// Lock only the current binding. The last holder can close the revision,
@@ -256,6 +303,59 @@ func workerQuestionProcess(t *testing.T, mode string) {
 			t.Fatal(err)
 		}
 	}
+	if mode == "twice" {
+		first := waiting.WorkerCheckpoint
+		var next runStatus
+		for {
+			next = runStatus{}
+			if err := auditProgramTryGET(h.ctx, h.client, h.baseURL+"/v1/runs/"+id, &next); err == nil {
+				if next.AwaitingInput && next.HumanInput != nil && next.HumanInput.RequestID != reply.RequestID {
+					break
+				}
+				if next.State == "failed" || next.State == "succeeded" {
+					t.Fatalf("expected second wait, got %s after %d calls, errors %v", next.State, h.gateway.Calls(), h.gateway.Failures())
+				}
+			}
+			select {
+			case <-h.ctx.Done():
+				t.Fatal(h.ctx.Err())
+			case <-time.After(100 * time.Millisecond):
+			}
+		}
+		if next.HumanInput.Question != nextQuestion || len(next.Outputs) != 0 || h.gateway.Calls() != 6 {
+			t.Fatal("unexpected second question")
+		}
+		current, err := runs.GetRun(h.ctx, id)
+		if err != nil || current.WorkerCheckpoint == nil || len(first.Parts) != 1 || len(current.WorkerCheckpoint.Parts) != 2 || !first.Parts[0].SameExact(current.WorkerCheckpoint.Parts[0]) || first.Artifact.SameExact(current.WorkerCheckpoint.Artifact) {
+			t.Fatal("expected a shared prefix and a new root", err)
+		}
+		if remaining() > allowance {
+			t.Fatal("renewed author budget")
+		}
+		op.request("POST", "/v1/runs/"+id+"/input", reply, 200, map[string]string{"Idempotency-Key": "report-format"})
+		op.request("POST", "/v1/runs/"+id+"/input", reply, 409, map[string]string{"Idempotency-Key": "stale-format"})
+		h.restartServer()
+		h.restartRuntime()
+		for {
+			var retired bool
+			if err := pool.QueryRow(h.ctx, `SELECT EXISTS(SELECT 1 FROM artifact_retired_bindings WHERE scope_id=$1 AND namespace='checkpoints' AND name=$2)`, id, first.Artifact.Name).Scan(&retired); err != nil {
+				t.Fatal(err)
+			}
+			if retired {
+				break
+			}
+			select {
+			case <-h.ctx.Done():
+				t.Fatal(h.ctx.Err())
+			case <-time.After(100 * time.Millisecond):
+			}
+		}
+		check(id, 3, 3)
+		reply2 := runstore.InputReply{RequestID: next.HumanInput.RequestID, Choice: "markdown"}
+		for range 2 {
+			op.request("POST", "/v1/runs/"+id+"/input", reply2, 200, map[string]string{"Idempotency-Key": "appendix-format"})
+		}
+	}
 	status := waitForFindingsRun(t, h, id, "succeeded")
 	// A maintenance pass can run immediately after the terminal commit.
 	var holds int
@@ -289,7 +389,7 @@ func workerQuestionProcess(t *testing.T, mode string) {
 		check(id, 0, 0)
 	}
 	result, _ := download(t, h.client, h.baseURL+"/v1/runs/"+id+"/artifacts/outputs/result")
-	if string(result) != expectedReport || h.gateway.Calls() != total || len(status.Outputs) != 1 || len(status.Attempts) != 3 {
+	if string(result) != expectedReport || h.gateway.Calls() != total || len(status.Outputs) != 1 || len(status.Attempts) != attempts {
 		t.Fatal("unexpected author outcome")
 	}
 	if mode == "compact" {

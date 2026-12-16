@@ -15,6 +15,9 @@ type HumanQuestionPolicy struct {
 	Options                []string `json:"options" strictjson:"required"`
 }
 
+// ResumeAndAsk permits exactly the intermediate author to upload a successor.
+const ResumeAndAsk = "resume_and_ask"
+
 type WorkerCheckpoint struct {
 	Mode     string      `json:"mode" strictjson:"required"`
 	Artifact ArtifactRef `json:"artifact" strictjson:"required"`
@@ -67,7 +70,7 @@ func (p *HumanQuestionPolicy) Validate(run, stage string, resume *WorkerCheckpoi
 		return nil
 	}
 	expected := CheckpointBinding(run, p.SourceStageExecutionID)
-	if p.SourceStageExecutionID == stage || resume == nil || resume.Mode != "resume" || resume.Artifact.ValidateExact() != nil ||
+	if p.SourceStageExecutionID == stage || resume == nil || resume.Mode != "resume" && (resume.Mode != ResumeAndAsk || management.IsCompact()) || resume.Artifact.ValidateExact() != nil ||
 		resume.Artifact.Namespace != expected.Namespace || resume.Artifact.Name != expected.Name {
 		return Invalidf("invalid Worker checkpoint target")
 	}

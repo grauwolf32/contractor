@@ -38,7 +38,11 @@ func workerBindingRequirements(run runstore.WorkflowRun, w executableWorkflow, e
 			return nil, errInvalidRunState
 		}
 		source = h.Source
-		bindings[0].Checkpoint = &contracts.WorkerCheckpoint{Mode: "resume", Artifact: h.Artifact.Clone()}
+		mode := "resume"
+		if w.stage.CanAskHuman() {
+			mode = contracts.ResumeAndAsk
+		}
+		bindings[0].Checkpoint = &contracts.WorkerCheckpoint{Mode: mode, Artifact: h.Artifact.Clone()}
 	}
 	selected, err := w.workflow.Stages[w.workflow.EntryStage].SelectQuestion()
 	if err != nil {
