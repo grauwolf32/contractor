@@ -1,0 +1,36 @@
+schema_version: "1.0"
+id: V564-192
+title: "Attribute reader stage wait before Planner startup"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V564-190]
+languages: [python]
+goal: "Identify which part of the observed reader wait is addressable before spending more on inference."
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-16 from the user's fork latency question.
+    No attribution of the wait to a specific component has been established.
+  design: docs/research/fork-prefix-20261216/README.md
+  finding: >-
+    G45 medians from reader Stage creation until plannerStartedAt were
+    14 to 19 seconds under eight concurrent Runs. The gap from there to the
+    first outgoing call was typically under 30 ms. The two boundaries alone
+    cannot distinguish contention from allocation preparation.
+scope:
+  in:
+    - "Use existing G45 records, local operational timings and specification to reconstruct admission, predecessor release, ready-to-allocate and startup where observable."
+    - "Check time origins, retries, overlapping intervals and missing boundaries by document, physical Runtime and reader. Stop attribution at the last measured boundary."
+    - "Design a separate low versus high concurrency check if the existing evidence cannot distinguish causes."
+  out:
+    - "No live requests, deployments, policy changes or SLA claims."
+acceptance_criteria:
+  - id: A1
+    text: "Reconcile all 64 reader stages without double-counting overlapping times. State missing measurements and uncertainty explicitly."
+  - id: A2
+    text: "Rank next measurements by unexplained elapsed time and identify their owning component. Preserve the G45 denominator and map links."
+tests:
+  - command: "Offline G45 timing replay with overlapping and missing timestamp controls, followed by research-map checks."
+    covers: [A1, A2]
