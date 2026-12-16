@@ -1,0 +1,295 @@
+import { test, expect } from "@playwright/test";
+import {
+  runRuntimeConfiguration,
+  runStatus,
+  stageAttempt,
+} from "../src/test/builders-execution";
+import {
+  mockAPI,
+  fulfillJSON,
+  fulfillError,
+  fulfillResponse,
+  fulfillEmptyPageOrNotFound,
+} from "./support/mock-api";
+import { createMaterialsReviewAPI } from "./support/materials-workspace";
+
+for (const [theme, width] of [
+  ["dark", 1440],
+  ["light", 760],
+  ["black", 390],
+] as const) {
+  test(`Assistant shares the project draft and accepted response at ${width} in ${theme}`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(
+      (theme) => localStorage.setItem("contractor.theme", theme),
+      theme,
+    );
+    const api = createMaterialsReviewAPI();
+    const post = "/v1/projects/project_shop/runs";
+    const runId = "run_assistant";
+    const writes: string[] = [];
+    const errors: string[] = [];
+    const snapshot = {
+      asOf: "2026-12-16T13:02:00Z",
+      projects: [{ projectId: "project_shop", name: "Invoice Lab" }],
+      moreProjects: false,
+      page: { hasMore: false },
+    };
+    page.on("pageerror", (error) => errors.push(error.message));
+    let pending = width === 1440;
+    let labels = {},
+      parameters = {};
+    await mockAPI(page, async (route, req, url) => {
+      if (req.method() === "POST" && url.pathname === post) {
+        const body = req.postDataJSON();
+        expect(body.expectedModelSelectionDigest).toBe(
+          "sha256:" + "a".repeat(64),
+        );
+        labels = body.labels;
+        parameters = body.parameters;
+        writes.push(body.workflow);
+        return fulfillJSON(
+          route,
+          {
+            runId,
+            projectId: "project_shop",
+            state: "initializing",
+            runtimeLabels: [],
+            labels,
+            runtimeConfiguration: runRuntimeConfiguration(),
+          },
+          202,
+        );
+      }
+      if (url.pathname === "/v1/runs/" + runId && pending)
+        return fulfillJSON(
+          route,
+          runStatus(runId, {
+            projectId: "project_shop",
+            workflow: "assistant-chat@1",
+            labels,
+            parameters,
+            state: "pending",
+            deletable: false,
+          }),
+        );
+      if (url.pathname === "/v1/runs/" + runId)
+        return fulfillJSON(
+          route,
+          runStatus(runId, {
+            projectId: "project_shop",
+            labels,
+            parameters,
+            workflow: "assistant-chat@1",
+            attempts: [
+              stageAttempt("reply_1", {
+                stage: "reply",
+                result: {
+                  apiVersion: "contractor/v1alpha1",
+                  outcome: "succeeded",
+                  artifacts: {},
+                  summary:
+                    "**Weekly update**\n\nThe draft is ready for review.",
+                },
+              }),
+            ],
+          }),
+        );
+      if (url.pathname === "/v1/run-spend") {
+        expect(url.searchParams.get("projectId")).toBe("project_shop");
+        const zero = {
+          amount: "0",
+          count: 0,
+          pricedCalls: "0",
+          completeAmount: "0",
+          partial: 0,
+          unavailable: 0,
+        };
+        const current = {
+          ...zero,
+          amount: "28",
+          count: 7,
+          pricedCalls: "7",
+          partial: 1,
+          completeAmount: "21",
+        };
+        return fulfillJSON(route, {
+          current,
+          previous: {
+            ...zero,
+            amount: "14",
+            completeAmount: "14",
+            count: 7,
+            pricedCalls: "7",
+          },
+          reported: "28",
+          estimated: "0",
+          failed: zero,
+          selection: current,
+          ...snapshot,
+          items: [],
+          daily: Array.from({ length: 7 }, (_, i) => ({
+            day: "2026-12-1" + i,
+            count: 1,
+            amount: String(i + 1),
+            previous: String((i + 1) / 2),
+            succeeded: String(i + 1),
+            cancelled: "0",
+            failed: "0",
+          })),
+        });
+      }
+      if (width === 1440 && url.pathname === "/v1/check-efficiency") {
+        expect(url.searchParams.get("projectId")).toBe("project_shop");
+        const totals = {
+          checks: 5,
+          amount: "17",
+          partial: 0,
+          unavailable: 0,
+          confirmed: 2,
+          contributors: 1,
+          reviewed: 3,
+          review: 4,
+          evidence: 0,
+          estimated: 0,
+        };
+        const type = {
+          key: "document-review",
+          name: "Document review",
+          totals,
+          projectName: "",
+          state: "",
+        };
+        return fulfillJSON(route, {
+          ...snapshot,
+          current: totals,
+          previous: { ...totals, checks: 3 },
+          types: [type],
+          byProject: [],
+          items: [type],
+          selected: 1,
+          unattributed: 0,
+        });
+      }
+      if (width === 1440 && url.pathname === "/v1/review-analytics") {
+        expect(url.searchParams.get("projectId")).toBe("project_shop");
+        const current = {
+          incoming: 7,
+          confirmed: 2,
+          rejected: 1,
+          duplicate: 0,
+          timed: 3,
+          medianSeconds: 7200,
+        };
+        return fulfillJSON(route, {
+          ...snapshot,
+          current,
+          previous: current,
+          daily: Array.from({ length: 7 }, (_, i) => ({
+            date: "2026-12-1" + i,
+            incoming: 1,
+            reviewed: i % 2,
+          })),
+          review: 4,
+          evidence: 0,
+          aged: 0,
+          priority: 0,
+          cohortOpen: 4,
+          ages: [{ key: "week", name: "week", review: 4, evidence: 0 }],
+          backlog: [],
+          matrix: [],
+          selected: 4,
+          items: [],
+        });
+      }
+      if (
+        ["/v1/check-efficiency", "/v1/review-analytics"].includes(url.pathname)
+      )
+        return fulfillError(route, 500, "internal_error");
+      if (url.pathname.endsWith("/model-selection"))
+        return fulfillJSON(route, {
+          projectRevision: "1",
+          available: true,
+          source: "server",
+          modelLimits: { local: 1 },
+          profiles: { local: { base: ["worker.server"], alternatives: [] } },
+          digest: "sha256:" + "a".repeat(64),
+        });
+      if (url.pathname.startsWith("/v1/projects"))
+        return fulfillResponse(
+          route,
+          await api.fetch(new Request(url, { headers: req.headers() })),
+        );
+      return fulfillEmptyPageOrNotFound(route);
+    });
+    const button = (name: string) =>
+      page.getByRole("button", { name, exact: true });
+    const input = page.getByRole("textbox", { name: "Message Assistant" });
+    async function capture(name: string) {
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        ),
+      ).toBeLessThanOrEqual(1);
+      await page.screenshot({ path: info.outputPath(name + ".png") });
+    }
+    await page.goto("/assistant");
+    await expect(page.getByText("What can I help with?")).toBeVisible();
+    await capture("new");
+    await page.goto("/projects/project_shop/artifacts");
+    await button("Ask Assistant").click();
+    await expect(page.getByText("Ask about Invoice Lab")).toBeVisible();
+    await input.fill("Draft a weekly update");
+    await expect(button("Send message")).toBeEnabled();
+    await capture("drawer");
+    if (pending) {
+      await button("Send message").click();
+      await expect(page.getByText("pending", { exact: true })).toBeVisible();
+      await input.fill("Follow-up");
+      pending = false;
+    }
+    await button("Expand Assistant").click();
+    await expect(input).toHaveValue(
+      width === 1440 ? "Follow-up" : "Draft a weekly update",
+    );
+    if (width !== 1440) await button("Send message").click();
+    await expect(
+      page.getByText("The draft is ready for review."),
+    ).toBeVisible();
+    expect(writes).toEqual(["assistant-chat@1"]);
+    expect(parameters).toMatchObject({
+      scope: "Invoice Lab",
+      question: "Draft a weekly update",
+    });
+    await expect(page.getByText("Partial data")).toBeVisible();
+    await expect(page.getByText(/Cost unavailable unavailable/)).toHaveCount(0);
+    if (width === 1440) {
+      await button("Review").click();
+      await expect(page.getByText("Incoming", { exact: true })).toBeVisible();
+      await button("Spend").click();
+      expect(
+        JSON.parse((parameters as { activity: string }).activity),
+      ).toMatchObject({
+        review: { needsReview: 4 },
+        checks: { completed: 5 },
+      });
+    } else {
+      await expect(button("Review")).toBeDisabled();
+      await expect(page.getByText(/Some sources unavailable/)).toBeVisible();
+    }
+    await capture("reply");
+    await button("Start a workflow or check").click();
+    await page
+      .getByRole("button", { name: /Project overview.*Describe/ })
+      .click();
+    await expect(page.getByPlaceholder("Search materials")).toBeVisible();
+    await expect(page.getByText("sources/invoice-service")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCSS("padding", "20px");
+    await capture("launch");
+    await button("Close dialog").click();
+    expect(writes).toHaveLength(1);
+    expect(errors).toEqual([]);
+  });
+}

@@ -8,6 +8,7 @@ import { capitalize, TERMS } from "./vocabulary";
 
 export type DestinationId =
   | "inbox"
+  | "assistant"
   | "projects"
   | "checks"
   | "issues"
@@ -38,6 +39,14 @@ const DESTINATIONS: readonly Destination[] = [
     icon: "inbox",
     group: "main",
     keywords: "home decisions",
+  },
+  {
+    id: "assistant",
+    label: "Assistant",
+    to: "/assistant",
+    icon: "assistant",
+    group: "main",
+    keywords: "chat ask summary brief",
   },
   {
     id: "projects",
@@ -135,6 +144,8 @@ export function activeDestination(
   switch (first) {
     case undefined:
       return "inbox";
+    case "assistant":
+      return "assistant";
     case "checks":
       return "checks";
     case "projects":
