@@ -1,0 +1,38 @@
+schema_version: '1.0'
+id: V564-199
+title: Compare four ways of checking rare mathematical exceptions on gw-home
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V564-198]
+languages: [python]
+goal: Measure recovery of rare counterexamples and false conclusions at equal limits using the live model.
+context:
+  authority: >-
+    User 2026-12-17 requests four strategies with the same token budget on
+    DeepSeek on gw-home with Python, SageMath and Lean. The study retains
+    ordinary Run delivery and an evaluator independent of the model.
+  review: >-
+    X35 showed common errors on rare exceptions. G51 demonstrated delivery
+    through the math sandbox. Neither measured four live search prescriptions.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R116
+    - docs/spec/tools/workspace.md#WSP-R187
+scope:
+  in:
+    - Freeze calibration and held-out neutral claims with true controls and known witnesses.
+    - Give all four policies the same input and cap. Preserve pilot, instructions, assignment and traces.
+    - Check verdicts, witness validity, delivery, adherence, transfer limits and actual spend separately.
+  out:
+    - No deployment, product changes, cloud placement, model switches or managed leaderboard claims.
+acceptance_criteria:
+  - {id: A1, text: "Verify truth and rarity independently. Check the image, trace and semantic pilot before the paired series."}
+  - {id: A2, text: "Retain every assigned Run and distinguish failures, abstentions, wrong witnesses and correct decisions."}
+  - {id: A3, text: "Publish a reproducible paired report, costs, study limits and map entry."}
+tests:
+  - command: Focused evaluator and delivery controls, independent paired recount and trace coverage
+    covers: [A1, A2]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
