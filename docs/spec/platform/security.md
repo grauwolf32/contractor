@@ -812,7 +812,7 @@ These properties follow from the cited requirements, which are authoritative.
   on proxied and scanner paths is described in
   [HTTP and Caido tools](../tools/http-caido.md).
 
-**SEC-R91.** For [ART-R160](../artifacts/artifact-store.md) derive a
+**SEC-R91.** For [ART-R162](../artifacts/artifact-store.md) derive a
 separate authenticated-encryption key from the configured master key.
 Seal the body before any staging with the Run, source execution,
 allocation, invocation, key identity and keyed content digest bound as

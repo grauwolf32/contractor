@@ -1,4 +1,4 @@
-"""One trusted terminal review, using the real inquiry tool and ADK runner."""
+"""Terminal inquiry design and review, using the real inquiry tool and ADK runner."""
 
 import asyncio
 from datetime import UTC, datetime, timedelta
@@ -12,13 +12,14 @@ from test_text_artifacts_toolset import runtime_settings
 
 from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.toolsets.text_artifacts.tools import (
+    InquiryDesignToolsetFactory,
     InquiryReviewToolsetFactory,
     TextArtifactsToolsetFactory,
 )
 from contractor_runtime.workspace import AllocationWorkspace
 
 
-async def prepare(path, *, terminal=True):
+async def prepare(path, *, terminal=True, design=False):
     s = Session(path)
     _, ask = await s.tools("ask", "ask_question", state=s.goal)
     await ask(
@@ -40,8 +41,12 @@ async def prepare(path, *, terminal=True):
     await assess(reason="Provisional", gap="Check for repeal", citations=[1], leader="H1")
     state = WorkerState()
     factory = InquiryReviewToolsetFactory if terminal else TextArtifactsToolsetFactory
+    names = ["read_inquiry", "finish_inquiry"]
+    if design:
+        factory = InquiryDesignToolsetFactory if terminal else TextArtifactsToolsetFactory
+        names = ["read_inquiry", "propose_questions", "request_review"]
     tools = await factory(lambda *_: s.client).create_selected(
-        selected=["read_inquiry", "finish_inquiry"],
+        selected=names,
         allocation_id="allocation-1",
         run_id="run-1",
         namespace="builder",
@@ -55,6 +60,13 @@ async def prepare(path, *, terminal=True):
             "result_artifacts": {"review": ArtifactRef(namespace="builder", name="review")},
         }
     )
+    if design:
+        request = request.model_copy(
+            update={
+                "artifacts": {"state": s.ref("assess", "state")},
+                "result_artifacts": {"decision": ArtifactRef(namespace="builder", name="decision")},
+            }
+        )
     s.client.write_calls = 0
     return s, state, dict(tools), request
 
@@ -180,13 +192,14 @@ def test_correction_succeeds_and_a_later_invocation_cannot_reuse_it(tmp_path):
 
 
 @pytest.mark.parametrize("issue", ["lost", "conflict", "foreign", "unobserved", "wrong_revision"])
-def test_confirm_exact_committed_write_before_stopping(tmp_path, issue):
+@pytest.mark.parametrize("design", [False, True])
+def test_confirm_exact_committed_write_before_stopping(tmp_path, issue, design):
     import grpc
 
     from contractor_runtime.artifacts import ArtifactAPIError, ArtifactTransportError
 
     async def scenario():
-        s, state, tools, request = await prepare(tmp_path)
+        s, state, tools, request = await prepare(tmp_path, design=design)
         original = s.client.write_artifact
         attempts = []
 
@@ -208,17 +221,18 @@ def test_confirm_exact_committed_write_before_stopping(tmp_path, issue):
             return answer.model_copy(update={"artifact": answer.artifact.model_copy(update=fields)})
 
         s.client.write_artifact = write
-        model = scripted_model([finish(), text_result("Done")])
+        model = scripted_model([menu() if design else finish(), text_result("Done")])
         runtime = await create_runtime(tmp_path, state, tools, model)
         try:
             reply = await runtime.invoke(request)
             if issue == "lost":
                 assert reply.failure is None
-                assert reply.result.artifacts == {"review": s.ref("builder", "review")}
+                slot = "decision" if design else "review"
+                assert reply.result.artifacts == {slot: s.ref("builder", slot)}
                 assert len(model.requests) == 1
                 assert len(attempts) == 2 and attempts[0] == attempts[1]
                 assert s.client.write_calls == 1
-                assert len([r for r in s.client.history if r[:2] == ("builder", "review")]) == 1
+                assert len([r for r in s.client.history if r[:2] == ("builder", slot)]) == 1
             else:
                 assert reply.result is None
                 assert len(attempts) == 1
@@ -234,12 +248,13 @@ def test_confirm_exact_committed_write_before_stopping(tmp_path, issue):
 
 
 @pytest.mark.parametrize("end", ["cancel", "timeout"])
-def test_no_success_when_cancelled_or_expired_after_write(tmp_path, end):
+@pytest.mark.parametrize("design", [False, True])
+def test_no_success_when_cancelled_or_expired_after_write(tmp_path, end, design):
     from fakes.clock import advance_clock, run_with_advanceable_clock
     from test_adk_runtime import PAST_STAGE_DEADLINE_SECONDS
 
     async def scenario():
-        s, state, tools, request = await prepare(tmp_path)
+        s, state, tools, request = await prepare(tmp_path, design=design)
         original = s.client.write_artifact
         entered = asyncio.Event()
         joined = asyncio.Event()
@@ -257,7 +272,7 @@ def test_no_success_when_cancelled_or_expired_after_write(tmp_path, end):
                 joined.set()
 
         s.client.write_artifact = write
-        model = scripted_model([finish()])
+        model = scripted_model([menu() if design else finish()])
         runtime = await create_runtime(tmp_path, state, tools, model)
         try:
             task = asyncio.create_task(runtime.invoke(request))
@@ -348,5 +363,91 @@ def test_terminal_review_has_one_completion_owner(tmp_path, extra):
         with pytest.raises(ValueError, match="Terminal write"):
             await create_runtime(tmp_path, state, tools, model, summary_model=summary)
         assert not model.requests
+
+    asyncio.run(scenario())
+
+
+def menu(call_id="write"):
+    questions = [{"question": q, "groups": []} for q in ("What changed?", "Who signed?")]
+    return tool_call(
+        "propose_questions", {"hypotheses": [], "questions": questions}, call_id=call_id
+    )
+
+
+def stop_design():
+    return tool_call("request_review", {"reason": "No more questions."}, call_id="stop")
+
+
+@pytest.mark.parametrize("kind", ["discovery", "menu", "stop"])
+def test_design_ends_before_scripted_repeat(tmp_path, kind):
+    async def scenario():
+        for terminal in (False, True):
+            s, state, tools, request = await prepare(tmp_path, terminal=terminal, design=True)
+            script = []
+            if kind == "discovery":
+                request.artifacts["state"] = s.goal
+                script.append(stop_design())  # No observation yet. Allow correction.
+            script.append(stop_design() if kind == "stop" else menu())
+            expected = len(script)
+            script.extend([menu("repeat"), text_result("Done")])
+            model = scripted_model(script)
+            runtime = await create_runtime(tmp_path, state, tools, model)
+            try:
+                reply = await runtime.invoke(request)
+                if terminal:
+                    assert reply.failure is None, reply.failure
+                    assert reply.result.artifacts == {"decision": s.ref("builder", "decision")}
+                    assert reply.result.result == "Inquiry decision saved."
+                    doc = s.doc("builder", "decision")
+                    assert doc["kind"] == ("stop" if kind == "stop" else "menu")
+                    assert s.client.write_calls == 1
+                    assert len(model.requests) == expected
+                else:
+                    assert len(model.requests) == expected + 2
+                    assert s.client.write_calls == 2
+            finally:
+                await close(runtime)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("other", ["duplicate", "alternative", "read"])
+def test_mixed_decisions_cannot_write_and_can_be_corrected_on_last_call(tmp_path, other):
+    async def scenario():
+        s, state, tools, request = await prepare(tmp_path, design=True)
+        invalid = menu()
+        sibling = {
+            "duplicate": menu("other"),
+            "alternative": stop_design(),
+            "read": tool_call("read_inquiry", {}, call_id="read"),
+        }[other]
+        invalid.content.parts.extend(sibling.content.parts)
+        model = scripted_model([invalid, stop_design()])
+        runtime = await create_runtime(tmp_path, state, tools, model, max_model_calls=2)
+        try:
+            reply = await runtime.invoke(request)
+            assert reply.failure is None, reply.failure
+            assert reply.result.artifacts == {"decision": s.ref("builder", "decision")}
+            assert s.doc("builder", "decision")["kind"] == "stop"
+            assert s.client.write_calls == 1 and len(model.requests) == 2
+        finally:
+            await close(runtime)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("other", ["missing", "foreign", "alias"])
+def test_inquiry_design_requires_one_complete_prepared_owner(tmp_path, other):
+    async def scenario():
+        _, state, tools, _ = await prepare(tmp_path, design=True)
+        if other == "missing":
+            del tools["request_review"]
+        elif other == "foreign":
+            _, _, independent, _ = await prepare(tmp_path, design=True)
+            tools["request_review"] = independent["request_review"]
+        else:
+            tools["request_review"] = tools["propose_questions"]
+        with pytest.raises(ValueError, match="Terminal write"):
+            await create_runtime(tmp_path, state, tools, scripted_model([]))
 
     asyncio.run(scenario())

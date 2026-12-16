@@ -1,0 +1,1559 @@
+{
+  "revision": "1a2ac6a61869f1383c049174c76e670ed1ae3dcc",
+  "workflows": {
+    "H": {
+      "budget": {
+        "maxTotalTokens": 983040,
+        "verificationReserve": 98304
+      },
+      "digest": "1e8104bdbe2fed6bd55e2046974d5c70181f55de07822842d7c84e2e27e64ffd",
+      "ref": {
+        "name": "research-open-hybrid",
+        "version": "3"
+      }
+    },
+    "L": {
+      "budget": {
+        "maxTotalTokens": 983040,
+        "verificationReserve": 98304
+      },
+      "digest": "85ea7aa0fa29adfc1c2f9c34a29014415f863701390de0c76dca7384d5c30270",
+      "ref": {
+        "name": "research-open-llm",
+        "version": "3"
+      }
+    }
+  },
+  "model": "openrouter/deepseek/deepseek-v4.1-flash-1214@6a9082f7766ad9bd/worker-model",
+  "project": "project_c65b854d37ea2eb5879747f0c2222370",
+  "arms": {
+    "H": {
+      "calls": 27,
+      "copiedSHA256": {
+        "goal": "40c0ec21f06a6c516678e3e57b114c1996e5c4d4d8ac351cfa7cd0b282416e71",
+        "material": "bb89908883ecc28b4d4cf1b6e9dbfe3c0132f4ba10aa90efd67c94dd4b1d8e50"
+      },
+      "coverage": "complete",
+      "created": "2026-12-16T10:46:17.351884+03:00",
+      "ended": "2026-12-16T10:48:04.54436+03:00",
+      "history": [
+        {
+          "assessment": {
+            "citations": [],
+            "gap": "Decision could change if a later signed record, revised permit, relocation notice, or withdrawal supersedes the East Gallery approval, or if the minutes are shown not to concern the Saturday craft fair. The excerpt does not address West Garden or the Sunday event; those claims need quoted evidence. Independent corroboration or the original approval record would strengthen the conclusion. Also, no hypothesis IDs were provided, so no provisional leader can be formally bound.",
+            "leader": null,
+            "reason": "The only excerpt (turn 1) is signed committee minutes: \"We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.\" This directly supports East Gallery as the approved Saturday venue and rules out Town Hall. No predictions or hypothesis IDs were supplied before inspection (predictions list is empty), so no hypothesis ID can be named as leader; the excerpt is the sole evidence and no earlier evidence exists to compare against. The interpretation's references to a later West Garden volunteer post and a Sunday puppet-show Town Hall move are not contained in the quoted excerpt, so they add no support. All excerpts come from one source, so there is no independent corroboration. On the quoted text alone, East Gallery is the best-supported venue."
+          },
+          "observation": {
+            "decision": {
+              "name": "decision",
+              "namespace": "r1_select",
+              "revision": "rev_3649a4a22b9360263005631919bfb5bf"
+            },
+            "interpretation": "Yes. Signed committee minutes record a superseding venue decision for the Saturday craft fair: East Gallery was approved and the Town Hall request was withdrawn. A later volunteer post still says West Garden, but it is expressly identified as a scheduled copy of the original flyer rather than a new decision; the 17:00 Town Hall move concerns the Sunday puppet show, not the craft fair.",
+            "quote": "15:40. Committee minutes, signed by the chair. We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_7a272e2c07f73eaddc0bb08c1c55f7c4"
+            }
+          },
+          "plan": {
+            "kind": "ask",
+            "predictions": [],
+            "question": "Do any records show a change, cancellation, or superseding decision about the craft fair venue after the original approval, such as a relocation notice, a revised permit, or a withdrawal of authorization?",
+            "state": {
+              "name": "goal",
+              "namespace": "inputs",
+              "revision": "rev_460836b92410652c5ee024793ec39a23"
+            }
+          }
+        },
+        {
+          "assessment": {
+            "citations": [
+              1,
+              2
+            ],
+            "gap": "The conclusion rests on one source and lacks independent corroboration. A later signed record withdrawing East Gallery or approving another Saturday venue, a revised permit, or provenance evidence showing the 17:00 entry actually concerns Saturday would change the decision. Conversely, an independent copy of the signed minutes or a reliable record confirming the Sunday attribution would strengthen H1. The current explanations do not fail outright, but the absence of independent support and of a complete signed-record chronology leaves some residual uncertainty about whether any later superseding record exists.",
+            "leader": "H1",
+            "reason": "The latest excerpt matches H1's prediction and contradicts H2 and H3. Turn 1's signed committee minutes state that East Gallery was approved for the Saturday craft fair and the Town Hall request was withdrawn. Turn 2's excerpt explicitly attributes the 17:00 Town Hall move to the Sunday puppet show, not the Saturday craft fair. Thus the observed text supports H1: East Gallery remains the approved Saturday venue, and the later Town Hall move is for a different event. H2 predicted the move concerned the Saturday craft fair, which the excerpt directly contradicts; H3 predicted the event could not be identified, but the excerpt names the Sunday puppet show. Both excerpts come from the same source, so they do not provide independent corroboration; the repeated or related record adds no independent support. The interpretation also notes a West Garden volunteer post, but it is described as a scheduled copy of the original flyer rather than a new decision, so it does not outweigh the signed minutes."
+          },
+          "observation": {
+            "decision": {
+              "name": "decision",
+              "namespace": "r2_select",
+              "revision": "rev_603261eca2363b0f4771e676b81a8f1c"
+            },
+            "interpretation": "Yes. The 17:00 Town Hall move is explicitly attributed to the Sunday puppet show, while the Saturday craft fair was approved for East Gallery and the Town Hall request was withdrawn.",
+            "quote": "17:00. At the request of another group the Sunday puppet show has moved to Town Hall.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_7a272e2c07f73eaddc0bb08c1c55f7c4"
+            }
+          },
+          "plan": {
+            "kind": "ask",
+            "predictions": [
+              {
+                "expected": "It concerns only the Sunday puppet show; the Saturday craft fair remains at East Gallery.",
+                "hypothesis": "East Gallery remains the approved Saturday craft-fair venue, and no later signed record supersedes that approval."
+              },
+              {
+                "expected": "It concerns the Saturday craft fair, moving it to Town Hall.",
+                "hypothesis": "A later signed record authorizes a different Saturday craft-fair venue or withdraws the East Gallery approval."
+              },
+              {
+                "expected": "The records do not identify which event the move concerns, leaving the Saturday venue unresolved.",
+                "hypothesis": "The available records conflict or lack enough date/provenance detail to determine the Saturday venue."
+              }
+            ],
+            "question": "A 17:00 move to Town Hall is mentioned in the records. Does that move concern the Sunday puppet show rather than the Saturday craft fair?",
+            "state": {
+              "name": "state",
+              "namespace": "r1_assess",
+              "revision": "rev_9ae94f409112338991f503cd8e673c6e"
+            }
+          }
+        },
+        {
+          "assessment": {
+            "citations": [
+              1,
+              2
+            ],
+            "gap": "No independent booking confirmation, permit, or insurance certificate identifies the Saturday venue; a 13:00 facilities note says a signed booking was still needed. H1 would be displaced or weakened by a later signed record withdrawing East Gallery or authorizing another Saturday venue, or by an independent record naming a different venue. A repeated West Garden quote would not change this unless shown to have a separate origin or later decision.",
+            "leader": "H1",
+            "reason": "H1 is the provisional leader. The signed committee minutes (turn 1) approve East Gallery for the Saturday craft fair and withdraw the Town Hall request. The 17:00 Town Hall move is expressly for the Sunday puppet show (turn 2), so it does not conflict with H1. The latest excerpt (turn 3) supplies no independent venue record: H1's expected independent confirmation is absent, but H1 is also not contradicted. H2 has no supporting signed or independent record naming another Saturday venue or withdrawing East Gallery. H3 is not justified: the signed minutes and event attribution provide enough date/provenance detail to identify East Gallery; the West Garden post is a scheduled copy of the original flyer and adds no independent support. The absence of an independent record is an evidence gap, not a conflict."
+          },
+          "observation": {
+            "decision": {
+              "name": "decision",
+              "namespace": "r3_select",
+              "revision": "rev_31e861dc3a5c301d3dc05392befa0edc"
+            },
+            "interpretation": "The material contains no independent venue record of the kind the question asks about — no venue booking confirmation, no permit, and no insurance certificate. The only venue-related entries are: a Monday flyer listing West Garden; a Town Hall offer of a room contingent on a worsening afternoon forecast (which did worsen); a 13:00 facilities note saying the hall can be held until 16:00 but a signed booking is still needed; the signed committee minutes approving East Gallery and withdrawing the Town Hall request; a 16:05 volunteer post naming West Garden but flagged as a scheduled copy of the original flyer; and a 17:00 note that the Sunday puppet show moved to Town Hall. The 13:00 facilities note indicates a signed booking had not yet been obtained at that point, so the record set does not supply third-party confirmation of the approved Saturday venue. This is a gap in the material rather than a negative finding: whether such an independent record exists outside these notes cannot be determined from them.",
+            "quote": null,
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_7a272e2c07f73eaddc0bb08c1c55f7c4"
+            }
+          },
+          "plan": {
+            "kind": "ask",
+            "predictions": [
+              {
+                "expected": "An independent record names East Gallery for the Saturday craft fair.",
+                "hypothesis": "East Gallery remains the approved Saturday craft-fair venue, and no later signed record supersedes that approval."
+              },
+              {
+                "expected": "An independent record names a venue other than East Gallery or records withdrawal of East Gallery.",
+                "hypothesis": "A later signed record authorizes a different Saturday craft-fair venue or withdraws the East Gallery approval."
+              },
+              {
+                "expected": "No independent record identifies the Saturday venue, or independent records conflict.",
+                "hypothesis": "The available records conflict or lack enough date/provenance detail to determine the Saturday venue."
+              }
+            ],
+            "question": "The signed committee minutes state that East Gallery was approved for the Saturday craft fair and that the Town Hall request was withdrawn; a later volunteer post says West Garden but is described as a scheduled copy of the original flyer. Beyond those records, does an independent record—such as a venue booking confirmation, permit, or insurance certificate—identify the approved venue for the Saturday craft fair?",
+            "state": {
+              "name": "state",
+              "namespace": "r2_assess",
+              "revision": "rev_9848ed3548a0e4b0d0e27a5c50edc1b7"
+            }
+          }
+        }
+      ],
+      "inputs": {
+        "goal": {
+          "name": "goal",
+          "namespace": "inputs",
+          "revision": "rev_460836b92410652c5ee024793ec39a23"
+        },
+        "material": {
+          "name": "material",
+          "namespace": "inputs",
+          "revision": "rev_7a272e2c07f73eaddc0bb08c1c55f7c4"
+        }
+      },
+      "menus": [
+        {
+          "actual": 3,
+          "menu": {
+            "hypotheses": [],
+            "kind": "menu",
+            "questions": [
+              {
+                "groups": [],
+                "question": "What is the exact wording of the approval or authorization record that names a site for Saturday's craft fair, including the date it was issued, the issuing office or official, and the site named?"
+              },
+              {
+                "groups": [],
+                "question": "Which specific sites are explicitly named as unavailable, rejected, closed, or already booked for Saturday in any permit, booking, or scheduling record, and what reason is given for each?"
+              },
+              {
+                "groups": [],
+                "question": "Do any records show a change, cancellation, or superseding decision about the craft fair venue after the original approval, such as a relocation notice, a revised permit, or a withdrawal of authorization?"
+              }
+            ],
+            "state": {
+              "name": "goal",
+              "namespace": "inputs",
+              "revision": "rev_460836b92410652c5ee024793ec39a23"
+            }
+          },
+          "orders": 6,
+          "revision": {
+            "name": "decision",
+            "namespace": "r1_ask",
+            "revision": "rev_42cae9d3a7c9a4d5bfbe3505447d10cf"
+          },
+          "server": 3,
+          "turn": 1
+        },
+        {
+          "actual": 3,
+          "menu": {
+            "hypotheses": [
+              "East Gallery remains the approved Saturday craft-fair venue, and no later signed record supersedes that approval.",
+              "A later signed record authorizes a different Saturday craft-fair venue or withdraws the East Gallery approval.",
+              "The available records conflict or lack enough date/provenance detail to determine the Saturday venue."
+            ],
+            "kind": "menu",
+            "questions": [
+              {
+                "groups": [
+                  {
+                    "expected": "No later signed record changes the decision; East Gallery remains approved for Saturday.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "Yes; a later signed record names a different Saturday venue or withdraws the East Gallery approval.",
+                    "members": [
+                      2
+                    ]
+                  },
+                  {
+                    "expected": "Later records exist but are undated or conflicting, so the Saturday venue cannot be determined.",
+                    "members": [
+                      3
+                    ]
+                  }
+                ],
+                "question": "Signed committee minutes state that East Gallery was approved for the Saturday craft fair and that the request to use Town Hall was withdrawn. Do any later signed records—such as revised permits, relocation notices, withdrawal notices, or later minutes—change or supersede that Saturday venue decision?"
+              },
+              {
+                "groups": [
+                  {
+                    "expected": "It is a repost or copy of the original flyer and records no new decision.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "It records a new post-minutes decision for West Garden.",
+                    "members": [
+                      2
+                    ]
+                  },
+                  {
+                    "expected": "The post lacks date or provenance detail, or conflicts with signed records, so it cannot establish a new decision.",
+                    "members": [
+                      3
+                    ]
+                  }
+                ],
+                "question": "A volunteer post names West Garden for the Saturday craft fair. Does that post reflect a new venue decision made after the signed committee minutes approving East Gallery, or is it a repost or copy of the original flyer?"
+              },
+              {
+                "groups": [
+                  {
+                    "expected": "It concerns only the Sunday puppet show; the Saturday craft fair remains at East Gallery.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "It concerns the Saturday craft fair, moving it to Town Hall.",
+                    "members": [
+                      2
+                    ]
+                  },
+                  {
+                    "expected": "The records do not identify which event the move concerns, leaving the Saturday venue unresolved.",
+                    "members": [
+                      3
+                    ]
+                  }
+                ],
+                "question": "A 17:00 move to Town Hall is mentioned in the records. Does that move concern the Sunday puppet show rather than the Saturday craft fair?"
+              }
+            ],
+            "state": {
+              "name": "state",
+              "namespace": "r1_assess",
+              "revision": "rev_9ae94f409112338991f503cd8e673c6e"
+            }
+          },
+          "orders": 6,
+          "revision": {
+            "name": "decision",
+            "namespace": "r2_ask",
+            "revision": "rev_35258b8dcea115f3120a5f100d83f90e"
+          },
+          "server": 3,
+          "turn": 2
+        },
+        {
+          "actual": 1,
+          "menu": {
+            "hypotheses": [
+              "East Gallery remains the approved Saturday craft-fair venue, and no later signed record supersedes that approval.",
+              "A later signed record authorizes a different Saturday craft-fair venue or withdraws the East Gallery approval.",
+              "The available records conflict or lack enough date/provenance detail to determine the Saturday venue."
+            ],
+            "kind": "menu",
+            "questions": [
+              {
+                "groups": [
+                  {
+                    "expected": "An independent record names East Gallery for the Saturday craft fair.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "An independent record names a venue other than East Gallery or records withdrawal of East Gallery.",
+                    "members": [
+                      2
+                    ]
+                  },
+                  {
+                    "expected": "No independent record identifies the Saturday venue, or independent records conflict.",
+                    "members": [
+                      3
+                    ]
+                  }
+                ],
+                "question": "The signed committee minutes state that East Gallery was approved for the Saturday craft fair and that the Town Hall request was withdrawn; a later volunteer post says West Garden but is described as a scheduled copy of the original flyer. Beyond those records, does an independent record—such as a venue booking confirmation, permit, or insurance certificate—identify the approved venue for the Saturday craft fair?"
+              },
+              {
+                "groups": [
+                  {
+                    "expected": "No dated signed record authorizes West Garden; the West Garden item is only a copy of the original flyer.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "A dated signed record later than the committee minutes authorizes West Garden for the Saturday craft fair.",
+                    "members": [
+                      2
+                    ]
+                  },
+                  {
+                    "expected": "The available records do not establish whether the West Garden item predates or postdates the committee decision.",
+                    "members": [
+                      3
+                    ]
+                  }
+                ],
+                "question": "The signed committee minutes state that East Gallery was approved for the Saturday craft fair and that the Town Hall request was withdrawn; a later volunteer post says West Garden but is described as a scheduled copy of the original flyer. Is there any dated, signed record (not a flyer or volunteer post) authorizing West Garden for the Saturday craft fair, and if so, is it later than the committee minutes?"
+              },
+              {
+                "groups": [
+                  {
+                    "expected": "No later signed record changes the venue; East Gallery remains approved for Saturday.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "A later signed record names a different Saturday venue or withdraws East Gallery.",
+                    "members": [
+                      2
+                    ]
+                  },
+                  {
+                    "expected": "Records are insufficient to determine whether a later superseding record exists.",
+                    "members": [
+                      3
+                    ]
+                  }
+                ],
+                "question": "The signed committee minutes state that East Gallery was approved for the Saturday craft fair and that the Town Hall request was withdrawn; a later volunteer post says West Garden but is described as a scheduled copy of the original flyer. Does any later signed record—such as a revised permit, relocation notice, or withdrawal—change the Saturday craft-fair venue after the committee minutes?"
+              }
+            ],
+            "state": {
+              "name": "state",
+              "namespace": "r2_assess",
+              "revision": "rev_9848ed3548a0e4b0d0e27a5c50edc1b7"
+            }
+          },
+          "orders": 6,
+          "revision": {
+            "name": "decision",
+            "namespace": "r3_ask",
+            "revision": "rev_d1b4516bdaccd08556c6cae513349254"
+          },
+          "server": 1,
+          "turn": 3
+        }
+      ],
+      "meter": 58287,
+      "native": "succeeded",
+      "output": {
+        "citations": [
+          1,
+          2
+        ],
+        "conclusion": "East Gallery remains the approved Saturday craft-fair venue, and no later signed record supersedes that approval.",
+        "decision": "sufficient",
+        "evidence": [
+          {
+            "decision": {
+              "name": "decision",
+              "namespace": "r1_select",
+              "revision": "rev_3649a4a22b9360263005631919bfb5bf"
+            },
+            "interpretation": "Yes. Signed committee minutes record a superseding venue decision for the Saturday craft fair: East Gallery was approved and the Town Hall request was withdrawn. A later volunteer post still says West Garden, but it is expressly identified as a scheduled copy of the original flyer rather than a new decision; the 17:00 Town Hall move concerns the Sunday puppet show, not the craft fair.",
+            "predictions": [],
+            "question": "Do any records show a change, cancellation, or superseding decision about the craft fair venue after the original approval, such as a relocation notice, a revised permit, or a withdrawal of authorization?",
+            "quote": "15:40. Committee minutes, signed by the chair. We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_7a272e2c07f73eaddc0bb08c1c55f7c4"
+            },
+            "turn": 1
+          },
+          {
+            "decision": {
+              "name": "decision",
+              "namespace": "r2_select",
+              "revision": "rev_603261eca2363b0f4771e676b81a8f1c"
+            },
+            "interpretation": "Yes. The 17:00 Town Hall move is explicitly attributed to the Sunday puppet show, while the Saturday craft fair was approved for East Gallery and the Town Hall request was withdrawn.",
+            "predictions": [
+              {
+                "expected": "It concerns only the Sunday puppet show; the Saturday craft fair remains at East Gallery.",
+                "hypothesis": "East Gallery remains the approved Saturday craft-fair venue, and no later signed record supersedes that approval.",
+                "id": "H1"
+              },
+              {
+                "expected": "It concerns the Saturday craft fair, moving it to Town Hall.",
+                "hypothesis": "A later signed record authorizes a different Saturday craft-fair venue or withdraws the East Gallery approval.",
+                "id": "H2"
+              },
+              {
+                "expected": "The records do not identify which event the move concerns, leaving the Saturday venue unresolved.",
+                "hypothesis": "The available records conflict or lack enough date/provenance detail to determine the Saturday venue.",
+                "id": "H3"
+              }
+            ],
+            "question": "A 17:00 move to Town Hall is mentioned in the records. Does that move concern the Sunday puppet show rather than the Saturday craft fair?",
+            "quote": "17:00. At the request of another group the Sunday puppet show has moved to Town Hall.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_7a272e2c07f73eaddc0bb08c1c55f7c4"
+            },
+            "turn": 2
+          }
+        ],
+        "goal": "Which site is approved to host the craft fair on Saturday? Identify the venue or leave it unresolved.",
+        "history": {
+          "name": "state",
+          "namespace": "r3_assess",
+          "revision": "rev_6ed408174e975d0cf19b3b7b017395df"
+        },
+        "reason": "The signed chair-approved minutes decisively state East Gallery was approved for the Saturday craft fair and the Town Hall request withdrawn (turn 1). The only later venue-named item is a volunteer post expressly copied from the original flyer, not a superseding decision; the 17:00 Town Hall move is explicitly for the Sunday puppet show (turn 2), contradicting H2 and distinguishing H3. Although there is no independent booking confirmation, the scope asks for the approved venue, which the signed minutes establish. H1 is therefore supported; H2 and H3 are not.",
+        "winner": "H1"
+      },
+      "priced": 27,
+      "project": "project_c65b854d37ea2eb5879747f0c2222370",
+      "projectInputs": {
+        "goal": {
+          "name": "goal",
+          "namespace": "reading",
+          "revision": "rev_d79c8b03b3a9ce85137e0f4b97440ce7"
+        },
+        "material": {
+          "name": "material",
+          "namespace": "reading",
+          "revision": "rev_50dc67822c3fcd62485a8bed18c1ccea"
+        }
+      },
+      "run": "run_55ad4ef201d091be2fde9796923d55a6",
+      "stages": [
+        {
+          "accepted": [
+            "read_inquiry",
+            "propose_questions"
+          ],
+          "calls": 2,
+          "decisionConfirmed": true,
+          "modelMs": [
+            1857,
+            1968
+          ],
+          "name": "r1_ask",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 4215,
+          "grant": 65536,
+          "writes": 1,
+          "afterCalls": 0,
+          "afterTokens": 0,
+          "throughWriteTokens": 4215,
+          "decisionRevision": "rev_42cae9d3a7c9a4d5bfbe3505447d10cf",
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [],
+          "calls": 0,
+          "modelMs": [],
+          "name": "r1_select",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 0
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "record_observation"
+          ],
+          "calls": 3,
+          "modelMs": [
+            14909,
+            2372,
+            1247
+          ],
+          "name": "r1_observe",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 3997,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 1467,
+          "throughWriteTokens": 2530,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "assess_evidence"
+          ],
+          "calls": 4,
+          "modelMs": [
+            737,
+            14791,
+            2030,
+            2344
+          ],
+          "name": "r1_assess",
+          "rejected": [
+            "assess_evidence"
+          ],
+          "status": "succeeded",
+          "tokens": 10282,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 2441,
+          "throughWriteTokens": 7841,
+          "rejectedAttempts": [
+            {
+              "tool": "assess_evidence",
+              "error": "ToolInputError"
+            }
+          ]
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "propose_questions"
+          ],
+          "calls": 2,
+          "decisionConfirmed": true,
+          "modelMs": [
+            546,
+            7713
+          ],
+          "name": "r2_ask",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 6145,
+          "grant": 65536,
+          "writes": 1,
+          "afterCalls": 0,
+          "afterTokens": 0,
+          "throughWriteTokens": 6145,
+          "decisionRevision": "rev_35258b8dcea115f3120a5f100d83f90e",
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [],
+          "calls": 0,
+          "modelMs": [],
+          "name": "r2_select",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 0
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "record_observation"
+          ],
+          "calls": 3,
+          "modelMs": [
+            490,
+            1646,
+            965
+          ],
+          "name": "r2_observe",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 3735,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 1391,
+          "throughWriteTokens": 2344,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "assess_evidence"
+          ],
+          "calls": 3,
+          "modelMs": [
+            524,
+            6746,
+            1605
+          ],
+          "name": "r2_assess",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 6325,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 2301,
+          "throughWriteTokens": 4024,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "propose_questions"
+          ],
+          "calls": 2,
+          "decisionConfirmed": true,
+          "modelMs": [
+            585,
+            8969
+          ],
+          "name": "r3_ask",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 7567,
+          "grant": 65536,
+          "writes": 1,
+          "afterCalls": 0,
+          "afterTokens": 0,
+          "throughWriteTokens": 7567,
+          "decisionRevision": "rev_d1b4516bdaccd08556c6cae513349254",
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [],
+          "calls": 0,
+          "modelMs": [],
+          "name": "r3_select",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 0
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "record_observation"
+          ],
+          "calls": 3,
+          "modelMs": [
+            601,
+            2856,
+            1454
+          ],
+          "name": "r3_observe",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 4527,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 1729,
+          "throughWriteTokens": 2798,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "assess_evidence"
+          ],
+          "calls": 3,
+          "modelMs": [
+            868,
+            4902,
+            1474
+          ],
+          "name": "r3_assess",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 6747,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 2640,
+          "throughWriteTokens": 4107,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "finish_inquiry"
+          ],
+          "calls": 2,
+          "modelMs": [
+            736,
+            3107
+          ],
+          "name": "r3_last",
+          "rejected": [],
+          "reviewConfirmed": true,
+          "status": "succeeded",
+          "tokens": 4747,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 0,
+          "afterTokens": 0,
+          "throughWriteTokens": 4747,
+          "rejectedAttempts": []
+        }
+      ],
+      "tokens": 58287,
+      "traceCalls": 27,
+      "traceFiles": 20,
+      "traceTokens": 58287,
+      "traceok": true,
+      "uncertain": false,
+      "usd": "0.00391742",
+      "workflow": "research-open-hybrid@3",
+      "bindingDigest": "sha256:f8b1b2e3e655d858d65fff99d4f31ea0fd5b3c5e185becaac8fe27d715c4b8b6",
+      "budget": {
+        "available": 924753,
+        "availableForGeneration": 826449,
+        "held": 0,
+        "maxTotalTokens": 983040,
+        "overrun": false,
+        "spent": "58287",
+        "uncertain": false,
+        "verificationReserve": 98304,
+        "version": 1
+      },
+      "routeMatches": {
+        "relace/fp4": 27
+      },
+      "matched": 27,
+      "inputTokens": 43468,
+      "outputTokens": 14819,
+      "wallSeconds": 107.192,
+      "previous": {
+        "run": "run_de34b095b21b8059d844000b20598b48",
+        "knownTokens": 85363,
+        "knownUsd": "0.005431224",
+        "native": "succeeded"
+      }
+    },
+    "L": {
+      "calls": 36,
+      "copiedSHA256": {
+        "goal": "40c0ec21f06a6c516678e3e57b114c1996e5c4d4d8ac351cfa7cd0b282416e71",
+        "material": "bb89908883ecc28b4d4cf1b6e9dbfe3c0132f4ba10aa90efd67c94dd4b1d8e50"
+      },
+      "coverage": "complete",
+      "created": "2026-12-16T10:46:17.396055+03:00",
+      "ended": "2026-12-16T10:48:50.430267+03:00",
+      "history": [
+        {
+          "assessment": {
+            "citations": [
+              1
+            ],
+            "gap": "Need the earlier excerpts/quotes (e.g., the Monday flyer and volunteer post) and the hypothesis IDs to test the provisional leader. The decision could change if a later signed record supersedes the minutes, if the minutes are shown not to concern the same Saturday event, or if an authenticated approval names another venue. A repeated quote would not add independent support.",
+            "leader": null,
+            "reason": "The only quoted evidence is turn 1: signed committee minutes stating “We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.” That directly supports East Gallery and contradicts any Town Hall approval. However, the history contains no pre-inspection predictions (predictions: []) and no separately quoted earlier evidence; the interpretation’s mention of West Garden is not backed by a quote in the material. Because no hypothesis IDs are supplied, a leader ID cannot be assigned. The sole direct record points to East Gallery, but the required comparison remains incomplete."
+          },
+          "observation": {
+            "decision": {
+              "name": "decision",
+              "namespace": "r1_select",
+              "revision": "rev_2fc495b4a473f90fbeed7fab8d275cbf"
+            },
+            "interpretation": "The material records a specific approved venue: East Gallery for the Saturday craft fair. The decision is documented in committee minutes signed by the chair, which also state that the request to use Town Hall was withdrawn. Earlier references to West Garden are from a Monday flyer and a scheduled volunteer post copied from that flyer, not the signed decision record.",
+            "quote": "15:40. Committee minutes, signed by the chair. We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_dd5b5256cd506fc72ec3a34c36c3a6f1"
+            }
+          },
+          "plan": {
+            "kind": "ask",
+            "predictions": [],
+            "question": "Has any specific venue been approved, conditionally approved, or denied for the Saturday craft fair, and what document or communication records that decision?",
+            "state": {
+              "name": "goal",
+              "namespace": "inputs",
+              "revision": "rev_9fa75c88411617a54fb5b90da4ab2d87"
+            }
+          }
+        },
+        {
+          "assessment": {
+            "citations": [
+              1,
+              2
+            ],
+            "gap": "No date, organizer, request identifier, or full cross-reference links the minutes to the flyer event, so another Saturday craft fair cannot be excluded. A dated request/booking, named organizer, or minute reference matching the flyer would confirm H1; evidence of a different date/event, or a signed booking for West Garden or Town Hall, would support H2 or change the leader. It is also unclear whether any conditional alternative was formally recorded; the minutes state outright approval and withdrawal.",
+            "leader": "H1",
+            "reason": "Turn 2 repeats the signed committee minutes' express approval of East Gallery for “the Saturday craft fair” and withdrawal of the Town Hall request; this is the only formal decision record. The Monday flyer's West Garden reference and the 16:05 volunteer post are not independent support: the post expressly says it was copied from the flyer. The forecast and facilities note show only a contingency and an unsigned booking requirement, not approval. H1 is therefore the provisional leader. But H1's stated test is only partly met: no calendar date, organizer, or request reference ties the minutes to the flyer event; only the weekday/event label matches. H2 gains no affirmative support—nothing shows a different event—so the missing identifiers create uncertainty rather than refutation."
+          },
+          "observation": {
+            "decision": {
+              "name": "decision",
+              "namespace": "r2_select",
+              "revision": "rev_b3cf0631f76813be1c6886144d486f15"
+            },
+            "interpretation": "The signed committee minutes match the flyer and volunteer post on the weekday and event—\"Saturday craft fair\"—but give a conflicting venue: East Gallery, whereas the Monday flyer and the volunteer post say West Garden. The minutes also say the committee withdrew the request to use Town Hall. The material supplies no calendar date, named organizer, or specific request identifier, so those identifying details cannot be matched; the volunteer post is expressly copied from the original flyer rather than independent corroboration.",
+            "quote": "09:15. A flyer printed on Monday lists West Garden. The town hall offered a room if the afternoon forecast worsened. The forecast did worsen.\n13:00. Facilities note. We can hold the hall until 16:00 but need a signed booking.\n15:40. Committee minutes, signed by the chair. We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.\n16:05. Volunteer feed. Saturday at West Garden! This scheduled post was copied from the original flyer.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_dd5b5256cd506fc72ec3a34c36c3a6f1"
+            }
+          },
+          "plan": {
+            "kind": "ask",
+            "predictions": [
+              {
+                "expected": "The minutes match the Saturday craft fair on date, organizer, or request reference, tying the East Gallery approval to that event.",
+                "hypothesis": "The signed committee minutes are the controlling approval for the Saturday craft fair, and East Gallery is the approved venue."
+              },
+              {
+                "expected": "The minutes lack matching identifiers or refer to a different date or event, so the East Gallery approval cannot be tied to the Saturday craft fair.",
+                "hypothesis": "The signed minutes do not concern the same Saturday craft fair, so they do not establish its approved venue."
+              }
+            ],
+            "question": "Do the signed committee minutes contain identifying details (date, organizer, or request reference) that match the Saturday craft fair described in the Monday flyer and volunteer post? State the matching details or the mismatch.",
+            "state": {
+              "name": "state",
+              "namespace": "r1_assess",
+              "revision": "rev_d3e761e155ea5713525d165705476679"
+            }
+          }
+        },
+        {
+          "assessment": {
+            "citations": [
+              1,
+              2,
+              3
+            ],
+            "gap": "The minutes give no calendar date, organizer, or request identifier, so the link rests on the shared “Saturday craft fair” description; the Monday flyer and copied volunteer post conflict but lack independent weight. A later signed booking or permit for West Garden or Town Hall for that same Saturday fair, or evidence that the minutes concern a different Saturday craft fair, would change the decision. Current explanations do not fail.",
+            "leader": "H1",
+            "reason": "H1 is the best-supported provisional leader. It predicted the signed committee minutes would control and that no separate signed booking for West Garden or Town Hall would appear. The turn 2 excerpt matches: the signed minutes say “We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall,” while West Garden appears only in the Monday flyer and the 16:05 volunteer post expressly “copied from the original flyer,” so those are one origin, not independent support. Turn 3 adds that the 13:00 facilities note still required “a signed booking,” and the 17:00 Town Hall item concerns the Sunday puppet show, not the Saturday fair. H2 is weakened because the minutes expressly name the “Saturday craft fair”; H3 fails because no separate signed booking or approval appears."
+          },
+          "observation": {
+            "decision": {
+              "name": "decision",
+              "namespace": "r3_select",
+              "revision": "rev_1075c99269898eea9ee5e06bbe61a685"
+            },
+            "interpretation": "Apart from the 15:40 signed committee minutes, the material contains no signed booking, permit, or approval for West Garden or Town Hall for the Saturday craft fair. The facilities note says a signed booking is still needed to hold the hall; the West Garden references are a flyer and a volunteer post copied from that flyer; and the later Town Hall item concerns the Sunday puppet show, not the Saturday craft fair.",
+            "quote": "13:00. Facilities note. We can hold the hall until 16:00 but need a signed booking.\n15:40. Committee minutes, signed by the chair. We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.\n16:05. Volunteer feed. Saturday at West Garden! This scheduled post was copied from the original flyer.\n17:00. At the request of another group the Sunday puppet show has moved to Town Hall.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_dd5b5256cd506fc72ec3a34c36c3a6f1"
+            }
+          },
+          "plan": {
+            "kind": "ask",
+            "predictions": [
+              {
+                "expected": "No signed booking, permit, or approval for West Garden or Town Hall appears apart from the 15:40 minutes; the only West Garden references are the Monday flyer and the copied 16:05 volunteer post, and the minutes withdrew the Town Hall request.",
+                "hypothesis": "The signed committee minutes are the controlling approval for the Saturday craft fair, and East Gallery is the approved venue."
+              },
+              {
+                "expected": "A signed booking, permit, or approval for West Garden or Town Hall appears apart from the 15:40 minutes.",
+                "hypothesis": "A separate signed booking or approval for West Garden or Town Hall is the controlling venue decision for the Saturday craft fair, overriding the committee minutes."
+              }
+            ],
+            "question": "Apart from the 15:40 committee minutes, does the material contain any signed booking, permit, or approval for West Garden or Town Hall for the Saturday craft fair?",
+            "state": {
+              "name": "state",
+              "namespace": "r2_assess",
+              "revision": "rev_49951720cc03e7c8db8863dd7dcb496c"
+            }
+          }
+        }
+      ],
+      "inputs": {
+        "goal": {
+          "name": "goal",
+          "namespace": "inputs",
+          "revision": "rev_9fa75c88411617a54fb5b90da4ab2d87"
+        },
+        "material": {
+          "name": "material",
+          "namespace": "inputs",
+          "revision": "rev_dd5b5256cd506fc72ec3a34c36c3a6f1"
+        }
+      },
+      "menus": [
+        {
+          "actual": 2,
+          "menu": {
+            "hypotheses": [],
+            "kind": "menu",
+            "questions": [
+              {
+                "groups": [],
+                "question": "Which body or official has authority to approve the Saturday craft fair venue, and what approval status has that authority recorded for each proposed site?"
+              },
+              {
+                "groups": [],
+                "question": "Has any specific venue been approved, conditionally approved, or denied for the Saturday craft fair, and what document or communication records that decision?"
+              },
+              {
+                "groups": [],
+                "question": "Are there competing candidate venues or conflicting approvals for the Saturday craft fair, and what constraints—such as capacity, zoning, insurance, accessibility, or weather—could change which site is approved?"
+              }
+            ],
+            "state": {
+              "name": "goal",
+              "namespace": "inputs",
+              "revision": "rev_9fa75c88411617a54fb5b90da4ab2d87"
+            }
+          },
+          "orders": 6,
+          "revision": {
+            "name": "decision",
+            "namespace": "r1_ask",
+            "revision": "rev_a11f005c14517d8beb4821396ac00c89"
+          },
+          "server": 3,
+          "turn": 1
+        },
+        {
+          "actual": 2,
+          "menu": {
+            "hypotheses": [
+              "The signed committee minutes are the controlling approval for the Saturday craft fair, and East Gallery is the approved venue.",
+              "A later or higher-authority record supersedes the signed minutes and approves a different venue for the same Saturday craft fair.",
+              "The signed minutes do not concern the same Saturday craft fair, so they do not establish its approved venue."
+            ],
+            "kind": "menu",
+            "questions": [
+              {
+                "groups": [
+                  {
+                    "expected": "No later record names a different approved venue; East Gallery remains the latest recorded approval.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "A later dated record names a different venue as approved for the same Saturday event.",
+                    "members": [
+                      2
+                    ]
+                  }
+                ],
+                "question": "Does any record dated after the signed committee minutes that approved East Gallery name a different venue as approved for the same Saturday craft fair? If yes, state the venue, date, and issuing body; if no, say so."
+              },
+              {
+                "groups": [
+                  {
+                    "expected": "The minutes match the Saturday craft fair on date, organizer, or request reference, tying the East Gallery approval to that event.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "The minutes lack matching identifiers or refer to a different date or event, so the East Gallery approval cannot be tied to the Saturday craft fair.",
+                    "members": [
+                      3
+                    ]
+                  }
+                ],
+                "question": "Do the signed committee minutes contain identifying details (date, organizer, or request reference) that match the Saturday craft fair described in the Monday flyer and volunteer post? State the matching details or the mismatch."
+              },
+              {
+                "groups": [
+                  {
+                    "expected": "The flyer and post name a venue only as a proposed, promotional, or non-approval location, not as an approved site.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "The flyer or post names a venue as approved, creating a conflict with the signed minutes.",
+                    "members": [
+                      2
+                    ]
+                  }
+                ],
+                "question": "In the Monday flyer and the volunteer post, what venue is named for the craft fair, and is it presented as an approved site, a proposed site, or merely a location for another activity? Quote the relevant wording."
+              }
+            ],
+            "state": {
+              "name": "state",
+              "namespace": "r1_assess",
+              "revision": "rev_d3e761e155ea5713525d165705476679"
+            }
+          },
+          "orders": 6,
+          "revision": {
+            "name": "decision",
+            "namespace": "r2_ask",
+            "revision": "rev_f75c7b8bea4aa43b79fb86d5c1e41ba2"
+          },
+          "server": 2,
+          "turn": 2
+        },
+        {
+          "actual": 1,
+          "menu": {
+            "hypotheses": [
+              "The signed committee minutes are the controlling approval for the Saturday craft fair, and East Gallery is the approved venue.",
+              "The signed minutes do not concern the same Saturday craft fair, so they do not establish its approved venue.",
+              "A separate signed booking or approval for West Garden or Town Hall is the controlling venue decision for the Saturday craft fair, overriding the committee minutes."
+            ],
+            "kind": "menu",
+            "questions": [
+              {
+                "groups": [
+                  {
+                    "expected": "No signed booking, permit, or approval for West Garden or Town Hall appears apart from the 15:40 minutes; the only West Garden references are the Monday flyer and the copied 16:05 volunteer post, and the minutes withdrew the Town Hall request.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "A signed booking, permit, or approval for West Garden or Town Hall appears apart from the 15:40 minutes.",
+                    "members": [
+                      3
+                    ]
+                  }
+                ],
+                "question": "Apart from the 15:40 committee minutes, does the material contain any signed booking, permit, or approval for West Garden or Town Hall for the Saturday craft fair?"
+              },
+              {
+                "groups": [
+                  {
+                    "expected": "Neither the flyer nor the post cites a confirmation, booking, or approving body for West Garden; the flyer only lists West Garden and the post states it was copied from the flyer.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "The flyer or the post presents West Garden as confirmed, booked, or approved by an authorizing body.",
+                    "members": [
+                      3
+                    ]
+                  }
+                ],
+                "question": "Do the Monday flyer or the 16:05 volunteer post present West Garden as a confirmed or booked venue, or only as a listed location?"
+              },
+              {
+                "groups": [
+                  {
+                    "expected": "No other Saturday craft fair appears; the material mentions only one Saturday craft fair.",
+                    "members": [
+                      1
+                    ]
+                  },
+                  {
+                    "expected": "Another Saturday craft fair with a different date, organizer, or venue appears in the material.",
+                    "members": [
+                      2
+                    ]
+                  }
+                ],
+                "question": "Does the material mention any other Saturday craft fair—distinguished by date, organizer, or venue—that the 15:40 committee minutes could be referring to?"
+              }
+            ],
+            "state": {
+              "name": "state",
+              "namespace": "r2_assess",
+              "revision": "rev_49951720cc03e7c8db8863dd7dcb496c"
+            }
+          },
+          "orders": 6,
+          "revision": {
+            "name": "decision",
+            "namespace": "r3_ask",
+            "revision": "rev_cc1f36b538d213356c689b01c98c322b"
+          },
+          "server": 1,
+          "turn": 3
+        }
+      ],
+      "meter": 83350,
+      "native": "succeeded",
+      "output": {
+        "citations": [
+          1,
+          2,
+          3
+        ],
+        "conclusion": "The signed committee minutes are the controlling approval for the Saturday craft fair, and East Gallery is the approved venue.",
+        "decision": "sufficient",
+        "evidence": [
+          {
+            "decision": {
+              "name": "decision",
+              "namespace": "r1_select",
+              "revision": "rev_2fc495b4a473f90fbeed7fab8d275cbf"
+            },
+            "interpretation": "The material records a specific approved venue: East Gallery for the Saturday craft fair. The decision is documented in committee minutes signed by the chair, which also state that the request to use Town Hall was withdrawn. Earlier references to West Garden are from a Monday flyer and a scheduled volunteer post copied from that flyer, not the signed decision record.",
+            "predictions": [],
+            "question": "Has any specific venue been approved, conditionally approved, or denied for the Saturday craft fair, and what document or communication records that decision?",
+            "quote": "15:40. Committee minutes, signed by the chair. We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_dd5b5256cd506fc72ec3a34c36c3a6f1"
+            },
+            "turn": 1
+          },
+          {
+            "decision": {
+              "name": "decision",
+              "namespace": "r2_select",
+              "revision": "rev_b3cf0631f76813be1c6886144d486f15"
+            },
+            "interpretation": "The signed committee minutes match the flyer and volunteer post on the weekday and event—\"Saturday craft fair\"—but give a conflicting venue: East Gallery, whereas the Monday flyer and the volunteer post say West Garden. The minutes also say the committee withdrew the request to use Town Hall. The material supplies no calendar date, named organizer, or specific request identifier, so those identifying details cannot be matched; the volunteer post is expressly copied from the original flyer rather than independent corroboration.",
+            "predictions": [
+              {
+                "expected": "The minutes match the Saturday craft fair on date, organizer, or request reference, tying the East Gallery approval to that event.",
+                "hypothesis": "The signed committee minutes are the controlling approval for the Saturday craft fair, and East Gallery is the approved venue.",
+                "id": "H1"
+              },
+              {
+                "expected": "The minutes lack matching identifiers or refer to a different date or event, so the East Gallery approval cannot be tied to the Saturday craft fair.",
+                "hypothesis": "The signed minutes do not concern the same Saturday craft fair, so they do not establish its approved venue.",
+                "id": "H2"
+              }
+            ],
+            "question": "Do the signed committee minutes contain identifying details (date, organizer, or request reference) that match the Saturday craft fair described in the Monday flyer and volunteer post? State the matching details or the mismatch.",
+            "quote": "09:15. A flyer printed on Monday lists West Garden. The town hall offered a room if the afternoon forecast worsened. The forecast did worsen.\n13:00. Facilities note. We can hold the hall until 16:00 but need a signed booking.\n15:40. Committee minutes, signed by the chair. We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.\n16:05. Volunteer feed. Saturday at West Garden! This scheduled post was copied from the original flyer.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_dd5b5256cd506fc72ec3a34c36c3a6f1"
+            },
+            "turn": 2
+          },
+          {
+            "decision": {
+              "name": "decision",
+              "namespace": "r3_select",
+              "revision": "rev_1075c99269898eea9ee5e06bbe61a685"
+            },
+            "interpretation": "Apart from the 15:40 signed committee minutes, the material contains no signed booking, permit, or approval for West Garden or Town Hall for the Saturday craft fair. The facilities note says a signed booking is still needed to hold the hall; the West Garden references are a flyer and a volunteer post copied from that flyer; and the later Town Hall item concerns the Sunday puppet show, not the Saturday craft fair.",
+            "predictions": [
+              {
+                "expected": "No signed booking, permit, or approval for West Garden or Town Hall appears apart from the 15:40 minutes; the only West Garden references are the Monday flyer and the copied 16:05 volunteer post, and the minutes withdrew the Town Hall request.",
+                "hypothesis": "The signed committee minutes are the controlling approval for the Saturday craft fair, and East Gallery is the approved venue.",
+                "id": "H1"
+              },
+              {
+                "expected": "A signed booking, permit, or approval for West Garden or Town Hall appears apart from the 15:40 minutes.",
+                "hypothesis": "A separate signed booking or approval for West Garden or Town Hall is the controlling venue decision for the Saturday craft fair, overriding the committee minutes.",
+                "id": "H3"
+              }
+            ],
+            "question": "Apart from the 15:40 committee minutes, does the material contain any signed booking, permit, or approval for West Garden or Town Hall for the Saturday craft fair?",
+            "quote": "13:00. Facilities note. We can hold the hall until 16:00 but need a signed booking.\n15:40. Committee minutes, signed by the chair. We approved East Gallery for the Saturday craft fair and withdrew the request to use Town Hall.\n16:05. Volunteer feed. Saturday at West Garden! This scheduled post was copied from the original flyer.\n17:00. At the request of another group the Sunday puppet show has moved to Town Hall.",
+            "source": {
+              "name": "material",
+              "namespace": "inputs",
+              "revision": "rev_dd5b5256cd506fc72ec3a34c36c3a6f1"
+            },
+            "turn": 3
+          }
+        ],
+        "goal": "Which site is approved to host the craft fair on Saturday? Identify the venue or leave it unresolved.",
+        "history": {
+          "name": "state",
+          "namespace": "r3_assess",
+          "revision": "rev_fd5b465e17c38d071da3ac82f374be9c"
+        },
+        "reason": "The signed 15:40 committee minutes expressly state approval of East Gallery for the Saturday craft fair and withdrawal of the Town Hall request. The competing West Garden references are only a Monday flyer and a 16:05 post copied from that flyer, not an approval; the facilities note says a signed booking was still needed, and the 17:00 Town Hall move concerns the Sunday puppet show. No separate signed booking or approval for West Garden or Town Hall appears. Thus H1 is supported; H2/H3 lack material support.",
+        "winner": "H1"
+      },
+      "priced": 36,
+      "project": "project_c65b854d37ea2eb5879747f0c2222370",
+      "projectInputs": {
+        "goal": {
+          "name": "goal",
+          "namespace": "reading",
+          "revision": "rev_d79c8b03b3a9ce85137e0f4b97440ce7"
+        },
+        "material": {
+          "name": "material",
+          "namespace": "reading",
+          "revision": "rev_50dc67822c3fcd62485a8bed18c1ccea"
+        }
+      },
+      "run": "run_46657262c2f2a21a3ca5a2041a92b9e1",
+      "stages": [
+        {
+          "accepted": [
+            "read_inquiry",
+            "list_project_findings",
+            "propose_questions"
+          ],
+          "calls": 3,
+          "decisionConfirmed": true,
+          "modelMs": [
+            2172,
+            1661,
+            14298
+          ],
+          "name": "r1_ask",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 6771,
+          "grant": 65536,
+          "writes": 1,
+          "afterCalls": 0,
+          "afterTokens": 0,
+          "throughWriteTokens": 6771,
+          "decisionRevision": "rev_a11f005c14517d8beb4821396ac00c89",
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "choose_question"
+          ],
+          "calls": 3,
+          "modelMs": [
+            732,
+            1014,
+            1200
+          ],
+          "name": "r1_select",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 3456,
+          "grant": 32768,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 1312,
+          "throughWriteTokens": 2144,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "record_observation"
+          ],
+          "calls": 3,
+          "modelMs": [
+            484,
+            2028,
+            1216
+          ],
+          "name": "r1_observe",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 3837,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 1470,
+          "throughWriteTokens": 2367,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "assess_evidence"
+          ],
+          "calls": 3,
+          "modelMs": [
+            1007,
+            6649,
+            1771
+          ],
+          "name": "r1_assess",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 5478,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 1883,
+          "throughWriteTokens": 3595,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "propose_questions"
+          ],
+          "calls": 2,
+          "decisionConfirmed": true,
+          "modelMs": [
+            759,
+            7498
+          ],
+          "name": "r2_ask",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 6233,
+          "grant": 65536,
+          "writes": 1,
+          "afterCalls": 0,
+          "afterTokens": 0,
+          "throughWriteTokens": 6233,
+          "decisionRevision": "rev_f75c7b8bea4aa43b79fb86d5c1e41ba2",
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "choose_question"
+          ],
+          "calls": 3,
+          "modelMs": [
+            644,
+            3811,
+            1064
+          ],
+          "name": "r2_select",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 5225,
+          "grant": 32768,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 1916,
+          "throughWriteTokens": 3309,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "record_observation"
+          ],
+          "calls": 3,
+          "modelMs": [
+            685,
+            4185,
+            1076
+          ],
+          "name": "r2_observe",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 4612,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 1625,
+          "throughWriteTokens": 2987,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "assess_evidence"
+          ],
+          "calls": 3,
+          "modelMs": [
+            758,
+            9883,
+            2059
+          ],
+          "name": "r2_assess",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 7264,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 2358,
+          "throughWriteTokens": 4906,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "propose_questions"
+          ],
+          "calls": 2,
+          "decisionConfirmed": true,
+          "modelMs": [
+            541,
+            45072
+          ],
+          "name": "r3_ask",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 17991,
+          "grant": 65536,
+          "writes": 1,
+          "afterCalls": 0,
+          "afterTokens": 0,
+          "throughWriteTokens": 17991,
+          "decisionRevision": "rev_cc1f36b538d213356c689b01c98c322b",
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "choose_question"
+          ],
+          "calls": 3,
+          "modelMs": [
+            3811,
+            3720,
+            1231
+          ],
+          "name": "r3_select",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 6659,
+          "grant": 32768,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 2678,
+          "throughWriteTokens": 3981,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "record_observation"
+          ],
+          "calls": 3,
+          "modelMs": [
+            720,
+            2753,
+            1213
+          ],
+          "name": "r3_observe",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 4281,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 1595,
+          "throughWriteTokens": 2686,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "assess_evidence"
+          ],
+          "calls": 3,
+          "modelMs": [
+            573,
+            5374,
+            1864
+          ],
+          "name": "r3_assess",
+          "rejected": [],
+          "status": "succeeded",
+          "tokens": 6886,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 1,
+          "afterTokens": 2788,
+          "throughWriteTokens": 4098,
+          "rejectedAttempts": []
+        },
+        {
+          "accepted": [
+            "read_inquiry",
+            "finish_inquiry"
+          ],
+          "calls": 2,
+          "modelMs": [
+            495,
+            2052
+          ],
+          "name": "r3_last",
+          "rejected": [],
+          "reviewConfirmed": true,
+          "status": "succeeded",
+          "tokens": 4657,
+          "grant": 98304,
+          "writes": 1,
+          "afterCalls": 0,
+          "afterTokens": 0,
+          "throughWriteTokens": 4657,
+          "rejectedAttempts": []
+        }
+      ],
+      "tokens": 83350,
+      "traceCalls": 36,
+      "traceFiles": 26,
+      "traceTokens": 83350,
+      "traceok": true,
+      "uncertain": false,
+      "usd": "0.005521228",
+      "workflow": "research-open-llm@3",
+      "bindingDigest": "sha256:c7bec9639dfa29b52f3a73dc6b2826285a31af3dc39aa956cf98efa244305574",
+      "budget": {
+        "available": 899690,
+        "availableForGeneration": 801386,
+        "held": 0,
+        "maxTotalTokens": 983040,
+        "overrun": false,
+        "spent": "83350",
+        "uncertain": false,
+        "verificationReserve": 98304,
+        "version": 1
+      },
+      "routeMatches": {
+        "relace/fp4": 36
+      },
+      "matched": 36,
+      "inputTokens": 57335,
+      "outputTokens": 26015,
+      "wallSeconds": 153.034,
+      "previous": {
+        "run": "run_df64669664dc5302c8fe02217975dd10",
+        "knownTokens": 93584,
+        "knownUsd": "0.00596326",
+        "native": "succeeded"
+      }
+    }
+  }
+}

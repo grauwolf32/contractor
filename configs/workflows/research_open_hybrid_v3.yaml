@@ -1,0 +1,134 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: research-open-hybrid, version: "3"}
+spec:
+  tokenBudget: {maxTotalTokens: 983040, verificationReserve: 98304}
+  parameters: {}
+  inputs:
+    goal: {required: true, mediaTypes: [text/plain]}
+    material: {required: true, mediaTypes: [text/plain, text/markdown, application/json]}
+  outputs:
+    result: {required: true, mediaTypes: [application/json]}
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: worker@1
+  entryStage: ask
+  repeat:
+    maxIterations: 3
+    stages: [ask, select, observe, assess]
+    state:
+      name: state
+      initial: {namespace: inputs, name: goal}
+      next: {namespace: assess, name: state}
+    until: {artifact: decision, field: kind, equals: stop}
+    onStop: early
+    onExhausted: last
+  stages:
+    ask:
+      objective: Propose distinct open questions with forecasts or request review.
+      instructions: {ref: instructions/inquiry-propose-v2.md}
+      planner: passthrough@1
+      tokenGrant: {planner: 0, agents: {worker: 65536}, verification: false}
+      agents:
+        worker: {template: inquiry_propose@2, namespace: ask}
+      context:
+        artifacts:
+          state: {repeat: state, required: true}
+      result:
+        artifacts:
+          decision: {required: true, mediaTypes: [application/json], from: {namespace: ask, name: decision}}
+      on:
+        succeeded: {next: select}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    select:
+      objective: Select a question using only the recorded forecasts.
+      operation: {ref: select-question@1, arguments: {}}
+      context:
+        artifacts:
+          menu: {namespace: ask, name: decision, required: true}
+      result:
+        artifacts:
+          decision: {required: true, mediaTypes: [application/json], from: {namespace: select, name: decision}}
+      on:
+        succeeded: {next: observe}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    observe:
+      objective: Inspect the material for the assigned question.
+      instructions: {ref: instructions/inquiry-observe-v1.md}
+      planner: passthrough@1
+      tokenGrant: {planner: 0, agents: {worker: 98304}, verification: false}
+      agents:
+        worker: {template: inquiry_observe@1, namespace: observe}
+      context:
+        artifacts:
+          state: {repeat: state, required: true}
+          decision: {namespace: select, name: decision, required: true}
+          material: {namespace: inputs, name: material, required: true}
+      result:
+        artifacts:
+          observation: {required: true, mediaTypes: [application/json], from: {namespace: observe, name: observation}}
+      on:
+        succeeded: {next: assess}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    assess:
+      objective: Compare predictions to observations and identify any provisional leader.
+      instructions: {ref: instructions/inquiry-assess-v1.md}
+      planner: passthrough@1
+      tokenGrant: {planner: 0, agents: {worker: 98304}, verification: false}
+      agents:
+        worker: {template: inquiry_assess@1, namespace: assess}
+      context:
+        artifacts:
+          state: {repeat: state, required: true}
+          decision: {namespace: select, name: decision, required: true}
+          observation: {namespace: observe, name: observation, required: true}
+      result:
+        artifacts:
+          state: {required: true, mediaTypes: [application/json], from: {namespace: assess, name: state}}
+      on:
+        succeeded: {next: last}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    early:
+      objective: Decide whether the evidence warrants a conclusion.
+      instructions: {ref: instructions/inquiry-review-v2.md}
+      planner: passthrough@1
+      tokenGrant: {planner: 0, agents: {worker: 98304}, verification: true}
+      agents:
+        worker: {template: inquiry_review@2, namespace: early}
+      context:
+        artifacts:
+          history: {repeat: state, required: true}
+          material: {namespace: inputs, name: material, required: true}
+      result:
+        artifacts:
+          review: {required: true, mediaTypes: [application/json], from: {namespace: early, name: review}}
+      workflowOutputs: {result: review}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    last:
+      objective: Decide whether the evidence warrants a conclusion.
+      instructions: {ref: instructions/inquiry-review-v2.md}
+      planner: passthrough@1
+      tokenGrant: {planner: 0, agents: {worker: 98304}, verification: true}
+      agents:
+        worker: {template: inquiry_review@2, namespace: last}
+      context:
+        artifacts:
+          history: {repeat: state, required: true}
+          material: {namespace: inputs, name: material, required: true}
+      result:
+        artifacts:
+          review: {required: true, mediaTypes: [application/json], from: {namespace: last, name: review}}
+      workflowOutputs: {result: review}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

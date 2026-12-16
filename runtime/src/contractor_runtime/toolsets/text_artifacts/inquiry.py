@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -22,7 +22,18 @@ MAX_PREDICTIONS = 3
 _MAX_HISTORY = 192 * 1024
 _MAX_GOAL = 4096
 _MAX_SOURCE = 32768
-_Text = Annotated[str, Field(min_length=1, max_length=MAX_TEXT, pattern=r"\S")]
+
+
+def _local_nonblank(schema: dict[str, Any]) -> None:
+    # A full-match decoder would narrow a nonblank search to a single character.
+    # This hook runs only when exporting JSON Schema. Validation retains the pattern.
+    schema.pop("pattern", None)
+
+
+_Text = Annotated[
+    str,
+    Field(min_length=1, max_length=MAX_TEXT, pattern=r"\S", json_schema_extra=_local_nonblank),
+]
 _ROLES = {
     "ask": {"state"},
     "select": {"state", "menu"},

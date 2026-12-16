@@ -13,6 +13,11 @@ import (
 )
 
 func TestSharedQuestionHandoffUsesAcceptedRevisions(t *testing.T) {
+	for _, producerID := range []string{"text-artifacts", "inquiry-design"} {
+		t.Run(producerID, func(t *testing.T) { checkSharedQuestionHandoffUsesAcceptedRevisions(t, producerID) })
+	}
+}
+func checkSharedQuestionHandoffUsesAcceptedRevisions(t *testing.T, producerID string) {
 	ctx := t.Context()
 	h := newRepeatHarness(t, `{}`)
 	s := h.scheduler(t, h.transactions, h.registry)
@@ -56,7 +61,7 @@ func TestSharedQuestionHandoffUsesAcceptedRevisions(t *testing.T) {
 		Planner: resolved.PlannerRef{PlannerID: "passthrough", Version: "1"},
 		Agents: map[string]resolved.ResolvedAgentBinding{"worker": {Namespace: "ask", Template: contracts.ResolvedAgentTemplate{
 			Toolsets: []contracts.ToolsetSelection{{
-				Ref:   contracts.ToolsetRef{ToolsetID: "text-artifacts", Version: "1"},
+				Ref:   contracts.ToolsetRef{ToolsetID: producerID, Version: "1"},
 				Tools: []string{"propose_questions", "request_review"},
 			}},
 		}}},

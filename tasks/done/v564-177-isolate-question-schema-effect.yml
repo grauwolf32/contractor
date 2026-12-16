@@ -1,0 +1,88 @@
+schema_version: "1.0"
+id: V564-177
+title: "Isolate the effect of nested string patterns on open question generation"
+milestone: research-context-2026-12
+epic: planner-worker
+kind: defect
+introduced_by: V564-163
+priority: P1
+status: completed
+implementation_commit: 2bd961ab510044c810628392c49f3025af1fc7cf
+depends_on: [V564-175]
+languages: [python]
+goal: >-
+  Determine whether a provider-facing constraint explains single-character
+  questions and forecasts before changing the general investigation cycle.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-16 under the user's request to track
+    research problems and improvements. On 2026-12-16 the user authorized
+    implementing V564-177, updating demo and repeating the two DeepSeek
+    Hybrid and Full LLM pilots to test the schema effect. Check whether the
+    instructions or the task explain the symptom. Keep both fixed in the repeat.
+  verification: >-
+    On 2026-12-16 deployed 1a2ac6a61869f1383c049174c76e670ed1ae3dcc to
+    demo. Operator and managed catalog, models and nine migrations unchanged.
+    Restore rehearsal verified. Health checks passed after allowing 14 seconds
+    for the check only. Four connected Runtimes, 13 slots, queue resumed.
+    G41E repeated G41D with the same project, revisions, instructions and grants.
+    Six menus, 18 standalone questions, 30 grouped forecasts, no post-write
+    designer request, two correct answers, 63/63 calls traced and priced.
+    Evidence in docs/research/open-inquiry-20261215/schema/README.md separates
+    correctness, citation gaps and the limits of this historical comparison.
+    The two decoder interpretations are observational hypotheses. No direct
+    measurement of provider internals. No live Direct or new-material panel.
+    pytest -q -o addopts= tests/test_inquiry_schema.py tests/test_inquiry.py
+    tests/test_inquiry_completion.py tests/test_adk_gateway_conformance.py
+    passed 92 tests. Ruff, lint-imports toolsets and runtime-layers, spec and
+    task checks, G41D and G41E ledger verifiers, Eval map build and --check,
+    21 browser checks passed. TestOpenMenuAcrossProductionProcesses passed
+    with disposable PostgreSQL and the same one-second test heartbeat overlay
+    as V564-175. Demo retained the default cadence.
+  severity: high
+  siblings: >-
+    The same inquiry text declaration covers the Prediction fields in
+    ask_question, and the typed menu in text-artifacts and inquiry-design.
+    Test both. Pinned input records remain strict, the separate goal pattern
+    is not a model argument. No generic gateway or server changes.
+  decision: >-
+    Omit only the nonblank pattern on the model-facing inquiry text fields.
+    Retain the same local nonblank and length constraints. A full-span regex
+    adds decoder complexity. Revisit if omission changes local validation,
+    worsens argument rejection or leaves the single-character symptom intact.
+  design: docs/research/open-inquiry-20261215/designer/README.md
+  finding: >-
+    In runtime/src/contractor_runtime/toolsets/text_artifacts/inquiry.py:25
+    V564-160 introduced a nonblank pattern. V564-163 made it visible on
+    AnswerGroup.expected and MenuQuestion.question at lines 68 and 74.
+    The hypothesis array advertises plain strings. DeepSeek returned 359/359
+    one-character question fields in G41C and 23/23 in G41D, including
+    rejected and repeated calls. All 21 available forecasts in G41C were
+    one character too. GLM did not exhibit this behavior. Attribution to
+    schema interpretation, proxy, provider or model remains open.
+scope:
+  in:
+    - "Extract bounded neutral tool declarations on the production gateway path. Compare ordinary pattern search and full-match semantics on identical inputs, including nested references and free-text hypotheses."
+    - "Compare the current schema, removal of only the advertised pattern, and an equivalent whole-string expression. Keep actual validation unchanged. Include spaces, Unicode, line breaks, whitespace only and length boundaries."
+    - "Freeze a potential paired follow-up on new neutral materials. Keep budgets, provider, questions per menu, retries and instructions fixed. Score standalone questions, forecasts, distinction and eligibility for review separately."
+    - "Update the demo and rerun the previous project with the same Workflow identities, instructions, revisions, prices where known and per-role grants. Verify all settled calls including corrections."
+  out:
+    - "No relaxation of writes, answer hints, one-letter blacklist, global schema rewrite, additional live series or change to published identities."
+acceptance_criteria:
+  - id: A1
+    given: "G41C and G41D plus the current serialized function declaration"
+    when: "Checking the synthetic counterexample and per-field lengths"
+    then: "A reproducer distinguishes search and full matching, preserves strict validation, and reports what cannot be inferred without a provider test."
+  - id: A2
+    given: "A follow-up protocol with discovery, competing hypotheses and a genuinely unknown forecast"
+    when: "Validating the rubric on controls"
+    then: "The rubric separates legitimate missing predictions from a label masquerading as a question. Any proposed provider adaptation has a reversal test."
+  - id: A3
+    given: "G41D and two pilot assignments with the same task and instructions"
+    when: "Comparing traces after the isolated schema change"
+    then: "Report standalone questions, distinct forecasts, quote eligibility, verdict, lost assignments, writes, budget and price coverage. Keep the claim limited to these attempts."
+tests:
+  - command: "Targeted menu process test on disposable PostgreSQL and G41E trace and cost reconciliation on demo."
+    covers: [A3]
+  - command: "python3 -B docs/research/open-inquiry-20261215/designer/check.py and targeted declaration, serialization and nonblank boundary fixtures."
+    covers: [A1, A2]

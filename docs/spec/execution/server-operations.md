@@ -1228,8 +1228,9 @@ is supplied by the generator. Neither selector establishes truth or
 publishes a Project claim.
 
 For an isolated `passthrough@1` Worker offering both `propose_questions` and
-`request_review` from `text-artifacts@1`, validate the handoff at Workflow
-resolution. Its own `decision` must gate on `kind` equal to `stop`. The stop
+`request_review` from `text-artifacts@1` or `inquiry-design@1`, validate the
+handoff at Workflow resolution. The latter requires both alternatives and
+the single required output slot `decision` from [ART-R160](../artifacts/artifact-store.md). Its own `decision` must gate on `kind` equal to `stop`. The stop
 edge must bypass both question selectors. The continuation must bind that
 result as the required `menu` of either `select-question@1` or an isolated
 `choose_question` Worker with the same required `state` binding.

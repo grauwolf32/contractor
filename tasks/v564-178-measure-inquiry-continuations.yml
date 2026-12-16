@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V564-178
+title: "Measure which open inquiry continuations can end at a confirmed write"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+introduced_by: V564-160
+priority: P2
+status: pending
+depends_on: [V564-175]
+languages: [python]
+goal: >-
+  Decide separately for each ordinary role whether the response following a
+  confirmed write provides a useful correction, delivers required information
+  or simply repeats work.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-16 under the user's request to record
+    improvements as tasks. No authorization for a rollout or live calls.
+  design: docs/research/open-inquiry-20261215/designer/README.md
+  finding: >-
+    The ordinary record_observation and assess_evidence tools from V564-160
+    and choose_question from V564-163 in
+    runtime/src/contractor_runtime/toolsets/text_artifacts/tools.py:235-276
+    permit a subsequent response. On G41D they consumed 28881 tokens in
+    15 requests after the writes, with no second successful publication.
+    The pair came from one task and both final reviews abstained.
+scope:
+  in:
+    - "Measure each role in retained G41B, C and D traces. Separate correction before success, terminal response, changed accepted revision, repeat, cancellation and missing coverage."
+    - "Test stopping after the first verified write in a scripted replay. Compare payload, revision, receipt, eligibility, downstream inputs, final status and metered requests at a fixed state."
+    - "Audit ask_question and request_review separately on archived Direct data only. Keep role-specific exit conditions and the V580 structured continuation boundary explicit."
+  out:
+    - "No universal completion on write, live rerun, identity change or change to published workflows. V564-124 retains admission."
+acceptance_criteria:
+  - id: A1
+    given: "G41D settlements and prior recorded invocations"
+    when: "Counting requests started after the first successful tool completion"
+    then: "Report 4988 selection, 9683 observation and 14210 assessment tokens for G41D and retain all failures and unknowns. Separate measured spend from potential savings."
+  - id: A2
+    given: "An echo, a subsequent correction and an unconfirmed write"
+    when: "Replaying an immediate close"
+    then: "Only roles preserving required downstream behavior are candidates. A lost acknowledgement or cancellation cannot manufacture success."
+tests:
+  - command: "Run the archived pilot ledger check and targeted Runtime scripted continuation comparisons for current and candidate behavior."
+    covers: [A1, A2]

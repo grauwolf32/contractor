@@ -112,6 +112,8 @@ class TerminalWrite:
     receipt: str
     readers: frozenset[str]
     action_names: frozenset[str] = frozenset()
+    # Typed alternatives sharing a single prepared publication owner.
+    writer_names: frozenset[str] = frozenset()
 
 
 def bind_terminal_write(tools: Mapping[str, Any], namespace: str) -> TerminalWrite | None:
@@ -123,12 +125,16 @@ def bind_terminal_write(tools: Mapping[str, Any], namespace: str) -> TerminalWri
     if not writers:
         return None
     name, spec = writers[0]
+    names = frozenset(key for key, _ in writers)
     if (
-        len(writers) != 1
-        or not isinstance(spec, TerminalWrite)
+        not isinstance(spec, TerminalWrite)
+        or any(binding is not spec for _, binding in writers)
+        or names != (spec.writer_names or {name})
+        or (spec.writer_names and spec.action_names)
+        or any(getattr(tools[key], "name", None) != key for key in spec.writer_names)
         or spec.target.namespace != namespace
         or spec.target.revision is not None
-        or tools.keys() - {name} - spec.readers
+        or tools.keys() - names - spec.readers
     ):
         raise ValueError("Terminal write needs one owner and only its permitted readers")
     return spec

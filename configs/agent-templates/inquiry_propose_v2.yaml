@@ -1,0 +1,13 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: inquiry_propose, version: "2"}
+spec:
+  description: Propose distinct open questions with forecasts or request review.
+  runtime: adk@1
+  instructions: {ref: instructions/inquiry-propose-v2.md}
+  toolsets:
+    - ref: inquiry-design@1
+      tools: [read_inquiry, propose_questions, request_review]
+    - ref: security-findings@1
+      tools: [list_project_findings, read_project_finding]
+  sandboxProfile: local-workdir@1

@@ -435,7 +435,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
             if self._terminal_write is not None:
                 self._single_call = len(calls) == 1
                 self._mixed_terminal = len(calls) > 1 and any(
-                    name in self._terminal_write.action_names for name in calls
+                    name in self._terminal_write.action_names
+                    or name in self._terminal_write.writer_names
+                    for name in calls
                 )
             for part in getattr(content, "parts", None) or ():
                 function_call = getattr(part, "function_call", None)

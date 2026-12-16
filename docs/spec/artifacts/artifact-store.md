@@ -2101,7 +2101,11 @@ are owned by their Run and follow its retention and deletion rules.
 
 **ART-R157.** The opt-in open tools on text-artifacts@1 assemble all JSON records.
 The model supplies only the named judgements. read_inquiry() projects the
-input for the assigned role under LIM-ART-17.
+input for the assigned role under LIM-ART-17. For nested question and
+prediction text, advertise length bounds and keep the nonblank check local
+to Runtime. Do not send the substring constraint `\S` to a decoder that
+may require the entire value to match. Enforce the same nonblank and length
+checks on tool input and stored records.
 
 - Design receives state, sees the goal and earlier turns with provisional
   assessments. ask_question(question, predictions) records an ask decision
@@ -2154,7 +2158,35 @@ The receipt confirms storage. The saved Artifact carries the decision, reason
 and evidence for both sufficient and insufficient outcomes. The original
 `text-artifacts@1` writer continues to allow a subsequent model response.
 
-**ART-R160.** Reserve the Run namespace `checkpoints` for
+**ART-R160.** The `inquiry-design@1` toolset exports `read_inquiry`,
+`propose_questions` and `request_review`. Both typed decision functions
+share one prepared owner for the current namespace's `decision` Artifact in
+the sole required output slot `decision` under [WRK-R210](../execution/worker.md).
+Use the same readers as ART-R159. Keep the menu groups, discovery with empty
+predictions, pinned input, validation, publication and acknowledgement
+reconciliation of ART-R156 through ART-R158. Review requires an observation.
+A single confirmed menu or review request ends the invocation immediately.
+Do not perform a text handoff or a structured continuation. Preserve the
+ordinary behavior of the tools on `text-artifacts@1`. The selector consumes
+only a menu from the exact accepted revision under [SOP-R46](../execution/server-operations.md).
+
+**ART-R161.** The default binding policy is persistent. Only a trusted
+transactional writer may request temporary retention at creation in a
+private Run namespace. Never select retention from a name, media type,
+producer or age. Validate the private boundary for admission. Expose no
+policy parameter through the public, Worker or Workflow contracts.
+
+A temporary binding is frozen at its only revision. Store the immutable
+policy on that revision alongside its existing exact hold count. Commit
+creation with the initial strict exact holder or roll back both. A net
+transfer of holders keeps the binding open. The final release closes it
+under the same revision lock. Refuse further access, replacement, replay
+and acquisition even before collection. Apply the lifetime insert charge
+of ART-R118 and [DEL-R70](retention-and-deletion.md). Retain the identity
+until Run purge to prevent reuse. Keep ordinary persistent history,
+including frozen zero-hold bindings, under ART-R122 through ART-R127.
+
+**ART-R162.** Reserve the Run namespace `checkpoints` for
 [CTL-R182](../execution/control-plane.md). Exclude its entries before
 pagination even for ordinary owner listings. Hide exact and current
 reads, metadata, history, lineage, prefix access, forks, previews and
@@ -2174,19 +2206,3 @@ against Run, source and digest. Reuse an exact held part only within the
 same conversation. Reserve space for the new revisions before releasing
 the old ones. Recheck the root and parts on replay. Apply
 [DEL-R69](retention-and-deletion.md) to the entire set.
-
-**ART-R161.** The default binding policy is persistent. Only a trusted
-transactional writer may request temporary retention at creation in a
-private Run namespace. Never select retention from a name, media type,
-producer or age. Validate the private boundary for admission. Expose no
-policy parameter through the public, Worker or Workflow contracts.
-
-A temporary binding is frozen at its only revision. Store the immutable
-policy on that revision alongside its existing exact hold count. Commit
-creation with the initial strict exact holder or roll back both. A net
-transfer of holders keeps the binding open. The final release closes it
-under the same revision lock. Refuse further access, replacement, replay
-and acquisition even before collection. Apply the lifetime insert charge
-of ART-R118 and [DEL-R70](retention-and-deletion.md). Retain the identity
-until Run purge to prevent reuse. Keep ordinary persistent history,
-including frozen zero-hold bindings, under ART-R122 through ART-R127.
