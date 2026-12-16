@@ -4489,12 +4489,15 @@
         "roles": {
           "type": "object",
           "additionalProperties": false,
-          "maxProperties": 4,
+          "maxProperties": 5,
           "properties": {
             "planner": {
               "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ModelProfileId"
             },
             "worker": {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ModelProfileId"
+            },
+            "assistant": {
               "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ModelProfileId"
             },
             "summarizer": {

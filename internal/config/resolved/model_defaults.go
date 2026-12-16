@@ -17,11 +17,17 @@ func ApplyStageModelDefaults(stage *ResolvedStage) {
 		origin = "project.modelSelection."
 	}
 	replace := func(selection *ResolvedConsumerExecutionConfig, role string) {
+		canonical := role
+		if role == "worker" {
+			if _, ok := stage.ModelDefaults["assistant"]; ok {
+				role = "assistant"
+			}
+		}
 		policy, ok := stage.ModelDefaults[role]
 		if !ok {
 			return
 		}
-		if selection.ModelPolicy.Ref.PolicyID == role && selection.ModelPolicy.Ref.Version == policy.Ref.Version {
+		if selection.ModelPolicy.Ref.PolicyID == canonical && selection.ModelPolicy.Ref.Version == policy.Ref.Version {
 			setConsumerModelPolicy(selection, policy)
 			selection.Origins.ModelPolicy = origin + role
 		}
@@ -120,6 +126,11 @@ func ApplyStageAuxiliaryModels(stage *ResolvedStage) {
 }
 
 func validateModelDefaults(defaults map[string]contracts.ResolvedModelPolicy) error {
+	if _, assistant := defaults["assistant"]; assistant {
+		if _, worker := defaults["worker"]; worker {
+			return fmt.Errorf("conflicting captured Worker and Assistant defaults")
+		}
+	}
 	if len(defaults) > 4 {
 		return fmt.Errorf("too many captured role model defaults")
 	}
@@ -130,7 +141,7 @@ func validateModelDefaults(defaults map[string]contracts.ResolvedModelPolicy) er
 			err = ValidatePlannerModelPolicy(policy)
 		case "summarizer":
 			err = policy.ValidateForWorkerSummarizer()
-		case "worker", "audit_completion_worker":
+		case "worker", "audit_completion_worker", "assistant":
 			err = policy.ValidateForWorker(true)
 		default:
 			return fmt.Errorf("unknown captured model role")

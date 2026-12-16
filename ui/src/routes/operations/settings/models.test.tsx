@@ -72,7 +72,7 @@ describe("Server model selection", () => {
           saved = (await request.json()) as ModelSelectionValue;
           expect(saved).toEqual({
             defaultModel: "beta",
-            roles: { summarizer: "alpha" },
+            roles: { summarizer: "alpha", assistant: "alpha" },
           });
           revision = "2";
           return response(saved, revision);
@@ -84,9 +84,10 @@ describe("Server model selection", () => {
     });
     fireEvent.click(model);
     fireEvent.click(screen.getByText("Models by role"));
-    expect(
-      screen.getByRole("option", { name: /Use Worker model/ }),
-    ).toBeInTheDocument();
+    const assistant = screen.getByRole("combobox", { name: "Assistant model" });
+    expect(assistant).toHaveDisplayValue("Use Worker model · beta");
+    expect(assistant).toHaveAccessibleDescription(/project takes priority/);
+    fireEvent.change(assistant, { target: { value: "alpha" } });
     fireEvent.change(
       screen.getByRole("combobox", { name: "Summarizer model" }),
       { target: { value: "alpha" } },
@@ -103,6 +104,9 @@ describe("Server model selection", () => {
     fireEvent.click(screen.getByText("Models by role"));
     expect(
       screen.getByRole("combobox", { name: "Summarizer model" }),
+    ).toHaveValue("alpha");
+    expect(
+      screen.getByRole("combobox", { name: "Assistant model" }),
     ).toHaveValue("alpha");
     expect(
       screen.queryByRole("button", { name: "Save model defaults" }),

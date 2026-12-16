@@ -205,7 +205,7 @@ for (const theme of ["light", "dark", "black"]) {
     await section.getByRole("button", { name: "Models by role" }).click();
     const dialog = page.getByRole("dialog");
     const fields = dialog.getByRole("combobox");
-    await expect(fields).toHaveCount(4);
+    await expect(fields).toHaveCount(5);
     for (const field of await fields.all()) {
       await expect(field).toHaveCSS("appearance", "none");
       expect((await field.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -222,6 +222,11 @@ for (const theme of ["light", "dark", "black"]) {
       ).toBe(true);
       await dialog.getByRole("button", { name: "Reset roles" }).click();
     }
+    const assistant = dialog.getByLabel("Assistant model");
+    await expect(assistant.locator("option:checked")).toHaveText(
+      "Use Worker model · " + proposed,
+    );
+    await assistant.selectOption("mistral-small");
     await dialog.getByLabel("Summarizer model").selectOption(initial);
     await dialog.screenshot({
       path: join(tmpdir(), "roles-" + theme + ".png"),
@@ -278,7 +283,7 @@ for (const theme of ["light", "dark", "black"]) {
     await expect(model).toBeChecked();
     expect(selection).toEqual({
       defaultModel: proposed,
-      roles: { summarizer: initial },
+      roles: { summarizer: initial, assistant: "mistral-small" },
     });
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await section

@@ -948,8 +948,10 @@ policy matching both ID and budget version with the compatible exact
 policy for that profile ([CAT-R90](catalog.md)). Preserve specialized,
 model-specific and other-version policies. Capture up to four effective
 role policies in `modelDefaults`, including the summarizer only on an
-explicit server role override that applies. Record Project, server or
-authored origin per effective choice. Apply the same defaults after inline
+explicit server role override that applies. For `assistant-chat` with an
+effective Assistant override, capture `assistant` in place of `worker` and
+apply it to the canonical Worker policy. The two keys are mutually exclusive.
+Record Project, server or authored origin per effective choice. Apply the same defaults after inline
 escalation and to summary continuation, including a newly introduced
 Planner. Never enable model access for a tool Worker or Passthrough Planner.
 

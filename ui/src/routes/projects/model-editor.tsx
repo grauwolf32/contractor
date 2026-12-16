@@ -15,6 +15,7 @@ import { useUnsavedDraft } from "./project-drafts";
 const roleNames: Record<string, string> = {
   planner: "Planner",
   worker: "Worker",
+  assistant: "Assistant",
   audit_completion_worker: "Check completion",
   summarizer: "Summaries",
 };
@@ -123,8 +124,10 @@ export function ProjectModelEditor({
               </p>
             ))}
             <p className="ui-caption">
-              Applies to new runs and check drafts. Individual steps can specify
-              their own model. Existing runs and checks keep their selection.
+              Applies to new runs, check drafts and Assistant messages. A
+              project model overrides server role choices. Individual steps can
+              specify their own model. Existing runs and checks keep their
+              selection.
             </p>
           </>
         ) : null}

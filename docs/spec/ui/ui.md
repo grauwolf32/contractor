@@ -367,7 +367,9 @@ parameters. Only the owner selects files. Project text comes from the exact
 revision in the paged Project material list. Show the sources and partial or
 missing coverage of the submitted activity snapshot. Aggregate views exclude
 evaluation Runs. The browser has no Gateway credentials. The ordinary Worker
-uses configured model selection and scheduling. Retry an unconfirmed request
+uses configured model selection and scheduling. Operations → Settings →
+Models by role exposes the Assistant model and explains Project precedence
+([OPS-R224](../operations/operations.md)). Retry an unconfirmed request
 with the same key and payload. Observe cancellation through the terminal state.
 
 Both entry points offer **Review summary** for the three current counts in

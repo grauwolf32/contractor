@@ -11710,6 +11710,7 @@ type ModelSelectionInfo struct {
 type ModelSelectionValue struct {
 	DefaultModel ModelProfileId `json:"defaultModel"`
 	Roles        struct {
+		Assistant             *ModelProfileId `json:"assistant,omitempty"`
 		AuditCompletionWorker *ModelProfileId `json:"audit_completion_worker,omitempty"`
 		Planner               *ModelProfileId `json:"planner,omitempty"`
 		Summarizer            *ModelProfileId `json:"summarizer,omitempty"`
