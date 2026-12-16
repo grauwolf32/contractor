@@ -6,7 +6,13 @@ epic: ui
 kind: defect
 introduced_by: V581-022
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 0c30a2a1987d5591e7ce395f660eda01a2a6f559
+verification: >-
+  Passed 37 selected Vitest tests and 19 Chromium tests on a production build
+  with synthetic data. Checked Queue and Completed at mobile and desktop sizes
+  in light, dark and black. Checked the selected secondary state at 390px.
+  TypeScript, scoped ESLint and Prettier passed. No deployment.
 depends_on: [V581-022]
 languages: [typescript, css]
 goal: Keep the State control short and the active choice visible on phones and desktops.
