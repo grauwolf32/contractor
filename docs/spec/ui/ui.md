@@ -353,7 +353,7 @@ bottom) with the destinations and routes shown in [Navigation](#navigation).
 Expanding a panel keeps the same Project, draft, attachments and pending Run.
 A scope change opens a separate conversation. The signed-in shell owns drafts
 and pins in memory only. Persist a submitted turn as an ordinary owner or
-Project Run of `assistant-chat@1`. Its labels identify a conversation and intent
+Project Run of `assistant-chat@3`. Its labels identify a conversation and intent
 without question text. Messages and submitted files inherit Run visibility,
 cost and retention. Use paged Run history and load one selected response at a
 time. Only a successful reply with matching scope and conversation can be
@@ -370,7 +370,30 @@ evaluation Runs. The browser has no Gateway credentials. The ordinary Worker
 uses configured model selection and scheduling. Retry an unconfirmed request
 with the same key and payload. Observe cancellation through the terminal state.
 
-The chat Worker has no tools. Only an explicit UI confirmation may save
+Both entry points offer **Review summary** for the three current counts in
+[TLS-R52](../tools/toolsets.md) and **Tools** for the eight read-only groups
+in [TLS-R53](../tools/toolsets.md). Show the scope and explain disabled
+choices. Period questions use seven or thirty UTC days. Choosing a question
+sends it to the Worker. Neither shortcut attaches the browser activity
+snapshot. Free-form questions can also lead to calls. Current records and
+period activity have independent dates and counts.
+
+Only interpret a completed v3 reply as the Runtime envelope from TLS-R53.
+Reject invalid envelopes, unknown tools and mismatched scopes. Render the
+answer separately from the expandable tool cards. Show the recorded duration,
+availability, observation time, metrics, tabular values, partial lists and
+omitted cards when applicable. Missing values stay unknown. Render cells as
+plain text and derive navigation destinations in the client. Never turn
+model text into cards or actions. If a turn includes both tool calls
+and the browser's seven-day snapshot, put the latter in a separate
+disclosure identifying the submitted context. Reopen cards from the saved turn without
+asking for new figures. In Run technical details display the answer without
+its envelope. History and confirmed deletion recognize the exact published
+chat identities `assistant-chat@1`, `assistant-chat@2` and `assistant-chat@3`
+within the same conversation and scope. A new message always uses the
+current Workflow and model preview.
+
+Only an explicit UI confirmation may save
 reviewed Markdown as a new Project material or launch a separate operation.
 Offer the Project overview check and the document composition, text comparison
 and architecture drafting Workflows. Show Project, selected action and exact

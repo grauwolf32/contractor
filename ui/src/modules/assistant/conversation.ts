@@ -6,12 +6,16 @@ import {
 } from "../../api/runs";
 import type { PublicAPI } from "../../api/client";
 import type { ArtifactMetadata } from "../../api/artifacts";
+import { assistantWorkflow, parseReply, type ToolCall } from "./tools";
 import type { Activity } from "./activity";
 import { createMutationIdempotencyKey } from "../../mutations/idempotency";
 
 export const maxTurns = 32;
 export const maxQuestion = 4000;
-export const workflow = "assistant-chat@1";
+export const workflow = assistantWorkflow;
+// History and deletion cover only exact, published Assistant workflows.
+export const isChatWorkflow = (ref: string) =>
+  ref === workflow || ref === "assistant-chat@2" || ref === "assistant-chat@1";
 export const label = { key: "assistant.ui", value: "chat" };
 export const prompts = {
   brief: [
@@ -25,9 +29,9 @@ export const prompts = {
     "Explain changes in LLM spend compared with the previous period. Mention missing costs.",
   ],
   review: [
-    "Review queue",
-    "What needs my attention?",
-    "Summarize the review backlog and suggest the next steps for the team.",
+    "Review summary",
+    "Hypotheses, facts and findings",
+    "Get the current summaries for hypotheses, facts and findings. Show the review backlog and severity breakdown. Include scope and snapshot time, and count facts within findings.",
   ],
   handoff: [
     "Draft a handoff",
@@ -40,7 +44,7 @@ export const prompts = {
     "Compare the listed projects by spend and activity. Flag partial figures.",
   ],
 } as const;
-export type Intent = keyof typeof prompts | "message";
+export type Intent = keyof typeof prompts | "message" | "tools";
 export type Attachment = {
   name: string;
   text: string;
@@ -61,6 +65,8 @@ export interface Turn {
   runId: string;
   question: string;
   answer?: string;
+  calls?: ToolCall[];
+  omitted?: boolean;
   status?: string;
   activity?: Activity | undefined;
   documents?: string[];
@@ -114,7 +120,7 @@ export const hasContent = (c: Conversation) =>
 
 function belongs(run: RunSummary | RunStatus, chat: ChatRef) {
   return (
-    run.workflow === workflow &&
+    isChatWorkflow(run.workflow) &&
     (run.projectId ?? "") === chat.projectId &&
     run.labels[label.key] === label.value &&
     run.labels["assistant.chat"] === chat.id
@@ -153,7 +159,11 @@ export function readTurn(run: RunStatus, chat: Conversation): Turn {
       !result.summarized
         ? result.summary.trim()
         : "";
-    if (answer) t.answer = answer;
+    if (answer && run.workflow === workflow) {
+      const reply = parseReply(answer, chat.projectId);
+      if (reply) Object.assign(t, reply);
+      else t.status = "Invalid Assistant response";
+    } else if (answer) t.answer = answer;
     else
       t.status =
         run.state === "cancelled"

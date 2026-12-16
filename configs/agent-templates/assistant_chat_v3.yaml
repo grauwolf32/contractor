@@ -1,0 +1,13 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: assistant_chat, version: '3'}
+spec:
+  description: Answers project questions with read-only business data and supplied context
+  runtime: adk@1
+  instructions: {ref: instructions/assistant-chat-v3.md}
+  toolsets:
+    - ref: project-assistant@1
+      tools: [compare_activity, find_materials, find_projects, get_checks, get_eval_leaderboard, get_review_activity, get_runs, prepare_report]
+    - ref: review-summaries@1
+      tools: [get_facts_summary, get_findings_summary, get_hypotheses_summary]
+  sandboxProfile: local-workdir@1

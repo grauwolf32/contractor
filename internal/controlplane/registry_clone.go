@@ -58,6 +58,8 @@ func cloneAllocationGrant(source AllocationGrant) AllocationGrant {
 	result.AskHuman = source.AskHuman.Clone()
 	result.Checkpoint = source.Checkpoint.Clone()
 	result.SitemapPolicy = source.SitemapPolicy.Clone()
+	result.AssistantTools = append([]string(nil), source.AssistantTools...)
+	result.ReviewSummaryTools = append([]string(nil), source.ReviewSummaryTools...)
 	result.FindingTools = append([]string(nil), source.FindingTools...)
 	result.SitemapTools = append([]string(nil), source.SitemapTools...)
 	result.ProjectArtifactReads = append([]ProjectArtifactReadTarget(nil), source.ProjectArtifactReads...)

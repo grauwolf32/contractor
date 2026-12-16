@@ -166,6 +166,8 @@ service Allocation {
   rpc ReadFinding(FindingReadRequest) returns (ProjectFinding);
   rpc SelectFindings(FindingSelectionRequest) returns (FindingSelectionResponse);
   rpc CheckResultArtifacts(ResultArtifactCheck) returns (ResultArtifactFeedback);
+  rpc ReadReviewSummary(ReviewSummaryRequest) returns (ReviewSummaryResponse);
+  rpc ReadAssistantView(AssistantQuery) returns (AssistantView);
 }
 message PlannerOperationRequest {
   optional string api_version = 1;
@@ -821,3 +823,66 @@ message SandboxImage {
   optional string state = 2;
 }
 message ListOfSandboxImage { repeated SandboxImage values = 1; }
+
+// Scope and available sections are derived from the allocation alone.
+message ReviewSummaryRequest {}
+message ReviewSummaryResponse {
+  optional string as_of = 1;
+  optional string scope = 2;
+  HypothesisCounts hypotheses = 3;
+  ReviewCounts facts = 4;
+  ReviewCounts findings = 5;
+  SeverityCounts severity = 6;
+}
+message HypothesisCounts {
+  optional uint64 total = 1;
+  optional uint64 revisions = 2;
+  optional uint64 checks_with_hypotheses = 3;
+  optional uint64 in_finished_checks = 4;
+}
+message ReviewCounts {
+  optional uint64 total = 1;
+  optional uint64 needs_review = 2;
+  optional uint64 unassessed_info = 3;
+  optional uint64 needs_evidence = 4;
+  optional uint64 confirmed = 5;
+  optional uint64 rejected = 6;
+  optional uint64 duplicate = 7;
+  optional uint64 analyst_rated = 8;
+}
+message SeverityCounts {
+  optional uint64 critical = 1;
+  optional uint64 high = 2;
+  optional uint64 medium = 3;
+  optional uint64 low = 4;
+  optional uint64 informational = 5;
+  optional uint64 unknown = 6;
+}
+
+// Scope comes from the live allocation. There is no user or project selector.
+message AssistantQuery {
+  optional string tool = 1;
+  optional int64 days = 2;
+  optional string query = 3;
+  optional string category = 4;
+  optional string revision = 5;
+  optional string experiment = 6;
+}
+message AssistantView {
+  optional string as_of = 1;
+  optional string scope = 2;
+  optional string note = 3;
+  optional bool more = 4;
+  ListOfAssistantMetric metrics = 5;
+  ListOfString columns = 6;
+  ListOfAssistantRow rows = 7;
+}
+message AssistantMetric {
+  optional string label = 1;
+  optional string value = 2;
+}
+message AssistantRow {
+  ListOfString cells = 1;
+}
+message ListOfAssistantMetric { repeated AssistantMetric values = 1; }
+message ListOfAssistantRow { repeated AssistantRow values = 1; }

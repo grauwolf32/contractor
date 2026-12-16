@@ -806,3 +806,85 @@ question can ask again after that response, on the same Worker or the
 designated intermediate receiver.
 For `compact@1` the Runtime-owned `read_context_history` is available on both
 sides of the wait under [WRK-R212](../execution/worker.md).
+
+### Read-only review summaries
+
+**TLS-R52.** The `review-summaries@1` Toolset exposes three independently
+selected functions without arguments. Server derives the owner and optional
+Project from the ordinary Run bound to the exact live allocation. A Project
+Run sees only that active Project. A standalone Run sees the owner's active
+Projects. A missing or inactive selected Project denies access. Exclude managed
+evaluation Projects, evaluation Runs and checks, deleting checks and records
+without a non-evaluation source. Recheck the read policy, selected tools,
+fences, process identity and durable allocation before serving any counts.
+No selection grants access to individual records or writes.
+
+- `get_hypotheses_summary` reports current hypotheses, total revisions
+  including originals, checks with hypotheses and the subset of hypotheses
+  in completed, failed or cancelled checks. These are check states only.
+- `get_findings_summary` counts canonical records once by current review state
+  and effective severity, including unknown. Apply
+  [FND-R235](../findings/findings.md). Unassessed informational records are a
+  separate bucket from needs review. The analyst-rated count overlaps states.
+- `get_facts_summary` reports the same review buckets for the informational
+  subset. It contributes no extra records to the findings total.
+
+On first use, request all granted sections through
+[CTL-R176](../execution/control-plane.md) in one read-only repeatable snapshot.
+Return only the requested section, its scope and UTC observation time to the
+model. This keeps simultaneous counts consistent and avoids passing lists
+through chat. Reuse the snapshot only within that allocation. Apply a ten-second
+storage deadline and the existing caller deadline. A rejected, malformed or
+unavailable snapshot yields `review_summary_unavailable` for the turn.
+Cancellation propagates. Discard the snapshot on release. Reconsider this
+boundary if a future consumer needs dated historical comparisons.
+
+**TLS-R53.** The `project-assistant@1` Toolset exposes eight independently
+selected read tools to the Assistant. The Worker supplies a tool and its
+filters to [CTL-R176](../execution/control-plane.md). Server checks the
+selected grant and derives the owner and active Project from the live
+allocation as in TLS-R52. Each call uses one read-only repeatable snapshot,
+including every component of a report. Propagate cancellation and apply the
+earlier of the caller deadline and ten seconds to storage. Domain stores
+own the figures and their coverage. No tool reads file contents, individual
+review records or secrets, or changes state.
+
+- `find_projects` searches active ordinary Projects by literal name substring
+  and lists names and update times. A Project chat sees only that Project.
+- `get_checks` gives completed check counts and cost coverage alongside
+  recent statuses and deadlines across dates.
+- `get_runs` gives finished outcomes, failure costs, causes and elapsed times.
+- `get_review_activity` gives current queue counts and period decision totals.
+- `find_materials` requires a Project chat. Filter visible current bindings by
+  literal name substring, category and exact revision before limiting. Return
+  only ordinary material names, categories and revisions.
+- `prepare_report` combines check counts, review and spend for a draft.
+  Saving remains a separate confirmed action under [UI-R264](../ui/ui.md).
+- `compare_activity` compares Run counts and known spend by Project or, in a
+  Project chat, Workflow. Include price gaps.
+- `get_eval_leaderboard` requires an owner chat without a Project. Compare
+  variant pass counts and known spend within the latest compatible series
+  or the series selected by an exact experiment ID. Report unresolved pairs
+  and priced pairs. Only this view includes evaluations.
+
+Period tools accept seven or thirty UTC days including today and compare
+through the same UTC time in the previous period. Directory filters accept
+up to 128 printable characters each. Each response carries a UTC timestamp,
+scope, note, up to 12 metrics and up to six rows of six columns. Limit text
+fields to 240 characters. Mark limited rows or shortened cells as partial.
+Invalid tool input yields `tool_input_invalid`. Denied, unavailable or
+malformed reads yield `assistant_view_unavailable` without automatic replay.
+Do not infer missing values.
+
+When this Toolset is selected, Runtime owns the terminal reply envelope.
+Capture up to 16 calls across TLS-R52 and TLS-R53 in invocation order.
+Refuse excess calls before storage. Encode the model's answer as a string
+beside the recorded calls and an omission flag. Each call contains the tool
+name, duration in milliseconds, applicable period and the validated view on
+success. A missing view means unavailable. Keep arguments and raw errors
+out of the cards. Drop trailing cards with an explicit omission flag to
+fit the Worker result limit. If the answer alone cannot fit its envelope,
+fail with `worker_result_invalid`. Reset the trace on every invocation and
+release. This reuses Run retention and prevents the model from authoring
+tool history. Revisit the terminal envelope if chat requires live updates
+or independent retention.

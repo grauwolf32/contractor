@@ -1,6 +1,6 @@
 import { Icon, type IconName } from "../../app/icon";
 export type Panel =
-  "scope" | "attach" | "material" | "history" | "launch" | "project";
+  "tools" | "scope" | "attach" | "material" | "history" | "launch" | "project";
 export type Show = (panel: Panel) => void;
 
 export function Tool({

@@ -1588,3 +1588,31 @@ func TestPlacementChecksTimeInsideRegistryLock(t *testing.T) {
 		t.Fatalf("expired assignment: %v", err)
 	}
 }
+
+func TestReviewSummaryGrantIsDetachedAndNarrow(t *testing.T) {
+	registry := newTestRegistry(t, newTestClock())
+	reg := testRegistration("summary-agent")
+	reg.SupportedToolsets = append(reg.SupportedToolsets, control.ToolsetCapability{Ref: "review-summaries@1", Tools: []string{contracts.FactsSummaryTool, contracts.FindingsSummaryTool}})
+	reg.SupportedToolsets = append(reg.SupportedToolsets, control.ToolsetCapability{Ref: "project-assistant@1", Tools: []string{contracts.AssistantRuns, contracts.AssistantReview}})
+	registerReadyWith(t, registry, reg)
+	template := testTemplate(t)
+	template.Toolsets = []contracts.ToolsetSelection{{Ref: contracts.ToolsetRef{ToolsetID: "review-summaries", Version: "1"}, Tools: []string{contracts.FactsSummaryTool}}}
+	template.Toolsets = append(template.Toolsets, contracts.ToolsetSelection{Ref: contracts.ToolsetRef{ToolsetID: "project-assistant", Version: "1"}, Tools: []string{contracts.AssistantRuns}})
+	reservations, err := registry.ReserveAll(ReservationRequest{RunID: "summary-run", StageExecutionID: "summary-stage", Bindings: []BindingRequirement{testBinding(t, "builder", "builder", template)}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	grant := reservations[0].Grant
+	if len(grant.ReviewSummaryTools) != 1 || grant.ReviewSummaryTools[0] != contracts.FactsSummaryTool || len(grant.FindingTools) != 0 {
+		t.Fatal("incorrect summary grant")
+	}
+	if len(grant.AssistantTools) != 1 || grant.AssistantTools[0] != contracts.AssistantRuns {
+		t.Fatal("Assistant selection widened")
+	}
+	grant.AssistantTools[0] = contracts.AssistantReview
+	grant.ReviewSummaryTools[0] = contracts.FindingsSummaryTool
+	current, err := registry.GetGrant(grant.AllocationID)
+	if err != nil || current.ReviewSummaryTools[0] != contracts.FactsSummaryTool || current.AssistantTools[0] != contracts.AssistantRuns {
+		t.Fatal("grant aliases the returned selection")
+	}
+}

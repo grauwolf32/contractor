@@ -1,5 +1,19 @@
 {
   "valid": [
+    {"type": "AssistantQuery", "value": {"tool": "get_runs", "days": 7}},
+    {"type": "AssistantView", "value": {"asOf": "2026-12-17T12:00:00Z", "scope": "project", "note": "7 days UTC", "more": false, "metrics": [{"label": "Succeeded", "value": "3"}], "columns": ["Cause", "Failed"], "rows": [{"cells": ["Timeout", "1"]}]}},
+    {"type": "ReviewSummaryRequest", "value": {}},
+    {
+      "type": "ReviewSummaryResponse",
+      "value": {
+        "asOf": "2026-12-16T12:00:00Z",
+        "scope": "project",
+        "hypotheses": {"total": 7, "revisions": 9, "checksWithHypotheses": 2, "inFinishedChecks": 4},
+        "facts": {"total": 2, "needsReview": 0, "unassessedInfo": 1, "needsEvidence": 0, "confirmed": 1, "rejected": 0, "duplicate": 0, "analystRated": 1},
+        "findings": {"total": 5, "needsReview": 1, "unassessedInfo": 1, "needsEvidence": 1, "confirmed": 1, "rejected": 0, "duplicate": 1, "analystRated": 1},
+        "severity": {"critical": 0, "high": 1, "medium": 1, "low": 0, "informational": 2, "unknown": 1}
+      }
+    },
     {
       "type": "AllocationSpec",
       "value": {
@@ -492,6 +506,8 @@
     }
   ],
   "invalid": [
+    {"type": "ReviewSummaryRequest", "value": {"projectId": "other"}},
+    {"type": "ReviewSummaryResponse", "value": {"facts": {"title": "not a count"}}},
     {
       "type": "AllocationSpec",
       "value": {"openapiDocument": {"target": "other"}}
