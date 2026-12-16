@@ -126,6 +126,8 @@ func TestManagedEvalsExternalStack(t *testing.T) {
 }
 
 func runBrowserStack(t *testing.T, evalMode string) {
+	heldAuthor := evalMode == "ask-human-held"
+	questionAuthor := heldAuthor || evalMode == "ask-human"
 	managedEvals := evalMode == "native" || evalMode == "external"
 	widgets := evalMode == "widgets"
 	materials := evalMode == "materials"
@@ -155,8 +157,8 @@ func runBrowserStack(t *testing.T, evalMode string) {
 
 	modelGateway := newModelGateway(modelGatewayCanary)
 	modelGateway.managedEvals = managedEvals
-	if evalMode == "ask-human" {
-		modelGateway.domainStages = authorStages()
+	if questionAuthor {
+		modelGateway.domainStages = authorStages(heldAuthor)
 	}
 	credentialManager := newCredentialManagerFixture(managerAdminCanary, generatedKeyCanary)
 	t.Cleanup(modelGateway.close)
@@ -166,7 +168,7 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		t, repositoryRoot, filepath.Join(temporaryRoot, "configs"),
 		modelGateway.URL(), credentialManager.URL(),
 	)
-	if evalMode == "ask-human" {
+	if questionAuthor {
 		stageQuestionAuthor(t, repositoryRoot, configRoot)
 	}
 	if evalMode == "human-input" {
@@ -271,7 +273,10 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	}
 	// Credential file options intentionally have no environment alias in the
 	// production parser; startServerOrFatal passes their explicit flags.
-	if evalMode == "ask-human" {
+	if heldAuthor {
+		// Use the Server default even when the shell overrides the hold.
+		serverOverrides["CONTRACTOR_SCHEDULER_ASK_HUMAN_HOLD"] = ""
+	} else if evalMode == "ask-human" {
 		// This scenario proves another Run uses the same slot before the reply.
 		serverOverrides["CONTRACTOR_SCHEDULER_ASK_HUMAN_HOLD"] = "0s"
 	}
@@ -329,7 +334,7 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		"--request-timeout-seconds", "90",
 		"--shutdown-grace-seconds", "5",
 	}
-	if evalMode == "ask-human" {
+	if questionAuthor {
 		runtimeArgs = append(runtimeArgs, "--allocation-slots", "1")
 	}
 	runtimeProcess := startProcess(t, "Python Runtime Agent", filepath.Join(repositoryRoot, "runtime"), runtimeEnv, python, runtimeArgs...)
@@ -395,7 +400,7 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		"e2e/performance.spec.ts",
 		"e2e/studio-catalog.spec.ts",
 	}
-	if evalMode == "ask-human" {
+	if questionAuthor {
 		requiredBrowserSpecs = []string{"e2e/ask-human-stack.spec.ts"}
 	} else if evalMode == "human-input" {
 		requiredBrowserSpecs = []string{"e2e/human-input-stack.spec.ts"}
@@ -441,6 +446,9 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		"CONTRACTOR_UI_E2E_OUTPUT_DIR":            playwrightOutput,
 		"PLAYWRIGHT_JSON_OUTPUT_FILE":             browserReport,
 	}, "PATH", "HOME", "XDG_CACHE_HOME", "COREPACK_HOME", "TMPDIR", "LANG", "LC_ALL", "TZ")
+	if heldAuthor {
+		playwrightEnvironment = append(playwrightEnvironment, "CONTRACTOR_UI_E2E_HELD_AUTHOR=1")
+	}
 	assertEnvironmentHasNoSecrets(t, playwrightEnvironment, secrets)
 	browserArgs := append([]string{"pnpm", "exec", "playwright", "test", "--reporter=line,json"}, requiredBrowserSpecs...)
 	if widgets {
@@ -464,8 +472,8 @@ func runBrowserStack(t *testing.T, evalMode string) {
 			t.Fatalf("Project bindings = %v, want %v", bindings, want)
 		}
 	}
-	if evalMode == "ask-human" {
-		stack.verifyQuestionAuthor()
+	if questionAuthor {
+		stack.verifyQuestionAuthor(heldAuthor)
 		stack.assertRunOwnerBoundaries(userID, 2)
 		return
 	}

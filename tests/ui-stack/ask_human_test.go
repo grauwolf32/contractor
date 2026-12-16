@@ -12,7 +12,10 @@ import (
 	"testing"
 )
 
-func TestBrowserAskHumanResume(t *testing.T) { runBrowserStack(t, "ask-human") }
+func TestBrowserAskHumanResume(t *testing.T) {
+	t.Run("held", func(t *testing.T) { runBrowserStack(t, "ask-human-held") })
+	t.Run("replacement", func(t *testing.T) { runBrowserStack(t, "ask-human") })
+}
 
 func stageQuestionAuthor(t *testing.T, root, config string) {
 	t.Helper()
@@ -30,7 +33,7 @@ func stageQuestionAuthor(t *testing.T, root, config string) {
 	}
 }
 
-func authorStages() []gatewayStage {
+func authorStages(held bool) []gatewayStage {
 	const question = "How should the river report be formatted?"
 	const sentence = "Rivers run downhill."
 	const document = "# Rivers\n\n" + sentence + "\n\n" + `{"subject":"Rivers","direction":"downhill"}`
@@ -54,15 +57,20 @@ func authorStages() []gatewayStage {
 		})
 	}
 	finish := finalGatewayStep("Done", map[string]artifactBinding{"copied": {namespace: "builder", name: "copied"}})
-	return []gatewayStage{
+	stages := []gatewayStage{
 		{name: "source", tools: author, steps: []gatewayStep{read, ask}},
 		{name: "uninterrupted", tools: author, steps: []gatewayStep{read, write(false), finish}},
 		{name: "receiver", tools: []string{"read_artifact", "read_input", "write_text_artifact"}, steps: []gatewayStep{write(true), finish}},
 	}
+	if held {
+		// The uninterrupted Run can use the single slot only after the reply.
+		stages[1], stages[2] = stages[2], stages[1]
+	}
+	return stages
 }
 
 // Only content-free identities, usage and release evidence go to the report.
-func (s *uiStack) verifyQuestionAuthor() {
+func (s *uiStack) verifyQuestionAuthor(held bool) {
 	t := s.t
 	t.Helper()
 	calls, completed, failures := s.modelGateway.snapshot()
@@ -79,6 +87,10 @@ func (s *uiStack) verifyQuestionAuthor() {
 		t.Fatal(err)
 	}
 	defer rows.Close()
+	wantCalls := []int{2, 3, 2}
+	if held {
+		wantCalls = []int{4, 3}
+	}
 	var ids, instances []string
 	for rows.Next() {
 		var id, instance, stage string
@@ -88,14 +100,17 @@ func (s *uiStack) verifyQuestionAuthor() {
 			t.Fatal(err)
 		}
 		t.Logf("stage=%s allocation=%s instance=%s admitted=%t released=%t modelCalls=%d tokens=%d", stage, id, instance, admitted, released, n, tokens)
-		if !admitted || !released || len(ids) >= 3 || n != []int{2, 3, 2}[len(ids)] || tokens != 16*n {
+		if !admitted || !released || len(ids) >= len(wantCalls) || n != wantCalls[len(ids)] || tokens != 16*n {
 			t.Fatal("physical accounting")
 		}
 		ids = append(ids, id)
 		instances = append(instances, instance)
 	}
-	if rows.Err() != nil || len(ids) != 3 || ids[0] == ids[2] || instances[0] != instances[1] || instances[1] == instances[2] {
+	if rows.Err() != nil || len(ids) != len(wantCalls) || instances[0] != instances[1] {
 		t.Fatal("allocation identity", rows.Err())
+	}
+	if !held && (ids[0] == ids[2] || instances[1] == instances[2]) {
+		t.Fatal("expected a replacement allocation on another Runtime")
 	}
 	var decisions int
 	if err := s.pool.QueryRow(s.ctx, `SELECT count(*) FROM mutation_receipts WHERE operation='input.answer'`).Scan(&decisions); err != nil || decisions != 1 {
