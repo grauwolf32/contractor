@@ -1,0 +1,42 @@
+schema_version: "1.0"
+id: V564-180
+title: "Test a harder multi-record decision in both open inquiry paths"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V564-177]
+languages: [python]
+goal: >-
+  Measure whether a correct answer changes with the decisive observation
+  and whether removing it causes abstention when no single quote suffices.
+context:
+  authority: >-
+    On 2026-12-16 the user requested a harder task and another live run,
+    then a review of whether skill requirements obstruct generalization.
+    The agent proposes one neutral case with three versions of one record,
+    run through both G41E paths on the existing demo. No production changes.
+  design: docs/research/open-inquiry-20261215/schema/README.md
+  finding: >-
+    G41E found the answer on both first reads. All six menus tied on both
+    ranking criteria. The current question is whether evidence is combined
+    correctly after the direct-answer shortcut is removed.
+scope:
+  in:
+    - "Freeze a case, two opposite resolved outcomes and a missing fact before dispatch. Run Hybrid and Full LLM with the same model, per-role grants and terminal contract."
+    - "Account for source reuse, decisions, tie-breaks, forecast errors, cost and losses. Check which skills reach the Worker. Keep generalization claims bounded."
+  out:
+    - "No changes to prompts, models, catalogs, deployed data or scoring after seeing answers. No replacement runs or application-specific tools."
+acceptance_criteria:
+  - id: A1
+    given: "One base material with three separated links"
+    when: "Checking the oracle, attainable citation coverage and physical inputs"
+    then: "One quote cannot cover all links. Three can. Only one field changes between variants. Answer keys remain outside the Project."
+  - id: A2
+    given: "Six ordinary Run assignments in three pairs"
+    when: "Accounting for delivery, choice and verdict"
+    then: "Preserve each assignment. Compare answers and decisive citations separately, unknowns, trace coverage, cost and limits. Update the research map."
+tests:
+  - command: "Offline case and assignment checks, trace and pricing reconciliation, map build and browser checks, task and whitespace checks."
+    covers: [A1, A2]
