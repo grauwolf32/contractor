@@ -1,0 +1,35 @@
+schema_version: "1.0"
+id: V581-018
+title: "Reconcile checkpoint operations with asynchronous model waits"
+milestone: worker-conversation-branches-2026-12
+epic: execution-core
+kind: defect
+introduced_by: V581-005
+priority: P2
+status: in_progress
+depends_on: [V581-005]
+languages: [go, sql]
+goal: "Reconcile checkpoint operations with asynchronous model waits."
+context:
+  authority: User request on 2026-12-16 to fix the eight checkpoint review findings and repeat the review.
+  severity: medium
+  finding: >-
+    internal/runstore/worker_checkpoint_sql.go:11 and internal/runstore/worker_checkpoint.go:319 reject valid work before a recovered model route has updated the Run projection.
+  siblings: >-
+    Use the existing Run and Stage locks for checkpoint reads, publication, author parking and expiry. Preserve the active grant, claim, stage, remaining allowance and cancellation checks. Do not retry inference.
+scope:
+  in:
+    - "A delayed waiting projection does not prevent an admitted Worker from transferring a checkpoint or parking a question."
+    - "A visible question is running and stale or terminal assignments are rejected. Expiry remains effective if the monitor stops before clearing the projection."
+  out:
+    - Changing the public wire shape, configured models, allocation hold duration or user data.
+acceptance_criteria:
+  - id: A1
+    text: "A delayed waiting projection does not prevent an admitted Worker from transferring a checkpoint or parking a question."
+  - id: A2
+    text: "A visible question is running and stale or terminal assignments are rejected. Expiry remains effective if the monitor stops before clearing the projection."
+  - id: A3
+    text: The targeted regression fails on the original behavior and passes with the fix.
+tests:
+  - command: "go test -tags=integration -count=1 ./internal/scheduler ./internal/runstore ./internal/httpapi/privateartifacts -run '^Test(PostgresModel|LiveAuthor|SharedLiveAuthor|WorkerCheckpoint|CheckpointRecovery|ConversationFork|HumanInput)'"
+    covers: [A1, A2, A3]

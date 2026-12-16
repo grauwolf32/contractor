@@ -30,6 +30,12 @@ func TestWorkerCheckpointReplayAndTransfer(t *testing.T) {
 	runWorkerCheckpoint(t, "")
 }
 
+func TestSharedLiveAuthorDelayedModelProjection(t *testing.T) {
+	for _, mode := range []string{"live-projection", "projection", "abandoned-projection"} {
+		t.Run(mode, func(t *testing.T) { runWorkerCheckpoint(t, mode) })
+	}
+}
+
 func TestSharedLiveAuthorReply(t *testing.T) {
 	for _, mode := range []string{"live", "live-short"} {
 		t.Run(mode, func(t *testing.T) { runWorkerCheckpoint(t, mode) })
@@ -115,8 +121,18 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 		if g.AskHuman == nil {
 			t.Fatal("missing policy")
 		}
+		// Model success is delivered independently of the Scheduler's next
+		// projection. Keep the prior reason on disk through upload or read.
+		if strings.HasSuffix(fault, "projection") {
+			if err := h.scheduler.persistence.ReconcileModelWait(ctx, a.Run, a.Stage, "gateway_timeout"); err != nil {
+				t.Fatal(err)
+			}
+		}
 		if h.invoker.calls == 1 {
 			a.BindingName = contracts.CheckpointBinding(a.Run, a.Stage).Name
+			if err := store.CheckCheckpointWriter(ctx, a); err != nil {
+				t.Fatal("checkpoint header rejected", err)
+			}
 			sender = a
 			if g.Checkpoint != nil {
 				t.Fatal("unexpected checkpoint")
@@ -291,7 +307,7 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 		step()
 		held("holding")
 		r := run()
-		if !r.AwaitingInput || r.InputActiveUntil != nil || r.SchedulerClaim != nil || len(h.workers.allocator.grants) != 1 || h.workers.releaseCalls != 0 {
+		if r.State != runstore.RunRunning || !r.AwaitingInput || r.InputActiveUntil != nil || r.SchedulerClaim != nil || len(h.workers.allocator.grants) != 1 || h.workers.releaseCalls != 0 {
 			t.Fatal("incorrect parked resources")
 		}
 		q, err := store.PendingInput(ctx, r.OwnerID, r.RunID)
@@ -458,7 +474,7 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 		return
 	}
 	switch fault {
-	case "completion", "abandoned", "upload-cancel":
+	case "completion", "abandoned", "abandoned-projection", "upload-cancel":
 		inject(checkpointCompletionFault{pg})
 		held("uploaded")
 		if run().AwaitingInput {
@@ -475,7 +491,10 @@ func runWorkerCheckpoint(t *testing.T, fault string) {
 			verifyClosed(runstore.RunCancelled)
 			return
 		}
-		if fault == "abandoned" {
+		if fault == "abandoned" || fault == "abandoned-projection" {
+			if fault == "abandoned-projection" && run().State != runstore.RunWaiting {
+				t.Fatal("lost delayed model projection")
+			}
 			if _, err := store.UpdateOwnerQueueControl(ctx, runstore.UpdateOwnerQueueControlParams{OwnerID: run().OwnerID, Paused: true}); err != nil {
 				t.Fatal(err)
 			}

@@ -77,7 +77,7 @@ func TestCheckpointRecoveryCapacity(t *testing.T) {
 		t.Helper()
 		if err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
 			store := NewPostgresTxStore(tx, storage)
-			id, err := store.ClaimExpiredWorkerUpload(ctx, "cleanup", time.Minute, excluded)
+			id, state, err := store.ClaimExpiredWorkerUpload(ctx, "cleanup", time.Minute, excluded)
 			if err != nil {
 				return err
 			}
@@ -87,7 +87,7 @@ func TestCheckpointRecoveryCapacity(t *testing.T) {
 			if id == "" {
 				return nil
 			}
-			_, err = store.TransitionRun(ctx, id, RunRunning, RunFailed, Reason{Code: "stage_deadline_exceeded"})
+			_, err = store.TransitionRun(ctx, id, state, RunFailed, Reason{Code: "stage_deadline_exceeded"})
 			return err
 		}); err != nil {
 			t.Fatal(err)

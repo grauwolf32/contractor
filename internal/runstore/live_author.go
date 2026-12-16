@@ -17,7 +17,7 @@ import (
 func (s *PostgresStore) ParkAuthor(ctx context.Context, run, stage, claim, id string, pause contracts.WorkerPause, hold time.Duration) error {
 	return pg.Within(ctx, s.db, pgx.TxOptions{}, func(tx pgx.Tx) error {
 		q := NewPostgresTxStore(tx, s.storage)
-		if _, err := q.LockClaimedRunState(ctx, run, claim, RunRunning); err != nil {
+		if _, err := q.LockClaimedRunState(ctx, run, claim, RunRunning, RunWaiting); err != nil {
 			return err
 		}
 		if _, err := q.LockStageState(ctx, run, stage, StageRunning); err != nil {
@@ -58,6 +58,13 @@ func (s *PostgresStore) ParkAuthor(ctx context.Context, run, stage, claim, id st
 		form.Question = snapshot.Question
 		if form.Validate() != nil {
 			return ErrInvalid
+		}
+		// The Planner and its model wait monitor have joined. Reconcile any
+		// delayed route projection in the same commit that exposes the question.
+		if r.State == RunWaiting {
+			if err := q.LeaveWaiting(ctx, run); err != nil {
+				return err
+			}
 		}
 		if _, err = q.openQuestion(ctx, run, id, claim, time.UnixMicro(h.DeadlineUS), s.inputCipher, form); err != nil {
 			return err

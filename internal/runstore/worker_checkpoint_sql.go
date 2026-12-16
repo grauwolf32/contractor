@@ -2,13 +2,14 @@ package runstore
 
 // Exact live assignment for this stream. No lock is held over the transport.
 // Upload locks the parent and source in this order again after the last frame.
+// Model results can precede the durable clearing of a route wait (SCH-R107).
 const checkpointAssignmentSQL = `
 SELECT s.stage_spec_snapshot, s.admitted_at
  FROM workflow_runs r
  JOIN stage_executions s ON s.run_id=r.run_id
  JOIN stage_allocations a ON a.stage_execution_id=s.stage_execution_id
  WHERE r.run_id=$1 AND s.stage_execution_id=$2 AND a.allocation_id=$3
- AND r.state='running' AND r.audit_execution_id IS NULL AND r.publication_mode='ordinary'
+ AND r.state IN ('running','waiting') AND r.audit_execution_id IS NULL AND r.publication_mode='ordinary'
  AND NOT EXISTS (SELECT 1 FROM projects p WHERE p.project_id=r.project_id AND p.kind='evaluation')
  AND r.scheduler_claim_id IS NOT NULL AND r.scheduler_claim_expires_at>clock_timestamp()
  AND s.state='running' AND s.admitted_at IS NOT NULL AND a.release_attempted_at IS NULL
@@ -24,7 +25,7 @@ SELECT NOT EXISTS (SELECT 1 FROM workflow_runs WHERE worker_checkpoint IS NOT NU
 const checkpointReceiverSQL = `
 SELECT EXISTS (
  SELECT 1 FROM workflow_runs r LEFT JOIN stage_executions q ON q.run_id=r.run_id AND q.stage_execution_id=r.input_stage_id
- WHERE r.run_id=$1 AND r.state='running' AND r.input_answered_at IS NOT NULL AND r.input_active_until>clock_timestamp()
+ WHERE r.run_id=$1 AND r.state IN ('running','waiting') AND r.input_answered_at IS NOT NULL AND r.input_active_until>clock_timestamp()
  AND r.worker_checkpoint#>>'{artifact,revision}'=$5
  AND (($3 AND r.worker_checkpoint->>'source'=$2 AND r.worker_checkpoint->>'allocation'=$4)
       OR (NOT $3 AND q.transition_action='next' AND q.transition_target_execution_id=$2))
@@ -35,7 +36,7 @@ SELECT EXISTS (
 const claimExpiredUploadSQL = `
 WITH candidate AS (
  SELECT run_id FROM workflow_runs
- WHERE worker_checkpoint->>'phase'='uploaded' AND state='running'
+ WHERE worker_checkpoint->>'phase'='uploaded' AND state IN ('running','waiting')
   AND (worker_checkpoint->>'deadlineUs')::bigint<=floor(extract(epoch from statement_timestamp())*1000000)::bigint
   AND (scheduler_claim_id IS NULL OR scheduler_claim_expires_at<=clock_timestamp())
   AND NOT(run_id=ANY(COALESCE($3::text[],'{}')))

@@ -316,7 +316,7 @@ func (s *PostgresStore) WriteWorkerCheckpoint(ctx context.Context, a CheckpointA
 	}
 	err = pg.Within(ctx, s.db, pgx.TxOptions{}, func(tx pgx.Tx) error {
 		store := NewPostgresTxStore(tx, s.storage)
-		if _, err := store.LockRunState(ctx, a.Run, RunRunning); err != nil {
+		if _, err := store.LockRunState(ctx, a.Run, RunRunning, RunWaiting); err != nil {
 			return err
 		}
 		if _, err := store.LockStageState(ctx, a.Run, a.Stage, StageRunning); err != nil {
@@ -386,7 +386,7 @@ func (s *PostgresStore) WriteWorkerCheckpoint(ctx context.Context, a CheckpointA
 	return result, nil
 }
 
-// The caller holds the running Run and admitted source stage locks.
+// The caller holds the active Run and admitted source stage locks.
 // Any error rolls back both the new bindings and the previous holder set.
 func (s *PostgresTxStore) commitUpload(ctx context.Context, run WorkflowRun, envelope checkpointEnvelope, allocation string, deadline time.Time, data []byte, allowFollowUp bool, cipher InputCipher) (artifacts.WriteResult, error) {
 	var result artifacts.WriteResult
@@ -494,7 +494,7 @@ func (s *PostgresTxStore) saveCheckpointHold(ctx context.Context, run string, h 
 	if err != nil {
 		return err
 	}
-	tag, err := s.tx.Exec(ctx, `UPDATE workflow_runs SET worker_checkpoint=$2 WHERE run_id=$1 AND state='running' AND scheduler_claim_id IS NOT NULL`, run, data)
+	tag, err := s.tx.Exec(ctx, `UPDATE workflow_runs SET worker_checkpoint=$2 WHERE run_id=$1 AND state IN ('running','waiting') AND scheduler_claim_id IS NOT NULL`, run, data)
 	if err != nil {
 		return err
 	}
@@ -681,18 +681,18 @@ func (s *PostgresTxStore) AdvanceWorkerCheckpoint(ctx context.Context, run, from
 
 // ClaimExpiredWorkerUpload locks one unowned expired generation. Its caller
 // must end the Run within the same transaction. An empty ID means no work.
-func (s *PostgresTxStore) ClaimExpiredWorkerUpload(ctx context.Context, claim string, duration time.Duration, excluded []string) (string, error) {
+func (s *PostgresTxStore) ClaimExpiredWorkerUpload(ctx context.Context, claim string, duration time.Duration, excluded []string) (string, WorkflowRunState, error) {
 	if validateOpaque("claimID", claim) != nil || duration.Microseconds() <= 0 {
-		return "", ErrInvalid
+		return "", "", ErrInvalid
 	}
 	var run string
 	err := s.tx.QueryRow(ctx, claimExpiredUploadSQL, claim, duration.Microseconds(), excluded).Scan(&run)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return "", nil
+		return "", "", nil
 	}
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
-	_, err = s.LockClaimedRunState(ctx, run, claim, RunRunning)
-	return run, err
+	state, err := s.LockClaimedRunState(ctx, run, claim, RunRunning, RunWaiting)
+	return run, state, err
 }

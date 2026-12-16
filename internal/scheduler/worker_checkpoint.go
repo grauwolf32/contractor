@@ -124,13 +124,14 @@ func (p *PostgresPersistence) expireUpload(ctx context.Context, claim string, du
 	err := pg.InTx(ctx, p.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 		store := runstore.NewPostgresTxStore(tx, p.storage)
 		var err error
-		run, err = store.ClaimExpiredWorkerUpload(ctx, claim, duration, excluded)
+		var state runstore.WorkflowRunState
+		run, state, err = store.ClaimExpiredWorkerUpload(ctx, claim, duration, excluded)
 		if err != nil || run == "" {
 			return err
 		}
 		f := stageDeadlineFailure()
 		term := runstore.StageTermination{Outcome: runstore.TerminationInterrupted, Code: f.Code, Message: f.Message, OccurredAt: now}
-		return p.finishUnrecoverable(ctx, tx, store, run, runstore.RunRunning, runstore.RunFailed, runstore.Reason{Code: f.Code}, term, "abort_"+claim)
+		return p.finishUnrecoverable(ctx, tx, store, run, state, runstore.RunFailed, runstore.Reason{Code: f.Code}, term, "abort_"+claim)
 	})
 	return run, err
 }
