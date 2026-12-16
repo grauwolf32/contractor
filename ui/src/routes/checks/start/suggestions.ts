@@ -28,10 +28,7 @@ const FORMAT_MATCH_REASON =
 const SUGGESTION_RULES: readonly SuggestionRule[] = [
   {
     id: "asvs",
-    checkTypes: [
-      "owasp-asvs-5-0-l1-source-review",
-      "owasp-asvs-5-0-l1-source-pilot",
-    ],
+    checkTypes: ["owasp-asvs-5-0-l1-source-review"],
     words: /\basvs\b/i,
     reason:
       "Your objective mentions ASVS, and this check type reviews the selected requirements against source and documentation.",

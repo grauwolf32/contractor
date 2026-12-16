@@ -1,7 +1,7 @@
 # Contractor configuration
 
-The shipped catalog has 27 AuditProfiles and 151 Workflow versions across
-85 Workflow names. Select the exact published version. Removed identities stay
+The shipped catalog has 26 AuditProfiles and 145 Workflow versions across
+83 Workflow names. Select the exact published version. Removed identities stay
 reserved in `catalog.lock.json`. See [catalog selection](#catalog-selection)
 for the remaining alternatives and the impact on Repeat.
 
@@ -88,8 +88,7 @@ The following selections cover common uses.
   and `finding-source-validation@1` / `finding-source-retest@1` for explicit exact
   source checks of one existing Finding, using common accepted evidence/results;
 - `project-facts-extract@6` for optional observation selection from an exact Memory snapshot, using one passthrough Worker and common fact, with bounded same-Stage response recovery preserving partial publications;
-- `artifact-copy@2` as a deterministic Server copy over an exact source, without a Worker;
-- `podman-python-check@1` as the explicitly selected offline Podman execution fixture.
+- `artifact-copy@2` as a deterministic Server copy over an exact source, without a Worker.
 
 Passthrough Stages with a summary-continuation policy retain terminal
 summaries and continue once with `streamline@1`. Each
@@ -205,10 +204,10 @@ The shipped Audit catalog contains six common programs:
 `openapi-operation-observe@3`, `openapi-operation-trace@3`,
 `openapi-sqlmap-scan@1`, `openapi-nuclei-scan@1`,
 `source-openapi-sqlmap-scan@2` and `web-scan@1`.
-Nine checklist/standard profiles execute fixed assertions through the common
+Eight checklist/standard profiles execute fixed assertions through the common
 Task/Run/result path, including `source-checklist`, `source-checklist-graph`,
 Top 10 2025 source risk, ASVS 5.0 L1
-pilot/source review, and full/fast WSTG 4.2 source/active HTTP checks. Checklist
+source review, and full/fast WSTG 4.2 source/active HTTP checks. Checklist
 inputs use `contractor.audit.assertions.v1`; standard selections pin the immutable
 curated package version. Start derives fixed seeds without a model and preserves
 the original requirement denominator. HTTP checks require an engagement and
@@ -247,14 +246,6 @@ imported state, the cumulative overlay is the canonical empty delta over the
 hydrated sources. An unchanged Stage therefore exports an identity state and
 empty diff. These are internal lineage artifacts retained for future explicit
 Workflow composition; no join behavior or implicit workspace sharing exists.
-
-`podman-python-check@1` is a separate opt-in **direct** workspace example. It
-selects `podman_python_fixer@1`, fixes a small offline Python fixture and publishes
-only an explicitly written JSON report. It neither exports nor imports overlay
-state, mounts Skills nor downloads packages. See the [local Podman setup and
-source ZIP recipe](../runtime/README.md#local-podman-workflow). Existing agents
-need no policy changes; only agents advertising verified local/direct Podman
-execution can accept this workflow.
 
 The original workspace discovery Stages use `workspace_source_graph_analyst@1` and select all
 eleven bounded structural operations. They wait for a Runtime Agent whose
@@ -613,6 +604,12 @@ LLM validation and dedicated tool-origin filters are separate future work.
 
 ## Catalog selection
 
+Use the `@2` reminder and groups builders for OpenAPI and LikeC4. The
+`@1` variants, the Podman calculator, the five-item ASVS pilot and its
+dedicated checker are now test fixtures. For the 70 Level 1 requirements
+select `owasp-asvs-5-0-l1-source-review@7`. Prior selections retain their
+own identities and are never redirected automatically.
+
 Select from the installed manifests. The [dependency graph](../docs/spec/audit-workflow-dependencies.html)
 shows their exact bindings. The highest version alone does not describe the
 available contracts.
@@ -651,13 +648,12 @@ The following `@7` profiles accept optional `material` (text/plain or JSON) and
 
 | AuditProfile | Checking Workflow | Fixed checks |
 | --- | --- | ---: |
-| `owasp-asvs-5-0-l1-source-pilot@7` | `audit-asvs-source-verification@7` | 5 |
 | `owasp-asvs-5-0-l1-source-review@7` | `audit-standard-source-review@7` | 70 |
 | `owasp-wstg-4-2-fast-source-review@7` | `audit-standard-source-review@7` | 16 |
 | `owasp-wstg-4-2-source-review@7` | `audit-standard-source-review@7` | 94 |
 | `owasp-top10-2025-source-risk@7` | `audit-top10-source-risk@7` | 10 |
 
-The three checking templates select one shared document-reading instruction and
+The two checking templates select one shared document-reading instruction and
 the existing `read_artifact` tool. Common Artifact preparation pins selected
 versions, checks authority and prepares readable local material-set members.
 Workers compare relevant documents with inspected code and retain both sources
@@ -777,7 +773,7 @@ model defaults, Skill package bytes or historical qualification outcomes.
 ## Source finding, control and open-premise method
 
 `source-checklist@8` selects `audit-source-check@9` with the
-`source_checklist_qwen4_32k@1` policy. The five source-standard profiles
+`source_checklist_qwen4_32k@1` policy. The four source-standard profiles
 above use the checking Workflows at `@7`. Their checker templates and
 the checklist checker select the `source-review-evidence` Skill
 and instructions to load it after reading the assigned task. Inspect actor

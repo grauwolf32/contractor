@@ -19,7 +19,7 @@ The following programs are available in the shipped catalog.
 | `hypothesis-source-cycle@5` | Source ZIP; optional text/JSON document or material set | Generate hypotheses, check source, then generate follow-ups from settled results |
 
 Fixed assertions also run through this same path: `source-checklist`,
-`owasp-top10-2025-source-risk`, ASVS 5.0 L1 pilot/full source review, and WSTG 4.2
+`owasp-top10-2025-source-risk`, ASVS 5.0 L1 source review, and WSTG 4.2
 full/fast source/active HTTP profiles. Standard package versions and the selected
 original requirements stay pinned; creating additional checks does not change
 that original total. HTTP profiles require an engagement and selected materials.

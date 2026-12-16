@@ -1687,12 +1687,11 @@ items:
 
 ### ASVS or custom checklist
 
-1. The curated `owasp-asvs-5-0-l1-source-pilot@7` profile pins
-   `owasp-asvs@5.0.0` and an explicit five-requirement Level 1 denominator. It
-   does not claim to represent all ASVS requirements or certification.
-2. Each selected version-qualified requirement creates exactly one item. Four
-   source checks are immediately eligible; the documentary requirement waits
-   for an exact applicability decision.
+1. The curated `owasp-asvs-5-0-l1-source-review@7` profile pins
+   `owasp-asvs@5.0.0-l1-source.1` with 70 Level 1 requirements. Its coverage
+   is limited to that selection and does not imply certification.
+2. Each selected version-qualified requirement creates exactly one item.
+   Documentary requirements wait for an exact applicability decision.
 3. Trace and documentary evidence link to exact requirement IDs and immutable
    mapping/evidence-contract snapshots.
 4. A human `not_applicable` decision requires rationale. Worker output cannot

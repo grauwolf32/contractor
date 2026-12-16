@@ -24,20 +24,19 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 		t.Fatal(err)
 	}
 	workflows, profiles := current.Workflows(), current.AuditProfiles()
-	if n := len(full.Workflows()) - len(workflows); n != 63 {
-		t.Fatalf("historical Workflow count = %d, want 63", n)
+	if n := len(full.Workflows()) - len(workflows); n != 69 {
+		t.Fatalf("historical Workflow count = %d, want 69", n)
 	}
-	if n := len(full.AuditProfiles()) - len(profiles); n != 41 {
-		t.Fatalf("historical AuditProfile count = %d, want 41", n)
+	if n := len(full.AuditProfiles()) - len(profiles); n != 42 {
+		t.Fatalf("historical AuditProfile count = %d, want 42", n)
 	}
-	// Every family still has a shipped entry. The 12 older Workflow selections
-	// are deliberate exceptions to taking the largest published version.
+	// Only the explicitly retired families may disappear completely.
 	names := map[string]bool{}
 	for _, w := range workflows {
 		names[w.Ref.Name] = true
 	}
 	for _, w := range full.Workflows() {
-		if !names[w.Ref.Name] {
+		if !names[w.Ref.Name] && w.Ref.Name != "podman-python-check" && w.Ref.Name != "audit-asvs-source-verification" {
 			t.Errorf("removed entire Workflow family %q", w.Ref.Name)
 		}
 	}
@@ -46,11 +45,36 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 		names[p.Ref.Name] = true
 	}
 	for _, p := range full.AuditProfiles() {
-		if !names[p.Ref.Name] {
+		if !names[p.Ref.Name] && p.Ref.Name != "owasp-asvs-5-0-l1-source-pilot" {
 			t.Errorf("removed entire AuditProfile family %q", p.Ref.Name)
 		}
 	}
+	for _, ref := range []string{"owasp-asvs-5-0-l1-source-review@7", "openapi-operation-observe@3", "research-cycle@2", "hypothesis-source-cycle@5"} {
+		if _, err := current.AuditProfile(ref); err != nil {
+			t.Errorf("missing required profile %s: %v", ref, err)
+		}
+	}
+	const pilot = "owasp-asvs-5-0-l1-source-pilot@7"
+	if _, err := current.AuditProfile(pilot); err == nil {
+		t.Errorf("retired profile %s still selectable", pilot)
+	}
+	if _, err := full.AuditProfile(pilot); err != nil {
+		t.Errorf("missing historical profile %s: %v", pilot, err)
+	}
 	for _, ref := range []string{
+		"podman-python-check@1", "audit-asvs-source-verification@7",
+		"openapi-with-groups@1", "openapi-with-reminder@1", "likec4-with-groups@1", "likec4-with-reminder@1",
+	} {
+		if _, err := current.Workflow(ref); err == nil {
+			t.Errorf("retired Workflow %s still selectable", ref)
+		}
+		if _, err := full.Workflow(ref); err != nil {
+			t.Errorf("missing historical Workflow %s: %v", ref, err)
+		}
+	}
+	for _, ref := range []string{
+		"audit-openapi-operation-observe@3", "audit-standard-source-review@7",
+		"openapi-with-groups@2", "openapi-with-reminder@2", "likec4-with-groups@2", "likec4-with-reminder@2",
 		"audit-hypothesis-generation@1", "audit-openapi-nuclei-scan@1",
 		"audit-hypothesis-source-generation@2", "audit-hypothesis-source-generation@3",
 		"audit-source-check@4", "audit-source-check@5", "audit-source-check@9", "source-openapi-prepare-work@2",
