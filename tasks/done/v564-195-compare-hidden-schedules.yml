@@ -5,11 +5,14 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: f1f1397a8728f64af7c4dd8fbb8192467d5bb837
 depends_on: [V564-188, V564-194]
 languages: [python]
 goal: "Identify the quality and cost of extra verification on ambiguous inference tasks with a known ground truth."
 context:
+  verification: >-
+    Replayed 24 natural responses from 24 independent Projects. Verified 72 model calls, all prices and source reads, 48 trace files, stop decision, two solvers, Ruff and 21 map tests with live node links.
   authority: >-
     User 2026-12-16 asks to continue on harder tasks after selecting Pearl Research for DeepSeek on the existing demo.
     Use the disjoint calibration and fixed admission decision from V564-188.
