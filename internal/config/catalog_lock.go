@@ -47,7 +47,7 @@ func readCatalogLock(root string) (catalogLock, bool, error) {
 			if _, err := validateInstructionRef(key); err != nil {
 				return lock, true, err
 			}
-		case "workflows", "agent-templates", "model-policies", "llm-gateways", "audit-profiles":
+		case "workflows", "agent-templates", "model-policies", "llm-gateways", "audit-profiles", "sandbox-environments":
 			if _, err := resolved.ParseSelector(identity); err != nil {
 				return lock, true, err
 			}
@@ -64,6 +64,13 @@ func (s *Snapshot) catalogDigests() (map[string]string, error) {
 		if s.configurationSource(ConfigurationKind(kind), identity) == ConfigurationSourceOperator {
 			entries[kind+"/"+identity] = digest
 		}
+	}
+	for id, v := range s.environments {
+		digest, err := contentdigest.JSON(v)
+		if err != nil {
+			return nil, err
+		}
+		entries["sandbox-environments/"+id] = digest
 	}
 	for id, v := range s.workflows {
 		digest, err := contentdigest.JSON(v)

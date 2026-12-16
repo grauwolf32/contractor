@@ -169,7 +169,10 @@ class AllocationPreparation:
                     "Expected lifecycle is not None and project_workspace is not None"
                 )
             self.execution = lifecycle.allocate(
-                spec.allocation_id, self.project_workspace, sandbox_profile=sandbox.ref
+                spec.allocation_id,
+                self.project_workspace,
+                sandbox_profile=sandbox.ref,
+                **({"pin": spec.sandbox_image} if spec.sandbox_image else {}),
             )
             await self.execution.prepare(deadline=adapter_deadline)
         self.worker_state = WorkerStateStore()

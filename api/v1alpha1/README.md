@@ -10,6 +10,13 @@ Server has no report-format enum or provider-specific import endpoint. The share
 `sitemap-wire-cases.json` exercises these wrappers; domain document definitions
 are generated from the public owning schema.
 
+Optional `AgentHeartbeat.sandboxImages` entries carry a platform manifest
+`pin` and a cache `state`. `HeartbeatResponse.requestedSandboxImages` is the
+full set of outstanding pins on that Runtime. Both lists are sorted, unique
+and omitted when empty. A bound Podman `AllocationSpec.sandboxImage` holds
+one verified pin. See [CTL-R184 and CTL-R185](../../docs/spec/execution/control-plane.md#sandbox-image-readiness).
+Registry names never travel on this wire.
+
 These JSON Schema documents describe Contractor-owned payloads exchanged
 between the Go Server and Python Runtime Agent. Every standalone request and
 response carries `"apiVersion": "contractor/v1alpha1"`, uses camelCase fields,

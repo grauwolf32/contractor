@@ -257,7 +257,8 @@ environment spelling and the implementation ceilings are documented in the
 | Setting | Policy |
 | --- | --- |
 | enabled | False unless explicitly enabled |
-| image | One preinstalled Python 3 image pinned by digest |
+| image | Required preinstalled Python 3 bootstrap image pinned by digest, also used by unbound Stages |
+| image policy | Optional operator mapping from platform digests to trusted repositories and staging bounds (EXE-R131) |
 | engine | Local rootless Podman; no remote URL or socket selection |
 | owner identity | Stable unique local Runtime service identity, held under an exclusive ownership lock (EXE-R48) |
 | cpu | 2 vCPU by default (LIM-EXE-2); positive operator-configured limit |
@@ -303,10 +304,53 @@ implicitly configure container commands.
 in allocation-owned diagnostic state. Reports may include the image digest and
 safe limits, but not host paths or secrets.
 
+### Selected environments
+
+**EXE-R131.** An operator may enable a bounded allowlist in immutable
+startup settings ([operator guide](../../../runtime/PODMAN.md#selected-environments)).
+The Stage selects a versioned catalog environment under
+[WFL-R116](../configuration/workflows.md). The Server pins its platform
+manifests. Runtime alone maps the selected native architecture and digest
+to a repository. Use the rootless Podman store under the service UID as
+the persistent cache. The existing preinstalled image remains mandatory
+for discovery. It too must be explicitly allowed for named selection.
+Preload selected entries in policy order at startup. After a miss, reconcile
+background demand via [CTL-R184](../execution/control-plane.md).
+Allocation preparation only reads local content with pull disabled.
+
+**EXE-R132.** Share one job per pin with at most one active import under
+the service UID store lock. Bound the policy, queue, disk and duration
+by LIM-EXE-21 to LIM-EXE-23. Reinspect before fetching, including after
+interruption. Check the store filesystem capacity and reserved free bytes,
+allowing for both staged and expanded content. Download only a named Linux
+OCI platform manifest and its bounded descriptors from the approved HTTPS
+origin. Reject redirects, external layers, auth challenges and digest or
+platform changes. Verify bytes before local import, preserve the digest and
+reinspect after import. Discard only owned temporary content. Operators
+evict unreferenced images. Runtime never prunes the store (LIFE-EXE-7).
+
+**EXE-R133.** For each pin report `cold`, `fetching`, `ready`, `offline`
+or a classified failure (FAIL-EXE-9). The owner runs the existing supervisor,
+identity, cgroup, mount, completion and expiry probes in a separate workspace.
+Test networked mode separately when advertised. Only successful isolated
+verification plus failed network verification yields `offline`. Each
+heartbeat cycle schedules a bounded local inventory recheck. Eviction
+returns the entry to cold. Recheck local manifest, architecture and supervisor
+before creation and require the current owner's positive probe for this
+pin and network. A late eviction fails preparation without substitution.
+Uncertain probe cleanup retains ownership and fences the Runtime.
+
+**EXE-R134.** Retain the checked digest and allocation ID in safe diagnostics.
+Log cache outcome, received bytes, duration and state for each job. Registry
+addresses, credentials, response bodies and host paths stay private. A
+cancelled waiter leaves other waiters and startup preload intact. On loss of
+the last demand, cancel and join the transfer, settle any active probe and
+clean owned staging. After owner restart, admission requires a fresh probe.
+
 ### Networked profile
 
 **EXE-R123.** `podman-network@1` is a distinct exact profile sharing the existing
-Podman image, local-direct workspace, resource limits, execution channel and
+Podman image selection, local-direct workspace, resource limits, execution channel and
 allocation lifecycle. Immutable operator startup `network_enabled` defaults to
 false and requires Podman to be enabled. A selected profile is pinned for its
 allocation; a repeated prepare cannot change its network. `podman@1` always
@@ -878,6 +922,7 @@ Limits ([registry](../platform/limits.md)):
 - LIM-EXE-18 — 10 seconds host guardian liveness cap (EXE-R108).
 - LIM-EXE-19 — optional per-slot workspace capacity (EXE-R35).
 - LIM-EXE-20 — cumulative interactive stdin ceiling (EXE-R129).
+- LIM-EXE-21 to LIM-EXE-23 — image policy, storage and fetch limits (EXE-R132).
 - Owned elsewhere: the 60-second total Podman discovery budget (LIM-RTA-3),
   the 30-second shared profile and execution probe (LIM-RTA-4) and its
   8-second cleanup reserve (LIM-RTA-5) in [Runtime
@@ -895,6 +940,7 @@ Failure outcomes ([failure model](../platform/failure-model.md)):
 - FAIL-EXE-6 — Runtime death and host guardian liveness expiry (EXE-R102,
   EXE-R108).
 - FAIL-EXE-7 — Podman startup probe (EXE-R112, EXE-R113).
+- FAIL-EXE-9 — sandbox image preparation (EXE-R133).
 
 Lifecycle ([registry](../platform/lifecycle.md)):
 
@@ -904,6 +950,7 @@ Lifecycle ([registry](../platform/lifecycle.md)):
 - LIFE-EXE-3 — command output (EXE-R71).
 - LIFE-EXE-4 — execution handle, `PreparedExecution` (EXE-R97).
 - LIFE-EXE-5 — probe container (EXE-R111, EXE-R113).
+- LIFE-EXE-7 — local Podman image cache (EXE-R132).
 
 Error codes ([registry](../platform/errors.md)): `sandbox_invalid_command`
 (EXE-R56), `sandbox_outcome_unknown` (EXE-R76), `sandbox_cleanup_failed`

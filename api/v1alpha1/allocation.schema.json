@@ -587,6 +587,7 @@
             }
           }
         },
+        "sandboxImage": {"$ref": "common.schema.json#/$defs/sandboxImagePin"},
         "actionMenu": {
           "type": "object",
           "additionalProperties": false,
@@ -692,6 +693,23 @@
       "title": "AllocationSpec",
       "type": "object",
       "allOf": [
+        {
+          "if": {"required": ["sandboxImage"]},
+          "then": {
+            "properties": {
+              "agentTemplate": {
+                "properties": {
+                  "sandboxProfile": {
+                    "properties": {
+                      "sandboxProfileId": {"enum": ["podman", "podman-network"]},
+                      "version": {"const": "1"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         {
           "if": {
             "required": [

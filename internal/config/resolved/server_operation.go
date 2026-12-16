@@ -28,6 +28,9 @@ func IsModelFreeStage(stage ResolvedStage) bool {
 // ValidateStageExecutor closes the two mutually exclusive execution paths.
 // Operation identifiers are registered code contracts, never executable input.
 func ValidateStageExecutor(stage ResolvedStage) error {
+	if err := stage.validateEnvironment(); err != nil {
+		return err
+	}
 	if action := stage.On.Conflict; action != nil {
 		if stage.Operation == nil || (stage.Operation.Ref != contracts.DocumentMergeReview && stage.Operation.Ref != contracts.DocumentRebase && stage.Operation.Ref != contracts.DocumentApply) {
 			return fmt.Errorf("on.conflict requires a document review, rebase or apply operation")

@@ -37,6 +37,16 @@
             "fenced"
           ]
         },
+        "sandboxImages": {
+          "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["pin", "state"],
+            "properties": {
+              "pin": {"$ref": "common.schema.json#/$defs/sandboxImagePin"},
+              "state": {"enum": ["cold", "fetching", "ready", "offline", "storage", "registry", "timeout", "incompatible"]}
+            }
+          }
+        },
         "allocations": {
           "type": "array",
           "items": {
@@ -124,6 +134,10 @@
             "reregister"
           ]
         },
+        "requestedSandboxImages": {
+          "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,
+          "items": {"$ref": "common.schema.json#/$defs/sandboxImagePin"}
+        },
         "allocationActions": {
           "type": "array",
           "maxItems": 16,
@@ -158,6 +172,7 @@
             }
           },
           "then": {
+            "not": {"required": ["requestedSandboxImages"]},
             "properties": {
               "allocationActions": {
                 "maxItems": 0

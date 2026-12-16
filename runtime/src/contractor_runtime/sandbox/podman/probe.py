@@ -47,7 +47,8 @@ while True:
 
 
 class PodmanProbe:
-    def __init__(self, engine, settings, *, network: str = "none"):
+    def __init__(self, engine, settings, *, network: str = "none", pin: str | None = None):
+        self._selection = {"pin": pin} if pin else {}
         self.network = network
         self.engine = engine
         self.settings = settings
@@ -62,7 +63,7 @@ class PodmanProbe:
         available = False
         try:
             remaining(work_deadline)
-            await self.engine.probe_prerequisites(deadline=work_deadline)
+            await self.engine.probe_prerequisites(deadline=work_deadline, **self._selection)
             await self._completion(root, work_deadline)
             await self._expiry(root, work_deadline)
             available = True
@@ -85,7 +86,7 @@ class PodmanProbe:
         allocation = "probe-" + uuid.uuid4().hex
         self.attempts.append(allocation)  # includes a lost create response
         identity = await self.engine.create(
-            allocation, root, deadline=deadline, network=self.network
+            allocation, root, deadline=deadline, network=self.network, **self._selection
         )
         await self.engine.start(identity, deadline=deadline)
         state = await self.engine.supervisor_state(identity, deadline=deadline)
@@ -193,7 +194,9 @@ open('/workspace/output','w').write('from-container')
             await asyncio.sleep(0.02)
 
     async def _remove(self, allocation, deadline):
-        for identity in await self.engine.discover(deadline=deadline):
+        for identity in await self.engine.discover(
+            deadline=deadline, **({"allocation_id": allocation} if self._selection else {})
+        ):
             if identity.allocation_id == allocation:
                 await self.engine.remove(identity, deadline=deadline)
         await self.engine.confirm_removed(allocation, deadline=deadline)

@@ -31,6 +31,7 @@ type loader struct {
 	policies                    map[string]contracts.ResolvedModelPolicy
 	gateways                    map[string]llmgateway.ResolvedLLMGatewayConfig
 	templates                   map[string]contracts.ResolvedAgentTemplate
+	environments                map[string]resolved.SandboxEnvironment
 	workflows                   map[string]resolved.ResolvedWorkflow
 	auditProfiles               map[string]auditprofile.PinnedProgram
 	sources                     map[string]ConfigurationSource
@@ -137,6 +138,15 @@ func loadConfigurationRoots(roots []configurationRoot, options loadOptions) (*Sn
 	if err := current.loadAgentTemplates(); err != nil {
 		return nil, err
 	}
+	for _, root := range resolvedRoots {
+		if root.source == ConfigurationSourceOperator {
+			envs, err := loadEnvironments(root.path)
+			if err != nil {
+				return nil, fmt.Errorf("sandbox-environments.json: %w", err)
+			}
+			current.environments = envs
+		}
+	}
 	if err := current.loadWorkflows(); err != nil {
 		return nil, err
 	}
@@ -144,7 +154,7 @@ func loadConfigurationRoots(roots []configurationRoot, options loadOptions) (*Sn
 		return nil, err
 	}
 	snapshot := newSnapshot(
-		current.workflows, current.templates, current.policies, current.gateways,
+		current.environments, current.workflows, current.templates, current.policies, current.gateways,
 		current.auditProfiles, current.instructions, current.sources,
 	)
 	if err := snapshot.validateManagedWorkflows(); err != nil {

@@ -14,7 +14,7 @@ from fakes.control import ScriptedControl, control_response
 
 from contractor_runtime._grpc_metadata import ControlRPCError
 from contractor_runtime.capabilities import CapabilitySnapshot
-from contractor_runtime.contracts.registration import HeartbeatResponse
+from contractor_runtime.contracts.registration import HeartbeatResponse, SandboxImage
 from contractor_runtime.control_client import (
     ControlClient,
     RegistrationRejectedError,
@@ -661,5 +661,41 @@ def test_registration_rejects_principal_echo_before_state_or_lease_mutation(
         assert (await state.snapshot()).process_state is ProcessState.STARTING
         assert watchdog.confirmed_deadline == deadline
         assert "private-token" not in "".join(traceback.format_exception(error.value))
+
+    asyncio.run(scenario())
+
+
+def test_sandbox_demand_is_replaced_only_by_acknowledged_heartbeats(runtime_capabilities):
+    pin = "arm64@sha256:" + "a" * 64
+    changes = []
+
+    class Cache:
+        lifecycle = type("Available", (), {"probe_available": True})
+
+        def snapshot(self):
+            return [SandboxImage(pin=pin, state="cold")]
+
+        def reconcile(self, pins):
+            changes.append(list(pins))
+
+    async def scenario():
+        state = RuntimeState(instance_id="runtime-images", capabilities=runtime_capabilities)
+        transport = FakeTransport(
+            [
+                registration_response(),
+                dict(heartbeat_response(1), requestedSandboxImages=[pin]),
+                TimeoutError(),
+                heartbeat_response(3),
+            ]
+        )
+        client = ControlClient(make_settings(), state, transport, image_cache=Cache())
+        await client.register()
+        await client.heartbeat_once()
+        with pytest.raises(TimeoutError):
+            await client.heartbeat_once()
+        assert changes == [[pin]]
+        await client.heartbeat_once()
+        assert changes == [[pin], []]
+        assert transport.requests[1][1]["sandboxImages"] == [{"pin": pin, "state": "cold"}]
 
     asyncio.run(scenario())

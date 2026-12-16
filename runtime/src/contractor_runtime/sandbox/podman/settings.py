@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import argparse
 import math
+import platform
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
 from types import MappingProxyType
 
 from contractor_runtime.sandbox.contracts import SandboxContractError, SandboxErrorCode
+from contractor_runtime.strict_json import strict_json_loads
 
 NETWORKED_MODE = "pasta"
 IMAGE_PATH = "/usr/local/bin:/usr/bin:/bin"
@@ -36,6 +39,7 @@ _OWNER = re.compile(r"[a-z0-9][a-z0-9_-]{0,62}")
 
 @dataclass(frozen=True, slots=True)
 class PodmanSettings:
+    image_policy: str | None = field(default=None, repr=False)
     enabled: bool = False
     network_enabled: bool = False
     image: str | None = field(default=None, repr=False)
@@ -78,12 +82,25 @@ class PodmanSettings:
             valid_type = type(value) in (int, float) if name == "cpus" else type(value) is int
             if not valid_type or not 0 < value <= ceiling or not math.isfinite(value):
                 raise ValueError(f"podman {name} must be positive and at most {ceiling}")
+        if self.image_policy is not None:
+            policy = parse_policy(self.image_policy)
+            if not self.enabled or len({self.image, *(item.image for item in policy.images)}) > 8:
+                raise ValueError("image policy requires enabled Podman and at most eight images")
         if self.command_max_seconds < 60:
             raise ValueError("podman command maximum must accommodate the 60 second default")
         if 2 * self.preview_bytes > self.output_max_bytes:
             raise ValueError("podman combined output maximum must cover both previews")
         if self.tmpfs_bytes > self.memory_bytes:
             raise ValueError("podman tmpfs maximum must not exceed memory maximum")
+
+    def image_for(self, pin: str | None) -> str:
+        if pin is None and self.image is not None:
+            return self.image
+        if self.image_policy is not None:
+            for item in parse_policy(self.image_policy).images:
+                if item.pin == pin:
+                    return item.image
+        raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
 
     @property
     def workspace_limit(self) -> int | None:
@@ -101,6 +118,9 @@ class PodmanSettings:
 
 def add_podman_arguments(parser: argparse.ArgumentParser, values: Mapping[str, str]) -> None:
     defaults = PodmanSettings()
+    parser.add_argument(
+        "--podman-image-policy", default=values.get("CONTRACTOR_PODMAN_IMAGE_POLICY")
+    )
     parser.add_argument(
         "--podman-enabled",
         type=_boolean,
@@ -131,7 +151,15 @@ def podman_settings(parser: argparse.ArgumentParser, args: argparse.Namespace) -
     try:
         if args.podman_workspace_bytes is not None and not args.podman_workspace_quota:
             parser.error("--podman-workspace-bytes requires --podman-workspace-quota true")
+        policy = None
+        if args.podman_image_policy is not None:
+            try:
+                with Path(args.podman_image_policy).open("rb") as source:
+                    policy = source.read(16385).decode("utf-8")
+            except (OSError, UnicodeError):
+                parser.error("cannot read Podman image policy")
         return PodmanSettings(
+            image_policy=policy,
             workspace_quota=args.podman_workspace_quota,
             **{
                 name: getattr(args, "podman_" + name)
@@ -147,3 +175,80 @@ def _boolean(raw: str) -> bool:
     if raw not in {"true", "false"}:
         raise argparse.ArgumentTypeError("must be true or false")
     return raw == "true"
+
+
+@dataclass(frozen=True, slots=True)
+class Image:
+    image: str = field(repr=False)
+    compressed_bytes: int
+    expanded_bytes: int
+    preload: bool
+
+    @property
+    def pin(self) -> str:
+        arch = {"aarch64": "arm64", "arm64": "arm64", "x86_64": "amd64", "amd64": "amd64"}.get(
+            platform.machine()
+        )
+        if not arch:
+            raise ValueError("unsupported Podman platform")
+        return arch + "@" + self.image.split("@")[1]
+
+
+@dataclass(frozen=True, slots=True)
+class ImagePolicy:
+    quota_bytes: int
+    reserve_bytes: int
+    images: tuple[Image, ...]
+
+
+def parse_policy(raw: str) -> ImagePolicy:
+    """Parse once at the trust boundary. Only immutable text crosses the owner socket."""
+    try:
+        if not isinstance(raw, str) or len(raw.encode()) > 16384:
+            raise ValueError
+        obj = strict_json_loads(raw)
+        if (
+            set(obj) != {"quota_bytes", "reserve_bytes", "images"}
+            or not isinstance(obj["images"], list)
+            or not 1 <= len(obj["images"]) <= 8
+        ):
+            raise ValueError
+        policy = ImagePolicy(
+            obj["quota_bytes"], obj["reserve_bytes"], tuple(Image(**v) for v in obj["images"])
+        )
+        if (
+            any(type(n) is not int or n <= 0 for n in (policy.reserve_bytes, policy.quota_bytes))
+            or not policy.reserve_bytes < policy.quota_bytes <= 1 << 40
+        ):
+            raise ValueError
+        seen = set()
+        for v in policy.images:
+            if (
+                not isinstance(v.image, str)
+                or len(v.image) > 512
+                or not _IMAGE.fullmatch(v.image)
+                or not re.fullmatch(
+                    r"[a-z0-9]+(?:[.-][a-z0-9]+)*(?::[0-9]{1,5})?/[a-z0-9]+(?:[._/-][a-z0-9]+)*",
+                    v.image.split("@")[0],
+                )
+            ):
+                raise ValueError
+            host = v.image.split("/", 1)[0]
+            if host != "localhost" and "." not in host and ":" not in host:
+                raise ValueError
+            if ":" in host and not 1 <= int(host.split(":")[1]) <= 65535:
+                raise ValueError
+            if (
+                type(v.preload) is not bool
+                or v.pin in seen
+                or any(
+                    type(n) is not int or not 0 < n <= 64 << 30
+                    for n in (v.compressed_bytes, v.expanded_bytes)
+                )
+                or v.compressed_bytes + v.expanded_bytes + policy.reserve_bytes > policy.quota_bytes
+            ):
+                raise ValueError
+            seen.add(v.pin)
+        return policy
+    except (ValueError, TypeError, KeyError, RecursionError):
+        raise ValueError("invalid Podman image policy") from None

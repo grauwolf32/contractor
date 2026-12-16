@@ -180,8 +180,12 @@ func normalizeReservationRequest(request ReservationRequest) (string, []BindingR
 			return "", nil, fmt.Errorf("%w: duplicate logical Agent name", ErrInvalidRequest)
 		}
 		seen[binding.LogicalAgentName] = struct{}{}
+		if binding.SandboxEnvironment != (resolved.SandboxEnvironment{}) && (!binding.AgentTemplate.SandboxProfile.IsPodman() || binding.SandboxEnvironment.Validate() != nil) {
+			return "", nil, ErrInvalidRequest
+		}
 		bindings[index] = BindingRequirement{
-			AskHuman: binding.AskHuman.Clone(), Checkpoint: binding.Checkpoint.Clone(),
+			SandboxEnvironment: binding.SandboxEnvironment,
+			AskHuman:           binding.AskHuman.Clone(), Checkpoint: binding.Checkpoint.Clone(),
 			ResultFeedback:     binding.ResultFeedback,
 			CompletionContract: contracts.CloneWorkerCompletionContract(binding.CompletionContract),
 			LogicalAgentName:   binding.LogicalAgentName, Namespace: binding.Namespace,

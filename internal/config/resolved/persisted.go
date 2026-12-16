@@ -104,6 +104,9 @@ func decodeStageRecord(data []byte) (ResolvedStage, error) {
 	if err := strictjson.Decode(data, &stage); err != nil {
 		return ResolvedStage{}, err
 	}
+	if err := stage.validateEnvironment(); err != nil {
+		return ResolvedStage{}, err
+	}
 	if err := validateResultGate(stage); err != nil {
 		return ResolvedStage{}, err
 	}

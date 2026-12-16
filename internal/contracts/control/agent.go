@@ -29,6 +29,7 @@ type ToolsetCapability struct {
 }
 
 type AgentHeartbeat struct {
+	SandboxImages []SandboxImage       `json:"sandboxImages,omitempty"`
 	APIVersion    string               `json:"apiVersion" strictjson:"required"`
 	InstanceID    string               `json:"instanceId" strictjson:"required"`
 	HeartbeatSeq  uint64               `json:"heartbeatSeq" strictjson:"required"`
@@ -47,6 +48,20 @@ func (h AgentHeartbeat) Validate() error {
 	if h.HeartbeatSeq == 0 {
 		return contracts.Invalidf("heartbeatSeq must be positive")
 	}
+	if h.SandboxImages != nil {
+		pins := make([]string, len(h.SandboxImages))
+		for i, v := range h.SandboxImages {
+			pins[i] = v.Pin
+			switch v.State {
+			case "cold", "fetching", "ready", "offline", "storage", "registry", "timeout", "incompatible":
+			default:
+				return contracts.Invalidf("invalid sandbox image state")
+			}
+		}
+		if !validSandboxPins(pins) {
+			return contracts.Invalidf("invalid sandbox image inventory")
+		}
+	}
 	return validateObservedAllocations(h.ObservedState, h.Allocations, MaxAllocationSlots)
 }
 
@@ -63,10 +78,11 @@ type AllocationAction struct {
 }
 
 type HeartbeatResponse struct {
-	APIVersion        string               `json:"apiVersion" strictjson:"required"`
-	AckSeq            uint64               `json:"ackSeq" strictjson:"required"`
-	Action            ReconciliationAction `json:"action" strictjson:"required"`
-	AllocationActions []AllocationAction   `json:"allocationActions" strictjson:"required"`
+	RequestedSandboxImages []string             `json:"requestedSandboxImages,omitempty"`
+	APIVersion             string               `json:"apiVersion" strictjson:"required"`
+	AckSeq                 uint64               `json:"ackSeq" strictjson:"required"`
+	Action                 ReconciliationAction `json:"action" strictjson:"required"`
+	AllocationActions      []AllocationAction   `json:"allocationActions" strictjson:"required"`
 }
 
 func (r HeartbeatResponse) Validate() error {
@@ -75,6 +91,9 @@ func (r HeartbeatResponse) Validate() error {
 	}
 	if r.AckSeq == 0 || (r.Action != ActionContinue && r.Action != ActionReregister) {
 		return contracts.Invalidf("invalid Runtime heartbeat acknowledgement")
+	}
+	if r.RequestedSandboxImages != nil && (r.Action == ActionReregister || !validSandboxPins(r.RequestedSandboxImages)) {
+		return contracts.Invalidf("invalid sandbox image request")
 	}
 	if r.AllocationActions == nil || len(r.AllocationActions) > 2*MaxAllocationSlots ||
 		(r.Action == ActionReregister && len(r.AllocationActions) != 0) {

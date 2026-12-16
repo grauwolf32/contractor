@@ -204,11 +204,15 @@ model {
     #external #optional
   }
 
-  podmanPolicy = system 'Runtime Podman Startup Policy — opt-in image digest, stable owner and finite limits' {
+  sandboxRegistry = system 'Operator-approved OCI registry' {
     #external #optional
   }
 
-  localPodmanEngine = system 'Local rootless Podman — preinstalled image, exact owned containers' {
+  podmanPolicy = system 'Runtime Podman Startup Policy — bootstrap image and optional digest allowlist, stable owner and finite limits' {
+    #external #optional
+  }
+
+  localPodmanEngine = system 'Local rootless Podman — verified image store and exact owned containers' {
     #external #optional
   }
 
@@ -1224,6 +1228,7 @@ model {
     allocationCapabilities.podmanLifecycle -> allocationCapabilities.workspaceProvider 'Require local + direct; hydrate before container; remove mounted files only after confirmed removal'
     allocationCapabilities.podmanLifecycle -> allocationCapabilities.podmanClient 'Prepare/stop/remove exact allocation container; owner recovery precedes workspace cleanup'
     allocationCapabilities.podmanLifecycle -> podmanGuardian 'Private control/liveness renewal bounded by confirmed lease; no workload access'
+    allocationCapabilities.podmanClient -> sandboxRegistry 'Host only: bounded preload and shared background refill by platform digest before admission'
     allocationCapabilities.podmanClient -> podmanPolicy 'Validated immutable startup image/owner/limits; separate from Runtime labels and host subprocess adapters'
     allocationCapabilities.podmanClient -> localPodmanEngine 'Local structured argv only; bounded owned operations, no remote engine or global prune'
     allocationCapabilities.codeExecutionTools -> allocationCapabilities.podmanClient 'Bounded run or same-allocation session with separate pipes and a fixed deadline'
@@ -1322,7 +1327,7 @@ model {
   operator -> server.profilingListener 'Local pprof client or SSH tunnel; profiles streamed to client, never Operations or report storage'
   operator -> server.artifactPlane.blobCleanup 'Offline CLI: dry-run report; apply only with all writers stopped'
   operator -> serverConfigFile 'Provide optional non-secret process settings and paths; no hot reload'
-  localPodmanEngine -> podmanContainer 'Verified allocation create/start/remove; preinstalled image only, /workspace RW and /tmp tmpfs'
+  localPodmanEngine -> podmanContainer 'Verified allocation create/start/remove; verified local image only, /workspace RW and /tmp tmpfs'
   podmanGuardian -> podmanContainer 'Freeze/inventory pinned cgroup; confirm no writers; EOF/expiry/uncertainty kills entire scope within lease/10 s cap'
   podmanContainer.imageSupervisor -> podmanContainer.command 'Reap orphan descendants; workload cannot renew guardian or forge completion'
   podmanContainer.command -> runtimeWorkspaceStorage 'RW mount of this allocation content directory only; no parent roots, credentials or skill scripts'

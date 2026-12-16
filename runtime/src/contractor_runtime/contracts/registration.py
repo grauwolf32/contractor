@@ -96,13 +96,35 @@ class AgentRegistrationResponse(VersionedWireModel):
         return self
 
 
+SandboxPin = Annotated[str, Field(pattern=r"^(amd64|arm64)@sha256:[0-9a-f]{64}$")]
+
+
+class SandboxImage(WireModel):
+    pin: SandboxPin
+    state: Literal[
+        "cold", "fetching", "ready", "offline", "storage", "registry", "timeout", "incompatible"
+    ]
+
+
+def _check_pins(pins: list[str]) -> None:
+    if pins != sorted(set(pins)) or len({pin.split("@")[0] for pin in pins}) != 1:
+        raise ValueError("expected sorted unique sandbox pins on one architecture")
+
+
 class HeartbeatResponse(VersionedWireModel):
+    requested_sandbox_images: list[SandboxPin] | None = Field(
+        default=None, min_length=1, max_length=8, exclude_if=lambda x: x is None
+    )
     ack_seq: int = Field(gt=0, le=MAX_UINT64)
     action: Literal[ReconciliationAction.CONTINUE, ReconciliationAction.REREGISTER]
     allocation_actions: list[AllocationAction] = Field(max_length=2 * MAX_ALLOCATION_SLOTS)
 
     @model_validator(mode="after")
     def validate_response(self) -> Self:
+        if self.requested_sandbox_images is not None:
+            _check_pins(self.requested_sandbox_images)
+            if self.action is ReconciliationAction.REREGISTER:
+                raise ValueError("reregister forbids sandbox image requests")
         ids = [item.allocation_id for item in self.allocation_actions]
         if len(ids) != len(set(ids)):
             raise ValueError("duplicate allocation action")
@@ -134,6 +156,9 @@ def _validate_capability_refs(
 
 
 class AgentHeartbeat(VersionedWireModel):
+    sandbox_images: list[SandboxImage] | None = Field(
+        default=None, min_length=1, max_length=8, exclude_if=lambda x: x is None
+    )
     instance_id: str
     heartbeat_seq: int = Field(gt=0, le=MAX_UINT64)
     echoed_ack_seq: int = Field(ge=0, le=MAX_UINT64)
@@ -142,6 +167,8 @@ class AgentHeartbeat(VersionedWireModel):
 
     @model_validator(mode="after")
     def validate_heartbeat(self) -> Self:
+        if self.sandbox_images is not None:
+            _check_pins([v.pin for v in self.sandbox_images])
         _require_resource_id("instanceId", self.instance_id)
         _validate_observed_allocations(self.observed_state, self.allocations)
         return self

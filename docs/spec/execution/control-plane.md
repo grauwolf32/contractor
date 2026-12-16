@@ -157,6 +157,7 @@ AgentHeartbeat
   echoed_ack_seq       zero before the first acknowledgement
   observed_state       idle | allocated | draining | fenced
   allocations[]        unique IDs within declared capacity, each allocated | draining | fenced
+  sandbox_images[]     optional local manifest pins and status (CTL-R184)
 ```
 
 Control Plane responds with:
@@ -167,6 +168,7 @@ HeartbeatResponse
   ack_seq              equal to the accepted heartbeat_seq
   action               continue | reregister
   allocation_actions[] at most 16 unique allocation IDs, each drain | release
+  requested_sandbox_images[]  optional union of pins needed by waiting Stages
 ```
 
 ```mermaid
@@ -286,8 +288,9 @@ selected Runtime Agent validates it against its own build and creates the
 Worker instance ([runtime-agent](runtime-agent.md)).
 
 **CTL-R5.** Workflow YAML, AgentTemplate, Planner and public API input
-cannot supply or select executable paths, modules, images or raw process
-arguments.
+cannot supply executable paths, modules, registry locations, raw image
+references or process arguments. [WFL-R116](../configuration/workflows.md)
+permits selection of a catalog environment for the sandbox only.
 
 ### Private wire contract
 
@@ -971,6 +974,31 @@ uses `placementLabels`; no replacement incarnation can reinterpret historical
 placement. A reservation receipt includes the required selection, and cached
 receipt reconciliation rejects a changed placement request before resolving
 mutable dependencies. Retention and purge follow the owning Stage allocation.
+
+### Sandbox image readiness
+
+**CTL-R184.** A new sequenced heartbeat replaces the process-local
+`sandboxImages` inventory. Both inventory and response
+`requestedSandboxImages` are optional, sorted by unique platform pin, one
+architecture, 1–8 entries when present. A pin is `amd64@sha256:<hex>` or
+`arm64@sha256:<hex>` using [CAT-R91](../configuration/catalog.md). Omission
+means empty. Duplicate sequences replay the original response. Reregistration
+never requests images. No heartbeat request grants an allocation or a lease
+extension beyond ordinary acknowledgement.
+
+**CTL-R185.** For an explicit environment, match all bindings using the
+ordinary location, capability, principal, adapter and configuration rules
+on live slots including busy ones. Prefer a complete ready assignment, then
+include fetching and finally cold entries. An offline-only entry satisfies
+only the isolated profile. No matching policy pin on an otherwise compatible
+Runtime is a denial. If every possible assignment needs a failed or denied
+image, return the classified preparation failure. An absent compatible fleet
+still waits. Track at most eight waiting Runs per process, one pin per Run
+on that process. Return their unexpired union on heartbeat. Detach on
+cancellation, settled failure or readiness. Server restart reconstructs
+demand from ordinary claims. At reservation recheck readiness under the
+Registry lock and send the exact matched pin as `AllocationSpec.sandboxImage`
+only for bound Podman Workers. Replays match the full original binding.
 
 ### Capability-aware placement
 

@@ -66,7 +66,7 @@ func validateCallDeclaration(spec *workflowSpecSource) error {
 		if s.Call.Kind == 0 {
 			continue
 		}
-		if s.Call.Kind != yaml.MappingNode || s.Planner != "" || s.Operation != nil ||
+		if s.Call.Kind != yaml.MappingNode || s.SandboxEnvironment.Kind != 0 || s.Planner != "" || s.Operation != nil ||
 			s.Objective != "" || s.Instructions != nil || s.PlannerContextManagement.Kind != 0 ||
 			s.ScanPlan != nil || s.ScanPreparation != nil || s.Session.Kind != 0 || s.Agents != nil ||
 			s.Context == nil || s.Context.Workspace != nil || len(s.Context.Documents) > 0 ||

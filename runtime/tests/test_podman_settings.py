@@ -45,6 +45,17 @@ def test_podman_cli_overrides_environment_without_provisioning(tmp_path: Path) -
     assert settings.podman.owner == "runtime-a"
     assert settings.podman.cpus == 4
     assert settings.podman.pids == 300
+    path = tmp_path / "policy.json"
+    raw = (
+        '{"quota_bytes":4096,"reserve_bytes":1,"images":[{"image":"registry.test/python@sha256:'
+        + "a" * 64
+        + '","preload":true,"compressed_bytes":10,"expanded_bytes":20}]}'
+    )
+    path.write_text(raw)
+    configured = parse_settings(
+        [*base_arguments(tmp_path), "--podman-image-policy", str(path)], environment
+    )
+    assert configured.podman.image_policy == raw
     assert not (tmp_path / "project").exists()
     disabled = parse_settings([*base_arguments(tmp_path), "--podman-enabled", "false"], environment)
     assert not disabled.podman.enabled
