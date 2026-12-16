@@ -1,0 +1,49 @@
+schema_version: "1.0"
+id: V564-183
+title: "Measure disagreement between the selected claim and the reviewer's reasoning"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: pending
+depends_on: [V564-181]
+languages: [python]
+goal: >-
+  Determine how often a correct short answer hides a contradicted premise
+  in the selected claim. Separate that failure from status errors and
+  legitimate conclusions that a question is underdetermined.
+context:
+  authority: >-
+    Follow-up proposed on 2026-12-16 under the user's request to track
+    research issues and improvements. Only retrospective analysis and
+    protocol design. No model calls, publication changes or deployment.
+  design: docs/research/branch-inquiry-20261216/README.md
+  finding: >-
+    In G42 d4-L the room is correct but H5 and the reasoning give different
+    timing for order 60. In d5-L H3 allows a third take despite reasoning
+    that excludes it. In d7-L an accurate claim of non-uniqueness is
+    published as sufficient. At runtime/src/contractor_runtime/toolsets/text_artifacts/inquiry.py:354-369
+    the exact selected text becomes the conclusion. Citation eligibility
+    cannot establish that every part of this text is supported.
+scope:
+  in:
+    - "Review every G42 Full LLM result against the complete selected text and the cited material. Mark supported, contradicted and unsupported clauses. Keep native eligibility, answer correctness and resolution status separate."
+    - "Propose a blinded comparison on fixed histories of the current review and a neutral instruction to check the entire candidate before accepting. Keep grant, eligible candidates, observations and publication method constant."
+    - "Plan new held-out structures, explicit abstention controls and accounting for correct answers lost by stricter review. Distinguish a missing viable candidate from misselection of an existing one."
+  out:
+    - "Do not rewrite a winner silently, invent new forecasts, encode task-specific checks or make a model-independent sufficiency decision."
+    - "V564-176 covers missing observations, V564-179 covers forecast implications and V564-182 covers eligibility at early stop."
+acceptance_criteria:
+  - id: A1
+    given: "The eight frozen G42 control histories"
+    when: "Checking every reported decision and the clauses of the six published hypotheses"
+    then: "A per-project ledger reproduces the original counts, explains d4, d5 and d7 separately and includes a sensitivity score for complete supported claims."
+  - id: A2
+    given: "A new neutral comparison protocol"
+    when: "Checking the development fixtures before proposing a live trial"
+    then: "A true answer with a false premise, an accurate unresolved claim and a fully supported decision score differently. Full-claim accuracy, recall, precision, abstention and tokens have explicit denominators and a separate evaluation panel."
+tests:
+  - command: "python3 -B docs/research/branch-inquiry-20261216/check.py"
+    covers: [A1]
+  - command: "Run the scoped clause and status ledger checks with offline fixtures and verify the source links."
+    covers: [A1, A2]

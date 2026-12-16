@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-141 open tasks: 24 in progress, 95 pending, 4 partial, 18 deferred. 2431 finished: 2406 completed, 25 archived.
+142 open tasks: 24 in progress, 96 pending, 4 partial, 18 deferred. 2431 finished: 2406 completed, 25 archived.
 
 ## In progress
 
@@ -166,6 +166,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-178](v564-178-measure-inquiry-continuations.yml) | chore | P2 | — | Measure which open inquiry continuations can end at a confirmed write |
 | [V564-179](v564-179-check-inquiry-forecast-fidelity.yml) | chore | P2 | — | Check whether open inquiry forecasts follow from the proposed hypotheses |
 | [V564-182](v564-182-test-inquiry-stop-eligibility.yml) | chore | P1 | — | Test early review when discovery resolves the goal without an eligible forecast |
+| [V564-183](v564-183-check-whole-claim-at-review.yml) | chore | P1 | — | Measure disagreement between the selected claim and the reviewer's reasoning |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -272,7 +273,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 9 | 92 | 47 | 40 | 71 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 55 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 38 | 65 | 74 | 129 | 102 |
+| Evaluations (`evals`) | 39 | 65 | 74 | 130 | 102 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 91 | 106 | 58 | 114 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
