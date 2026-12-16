@@ -1,0 +1,34 @@
+schema_version: "1.0"
+id: V582-004
+title: Archive research and historical notes outside the release documentation
+milestone: hub-audit-defects-2026-10
+epic: quality
+kind: chore
+priority: P1
+status: in_progress
+depends_on: []
+languages: [markdown, python]
+goal: Keep the specification, operating and development guides, proposals and diagrams discoverable on a clean checkout.
+context:
+  authority: User 2026-12-17 requested moving research and unrelated documentation under ignored .local.
+  finding: Research outputs and historical reviews are mixed with maintained manuals.
+  decision: >-
+    Preserve the layout under .local/docs, repoint local report writers and avoid
+    mandatory release dependencies on ignored files. Keep the task history intact.
+scope:
+  in:
+    - Local archive, navigation, research paths, source links and documentation instructions.
+  out:
+    - No live study, modification to measured outcomes or removal of research Workflows.
+acceptance_criteria:
+  - id: A1
+    text: Archived files are ignored and preserved, release documentation does not link to missing archived files.
+  - id: A2
+    text: The local map builds and verifies. Current specification and task checks pass without the archive.
+tests:
+  - command: python3 .local/docs/research/evals-map/build.py --check
+    covers: [A1, A2]
+  - command: python3 scripts/check_spec.py
+    covers: [A2]
+  - command: cd runtime && uv run python ../scripts/check_tasks.py
+    covers: [A2]

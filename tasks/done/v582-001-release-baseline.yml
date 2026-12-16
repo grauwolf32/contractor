@@ -5,7 +5,7 @@ milestone: hub-audit-defects-2026-10
 epic: persistence
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, sql, markdown]
 goal: Install the release schema once on a fresh database and preserve strict ledger verification.
@@ -38,3 +38,6 @@ tests:
     covers: [A2]
   - command: go test -tags=e2e -count=1 ./tests/e2e -run '^TestModelCapacityOfflineTransfer$'
     covers: [A2]
+implementation_commit: 0b20dda40d34c8d2dd4a5d9612231fa2dec86339
+verification: >-
+  On PostgreSQL 17.11, old and new normalized schemas and initial rows matched. The release binary applied one file then zero, refused the old ledger unchanged and replayed a populated offline transfer without row differences. All 32 focused tests, the model transfer process test, both backup backends, ERD generation and specification checks passed.

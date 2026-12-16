@@ -6,7 +6,7 @@ epic: persistence
 kind: defect
 introduced_by: V497-060
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: Check that a populated frozen plan restores with an identical generated series ID.
@@ -30,3 +30,6 @@ acceptance_criteria:
 tests:
   - command: make test-backup-restore
     covers: [A1, A2]
+implementation_commit: 5fa9fdb66b21b18c35fc41dc3c1d0c6b93c11831
+verification: >-
+  Both restore modes failed at the missing-row guard before the change. The existing PostgreSQL dump and restore test now passes on both backends.
