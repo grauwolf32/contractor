@@ -61,6 +61,13 @@ export function applicationRoutes(): RouteObject[] {
           hydrateFallbackElement: <RouteChunkLoading />,
           children: [
             { index: true, lazy: lazyRoute(inbox, "InboxRoute") },
+            {
+              path: "/assistant",
+              lazy: lazyRoute(
+                () => import("../routes/assistant"),
+                "AssistantRoute",
+              ),
+            },
             { path: "/checks", lazy: lazyRoute(checks, "ChecksRoute") },
             // A static segment outranks any `/checks/:param` route.
             {

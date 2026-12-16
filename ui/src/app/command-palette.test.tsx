@@ -83,6 +83,7 @@ describe("command palette", () => {
         .map((option) => option.textContent),
     ).toEqual([
       "Inbox",
+      "Assistant",
       "Projects",
       "Checks",
       "Issues",

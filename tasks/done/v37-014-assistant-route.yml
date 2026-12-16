@@ -1,0 +1,42 @@
+schema_version: "1.0"
+id: V37-014
+title: Serve the Assistant route on the production UI server
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V37-013
+priority: P1
+status: completed
+implementation_commit: "75d7879271f39a8f1185b38c70884662f7539bfa"
+depends_on: [V37-013]
+languages: [javascript]
+goal: Opening or reloading the Assistant URL loads the app on the deployed UI.
+context:
+  authority: User requested live demo verification on 2026-12-16.
+  severity: high
+  finding: >-
+    GET /assistant on demo returned HTTP 404. ui/server/static-server.mjs:6
+    lacks this route in CLIENT_ROUTES. ui/server/mocked-browser-gate.mjs:7
+    also omits its browser regression from the explicit spec inventory.
+  siblings: >-
+    The React router and Vite already serve /assistant. Project Assistant
+    uses a query parameter on an existing Project URL. Verify both via HTTP.
+    The same inventory check also found four existing process-only entries
+    in tests/ui-stack/stack_test.go:404-410 missing from the process list.
+scope:
+  in:
+    - Register the exact route, browser spec and real HTTP regression.
+  out:
+    - Changes to workflow execution or project permissions.
+acceptance_criteria:
+  - id: A1
+    text: Direct and reloaded Assistant and project drawer URLs serve the application with its normal headers.
+  - id: A2
+    text: Unknown child routes retain 404 and the browser inventory includes the Assistant scenario.
+  - id: A3
+    text: The new HTTP test fails on the previous production server.
+tests:
+  - command: cd ui && node --test --test-name-pattern='known client routes|unknown routes' server/static-server.test.mjs
+    covers: [A1, A2, A3]
+  - command: cd ui && corepack pnpm exec playwright test e2e/assistant.spec.ts
+    covers: [A1, A2]
