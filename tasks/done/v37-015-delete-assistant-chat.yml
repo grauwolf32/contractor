@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: "881acd7c7ab31c964d2bcaeec052e22a1f73fc99"
 depends_on: [V37-013]
 languages: [typescript, markdown]
 goal: Remove one chat and its saved messages from both Assistant entry points, keeping other chats and independently saved Project materials.
@@ -63,3 +64,9 @@ tests:
     covers: [A1, A2]
   - command: cd ui && corepack pnpm exec playwright test e2e/assistant.spec.ts
     covers: [A1]
+verification: >-
+  38 focused Vitest tests passed including multi-page selection, incomplete reads,
+  unknown delivery and lost deletion responses. Three Chromium journeys passed
+  against the built UI and mocked API at 390 black, 760 light and 1440 dark.
+  ESLint and Prettier passed on changed files. UI typecheck, build and spec check passed.
+  No live conversation was deleted.
