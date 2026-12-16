@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-144 open tasks: 24 in progress, 98 pending, 4 partial, 18 deferred. 2433 finished: 2408 completed, 25 archived.
+144 open tasks: 25 in progress, 97 pending, 4 partial, 18 deferred. 2433 finished: 2408 completed, 25 archived.
 
 ## In progress
 
@@ -28,6 +28,7 @@ the epics are in [epics.yml](epics.yml).
 | [V563-108](v563-108-retire-catalog-versions.yml) | workflows | chore | P2 | Retire superseded AuditProfile and Workflow versions from the shipped catalog |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
+| [V564-185](v564-185-target-reading-rechecks.yml) | evals | chore | P1 | Isolate the value of checking an intermediate inference after a long reading |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -167,7 +168,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-179](v564-179-check-inquiry-forecast-fidelity.yml) | chore | P2 | — | Check whether open inquiry forecasts follow from the proposed hypotheses |
 | [V564-182](v564-182-test-inquiry-stop-eligibility.yml) | chore | P1 | — | Test early review when discovery resolves the goal without an eligible forecast |
 | [V564-183](v564-183-check-whole-claim-at-review.yml) | chore | P1 | — | Measure disagreement between the selected claim and the reviewer's reasoning |
-| [V564-185](v564-185-target-reading-rechecks.yml) | chore | P1 | — | Isolate the value of checking an intermediate inference after a long reading |
 | [V564-186](v564-186-measure-open-answer-publication.yml) | chore | P2 | — | Compare typed answer and abstention decisions against the long reading text format |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
