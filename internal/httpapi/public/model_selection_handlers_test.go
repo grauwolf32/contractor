@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/getkin/kin-openapi/routers/gorillamux"
 	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -77,6 +78,10 @@ func TestModelSelectionReplaceAndConflictPreserveSavedModels(t *testing.T) {
 
 func TestProjectModelSettings(t *testing.T) {
 	fixture := newHandlerFixture(t)
+	router, err := gorillamux.NewRouter(loadPublicOpenAPI(t))
+	if err != nil {
+		t.Fatal(err)
+	}
 	fixture.settings.value.ModelLimits = map[string]int{"fixture-a": 1, "fixture-b": 4}
 	fixture.settings.value.CatalogDigest = "sha256:" + strings.Repeat("b", 64)
 	call := func(method, path, body, rev string, want int) []byte {
@@ -91,8 +96,14 @@ func TestProjectModelSettings(t *testing.T) {
 		if method == "POST" {
 			req.Header.Set("Idempotency-Key", "preference")
 		}
-		res := httptest.NewRecorder()
-		fixture.handler.ServeHTTP(res, req)
+		var res *httptest.ResponseRecorder
+		if method == http.MethodGet {
+			res = serveAndValidatePublicContract(t, router, fixture.handler,
+				newPublicContractRequest(method, "/v1/projects"+path, nil), true)
+		} else {
+			res = httptest.NewRecorder()
+			fixture.handler.ServeHTTP(res, req)
+		}
 		if res.Code != want {
 			t.Fatalf("%s %s: %d %s", method, path, res.Code, res.Body.String())
 		}

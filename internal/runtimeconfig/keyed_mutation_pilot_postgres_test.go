@@ -5,7 +5,6 @@ import (
 	"errors"
 	"io"
 	"os"
-	"reflect"
 	"testing"
 	"time"
 
@@ -71,7 +70,7 @@ func TestPostgresKeyedMutationPilotBindingLostReply(t *testing.T) {
 	}
 	for range 2 {
 		replay, err := fresh.CreateBinding(ctx, "pilot", refs[0], "pilot-create", "retry-operator", now.Add(2*time.Minute))
-		if err != nil || !replay.Replayed || replay.Binding == nil || !reflect.DeepEqual(*replay.Binding, original) {
+		if err != nil || !replay.Replayed || replay.Binding == nil || !samePilotBinding(*replay.Binding, original) {
 			t.Fatalf("original result replay: %+v %v", replay, err)
 		}
 	}
@@ -79,7 +78,15 @@ func TestPostgresKeyedMutationPilotBindingLostReply(t *testing.T) {
 		t.Fatalf("changed request: %v", err)
 	}
 	live, err := fresh.GetBinding(ctx, "pilot")
-	if err != nil || !reflect.DeepEqual(live, *changed.Binding) {
+	if err != nil || !samePilotBinding(live, *changed.Binding) {
 		t.Fatalf("old replay rewrote current binding: %+v %v", live, err)
 	}
+}
+
+func samePilotBinding(a, b Binding) bool {
+	// PostgreSQL and the journal's JSON can return the same instant with
+	// different location objects. Compare all fields after normalizing times.
+	a.CreatedAt, b.CreatedAt = a.CreatedAt.UTC(), b.CreatedAt.UTC()
+	a.UpdatedAt, b.UpdatedAt = a.UpdatedAt.UTC(), b.UpdatedAt.UTC()
+	return a == b
 }

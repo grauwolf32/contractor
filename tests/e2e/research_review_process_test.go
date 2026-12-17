@@ -6,12 +6,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
 	"reflect"
 	"testing"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 )
 
@@ -121,11 +120,7 @@ func testResearchReviewViews(t *testing.T) {
 // must not bypass the scripted Reviewer's explicit insufficient judgement.
 func testResearchEvidence(t *testing.T) {
 	fixture := func(name string) []byte {
-		b, err := os.ReadFile(filepath.Join(repoRoot(t), "api/testdata/research-cycle", name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		return b
+		return contractstest.ReadFile(t, "api", "testdata", "research-cycle", name)
 	}
 	raw := fixture("review-state.json")
 	var expected, original map[string]any

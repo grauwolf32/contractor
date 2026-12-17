@@ -1,4 +1,4 @@
-import catalog from "./generated/server-operations.json";
+import catalog from "./generated/server-operations.json" with { type: "json" };
 
 export interface Slot {
   name: string;

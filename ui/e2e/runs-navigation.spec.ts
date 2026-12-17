@@ -278,8 +278,11 @@ for (const theme of ["light", "dark", "black"]) {
       await state.getByRole("button", { name: "Running" }).click();
       await expect(more).toHaveValue("");
       expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBe(width);
+        await page.evaluate(() => {
+          const { scrollWidth, clientWidth } = document.documentElement;
+          return scrollWidth <= clientWidth;
+        }),
+      ).toBe(true);
       await page.screenshot({
         path: join(tmpdir(), `queue-switches-${theme}-${width}.png`),
         animations: "disabled",
@@ -639,8 +642,11 @@ for (const theme of ["light", "dark", "black"]) {
       expect(filters!.x).toBeGreaterThanOrEqual(scope.x + scope.width);
       expect(Math.abs(filters!.y - scope.y)).toBeLessThan(3);
       expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBe(width);
+        await page.evaluate(() => {
+          const { scrollWidth, clientWidth } = document.documentElement;
+          return scrollWidth <= clientWidth;
+        }),
+      ).toBe(true);
       await page.screenshot({
         path: join(tmpdir(), `completed-scope-${theme}-${width}.png`),
         animations: "disabled",
@@ -740,8 +746,11 @@ test("Completed shows page outcomes, elapsed time and removable exact filters", 
       3,
     );
     expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBe(width);
+      await page.evaluate(() => {
+        const { scrollWidth, clientWidth } = document.documentElement;
+        return scrollWidth <= clientWidth;
+      }),
+    ).toBe(true);
     await page.screenshot({
       path: testInfo.outputPath("completed-" + width + ".png"),
     });
@@ -1126,7 +1135,9 @@ for (const [theme, width] of [
         (node) =>
           [node, ...Array.from(node.querySelectorAll("label"))].every(
             (el) => el.scrollWidth <= el.clientWidth + 1,
-          ) && document.documentElement.scrollWidth === window.innerWidth,
+          ) &&
+          document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
       ),
     ).toBe(true);
     await page.screenshot({

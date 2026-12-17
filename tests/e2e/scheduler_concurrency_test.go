@@ -18,6 +18,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/localpki"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -216,10 +217,7 @@ func runSchedulerConcurrency(t *testing.T, scenario capacityScenario) {
 	if mixed {
 		defer gateway.releaseBarrier()
 		var want schedulerSettingsPayload
-		data, err := os.ReadFile(filepath.Join(repositoryRoot, "api/testdata/model-capacity.json"))
-		if err != nil {
-			t.Fatal(err)
-		}
+		data := contractstest.ReadFile(t, "api", "testdata", "model-capacity.json")
 		if err := json.Unmarshal(data, &want); err != nil {
 			t.Fatal(err)
 		}

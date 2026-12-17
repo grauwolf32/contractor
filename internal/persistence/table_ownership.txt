@@ -249,6 +249,8 @@ internal/runstore contractor_managed_eval_project read eval_submissions PER-UR-7
 internal/auditstore/internal/pgstore contractor_managed_eval_project read eval_experiments Owner discovery identifies managed evaluation execution Projects.
 internal/auditstore/internal/pgstore contractor_managed_eval_project read eval_submissions Owner discovery identifies managed evaluation execution Projects.
 internal/auditstore/internal/pgstore contractor_finding_primary_key read finding_proposal_receipts Canonical admission reuses the existing qualified primary-key projection of its immutable source.
+internal/findingintake contractor_managed_eval_project read eval_experiments Review summaries exclude managed evaluation execution Projects from the owner-visible directory.
+internal/findingintake contractor_managed_eval_project read eval_submissions Review summaries exclude managed evaluation execution Projects from the owner-visible directory.
 internal/findingintake contractor_advance_finding_correlation write finding_correlation_fences Source Run deletion changes retained provenance availability and invalidates current source pages through the existing owner fence.
 internal/projectstore contractor_initialize_project_finding_fence write finding_correlation_fences Creating an ordinary Project initializes its one existing canonical Finding fence, even before any Audit; no second state or lock domain is introduced.
 # Relations of another owner that migration functions reach for a package

@@ -79,6 +79,29 @@ func resolveOperation[T any](ctx context.Context, d *executionOperations, e eval
 	})
 }
 
+// cancel journals the native cancellation intent before executing the domain
+// mutation. Only the domain callback interprets the saved request and decides
+// whether a Run notification or an Audit revision-specific mutation is needed.
+func (d *executionOperations) cancel(ctx context.Context, e evalstore.Experiment, m evalstore.Member, c evalstore.Claim, sub evalstore.Submission, apply func(evalstore.Suboperation, string) error) error {
+	if sub.ExecutionID == nil {
+		return evaldomain.Failure("eval_member_conflict")
+	}
+	id := *sub.ExecutionID
+	op, err := prepareOperation(ctx, d, e, m, c, "cancel", func() (cancellationRequest, error) {
+		return cancellationRequest{ID: id, Kind: m.ExecutionKind, RequestedAt: d.now().UTC()}, nil
+	})
+	if err != nil {
+		return err
+	}
+	if op.State == "succeeded" {
+		return nil
+	}
+	if err := apply(op, id); err != nil {
+		return err
+	}
+	return resolveOperation(ctx, d, e, m, c, op, cancellationAccepted{ID: id, Requested: true}, false, "")
+}
+
 func (d *executionOperations) failDefinite(ctx context.Context, e evalstore.Experiment, m evalstore.Member, c evalstore.Claim, op evalstore.Suboperation, err error) error {
 	// Only local validation/fence failures establish non-acceptance. Timeouts and
 	// unknown database outcomes retain the original intent for idempotent replay.

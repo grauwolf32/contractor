@@ -269,13 +269,15 @@ elif mode == 'invalid-field':
 raw = ''.join(json.dumps(event) + '\n' for event in events)
 if mode == 'malformed':
     raw += 'invalid-json ' + diagnostic
-stderr = diagnostic if mode == 'stderr' else ''
+stderr_canary = 'stderr-only-canary: '
+stderr = stderr_canary + diagnostic if mode == 'stderr' else ''
 emitter = directory / 'emitter.py'
 emitter.write_text('import sys\nsys.stdout.write(' + repr(raw) + ')\nsys.stdout.flush()\nsys.stderr.write(' + repr(stderr) + ')\nsys.exit(' + ('7' if mode == 'nonzero' else '0') + ')\n')
 report = directory / 'go.jsonl'
 displayed = io.StringIO()
+diagnostics = io.StringIO()
 command_error = None
-with contextlib.redirect_stdout(displayed):
+with contextlib.redirect_stdout(displayed), contextlib.redirect_stderr(diagnostics):
     try:
         gate['run_command']([sys.executable, str(emitter)], cwd=Path.cwd(), report=report)
     except gate['GateError'] as error:
@@ -291,7 +293,11 @@ def secret_free(text):
         assert json.dumps(secret)[1:-1] not in text, 'diagnostic exposed an escaped credential'
 
 secret_free(displayed.getvalue())
+secret_free(diagnostics.getvalue())
 saved = report.read_text()
+if mode == 'stderr':
+    assert stderr_canary + 'plain=[redacted]' in diagnostics.getvalue(), 'redacted stderr was not displayed'
+    assert stderr_canary not in saved, 'stderr was retained in the JSON report'
 for canary in ('unrecognized-field-canary', 'unrecognized-value-canary'):
     assert canary not in saved + displayed.getvalue(), 'arbitrary event fields were retained'
 assert dsn not in saved and json.dumps(dsn)[1:-1] not in saved, 'saved report exposed a DSN'
@@ -308,9 +314,9 @@ for line in saved.splitlines():
 try:
     verified = gate['verify_go_report'](report)
 except gate['GateError']:
-    assert mode not in {'complete', 'nonzero'}, 'valid mandatory evidence was corrupted'
+    assert mode not in {'complete', 'nonzero', 'stderr'}, 'valid mandatory evidence was corrupted'
 else:
-    assert mode in {'complete', 'nonzero'}, 'invalid mandatory evidence was accepted'
+    assert mode in {'complete', 'nonzero', 'stderr'}, 'invalid mandatory evidence was accepted'
     assert verified == expected, 'mandatory case identity changed'
 `
 	for _, test := range []struct{ mode, password string }{

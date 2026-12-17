@@ -131,6 +131,23 @@ class CaptureDeadlineTest(unittest.TestCase):
                 )
                 capture_until_deadline(self, root, leader)
 
+    def test_capture_keeps_go_diagnostics_out_of_the_event_report(self):
+        child = (
+            "import json, sys\n"
+            "print('go: downloading example.com/dependency v1.2.3', file=sys.stderr)\n"
+            "for event in ("
+            "{'Action': 'run', 'Package': 'example', 'Test': 'TestPass'},"
+            "{'Action': 'pass', 'Package': 'example', 'Test': 'TestPass'},"
+            "{'Action': 'pass', 'Package': 'example'}): print(json.dumps(event))\n"
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "report"
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(reports.capture(report, [sys.executable, "-c", child]), 0)
+            self.assertIn("go: downloading", stderr.getvalue())
+            self.assertEqual(reports.verify_go_report(report, {"example": ["TestPass"]}), ["example/TestPass"])
+
     def test_capture_preserves_split_unicode_newlines_and_final_partial_line(self):
         text = "данные\r\n終わり"
         child = (

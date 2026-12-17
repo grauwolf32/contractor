@@ -165,12 +165,13 @@ test("Project materials keep marked secondary results and exclude technical file
       await test.step(theme + " at " + width + "px", async () => {
         await page.setViewportSize({ width, height: 1000 });
         const checkWidth = async (view: string) => {
-          const actual = await page.evaluate(
-            () => document.documentElement.scrollWidth,
-          );
+          const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+            scrollWidth: document.documentElement.scrollWidth,
+            clientWidth: document.documentElement.clientWidth,
+          }));
           expect
-            .soft(actual, view + " in " + theme + " at " + width + "px")
-            .toBe(width);
+            .soft(scrollWidth, view + " in " + theme + " at " + width + "px")
+            .toBeLessThanOrEqual(clientWidth);
         };
         await page.goto("/runs/" + runId);
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
