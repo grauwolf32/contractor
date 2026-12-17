@@ -2873,12 +2873,18 @@ END;
 -- Function: contractor_valid_run_metadata_labels(jsonb)
 
 CREATE FUNCTION contractor_valid_run_metadata_labels(labels jsonb) RETURNS boolean
-    LANGUAGE sql IMMUTABLE
-    BEGIN ATOMIC
- SELECT ((jsonb_typeof(labels) = 'object'::text) AND (( SELECT count(*) AS count
-            FROM jsonb_object_keys(contractor_valid_run_metadata_labels.labels) jsonb_object_keys(jsonb_object_keys)) <= 32) AND (NOT (EXISTS ( SELECT 1
-            FROM jsonb_each(contractor_valid_run_metadata_labels.labels) entry(key, value)
-           WHERE ((jsonb_typeof(entry.value) <> 'string'::text) OR ((octet_length(entry.key) < 1) OR (octet_length(entry.key) > 63)) OR (entry.key !~ '^[a-z][a-z0-9]*([._-][a-z0-9]+)*$'::text) OR (entry.key ~ '^contractor\.'::text) OR (octet_length((entry.value #>> '{}'::text[])) > 256))))));
+LANGUAGE sql IMMUTABLE
+BEGIN ATOMIC
+    SELECT jsonb_typeof(labels) = 'object'
+       AND (SELECT count(*) FROM jsonb_object_keys(labels)) <= 32
+       AND NOT EXISTS (
+           SELECT 1 FROM jsonb_each(labels) AS entry
+           WHERE jsonb_typeof(entry.value) <> 'string'
+              OR octet_length(entry.key) NOT BETWEEN 1 AND 63
+              OR entry.key !~ '^[a-z][a-z0-9]*([._-][a-z0-9]+)*$'
+              OR entry.key ~ '^contractor\.'
+              OR octet_length(entry.value #>> '{}') > 256
+       );
 END;
 
 -- Function: contractor_valid_run_runtime_snapshot(jsonb, text[])
