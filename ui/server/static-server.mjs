@@ -47,6 +47,9 @@ const RUNTIME_CONFIG_VERSION = "[A-Za-z0-9][A-Za-z0-9._+-]{0,127}";
 const CONFIG_KINDS =
   "agent-templates|execution-configs|model-policies|llm-gateways";
 
+const CATALOG_OPERATION_NAME_ONLY = new RegExp(
+  `^/catalog/operations/${CONFIG_NAME}$`,
+);
 const CLIENT_ROUTE_PATTERNS = [
   /^\/issues\/[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}\/[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$/,
   /^\/reports\/[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$/,
@@ -348,9 +351,20 @@ export async function createStaticServer({ distDir, runtimeConfig }) {
         );
         return;
       }
+      // React Router accepts a trailing slash. Apply that alias only to
+      // known client routes, not to endpoints, assets, or unknown paths.
+      const withoutTrailingSlash = path.slice(0, -1);
+      // A trailing slash after an operation name is an empty version, which
+      // the configuration identity contract rejects.
+      const clientPath =
+        path.length > 1 &&
+        path.endsWith("/") &&
+        !CATALOG_OPERATION_NAME_ONLY.test(withoutTrailingSlash)
+          ? withoutTrailingSlash
+          : path;
       if (
-        CLIENT_ROUTES.has(path) ||
-        CLIENT_ROUTE_PATTERNS.some((pattern) => pattern.test(path))
+        CLIENT_ROUTES.has(clientPath) ||
+        CLIENT_ROUTE_PATTERNS.some((pattern) => pattern.test(clientPath))
       ) {
         send(
           request,

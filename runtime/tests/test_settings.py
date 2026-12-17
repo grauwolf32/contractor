@@ -125,7 +125,16 @@ def test_required_private_settings_are_enforced() -> None:
         parse_settings([], {})
 
 
-@pytest.mark.parametrize("listen", ["", "localhost", ":9000", "localhost:not-a-port", "x:70000"])
+@pytest.mark.parametrize("listen", ["[::1]:9443", "::1:9443"])
+def test_ipv6_listen_uses_unbracketed_socket_host(tmp_path: Path, listen: str) -> None:
+    settings = parse_settings([*base_arguments(tmp_path), "--listen", listen], {})
+    assert (settings.host, settings.port) == ("::1", 9443)
+
+
+@pytest.mark.parametrize(
+    "listen",
+    ["", "localhost", ":9000", "localhost:not-a-port", "x:70000", "[bad]:9443", "[::1:9443"],
+)
 def test_invalid_listen_is_rejected(tmp_path: Path, listen: str) -> None:
     with pytest.raises(SystemExit):
         parse_settings([*base_arguments(tmp_path), "--listen", listen], {})

@@ -281,6 +281,36 @@ test("encoded client identities serve the same shell on direct GET and HEAD", as
   }
 });
 
+test("known client routes serve the shell with one trailing slash", async (t) => {
+  const { origin } = await fixture(t);
+  for (const path of [
+    "/projects/?scope=project",
+    "/catalog/workflows/abc/1/?tab=inputs",
+  ]) {
+    const get = await rawRequest(origin, path);
+    assert.equal(get.status, 200, path);
+    assert.equal(get.headers["cache-control"], "no-store", path);
+    assert.match(get.body, /<title>UI<\/title>/, path);
+    const head = await rawRequest(origin, path, "HEAD");
+    assert.equal(head.status, 200, path);
+    assert.equal(head.body, "", path);
+  }
+
+  for (const path of [
+    "/projects//",
+    "/unknown/",
+    "/v1/projects/",
+    "/assets/app-12345678.js/",
+    "/healthz/",
+    "/runtime-config.json/",
+  ]) {
+    const get = await rawRequest(origin, path);
+    assert.equal(get.status, 404, path);
+    assert.doesNotMatch(get.body, /<title>UI<\/title>/, path);
+  }
+  assert.equal((await rawRequest(origin, "/projects%2F")).status, 400);
+});
+
 test("configuration identity routes accept exactly the shared grammar", async (t) => {
   const { origin } = await fixture(t);
   const { id, version } = configIdentityCases;
