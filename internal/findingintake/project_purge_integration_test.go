@@ -235,7 +235,7 @@ func TestProjectFindingHistoryByteBoundAndPurge(t *testing.T) {
 			return nil
 		})
 	}
-	if err := insert(other.ProjectID, 1); persistencepostgres.SQLState(err) != "23503" {
+	if err := insert(other.ProjectID, 1); persistencepostgres.SQLState(err) != persistencepostgres.SQLStateForeignKeyViolation {
 		t.Fatalf("cross-project history insertion: %v", err)
 	}
 	const count = 31
