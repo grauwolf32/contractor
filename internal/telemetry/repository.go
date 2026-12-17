@@ -347,12 +347,6 @@ func (r *Repository) CleanupExpired(
 	if batchSize <= 0 || batchSize > 10_000 {
 		return 0, fmt.Errorf("%w: cleanup batch must be between 1 and 10000", ErrInvalid)
 	}
-	// Each table gets its own bounded budget. A large metrics backlog must
-	// not starve expired allocation and Planner reports.
-	var settled int64
-	if err := r.db.QueryRow(ctx, cleanupStageMetricsSQL, now.UTC(), batchSize).Scan(&settled); err != nil {
-		return 0, fmt.Errorf("cleanup expired telemetry: %w", err)
-	}
 	queries := []string{
 		`WITH doomed AS (
             SELECT r.report_id FROM allocation_execution_reports r
@@ -373,14 +367,39 @@ func (r *Repository) CleanupExpired(
         ) DELETE FROM planner_execution_reports r USING doomed d
           WHERE r.report_id = d.report_id`,
 	}
-	for _, query := range queries {
-		command, err := r.db.Exec(ctx, query, now.UTC(), batchSize)
-		if err != nil {
-			return settled, fmt.Errorf("cleanup expired telemetry: %w", err)
+	// Divide the remaining pass time among remaining tables. An early table
+	// can use its share, but cannot spend the time reserved for later tables.
+	// Keep statements serial and preserve the caller's overall deadline.
+	var settled int64
+	var failures []error
+	tables := [...]string{"stage metrics", "allocation reports", "planner reports"}
+	for index, table := range tables {
+		if err := ctx.Err(); err != nil {
+			failures = append(failures, err)
+			break
 		}
-		settled += command.RowsAffected()
+		tableCtx := ctx
+		cancel := func() {}
+		if deadline, ok := ctx.Deadline(); ok {
+			budget := time.Until(deadline) / time.Duration(len(tables)-index)
+			tableCtx, cancel = context.WithTimeout(ctx, budget)
+		}
+		var rows int64
+		var err error
+		if index == 0 {
+			err = r.db.QueryRow(tableCtx, cleanupStageMetricsSQL, now.UTC(), batchSize).Scan(&rows)
+		} else {
+			command, execErr := r.db.Exec(tableCtx, queries[index-1], now.UTC(), batchSize)
+			rows, err = command.RowsAffected(), execErr
+		}
+		cancel()
+		if err != nil {
+			failures = append(failures, fmt.Errorf("cleanup expired %s: %w", table, err))
+			continue
+		}
+		settled += rows
 	}
-	return settled, nil
+	return settled, errors.Join(failures...)
 }
 
 // allocationReportForIdentity returns the stored report that holds one of the

@@ -170,6 +170,7 @@ func (t *checkedTransport) roundTripOnce(request *http.Request, cancel func()) (
 		}
 		return nil, &IntermediaryError{
 			Status: response.StatusCode, RequestID: response.Header.Get("X-Request-ID"),
+			retryAfter: response.Header.Get("Retry-After"),
 		}
 	}
 	if len(versions) != 1 || strings.TrimSpace(versions[0]) != APIVersion {
@@ -212,8 +213,9 @@ type CompatibilityError struct {
 // IntermediaryError preserves the status of a proxy response that did not
 // carry the version header every Contractor Server response provides.
 type IntermediaryError struct {
-	Status    int
-	RequestID string
+	Status     int
+	RequestID  string
+	retryAfter string
 }
 
 func (e *IntermediaryError) Error() string {
@@ -249,12 +251,23 @@ func CheckResponse(value response, expected ...int) error {
 	return DecodeError(status, value.GetBody())
 }
 
+// CheckHTTPResponse preserves response metadata needed by polling callers.
+func CheckHTTPResponse(value response, raw *http.Response, expected ...int) error {
+	err := CheckResponse(value, expected...)
+	var apiError *APIError
+	if raw != nil && errors.As(err, &apiError) {
+		apiError.retryAfter = raw.Header.Get("Retry-After")
+	}
+	return err
+}
+
 type APIError struct {
-	Status    int
-	Code      string
-	Message   string
-	Retryable bool
-	RequestID string
+	Status     int
+	Code       string
+	Message    string
+	Retryable  bool
+	RequestID  string
+	retryAfter string
 }
 
 func (e *APIError) Error() string {
