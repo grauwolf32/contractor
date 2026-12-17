@@ -5,7 +5,8 @@ milestone: strategy-research-pilot-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 7f05de6152057a43fe7d26f6c56be3e40f6fd058
 depends_on: [V584-003]
 languages: [python, markdown]
 goal: >-
@@ -139,3 +140,22 @@ tests:
     covers: [A3]
   - command: node --test .local/docs/research/evals-map/browser.test.cjs
     covers: [A3]
+verification:
+  outcome: >-
+    Demo Project project_4ed7440e2e11451eb06a8adbcd8d1d25, measured Run
+    run_0ffb257717f80d354d1e669060c1ab2c. Both Workers and a separate
+    operator selector returned identical bytes for 364 trades and metrics.
+    Gross and net spread were -8.13 and -11.24 percentage points. Neither
+    H1 nor H2. No second historical sample.
+  checks: >-
+    Verified input forks and output bindings, archived code, commands and
+    first replay model refs. Recounted all five attempts and 74 priced
+    calls. Offline verification, map build and check, browser regressions
+    and the MOEX A card, filter and four source links passed. See the
+    original checkout's .local/docs/research/moex-strategy/pilot.md and
+    pilot-evidence.json.
+  limits: >-
+    Two pre-allocation failures had no cost reports. The first calibration
+    lost Worker traces. The fourth delivered both before the sole measured
+    Run. Full history was visible. Calculation shared the accounting engine.
+    No separate extraction time or network byte count.

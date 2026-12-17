@@ -725,7 +725,7 @@ spec:
 | [V584-001](../../tasks/done/v584-001-prepare-moex-research-kit.yml) | Проверены история семи бумаг и контрольный расчёт (`.local/docs/research/moex-strategy/README.md`). Зафиксированы протокол и два входа | Скачанный снимок MOEX |
 | [V584-002](../../tasks/done/v584-002-qualify-math-data-stack.yml) | В проверенном образе для `math@2` (`.local/docs/research/moex-strategy/math/README.md`) обычный `python3` прочитал Parquet и выполнил расчёт с NumPy, SciPy, pandas, PyArrow и scikit-learn без сети | Выбор окружения на этапе |
 | [V584-003](../../tasks/done/v584-003-replay-strategy-workflow.yml) | Оба сценария проверены на gw-home с math@2 (`.local/docs/research/moex-strategy/replay.md`). Второй Worker воспроизвёл оба отчёта. Без обязательного модуля повтор завершился ошибкой импорта и не опубликовал отчётов | V584-001, V584-002 |
-| [V584-004](../../tasks/v584-004-run-moex-strategy-pilot.yml) | A · На демо сверили 364 сделки и оценили издержки заданной стратегии | V584-003 |
+| [V584-004](../../tasks/done/v584-004-run-moex-strategy-pilot.yml) | A · На демо сверили 364 сделки и оценили издержки заданной стратегии | V584-003 |
 | [V584-005](../../tasks/done/v584-005-qualify-jump-research-cycle.yml) | B · На синтетике проверили пересмотр гипотез, защиту будущих данных, расчёт ошибок прогноза и отказ от финального теста | V584-003 |
 | [V584-006](../../tasks/v584-006-run-moex-jump-research-cycle.yml) | B · На демо агенты ищут комбинации индикаторов (`.local/docs/research/moex-strategy/jump-cycle.md`) и проверяют перенос прогноза скачков на более поздние даты | V584-005 |
 
