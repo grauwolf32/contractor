@@ -644,7 +644,11 @@ installed schema holds one current definition.
 
 The pre-production fold of 2026-12-17 replaces the 2026-12-13 baseline
 and its migrations 000002–000017 with a single 000001 containing their
-final objects and initial rows. It is for fresh databases. The same version
+final objects and initial rows. The Eval series key and scheduler model
+limit functions retain their expressions with SQL-standard bodies (PER-R46).
+The [offline transfer](../../deployment.md) verifies the previous definitions
+before applying those two replacements on an isolated copy for comparison.
+It is for fresh databases. The same version
 number with the previous checksum is drift, even on a database with just
 one ledger row. The next schema change starts at 000002.
 

@@ -361,7 +361,16 @@ The binary from release/v.2.3 alone cannot reach version 17.
    configuration roots. Stop on drift, missing blobs, unresolved holds or
    failed preflight. Confirm all 17 checksums and a zero-application replay.
    The new migrator cannot perform those conversions.
-3. On a separate empty reference database run the new migrator. Compare
+3. On a separate empty reference database run the new migrator. Before
+   comparing schemas, verify the restored version 17 schema against a clean
+   installation of that revision. Stop on any drift. On the **isolated
+   restore only**, replace the definitions of
+   `contractor_eval_series_id(text,text,text,integer,bytea)` and
+   `contractor_valid_model_limits(jsonb)` using the complete definitions from
+   `000001_baseline.sql` with `CREATE OR REPLACE FUNCTION`, in one transaction
+   under the schema owner. Both expressions are unchanged. Their SQL-standard
+   bodies bind names before restore (PER-R46). Do not alter the source
+   installation or either migration ledger. Compare
    `pg_dump -Ox --schema-only --exclude-table=public.contractor_schema_migrations`
    from both databases with the same client, ignoring only the random
    psql restrict tokens. Require equality. Preserve ownership and grants

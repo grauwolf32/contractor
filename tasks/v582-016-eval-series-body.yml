@@ -18,11 +18,12 @@ context:
   severity: medium
   finding: internal/persistence/postgres/table_functions_postgres_test.go:131 The generated series function
     uses a text SQL body in conflict with PER-R46.
-  siblings: Verify both restore modes, generated series values, the installed function inventory and the
+  siblings: The same inventory flagged contractor_valid_model_limits in the scheduler settings check.
+    Verify both restore modes, generated series values, the installed function inventory and the
     offline transfer boundary.
 scope:
   in:
-  - Bind the generated Eval series expression at schema installation
+  - Bind both the Eval series and scheduler model limit expressions at schema installation
   - Verify both restore modes, generated series values, the installed function inventory and the offline
     transfer boundary.
   out:

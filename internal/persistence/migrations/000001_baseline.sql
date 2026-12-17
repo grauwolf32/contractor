@@ -854,7 +854,7 @@ $$;
 
 CREATE FUNCTION contractor_eval_series_id(experiment_id text, project_id text, control_mode text, expected_count integer, plan_setup bytea) RETURNS text
     LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
-    AS $$
+    BEGIN ATOMIC
     WITH frozen AS MATERIALIZED (SELECT convert_from(plan_setup,'UTF8')::jsonb AS setup)
     SELECT
    'sha256:' || encode(sha256(convert_to((CASE
@@ -868,8 +868,8 @@ CREATE FUNCTION contractor_eval_series_id(experiment_id text, project_id text, c
        setup->'comparison'->'gates',setup->'comparison'->'requiredEqual',
        setup->'comparison'->'allowedDifferences')
      END)::text,'UTF8')),'hex')
-    FROM frozen
-$$;
+    FROM frozen;
+END;
 
 -- Function: contractor_eval_view_immutable()
 
@@ -2804,13 +2804,13 @@ END;
 
 CREATE FUNCTION contractor_valid_model_limits(limits jsonb) RETURNS boolean
     LANGUAGE sql IMMUTABLE STRICT
-    AS $_$
+    BEGIN ATOMIC
   SELECT CASE WHEN jsonb_typeof(limits) <> 'object' OR octet_length(limits::text)>4096 THEN false
     ELSE (SELECT count(*) BETWEEN 1 AND 32
       AND bool_and((key ~ '^[a-z0-9][a-z0-9.-]{0,74}$' OR key='*')
         AND jsonb_typeof(value)='number' AND value::text ~ '^([1-9]|[12][0-9]|3[0-2])$')
-      AND (count(*)=1 OR NOT limits ? '*') FROM jsonb_each(limits)) END
-$_$;
+      AND (count(*)=1 OR NOT limits ? '*') FROM jsonb_each(limits)) END;
+END;
 
 -- Function: contractor_valid_model_selection(text, jsonb)
 
