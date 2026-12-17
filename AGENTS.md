@@ -49,11 +49,12 @@ or legacy data to protect.
 | Shipped Workflows, templates, policies, Skills | `configs/` (see `configs/README.md`) |
 | Architecture model | `docs/spec/artitecture.likec4` (`make verify-architecture`) |
 | Database schema picture | `docs/spec/database-erd.html` (`make docs-erd`) |
-| Conducted Evals, relationships and lessons | `docs/research/evals-map/index.html` (update procedure in `docs/research/evals-map/README.md`) |
-| UI language and layout | `docs/design/ui/README.md`, `ui/src/ui/README.md` |
+| Conducted Evals, relationships and lessons | `.local/docs/research/evals-map/index.html` (update procedure in `.local/docs/research/evals-map/README.md`) |
+| UI language and layout | `.local/docs/design/ui/README.md`, `ui/src/ui/README.md` |
 
-`docs/design/`, `docs/research/` and `docs/plans/` are non-normative. A
-historical report does not prove current behaviour. If code and spec disagree,
+`.local/docs/design/`, `.local/docs/research/` and `.local/docs/plans/` are non-normative. Look up
+historical task paths under `.local/docs/` in the original checkout or at
+the recorded revision. A historical report does not prove current behaviour. If code and spec disagree,
 find out which one is wrong and fix that one in the same change; do not leave
 them disagreeing.
 
@@ -129,7 +130,7 @@ These are settled decisions. Do not reopen them without the user.
   exact selection, without rewriting immutable identities or existing Audit/Eval
   pins. This does not change standard-backed/HTTP profiles or authorize active
   operations. Keep configured models and the local Qwen concurrency1 decision.
-  Evidence and limits: `docs/research/narrow-audit-budget-repeat-20261211.md`.
+  Evidence and limits: `.local/docs/research/narrow-audit-budget-repeat-20261211.md`.
 - **Model choice in live runs is not yours to change.** Keep the project's
   configured model; if a live run is slow, raise the timeout instead.
 - **Local Qwen on the home GPU uses serial model admission.** User decision
@@ -174,14 +175,15 @@ These are settled decisions. Do not reopen them without the user.
 - **Maintain the Eval research map.** User decision 2026-12-02: after a new
   Eval, repeat, interruption or analysis that changes a recorded outcome,
   relationship, lesson or next question, update the source report/evidence and
-  `docs/research/evals-map/data.json` in the same change. Preserve historical
+  `.local/docs/research/evals-map/data.json` in the same change. Preserve historical
   identities, denominators, failures, native verdicts, cost coverage and limits;
   distinguish observed results from synthesis and unrun proposals. Add new
   nodes to `historyOrder`, link their sources and predecessors, and update the
   affected `overview` and snapshot date. Follow
-  `docs/research/evals-map/README.md`, run
-  `python3 docs/research/evals-map/build.py` and its `--check`, and commit the
-  generated `index.html` and `manifest.json`; never edit those outputs by hand.
+  `.local/docs/research/evals-map/README.md`, run
+  `python3 .local/docs/research/evals-map/build.py` and its `--check`, and keep the
+  generated `index.html` and `manifest.json` in the same ignored archive.
+  Never edit those outputs by hand or add local research to Git.
   Keep evidence links repository-relative. Check interactions and links after
   updates, and 390/760/1440 px plus light/dark/black themes after layout changes.
 - **Do not touch the user's work.** The primary checkout often holds the
@@ -338,7 +340,7 @@ Prefer column-scoped immutability triggers over 1:1 side tables.
 - Never claim a state the Server has not reported (V93-002 claimed a Run was
   cancelled while it was still active).
 - Confirm destructive actions before sending `DELETE`.
-- Use the user's words from `docs/design/ui/README.md` (materials, check,
+- Use the user's words from `.local/docs/design/ui/README.md` (materials, check,
   possible issue); keep internals behind *Technical details*. Check 390 px
   width and the light, dark and black themes.
 
@@ -618,7 +620,7 @@ Notes:
 - Migrations live in `internal/persistence/migrations/NNNNNN_name.sql`,
   numbered sequentially. A migration that moves or folds data has a
   `*_migration_test.go` in `internal/persistence/postgres`.
-  `000001_baseline.sql` folds the schema through 2026-12-13. Retired
+  `000001_baseline.sql` folds the schema through 2026-12-17. Retired
   ledgers fail drift even at version 1 (PER-R30). See the offline transfer
   procedure in `docs/deployment.md` before updating an existing installation.
 - A table needs a named reader; a transaction-scoped lookup uses the

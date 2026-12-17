@@ -39,6 +39,11 @@ func TestPostgresAuditStateSetsMatchSchema(t *testing.T) {
 			Columns: []statesettest.Column{{
 				Name: "state", Check: "audits_state_check", Values: audits,
 				Subsets: map[string][]string{
+					// Preflight includes drafts, but deletion no longer needs a model.
+					"preflight": slices.DeleteFunc(slices.Clone(audits), func(value string) bool {
+						state := auditstore.AuditState(value)
+						return state.Terminal() || state == auditstore.AuditDeleting
+					}),
 					// The controller reconciles every started Audit until it
 					// is terminal, deleting ones included (claimAuditSQL).
 					"reconcilable": slices.DeleteFunc(slices.Clone(audits), func(value string) bool {
@@ -56,6 +61,7 @@ func TestPostgresAuditStateSetsMatchSchema(t *testing.T) {
 				},
 			}},
 			Indexes: map[string]map[string]string{
+				"audits_model_preflight_idx":          {"state": "preflight"},
 				"audits_reconcile_idx":                {"state": "reconcilable"},
 				"audits_held_llm_credentials_idx":     {"hold_state": "held"},
 				"audits_held_runtime_credentials_idx": {"hold_state": "held"},

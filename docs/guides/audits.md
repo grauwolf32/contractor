@@ -19,7 +19,7 @@ The following programs are available in the shipped catalog.
 | `hypothesis-source-cycle@5` | Source ZIP; optional text/JSON document or material set | Generate hypotheses, check source, then generate follow-ups from settled results |
 
 Fixed assertions also run through this same path: `source-checklist`,
-`owasp-top10-2025-source-risk`, ASVS 5.0 L1 pilot/full source review, and WSTG 4.2
+`owasp-top10-2025-source-risk`, ASVS 5.0 L1 source review, and WSTG 4.2
 full/fast source/active HTTP profiles. Standard package versions and the selected
 original requirements stay pinned; creating additional checks does not change
 that original total. HTTP profiles require an engagement and selected materials.
@@ -56,7 +56,7 @@ optional: leave them absent for source-only generation. Selection is explicit;
 unselected Project documents are not automatically attached.
 
 This is the recommended iterative source-only profile by user decision on
-2026-12-11 after the [completed pilot](../research/narrow-audit-budget-repeat-20261211.md).
+2026-12-11 after the [pilot](../proposals/0064-narrow-audit-cycle-pilot.md).
 The UI selects the newest published version in this check-type family; an API
 caller selects the exact profile name/version. Existing Audits keep their pinned
 selection. This choice does not replace standard-backed source review or HTTP

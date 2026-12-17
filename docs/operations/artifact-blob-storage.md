@@ -33,9 +33,8 @@ and fails startup if its probe fails. PostgreSQL mode may still configure the
 root for reading and deleting retained files; opening those files requires no
 write probe. S3 is not implemented, and selecting it fails validation.
 
-Run database migrations before startup. The per-blob storage migration removes
-the obsolete installation-wide backend claim and guard, retaining all payloads
-and revisions. Each blob records its own backend and physical key. Policy changes
+Follow the [baseline procedure](../deployment.md#postgresql-baseline-change)
+before startup. Each blob records its own backend and physical key. Policy changes
 never migrate existing bytes. Duplicate digests keep their existing location;
 existing files must be verified before reuse, and a missing file cannot be
 reused by an inline candidate. Filesystem candidates are cleaned when an existing

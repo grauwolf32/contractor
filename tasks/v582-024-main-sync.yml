@@ -1,0 +1,31 @@
+schema_version: "1.0"
+id: V582-024
+title: Reconcile the jump research test and the local G55 archive with main
+milestone: hub-audit-defects-2026-10
+epic: workflows
+kind: chore
+introduced_by: V584-005
+priority: P1
+status: in_progress
+depends_on: [V582-012]
+languages: [go, python, markdown]
+goal: Keep the new synthetic process fixture usable from a clean checkout after the release merge.
+context:
+  authority: User requested synchronization and a local merge into main on 2026-12-17 before further focused tests.
+  review: Main advanced to 752385178 after the previous archive snapshot.
+  finding: tests/e2e/jump_research_process_test.go:44 depends on a local research directory.
+scope:
+  in:
+    - Preserve incoming reports and the updated map locally. Keep required synthetic tests in testdata.
+  out:
+    - No live runs, publication, changes to research outcomes or release gate.
+acceptance_criteria:
+  - id: A1
+    text: The new driver can build all synthetic fixture files using only tracked data.
+  - id: A2
+    text: The latest reports are archived and no research files are tracked under docs.
+tests:
+  - command: python3 -B tests/e2e/testdata/strategy-replay/verify_jump_cycle.py --fixtures
+    covers: [A1]
+  - command: python3 .local/docs/research/evals-map/build.py --check
+    covers: [A2]

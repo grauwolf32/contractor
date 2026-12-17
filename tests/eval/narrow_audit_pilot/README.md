@@ -14,7 +14,7 @@ is retained; a second infrastructure smoke after the user started LM Studio
 completed all four Runs. No formal member is replaced or selectively repeated.
 
 The frozen protocol and native plan identity are retained in
-`docs/research/narrow-audit-cycle-20261211/protocol.json`. Private reference
+`.local/docs/research/narrow-audit-cycle-20261211/protocol.json`. Private reference
 policy remains outside Audit inputs. Source/reference agent adjudication
 measures useful unique checked claims, supported controls, duplicates and
 unsupported categorical conclusions. No additional reviewer model calls or
@@ -38,7 +38,7 @@ not a representative or held-out quality benchmark. No default promotion.
 R2 (`V546-003`) repeats all eight positions after the common remaining-budget
 contract and cloudru2 transport qualification. Profiles4/5, exact fixture bytes,
 current Qwen selection, concurrency4 and numeric Audit limits stay fixed.
-The protocol in `docs/research/narrow-audit-budget-repeat-20261211/protocol.json`
+The protocol in `.local/docs/research/narrow-audit-budget-repeat-20261211/protocol.json`
 precedes dispatch. `analyze_repeat.py` reuses the native evidence reader and adds
 mandatory frozen-budget/package accounting. Hypotheses-only output, explicit
 empty output, budget exhaustion and execution failure remain separate; semantic

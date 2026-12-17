@@ -1,0 +1,34 @@
+schema_version: "1.0"
+id: V582-012
+title: Include the data research Workflow and retain the new reports in the local archive
+milestone: hub-audit-defects-2026-10
+epic: workflows
+kind: chore
+priority: P1
+status: completed
+depends_on: [V582-009]
+languages: [markdown, yaml]
+goal: Preserve the active research catalog and keep its evolving reports out of the release.
+context:
+  authority: User requested all research selections be preserved and research evidence be moved to .local.
+  review: Main advanced to 77cb1ad421f86a950de8c2141fc1624b04b1fc2a before release-verify finished.
+  integration: Include research-open@3 from ed9f49277b2800698b6df97247e15d5fea1a08fb to reconcile the same LIM-ART-17 row. Keep its current bounds and five columns.
+  finding: New G53, G54 and MOEX reports and the independent research-data Workflow landed after the prior snapshot.
+scope:
+  in:
+    - Pin that revision, reconcile local archives and regenerate counts and dependencies.
+  out:
+    - Live work, additional removals and any publication.
+acceptance_criteria:
+  - id: A1
+    text: The locked catalog contains research-data and every approved retained profile.
+  - id: A2
+    text: The refreshed map and dependency graph validate and research reports stay untracked.
+tests:
+  - command: make docs-dependencies-check
+    covers: [A1, A2]
+  - command: python3 .local/docs/research/evals-map/build.py --check
+    covers: [A2]
+implementation_commit: 740f796c22ea0ee141e0075c48c3163152afe5e1
+verification: >-
+  Pinned ed9f49277. The locked catalog contains 150 workflow versions in 84 families and 26 profiles in 25 families. The dependency graph, 13 configuration fixtures and 39 targeted Runtime tests passed. The local map passed its build check and 21 browser checks. Both synthetic replay input modes prepared with PyArrow 26.0.1. The Linux-only host replay was not run.

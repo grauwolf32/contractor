@@ -19,7 +19,7 @@ func TestProductionMemoryConfigurationStaging(t *testing.T) {
 	for _, configured := range []bool{true, false} {
 		name := "configured instructions"
 		if !configured {
-			name = "legacy summarizer instructions omitted"
+			name = "summarizer instructions omitted"
 		}
 		t.Run(name, func(t *testing.T) {
 			source := t.TempDir()
@@ -162,7 +162,7 @@ func assertProductionPlannerCompactionCatalog(t *testing.T) {
 		}
 	}
 	// Every published Workflow version retains explicit Planner compaction.
-	const wantDirect, wantContinuations = 8, 26
+	const wantDirect, wantContinuations = 16, 43
 	if direct != wantDirect || continuations != wantContinuations {
 		t.Fatalf("modelled Planner coverage = %d direct/%d continuations, want %d/%d", direct, continuations, wantDirect, wantContinuations)
 	}

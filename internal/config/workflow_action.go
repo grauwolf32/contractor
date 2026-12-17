@@ -93,7 +93,7 @@ func bindAction(alias string, a callAction, child resolved.ResolvedWorkflow, inp
 			return selected, fmt.Errorf("only literal accepts value")
 		}
 		if b.Source == "decision" {
-			fields[name] = slot
+			fields[name] = contracts.ActionParameter(slot)
 		}
 		if target.Parameters == nil {
 			target.Parameters = map[string]resolved.ActionBinding{}

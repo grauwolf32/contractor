@@ -146,10 +146,10 @@ one prepared owner and match the allocation's trusted completion contract.
 
 ## Local Podman workflow
 
-The sample `podman-python-check@2` uses `podman_python_fixer@2`: read and fix a
-small Python source, execute its offline checker, and explicitly publish
-`builder/check_report` as the ordinary JSON workflow output `report`. It uses
-local **direct** storage, not an overlay, and does not automatically export files.
+The [Podman process test](../tests/e2e/podman_sandbox_test.go) stages the
+calculator example from the historical test catalog. It runs with local
+direct storage and publishes a JSON report. Production installations
+supply their own Workflow.
 
 First follow [image and host provisioning](../deploy/podman/README.md), including
 the real-host gates. From the repository root, after provisioning the existing
@@ -202,27 +202,7 @@ these reviewed extra fields. Enabled settings alone, a listening port, or `syste
 are not positive capabilities. Missing optional prerequisites omit the paired
 capabilities; unconfirmed recovery/cleanup prevents registration entirely.
 
-Create the example source ZIP without an extra enclosing directory:
-
-```sh
-sample_bundle_dir=$(mktemp -d /tmp/contractor-podman-source.XXXXXX)
-(cd configs/fixtures/podman-python-check &&
-  python3 -m zipfile -c "$sample_bundle_dir/source.zip" calculator.py check.py)
-printf '%s\n' "$sample_bundle_dir/source.zip"
-```
-
-Start/reload the Server with the `configs` catalog, select `podman-python-check@2`
-in the Run form and upload this ZIP as `source` (`application/zip`). The Server
-resolves the exact input Artifact revision before allocation. The ordinary
-`worker@1` model policy uses the configured `local-litellm@1` gateway and
-`development-worker` credential; those are host-side deployment prerequisites,
-not container credentials. Runtime talks to that shared Gateway directly through
-its `openai-compatible@1` endpoint using a narrow HTTPX client. Neither the
-OpenAI nor LiteLLM Python SDK is installed in the Runtime dependency set.
-The allocation-owned client makes at most one initial attempt plus three
-transport retries, with the complete series bounded by the normal
-request timeout plus 60 seconds. A user-triggered Run uses that real model. For
-a reproducible check **without a model service or live credentials**, run from
+For the reproducible process test with a scripted Gateway, run from
 the repository root:
 
 ```sh
@@ -473,9 +453,6 @@ Its durable Worker receipt retains the exact output refs, so successful replay
 does not recrawl or republish the TargetList. See the [discovery example and
 manual scan handoff](../configs/scan/README.md#bounded-katana-discovery). It never
 dispatches another scan automatically. RequestSet export is not implemented.
-
-Combined workflows follow in the
-[ScanTools implementation plan](../docs/plans/2026-09-19-scan-tools.md).
 
 ## Tool descriptions
 

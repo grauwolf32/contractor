@@ -33,11 +33,13 @@ FROM generate_series(0, 2) AS o, generate_series(1, 3000) AS i`
 
 // consolidationRecordsSQL gives one external experiment 50 members, each with
 // one native collector record and 100 newer operator records of both kinds.
+// Insert the frozen plan with the experiment. Updating the indexed series
+// leaves an extra index entry while another session holds an old snapshot.
 const consolidationRecordsSQL = `
 INSERT INTO eval_experiments (experiment_id, owner_id, project_id, portable_id, control_mode, name, state,
-    expected_count, max_in_flight, wall_ms)
-VALUES ('exp-records', 'owner-0', 'project-0-0', 'portable-records', 'external', 'Records', 'ready', 50, 1, 1000);
-UPDATE eval_experiments SET plan_kind='ExternalRegistration', plan_document=convert_to('{}','UTF8'), plan_setup=convert_to('{}','UTF8'), plan_sha256='sha256:' || repeat('c',64), plan_created_at=clock_timestamp(), updated_at=clock_timestamp() WHERE experiment_id='exp-records';
+    expected_count, max_in_flight, wall_ms, plan_kind, plan_document, plan_setup, plan_sha256, plan_created_at)
+VALUES ('exp-records', 'owner-0', 'project-0-0', 'portable-records', 'external', 'Records', 'ready', 50, 1, 1000,
+        'ExternalRegistration', convert_to('{}','UTF8'), convert_to('{}','UTF8'), 'sha256:' || repeat('c',64), clock_timestamp());
 INSERT INTO eval_members (experiment_id, member_id, pair_id, ordinal, suite_id, case_id, sample, variant_id,
     case_sha256, binding_sha256, eligibility, execution_kind, recipe, submission_key)
 SELECT 'exp-records', encode(sha256(convert_to('member-' || n, 'UTF8')), 'hex'),

@@ -45,7 +45,7 @@ func TestStrategyReplayAcrossProductionProcesses(t *testing.T) {
 			name, want = "missing-module", "failed"
 		}
 		t.Run(name, func(t *testing.T) {
-			study := filepath.Join(repoRoot(t), "docs/research/moex-strategy")
+			study := filepath.Join(repoRoot(t), "tests/e2e/testdata/strategy-replay")
 			fixture := filepath.Join(repoRoot(t), "runtime/tests/fixtures/math-data")
 			root := t.TempDir()
 			args := []string{"-B", filepath.Join(study, "verify_workflow.py"), "--prepare", root}

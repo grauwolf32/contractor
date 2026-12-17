@@ -27,6 +27,10 @@ type evalJSONBCast struct {
 // (EVF-R236). A new cast is a decision: list it here with what it reads, or
 // read the value without a JSON cast.
 var evalJSONBCasts = map[string]evalJSONBCast{
+	"internal/evalstore/leaderboard_sql.go leaderboardSeriesSQL": {1,
+		"Series headers read the dataset from the frozen plan setup."},
+	"internal/evalstore/leaderboard_sql.go leaderboardEntriesSQL": {2,
+		"Entries read variants from the frozen plan setup and counts from the published summary."},
 	"internal/evalstore/public_read_sql.go summaryPageSQL": {2,
 		"The experiment list reads the frozen setup, or the draft before Prepare, and the published view summary of every experiment on its page."},
 	"internal/evalstore/report_sources_sql.go viewSourcesSQL": {3,

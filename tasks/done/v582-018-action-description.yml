@@ -1,0 +1,41 @@
+schema_version: '1.0'
+id: V582-018
+title: Require the action description on the wire and retain ordinary Workflow parameters
+milestone: hub-audit-defects-2026-10
+epic: quality
+kind: defect
+introduced_by: V580-002
+priority: P1
+status: completed
+depends_on: []
+languages:
+- go
+goal: Require the action description on the wire and retain ordinary Workflow parameters.
+context:
+  authority: User 2026-12-17 requested fixes for remaining Server and Runtime failures with focused tests
+    only.
+  severity: medium
+  finding: internal/contracts/required_tags_test.go:120 The shared parameter type marks the description
+    optional even for the action wire projection.
+  siblings: Test required member handling and ordinary parameter snapshots without open actions.
+scope:
+  in:
+  - Require the action description on the wire and retain ordinary Workflow parameters
+  - Test required member handling and ordinary parameter snapshots without open actions.
+  out:
+  - No changes to stored user data, deployed settings or release-wide checks.
+acceptance_criteria:
+- id: A1
+  text: The shared parameter type marks the description optional even for the action wire projection.
+    Reproduce the original failure and exercise the corrected path.
+- id: A2
+  text: Test required member handling and ordinary parameter snapshots without open actions. Preserve
+    negative cases and the existing contract.
+tests:
+- command: go test -count=1 ./internal/contracts ./internal/config ./internal/config/resolved -run "Action|RequiredMembers|Parameter"
+  covers:
+  - A1
+  - A2
+implementation_commit: c52e0e7fe9085ea4506103b94bf9ab875d088d00
+verification: >-
+  Strict member and action tests passed, including absence, whitespace and unchanged ordinary parameter encoding. The shipped lock validated.

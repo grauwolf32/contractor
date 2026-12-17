@@ -9,6 +9,7 @@ extensible checks and supporting analyses; Audits coordinate them into assessmen
 | [User guides](guides/README.md) | CLI, Projects, Audits, artifacts and Skills |
 | [Development](development.md) | Dependencies, building the CLI and local checks |
 | [Specification](spec/README.md) | Reference specification by domain: contracts, limits, error codes, failure model, entity lifecycle and UI journeys |
+| [Architecture](#architecture) | System views, database relationships and the shipped catalog |
 | [Testing](testing/README.md) | Deterministic checks, integration gates and live-model evaluations |
 
 The [configuration catalog](../configs/README.md) lists shipped Workflows and
@@ -55,20 +56,18 @@ after an interrupted handoff.
 
 Accepted contracts belong in the specification; implementation status belongs
 in [task files](../tasks/) governed by [tasks/index.yml](../tasks/index.yml).
-The following are non-normative, and a historical report does not establish
-current readiness:
 
-- [UI design](design/ui/README.md) records the implemented V3B layout, its
-  themes, vocabulary and the Workflow/Audit/Agent editor studio.
-- [Plans](plans/) hold the plans of open or deferred task series:
-  [ScanTools](plans/2026-09-19-scan-tools.md) (V55),
-  [LiteLLM MCP Gateway and the Runtime MCP client](plans/2026-09-19-toolset-runtime-configuration.md) (V61),
-  [Audit preparation and Workflow composition](plans/2026-09-20-audit-workflow-composition.md) (V62),
-  [Audit redesign](plans/2026-10-31-audit-redesign.md) (common Audit model and V64),
-  [schema reduction](plans/2026-10-04-schema-reduction.md) (V365)
-  and [schema reduction, round two](plans/2026-10-23-schema-reduction-round-2.md) (analysis, no task yet).
-- [Research](research/README.md) holds dated reviews and experiment planning;
-  the [Eval research map](research/evals-map/index.html) connects conducted
-  series, evidence, lessons and next questions.
-- [Historical documents](history/README.md) preserve completed proposals and
-  superseded plans/reviews; original paths remain available for task references.
+## Architecture
+
+- [System overview and component views](spec/overview.md#architecture-views)
+- [LikeC4 model](spec/artitecture.likec4)
+- [PostgreSQL tables and relationships](spec/database-erd.html)
+- [Audit and Workflow dependencies](spec/audit-workflow-dependencies.html)
+
+## Local archive
+
+Dated reports, study evidence, design notes, superseded plans and historical
+records live under `.local/docs/` on the originating checkout. That directory
+is ignored by Git. Older task references use the paths from their original
+revision. For example, look up `docs/research/` in `.local/docs/research/`.
+Release builds, deployment and the deterministic gate use the tracked files.

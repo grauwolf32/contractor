@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-OUTPUT = ROOT / "docs/research/narrow-audit-budget-repeat-20261211"
+OUTPUT = ROOT / ".local/docs/research/narrow-audit-budget-repeat-20261211"
 
 
 def read(path):

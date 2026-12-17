@@ -56,7 +56,7 @@ node_modules
 /ui/test-results/
 /docs/_build/
 
-# Run outputs and research clones; source reports and fixtures stay tracked
+# Run outputs and local archives
 /artifacts/
 /.artifacts
 /.artifacts.*
@@ -64,7 +64,10 @@ node_modules
 /eval_runs*/
 /tests/eval/fixtures/*/runs/
 /scripts/output/
-/docs/research/repos/
+/docs/research/
+/docs/history/
+/docs/plans/
+/docs/design/
 
 # macOS metadata
 .DS_Store

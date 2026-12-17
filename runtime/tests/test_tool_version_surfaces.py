@@ -1,6 +1,7 @@
 """Inspect the actual ADK declarations without reading shipped configuration."""
 
 import ast
+import asyncio
 import inspect
 import sys
 from types import SimpleNamespace
@@ -10,6 +11,8 @@ from contractor_runtime.toolsets.code_execution.tools import (
     CodeExecutionToolsetFactory,
     ExecCommandTool,
 )
+from contractor_runtime.toolsets.project_assistant.tools import ProjectAssistantFactory
+from contractor_runtime.toolsets.review_summaries.tools import ReviewSummaryFactory
 from contractor_runtime.toolsets.security_findings.trace import TraceFindingTool
 from contractor_runtime.worker.function_tools import ContractorFunctionTool
 
@@ -63,22 +66,50 @@ def test_all_registered_model_tool_schemas_hide_technical_versions(tmp_path):
                 if isinstance(name, str):
                     classes.setdefault(name, set()).add(cls)
     for ref, factory in factories.items():
+        # These factories bind the exported names when creating each instance.
+        if isinstance(factory, (ProjectAssistantFactory, ReviewSummaryFactory)):
+            isolated = type(factory)(lambda *_: None)
+            selected = asyncio.run(
+                isolated.create_selected(
+                    selected=sorted(factory.exported_tools),
+                    allocation_id="test",
+                    runtime_settings=None,
+                    resources=SimpleNamespace(assistant_trace=SimpleNamespace()),
+                )
+            )
+            for name in factory.exported_tools:
+                _check_declaration(
+                    selected[name],
+                    material_search=ref == ProjectAssistantFactory.ref and name == "find_materials",
+                )
+            continue
         for name in factory.exported_tools:
             candidates = classes[name]
-            cls = factory.tool_class if name == "finding" else next(iter(candidates))
-            if ref == "security-findings-trace@1" and name == "finding":
-                cls = TraceFindingTool
-            assert name == "finding" or len(candidates) == 1
-            owner = (
-                ExecCommandTool(SimpleNamespace(networked=False), None)
-                if cls is ExecCommandTool
-                else object.__new__(cls)
-            )
-            if cls is not ExecCommandTool:
-                owner.__name__, owner.__doc__ = name, _description(cls)
-            schema = (
-                ContractorFunctionTool(owner, logical_invocation_id=lambda _: "test")
-                ._get_declaration()
-                .parameters_json_schema
-            )
-            _check(schema)
+            if name == "finding":
+                candidates = {
+                    TraceFindingTool if ref == "security-findings-trace@1" else factory.tool_class
+                }
+            for cls in candidates:
+                owner = (
+                    ExecCommandTool(SimpleNamespace(networked=False), None)
+                    if cls is ExecCommandTool
+                    else object.__new__(cls)
+                )
+                if cls is not ExecCommandTool:
+                    owner.__name__, owner.__doc__ = name, _description(cls)
+                _check_declaration(owner)
+
+
+def _check_declaration(owner, *, material_search=False):
+    schema = (
+        ContractorFunctionTool(owner, logical_invocation_id=lambda _: "test")
+        ._get_declaration()
+        .parameters_json_schema
+    )
+    if material_search:
+        # Project chat filters by the user's material revision. This single
+        # top-level search field is part of the public read contract.
+        properties = schema["properties"]
+        assert properties["revision"]["type"] == "string"
+        schema = {**schema, "properties": {k: v for k, v in properties.items() if k != "revision"}}
+    _check(schema)

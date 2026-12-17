@@ -11,8 +11,11 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/control"
 )
 
-// One Run can wait on only one Stage at a time. Never renew a cold fetch
-// deadline just because the Scheduler claimed the Run again.
+// A Run waits for one Stage at a time. Hold its deadline independently of
+// the Runtime pins, which expire and can disappear on process replacement.
+const maxImageDeadlines = maximumOperationsItems * control.MaxAllocationSlots
+
+// Each assigned process advertises its pin only until the Run deadline.
 type imageWaiter struct {
 	pin   string
 	until time.Duration
@@ -57,6 +60,10 @@ func (a *PlacementAllocator) ForgetSandboxImages(run string) {
 	r := a.registry
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	if _, waiting := r.imageDeadlines[run]; !waiting {
+		return
+	}
+	delete(r.imageDeadlines, run)
 	for _, e := range r.agents {
 		delete(e.imageWaiters, run)
 	}
@@ -96,6 +103,12 @@ func (r *InMemoryRegistry) stageImages(req ReservationRequest, edges []Candidate
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	now := r.monotonicNow()
+	until, waiting := r.imageDeadlines[req.RunID]
+	if !waiting {
+		until = now + 10*time.Minute
+	} else if until <= now {
+		return &SandboxImageFailure{"timeout"}
+	}
 	var available []*agentEntry
 	for _, entry := range r.agents {
 		r.expireEntry(entry, now)
@@ -108,16 +121,6 @@ func (r *InMemoryRegistry) stageImages(req ReservationRequest, edges []Candidate
 	slices.SortFunc(available, func(a, b *agentEntry) int {
 		return cmp.Or(cmp.Compare(a.orderKey, b.orderKey), cmp.Compare(a.registration.InstanceID, b.registration.InstanceID))
 	})
-	// A cold wait keeps its original deadline across polls and candidate changes.
-	until := now + 10*time.Minute
-	for _, entry := range r.agents {
-		if waiter, ok := entry.imageWaiters[req.RunID]; ok {
-			until = min(until, waiter.until)
-		}
-	}
-	if until <= now {
-		return &SandboxImageFailure{"timeout"}
-	}
 
 	// Try complete assignments in preference order. Only use the last pass
 	// to diagnose a rejection when placement would otherwise be possible.
@@ -177,6 +180,9 @@ func (e *agentEntry) imageRank(b BindingRequirement) (int, control.SandboxImage)
 // Hold the Registry mutex across the entire check and publication. A Stage
 // needing several processes must not start a partial set of transfers.
 func (r *InMemoryRegistry) setImageDemand(run string, now, until time.Duration, pending map[*agentEntry]string) error {
+	if _, waiting := r.imageDeadlines[run]; !waiting && len(pending) > 0 && len(r.imageDeadlines) >= maxImageDeadlines {
+		return ErrInsufficientCapacity
+	}
 	for entry := range pending {
 		for id, w := range entry.imageWaiters {
 			if w.until <= now {
@@ -198,8 +204,13 @@ func (r *InMemoryRegistry) setImageDemand(run string, now, until time.Duration, 
 		}
 		entry.imageWaiters[run] = imageWaiter{pin: pin, until: until}
 	}
-	if len(pending) > 0 {
-		return ErrInsufficientCapacity
+	if len(pending) == 0 {
+		delete(r.imageDeadlines, run)
+		return nil
 	}
-	return nil
+	if r.imageDeadlines == nil {
+		r.imageDeadlines = make(map[string]time.Duration)
+	}
+	r.imageDeadlines[run] = until
+	return ErrInsufficientCapacity
 }

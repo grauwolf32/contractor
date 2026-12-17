@@ -41,7 +41,7 @@ func TestJumpResearchCycleAcrossProductionProcesses(t *testing.T) {
 
 func runJumpControl(t *testing.T, counterexample bool) []byte {
 	repo := repoRoot(t)
-	study := filepath.Join(repo, "docs/research/moex-strategy")
+	study := filepath.Join(repo, "tests/e2e/testdata/strategy-replay")
 	fixture := filepath.Join(repo, "runtime/tests/fixtures/math-data")
 	driver := filepath.Join(study, "verify_jump_cycle.py")
 	owner := "jump-" + randomHex(t, 8)

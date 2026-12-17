@@ -1,0 +1,41 @@
+schema_version: "1.0"
+id: V582-003
+title: Remove the agreed pilot and test selections from the shipped catalog
+milestone: hub-audit-defects-2026-10
+epic: workflows
+kind: chore
+priority: P1
+status: completed
+depends_on: []
+languages: [go, yaml, markdown, typescript]
+goal: Offer the approved release selections while keeping historical regression inputs reproducible.
+context:
+  authority: >-
+    User 2026-12-17 approved moving podman-python-check@1 and its calculator,
+    the four OpenAPI and LikeC4 reminder and groups versions @1, ASVS Pilot@7
+    and its audit-asvs-source-verification@7. Keep Observe, full ASVS and all research.
+  finding: The catalog includes six test or superseded Workflows and one pilot profile.
+  decision: >-
+    Keep originals under ignored .local/configs. Stage required test fixtures via
+    catalogtest only. Digest reservations and deployed snapshots stay intact.
+    New exact repeats need separately available published selections.
+scope:
+  in:
+    - Remove those manifests from discovery and update the release inventory, UI, guides and graph.
+  out:
+    - Unapproved selections, runtime model policies, stored snapshots, live deployments and digest rewrites.
+acceptance_criteria:
+  - id: A1
+    text: The locked shipped catalog omits all seven selections and loads the retained versions. Historical test roots still resolve.
+  - id: A2
+    text: Guides, suggestions and generated dependencies describe the shipped selection.
+tests:
+  - command: go test -count=1 ./tests/e2e -run '^TestRetiredCatalogVersionsAreFixtureOnly$'
+    covers: [A1]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A1]
+  - command: make docs-dependencies-check test-release-config-fixtures
+    covers: [A1, A2]
+implementation_commit: 84e7e5977d75ddf445e5b7112b364deaab7c3ec6
+verification: >-
+  The locked production catalog and historical union resolve. The graph and 13 configuration fixture tests passed after V582-006. The UI suggestions suite and 12 new-check Chromium cases passed through the isolated browser gate.

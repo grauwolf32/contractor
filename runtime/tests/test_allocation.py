@@ -2024,6 +2024,7 @@ def test_next_allocation_rebuilds_identical_tool_declarations(
         first, second = (scripted.payloads[0]["tools"] for scripted in models)
         assert [tool["function"]["name"] for tool in first] == [
             "read_artifact",
+            "read_input",
             "write_text_artifact",
         ]
         assert second == first

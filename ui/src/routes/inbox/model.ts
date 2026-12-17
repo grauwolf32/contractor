@@ -1,5 +1,5 @@
 /**
- * What the Inbox lists and in which order (docs/design/ui/v3b-build-contract.md
+ * What the Inbox lists and in which order (.local/docs/design/ui/v3b-build-contract.md
  * §5, UUS:26-27): decisions first, then blocked work, finished results and
  * running checks. Everything here is pure, so the sections can be tested
  * without a Server.

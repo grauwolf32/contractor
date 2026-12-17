@@ -63,16 +63,6 @@ func TestModelCapacityOfflineTransfer(t *testing.T) {
 			t.Logf("%s", b)
 		}
 	}
-	migrate(nil, "")
-	pool, err := pgxpool.New(ctx, url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer pool.Close()
-	store := settingsstore.NewPostgresStore(pool)
-	if err := store.BindSchedulerCatalog(ctx, settingsstore.CatalogFreeDigest, settingsstore.ModelLimits{"*": 1}); err != nil {
-		t.Fatal(err)
-	}
 	manager := func() (*config.Snapshot, settingsstore.ModelInventory) {
 		snapshot, _, err := configload.LoadUnionReadOnly(root, filepath.Join(temp, "managed-configs"))
 		if err != nil {
@@ -85,6 +75,17 @@ func TestModelCapacityOfflineTransfer(t *testing.T) {
 		return snapshot, target.Inventory
 	}
 	snapshot, inv := manager()
+	migrate(&settingsstore.ModelAllocation{ExpectedRevision: "1", CatalogDigest: inv.Digest, ModelLimits: inv.Defaults}, "initialized database")
+	migrate(nil, "")
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	store := settingsstore.NewPostgresStore(pool)
+	if err := store.BindSchedulerCatalog(ctx, settingsstore.CatalogFreeDigest, settingsstore.ModelLimits{"*": 1}); err != nil {
+		t.Fatal(err)
+	}
 	if err = store.BindSchedulerCatalog(ctx, inv.Digest, inv.Defaults); err == nil {
 		t.Fatal("missing allocation")
 	}

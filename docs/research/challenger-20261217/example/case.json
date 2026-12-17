@@ -1,1 +1,0 @@
-{"a": 33, "b": 45, "candidates": "Hi returns 1 iff value >= the i-th entry of cuts (numbered 1,2,3). Otherwise 0.", "cuts": [24, 25, 26], "initial": [[3, 51, 0], [60, 43, 1], [10, 41, 0], [0, 56, 0], [7, 51, 0], [6, 33, 0], [31, 17, 0], [46, 62, 1], [58, 31, 1], [40, 36, 1], [46, 41, 1], [60, 32, 1]], "kind": "product", "value": "floor(x*y/33)"}

@@ -1,0 +1,35 @@
+schema_version: "1.0"
+id: V582-005
+title: Verify the project outputs of incremental document builders
+milestone: hub-audit-defects-2026-10
+epic: workflows
+kind: defect
+introduced_by: V563-109
+priority: P1
+status: completed
+depends_on: []
+languages: [go]
+goal: Check both the final document and draft publication slots against the release contract.
+context:
+  authority: User 2026-12-17 requested release review and tests.
+  severity: medium
+  finding: >-
+    tests/e2e/catalog_retirement_test.go:165 reports sixteen unexpected projectMaterial flags.
+    V563-109 and V563-201 added checked builders without updating the independent inventory.
+  siblings: Both OpenAPI and LikeC4 have ordinary, per-pass, reminder and groups builders.
+scope:
+  in:
+    - Verify the eight retained identities under WFL-R111 and WFL-R112 against the real locked catalog.
+  out:
+    - Published manifests, retired variants, policies and lock contents.
+acceptance_criteria:
+  - id: A1
+    text: All sixteen expected flags are checked and missing expected slots are detected.
+  - id: A2
+    text: Unlisted material outputs remain errors and both inventory tests pass.
+tests:
+  - command: go test -count=1 ./tests/e2e -run '^Test(CatalogProjectMaterials|RetiredCatalogVersionsAreFixtureOnly)$'
+    covers: [A1, A2]
+implementation_commit: b82915a4765439d641c9b3c08c8325b940247958
+verification: >-
+  Reproduced 16 unexpected flags. Both real catalog tests passed after the inventory update.

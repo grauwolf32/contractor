@@ -3,7 +3,7 @@
 This is an offline fixture/scorer gate and an opt-in consumer of existing
 externally controlled Managed Eval experiments. It does not publish configurations,
 plan members, choose models, create a charge ledger or compute comparison conclusions.
-Actual Gateway measurements belong to V417-010; its development trial and infrastructure status are recorded in `docs/research/context-compaction-evaluation.md`.
+Actual Gateway measurements belong to V417-010; its development trial and infrastructure status are recorded in `.local/docs/research/context-compaction-evaluation.md`.
 
 The 2026-11-28 R5 study stopped after 63 of 120 members and remains retained
 with its original assessments. V501-004 corrected API scoring on refreshed main.

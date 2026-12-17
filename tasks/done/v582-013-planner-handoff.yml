@@ -1,0 +1,41 @@
+schema_version: '1.0'
+id: V582-013
+title: Exercise cancellation after real model admission
+milestone: hub-audit-defects-2026-10
+epic: quality
+kind: defect
+introduced_by: V577-005
+priority: P1
+status: completed
+depends_on: []
+languages:
+- go
+goal: Exercise cancellation after real model admission.
+context:
+  authority: User 2026-12-17 requested fixes for remaining Server and Runtime failures with focused tests
+    only.
+  severity: medium
+  finding: internal/scheduler/planner_access_boundary_test.go:213 Direct preparation bypasses the model
+    grant and stops before the intended cancellation boundary.
+  siblings: Cover all five cancellation causes and the telemetry lookup interleaving.
+scope:
+  in:
+  - Exercise cancellation after real model admission
+  - Cover all five cancellation causes and the telemetry lookup interleaving.
+  out:
+  - No changes to stored user data, deployed settings or release-wide checks.
+acceptance_criteria:
+- id: A1
+  text: Direct preparation bypasses the model grant and stops before the intended cancellation boundary.
+    Reproduce the original failure and exercise the corrected path.
+- id: A2
+  text: Cover all five cancellation causes and the telemetry lookup interleaving. Preserve negative cases
+    and the existing contract.
+tests:
+- command: go test -count=1 ./internal/scheduler -run "PlannerCancellationAfterPreparation|PlannerTelemetry|ModelCapacity"
+  covers:
+  - A1
+  - A2
+implementation_commit: 4ccce171b76839c62557ddccc9e3d38d8600178e
+verification: >-
+  Five planner cancellation cases, telemetry and model capacity checks passed.

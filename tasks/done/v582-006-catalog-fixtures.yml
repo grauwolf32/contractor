@@ -1,0 +1,36 @@
+schema_version: "1.0"
+id: V582-006
+title: Match the scripted Gateway fixtures to the current catalog
+milestone: hub-audit-defects-2026-10
+epic: quality
+kind: defect
+introduced_by: V577-001
+priority: P1
+status: completed
+depends_on: []
+languages: [go]
+goal: Validate the complete shipped Planner coverage and correctly stage isolated test policies.
+context:
+  authority: User 2026-12-17 requested release checks and correction of obsolete code.
+  severity: medium
+  finding: >-
+    tests/e2e/http_caido_configuration_test.go:46 rejects a generic policy alias after V577-001.
+    tests/e2e/production_memory_configuration_test.go:165 expects 8 direct and 26 continuation
+    stages from the old inventory despite new builders and successors including V574-003.
+  siblings: The image scenario and UI already select a declared route. Share the E2E policy reader.
+scope:
+  in:
+    - Fix the scripted test configuration only and verify Planner compaction for every Stage.
+  out:
+    - Production models, capabilities, budgets, network behavior, workload and historic pins.
+acceptance_criteria:
+  - id: A1
+    text: The configuration gate loads the fixture with its own call budget and an existing Worker route.
+  - id: A2
+    text: Verify all 16 direct and 43 continuation policies and both instruction configurations.
+tests:
+  - command: make test-release-config-fixtures
+    covers: [A1, A2]
+implementation_commit: 08c67a9b9e67203cdc82c6f9eafd56781ad5e5ae
+verification: >-
+  All 13 E2E configuration roots passed with the shipped model routes and the original budgets.

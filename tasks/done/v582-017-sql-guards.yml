@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V582-017
+title: Keep persistence conventions enforceable after the fold
+milestone: hub-audit-defects-2026-10
+epic: persistence
+kind: defect
+introduced_by: V582-001
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: Keep persistence conventions enforceable after the fold.
+context:
+  authority: User 2026-12-17 requested fixes for remaining Server and Runtime failures with focused tests
+    only.
+  severity: medium
+  finding: internal/persistence/keyed_mutation_test.go:105 The migration fixture obtains a raw transaction
+    lock, the FK test compares a raw code and token values resemble SQLSTATEs.
+  siblings: Use the real lease helper for the migration and named SQLSTATEs for the FK. Check the registry
+    of casts on stored Eval documents.
+scope:
+  in:
+  - Keep persistence conventions enforceable after the fold
+  - Use the real lease helper for the migration and named SQLSTATEs for the FK. Check the registry of
+    casts on stored Eval documents.
+  out:
+  - No changes to stored user data, deployed settings or release-wide checks.
+acceptance_criteria:
+- id: A1
+  text: The migration fixture obtains a raw transaction lock, the FK test compares a raw code and token
+    values resemble SQLSTATEs. Reproduce the original failure and exercise the corrected path.
+- id: A2
+  text: Use the real lease helper for the migration and named SQLSTATEs for the FK. Check the registry
+    of casts on stored Eval documents. Preserve negative cases and the existing contract.
+tests:
+- command: go test -count=1 ./internal/persistence -run "KeyedMutation|SQLState|EvalSQL"
+  covers:
+  - A1
+  - A2
+implementation_commit: e01068229d81ab13fc98a1133f514799942d1471
+verification: >-
+  SQL guard, publication budget, migration lease and integration Project history purge checks passed.

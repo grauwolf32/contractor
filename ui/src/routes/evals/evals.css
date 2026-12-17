@@ -1,5 +1,5 @@
 /*
- * Managed Evals (V3B, docs/design/ui/v3b-build-contract.md §4): the
+ * Managed Evals (V3B, .local/docs/design/ui/v3b-build-contract.md §4): the
  * experiments list is a PaneLayout; the experiment, setup, dataset and pair
  * pages are one flat sheet with hairlines. Colours come only from theme.css
  * tokens. A and B keep their fixed identities in every theme (S30:593-596):

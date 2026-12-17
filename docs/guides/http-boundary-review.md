@@ -53,5 +53,4 @@ Semantic quality requires a separately recorded assessment against the private
 rubrics. Package, catalog and scripted-Gateway checks do not prove improvement
 or live verification.
 
-See the [source review](../research/http-boundary-review-20261210/README.md).
 Existing published Skills and caller versions remain byte-for-byte unchanged.

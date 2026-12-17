@@ -332,7 +332,7 @@ required. The profile includes a RuntimeConfig example for the existing
 ## PostgreSQL baseline change
 
 For a fresh database follow [Start and verify](#start-and-verify). The
-2026-12-13 pre-production baseline installs version 1. **Stop if the
+2026-12-17 pre-production baseline installs version 1. **Stop if the
 database has the previous ledger**, including version 1 with a different
 checksum. The new Server and migrator reject it as drift
 ([PER-R30](spec/platform/persistence.md)). Never delete, edit or reseed
@@ -347,16 +347,30 @@ keep the original database and binaries together and stop the transfer.
 
 Retain a verified copy of the pre-fold migrator and its source revision
 with the private recovery materials before retiring the old Git history.
-The binary from release/v.2.2 alone cannot reach version 10.
+The binary from release/v.2.3 alone cannot reach version 17.
 
 1. Pause admission, drain allocations and stop all writers. Take and verify
    a recoverable backup, including [external blobs](operations/artifact-blob-storage.md),
    managed configuration and installation keys. Keep the original unchanged.
 2. On an isolated restore of the source, run the pre-fold migrator from
-   `587f6af73368dfe73c7839b3f10efa0b43d35920` to version 10. A release/v.2.2
-   database starts at version 5. Stop on drift or a failed upgrade. Confirm
-   all ten versions and checksums and verify replay applies zero.
-3. On a separate empty reference database run the new migrator. Compare
+   `412a1b2cbbac2348394910fa690a49e27788d40c` to version 17. A release/v.2.3
+   database starts at version 1. Use that revision’s deployment instructions.
+   For pending conversions supply the restored filesystem root to the old
+   migrator with `--artifact-blob-path` and the complete reviewed allocation
+   for the target model inventory with `--model-allocation` and matching
+   configuration roots. Stop on drift, missing blobs, unresolved holds or
+   failed preflight. Confirm all 17 checksums and a zero-application replay.
+   The new migrator cannot perform those conversions.
+3. On a separate empty reference database run the new migrator. Before
+   comparing schemas, verify the restored version 17 schema against a clean
+   installation of that revision. Stop on any drift. On the **isolated
+   restore only**, replace the definitions of
+   `contractor_eval_series_id(text,text,text,integer,bytea)` and
+   `contractor_valid_model_limits(jsonb)` using the complete definitions from
+   `000001_baseline.sql` with `CREATE OR REPLACE FUNCTION`, in one transaction
+   under the schema owner. Both expressions are unchanged. Their SQL-standard
+   bodies bind names before restore (PER-R46). Do not alter the source
+   installation or either migration ledger. Compare
    `pg_dump -Ox --schema-only --exclude-table=public.contractor_schema_migrations`
    from both databases with the same client, ignoring only the random
    psql restrict tokens. Require equality. Preserve ownership and grants
@@ -369,7 +383,7 @@ The binary from release/v.2.2 alone cannot reach version 10.
    | File | Source | pg_dump options |
    | --- | --- | --- |
    | `pre.sql` | Fresh reference | `-Ox --section=pre-data` |
-   | `rows.sql` | Restored version 10 | `-Ox --data-only --exclude-table=public.contractor_schema_migrations` |
+   | `rows.sql` | Restored version 17 | `-Ox --data-only --exclude-table=public.contractor_schema_migrations` |
    | `ledger.sql` | Fresh reference | `-Ox --data-only --table=public.contractor_schema_migrations` |
    | `post.sql` | Fresh reference | `-Ox --section=post-data` |
 

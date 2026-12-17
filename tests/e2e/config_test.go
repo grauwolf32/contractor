@@ -166,3 +166,19 @@ func installOrdinaryFindingFixture(t *testing.T, root, templateFile, workflowFil
 		}
 	}
 }
+
+// Test policies retain their individual budgets on the staged catalog's Worker route.
+func stagedWorkerModel(t *testing.T, root string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(root, "model-policies", "worker.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var worker struct {
+		Spec struct{ Model string }
+	}
+	if err := yaml.Unmarshal(data, &worker); err != nil || worker.Spec.Model == "" {
+		t.Fatalf("staged worker policy has no model: %v", err)
+	}
+	return worker.Spec.Model
+}

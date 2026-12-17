@@ -1,6 +1,6 @@
 /*
  * Colour, type and scale tokens for the light, dark and black themes
- * (docs/design/ui/themes.md). Every colour in the UI comes from these tokens,
+ * (.local/docs/design/ui/themes.md). Every colour in the UI comes from these tokens,
  * and spacing, radii, font sizes and control heights come from the scale
  * (src/ui/README.md, "Style scale").
  *

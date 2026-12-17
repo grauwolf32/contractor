@@ -458,9 +458,13 @@ SELECT (SELECT count(*) FROM stage_allocations WHERE release_completed_at IS NUL
 	t.Logf("%s: purge recheck of the Project without Runs, reads %s, %d blocks:\n%s\nbefore V407-025, %d blocks:\n%s",
 		label, reads(purge), purge.Plan.Blocks(), purge.Plan, originalPurge.Plan.Blocks(), originalPurge.Plan)
 	// One descent of an index of at most three levels per table, which
-	// finds no entry.
+	// finds no entry. Project IDs are unique. Either the owner/project key
+	// or the activity index led by project_id can prove this Project is empty.
+	projectLookup := func(plan explaintest.Node) bool {
+		return plan.Uses("workflow_runs_owner_project_created_idx") || plan.Uses("workflow_runs_activity_idx")
+	}
 	if purge.Plan.Blocks() > 6 || purge.Reads.Of("workflow_runs") != 0 || purge.Reads.Of("audits") != 0 ||
-		!purge.Plan.Uses("workflow_runs_owner_project_created_idx") {
+		!projectLookup(purge.Plan) {
 		t.Errorf("%s: the purge recheck reads more than one index descent per table, reads %s:\n%s",
 			label, reads(purge), purge.Plan)
 	}
@@ -482,9 +486,9 @@ SELECT (SELECT count(*) FROM stage_allocations WHERE release_completed_at IS NUL
 			t.Fatalf("%s: generic %s plan: %v", label, name, err)
 		}
 		t.Logf("%s: generic %s plan:\n%s", label, name, generic)
-		index := "workflow_runs_owner_project_created_idx"
+		indexed := projectLookup(generic)
 		if name == "drain check" {
-			index = "workflow_runs_owner_project_active_idx"
+			indexed = generic.Uses("workflow_runs_owner_project_active_idx")
 			measured, err := explaintest.ExplainPrepared(ctx, conn, explaintest.Generic, sql, drainTarget, drainOwner)
 			if err != nil {
 				t.Fatal(err)
@@ -495,7 +499,7 @@ SELECT (SELECT count(*) FROM stage_allocations WHERE release_completed_at IS NUL
 				}
 			}
 		}
-		if scans := generic.SeqScans(); !generic.Uses(index) ||
+		if scans := generic.SeqScans(); !indexed ||
 			slices.ContainsFunc(scans, func(table string) bool { return slices.Contains(runTables, table) }) {
 			t.Errorf("%s: the generic %s plan does not find the Project's Runs by owner and Project:\n%s", label, name, generic)
 		}

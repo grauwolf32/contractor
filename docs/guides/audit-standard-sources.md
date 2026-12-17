@@ -3,8 +3,7 @@
 [Audit guide](audits.md)
 
 `owasp-asvs-5-0-l1-source-review@7` selects all **70 Level 1 requirements** from
-ASVS 5.0.0. The separate `owasp-asvs-5-0-l1-source-pilot@7` selects five
-requirements. The expanded package uses the catalog edition
+ASVS 5.0.0. The package uses the catalog edition
 `owasp-asvs@5.0.0-l1-source.1`; its upstream requirement IDs still use
 `v5.0.0-…`. The suffix identifies Contractor's package edition, not a new OWASP
 release. Every selected requirement produces exactly one Audit item.

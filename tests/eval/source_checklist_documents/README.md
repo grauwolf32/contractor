@@ -66,6 +66,6 @@ as reported. Report complete native Audit costs once, not plus child Run costs;
 record missing coverage and unavailable prices explicitly. Compare model/tool
 counters with received traces before interpreting an absent document-read event.
 
-Update the source report and docs/research/evals-map/data.json together, rebuild
+Update the source report and .local/docs/research/evals-map/data.json together, rebuild
 and check the map, retaining exact identities, denominators, limitations and the
 link to the earlier hypothesis-cycle material comparison.

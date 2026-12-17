@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V582-007
+title: Reject contradictory progress records before resuming a document pass
+milestone: project-workflows-quality
+epic: workflows
+kind: defect
+introduced_by: V563-111
+priority: P2
+status: completed
+depends_on: []
+languages: [python]
+goal: Resume OpenAPI and LikeC4 passes only with coherent saved groups and decisions.
+context:
+  authority: User requested a Server and Runtime release review on 2026-12-17.
+  specification: docs/spec/tools/toolsets.md#TLS-R49
+  severity: medium
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/common/document_scope.py:158 accepts two
+    resolutions for one group and resolutions for groups still open in the same record.
+    DocumentScope.from_record also accepts duplicate reasons for continuing.
+  siblings: >-
+    GroupUpdate.apply validates new updates. DocumentSession._prepare_scope loads saved
+    records for both builders through the same parser. Keep validation local to this parser.
+  decision: >-
+    Check only facts carried by this bounded progress record. Membership in the previous
+    pass is checked on write where that pass is known. No new history lookup or schema.
+scope:
+  in:
+    - Reject duplicate or contradictory entries within one persisted progress record.
+    - Keep valid group transitions, reminder passes and existing failure handling.
+  out:
+    - New prompts, model calls, catalog changes or extra Artifact requests.
+acceptance_criteria:
+  - id: A1
+    text: A repeated resolution, an open resolved name or a duplicate reason fails before selection.
+  - id: A2
+    text: Valid resolved groups, remaining open groups and reminder passes still load.
+  - id: A3
+    text: Regressions fail against the previous parser and both builder paths pass after the change.
+tests:
+  - command: cd runtime && uv run pytest -q tests/test_document_scope.py tests/test_document_finish.py
+    covers: [A1, A2, A3]
+implementation_commit: 8685ff5ca8613acb07036cd4c31d5e6243057e5c
+verification: >-
+  The regression failed before the change. All 21 scope and finish tests passed, including both document builders. Ruff lint and format passed. With the Assistant changes 27 Runtime tests passed. Four selected incremental-documents group cases passed through Server, Runtime and PostgreSQL including a draft and the current OpenAPI version.

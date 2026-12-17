@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V582-014
+title: Declare the actual state subsets for model preflight and held authors
+milestone: hub-audit-defects-2026-10
+epic: persistence
+kind: defect
+introduced_by: V577-008
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: Declare the actual state subsets for model preflight and held authors.
+context:
+  authority: User 2026-12-17 requested fixes for remaining Server and Runtime failures with focused tests
+    only.
+  severity: medium
+  finding: internal/projectstore/state_sets_postgres_test.go:42 The schema inventory misses partial indexes
+    added for preflight and held authors.
+  siblings: Check Project, Audit, Eval and Run indexes against real PostgreSQL and the declared state
+    subsets.
+scope:
+  in:
+  - Declare the actual state subsets for model preflight and held authors
+  - Check Project, Audit, Eval and Run indexes against real PostgreSQL and the declared state subsets.
+  out:
+  - No changes to stored user data, deployed settings or release-wide checks.
+acceptance_criteria:
+- id: A1
+  text: The schema inventory misses partial indexes added for preflight and held authors. Reproduce the
+    original failure and exercise the corrected path.
+- id: A2
+  text: Check Project, Audit, Eval and Run indexes against real PostgreSQL and the declared state subsets.
+    Preserve negative cases and the existing contract.
+tests:
+- command: go test -count=1 ./internal/projectstore ./internal/auditstore/internal/pgstore ./internal/evalstore
+    ./internal/runstore -run StateSetsMatchSchema
+  covers:
+  - A1
+  - A2
+implementation_commit: 8af8184e0fdcea5b9d426ea66f972766904805cb
+verification: >-
+  All four schema state inventories passed on PostgreSQL 17.11.

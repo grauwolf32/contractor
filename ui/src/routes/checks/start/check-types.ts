@@ -149,13 +149,6 @@ const KNOWN: Readonly<Record<string, CheckTypePresentation>> = {
       "Reviews source code against the selected ASVS Level 1 requirements.",
     order: 31,
   },
-  "owasp-asvs-5-0-l1-source-pilot": {
-    topic: "standards",
-    label: "ASVS 5.0 \u00b7 Pilot",
-    icon: "checklist",
-    description: "Starts with a small selection of ASVS Level 1 requirements.",
-    order: 32,
-  },
   "owasp-wstg-4-2-source-review": {
     topic: "standards",
     label: "WSTG 4.2 \u00b7 Source review",

@@ -160,7 +160,14 @@ class _Progress(BaseModel):
             self.baseline.require_exact()
         if self.scope == "reminder" and (self.openGroups or self.resolutions):
             raise ValueError("unexpected group list")
-        if not self.reviewed.strip() or len(set(self.openGroups)) != len(self.openGroups):
+        closed = {item.group for item in self.resolutions}
+        if (
+            not self.reviewed.strip()
+            or len(set(self.openGroups)) != len(self.openGroups)
+            or len(closed) != len(self.resolutions)
+            or not closed.isdisjoint(self.openGroups)
+            or len(set(self.reasons)) != len(self.reasons)
+        ):
             raise ValueError("invalid scope")
         if (
             (self.decision == "stop") != (not self.reasons)

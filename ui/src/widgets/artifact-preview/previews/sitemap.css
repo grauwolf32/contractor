@@ -1,5 +1,5 @@
 /*
- * Sitemap viewer in sitemap.tsx. See docs/design/ui/sitemap-preview.md.
+ * Sitemap viewer in sitemap.tsx. See .local/docs/design/ui/sitemap-preview.md.
  * Scoped under .sitemap-preview. Colours, type, spacing, radii and control
  * heights come from src/app/theme.css tokens only, so light / dark / black
  * follow data-theme with no extra rules. Composition only: search, filtering

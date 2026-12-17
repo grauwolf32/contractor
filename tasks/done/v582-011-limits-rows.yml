@@ -1,0 +1,35 @@
+schema_version: "1.0"
+id: V582-011
+title: Restore the five-column limit registry for persistence readers
+milestone: hub-audit-defects-2026-10
+epic: quality
+kind: defect
+introduced_by: V564-160
+priority: P2
+status: completed
+depends_on: []
+languages: [markdown]
+goal: Let executable limit checks read the complete registry without losing bounds or owners.
+context:
+  authority: User requested release review and focused retests on 2026-12-17.
+  severity: medium
+  finding: docs/spec/platform/limits.md has three cells in LIM-ART-17 and both LIM-SOP-11 and LIM-SOP-12, and four in LIM-TLS-8.
+  follow_up: After the first parse, the real PostgreSQL reader also found two missing dispositions for the V581-005 input and checkpoint constraints. Record the existing bounds under PER-R44.
+  siblings: Check rows from V576-008 and V580-009, including the retired identifier. Preserve all policy values.
+scope:
+  in:
+    - Split the existing rows by applicability, enforcement and owning requirement.
+    - Record the existing 8 KiB holder check and the encrypted owner input backstop.
+  out:
+    - New limits and changing the reader to accept malformed input.
+acceptance_criteria:
+  - id: A1
+    text: Each of the four rows supplies the five registered cells.
+  - id: A2
+    text: Run all three release consumers that failed while parsing the first malformed row.
+tests:
+  - command: go test -count=1 ./internal/persistence/postgres ./internal/planner/session ./internal/runstore -run 'StoredSizeChecks|SessionStateBound|StoredJSONBounds'
+    covers: [A1, A2]
+implementation_commit: 806beb25c45ae2a3c49ad1bb4bb4cab8fd35d428
+verification: >-
+  Fixed all four malformed rows. The newly readable registry exposed both missing stored-size entries. All three formerly failing consumers and three related owner input and checkpoint tests passed on PostgreSQL. All 52 specification documents passed.

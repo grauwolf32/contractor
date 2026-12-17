@@ -1,5 +1,5 @@
 /* Read-only Engagement viewer in engagement.tsx.
- * See docs/design/ui/engagement-preview.md. Shared fonts, controls and tokens. */
+ * See .local/docs/design/ui/engagement-preview.md. Shared fonts, controls and tokens. */
 .engagement-preview {
   max-width: 1200px;
   margin: auto;

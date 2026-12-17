@@ -1,0 +1,43 @@
+schema_version: "1.0"
+id: V582-009
+title: Reconcile the Assistant migration and latest research with the release baseline
+milestone: hub-audit-defects-2026-10
+epic: persistence
+kind: chore
+priority: P1
+status: completed
+depends_on: [V582-001, V582-003, V582-004]
+languages: [go, sql, markdown]
+goal: Make the prepared release mergeable with the main snapshot containing the Assistant role and G52.
+context:
+  authority: User requested a release fold and local research archive on 2026-12-17 and focused retests only.
+  review: Main advanced from 6704e5bf3 to 412a1b2cbbac2348394910fa690a49e27788d40c during the release run.
+  finding: >-
+    Using the old fold alone would leave migration 17 after 1, an outdated
+    deployment source revision and conflicting archive references and generated diagrams.
+  decision: >-
+    Pin the newer source and include the final selection predicate from its installed schema.
+    Keep the Assistant catalog versions and archive the complete G52 evidence locally.
+    Do not change main, historical selections or research outcomes.
+scope:
+  in:
+    - Merge the pinned changes into the preparation branch and refresh the fold, archive and guides.
+  out:
+    - Live deployments, new release-wide runs, release publication and rewriting main.
+acceptance_criteria:
+  - id: A1
+    text: The new installation agrees with the chain through 17 and a rehearsal retains the existing project.
+  - id: A2
+    text: Model selection checks exercise the Assistant role. The locked catalog, ERD, dependencies and specification agree.
+  - id: A3
+    text: The local research map resolves the new entries. The branch does not ship archived research.
+tests:
+  - command: go test -count=1 ./internal/settingsstore ./internal/persistence/postgres -run 'ModelSelection|Migrat'
+    covers: [A1, A2]
+  - command: make docs-erd docs-dependencies docs-dependencies-check
+    covers: [A2]
+  - command: python3 .local/docs/research/evals-map/build.py --check
+    covers: [A3]
+implementation_commit: 908d184f66a31516e4d08cafe31be108fa30698a
+verification: >-
+  PostgreSQL 17.11 produced matching normalized schemas and seeds through version 17, refused the old ledger, and preserved the populated transfer. All 16 targeted Go cases and both backup modes passed. The locked catalog, 13 fixture checks, generated ERD, dependency graph, 52 specification documents, 414 map sources and 21 map browser cases passed.

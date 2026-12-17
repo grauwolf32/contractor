@@ -1,0 +1,45 @@
+schema_version: '1.0'
+id: V582-016
+title: Bind the generated Eval series expression at schema installation
+milestone: hub-audit-defects-2026-10
+epic: persistence
+kind: defect
+introduced_by: V497-060
+priority: P1
+status: completed
+depends_on: []
+languages:
+- sql
+- markdown
+goal: Bind the generated Eval series expression at schema installation.
+context:
+  authority: User 2026-12-17 requested fixes for remaining Server and Runtime failures with focused tests
+    only.
+  severity: medium
+  finding: internal/persistence/postgres/table_functions_postgres_test.go:131 The generated series function
+    uses a text SQL body in conflict with PER-R46.
+  siblings: The same inventory flagged contractor_valid_model_limits in the scheduler settings check.
+    Verify both restore modes, generated series values, the installed function inventory and the
+    offline transfer boundary.
+scope:
+  in:
+  - Bind both the Eval series and scheduler model limit expressions at schema installation
+  - Verify both restore modes, generated series values, the installed function inventory and the offline
+    transfer boundary.
+  out:
+  - No changes to stored user data, deployed settings or release-wide checks.
+acceptance_criteria:
+- id: A1
+  text: The generated series function uses a text SQL body in conflict with PER-R46. Reproduce the original
+    failure and exercise the corrected path.
+- id: A2
+  text: Verify both restore modes, generated series values, the installed function inventory and the offline
+    transfer boundary. Preserve negative cases and the existing contract.
+tests:
+- command: make test-backup-restore
+  covers:
+  - A1
+  - A2
+implementation_commit: 8b39eecb608d915f8547d91b48a438e954b2c80b
+verification: >-
+  PostgreSQL 17.11 passed backup and restore, generated keys, model limits and the version 17 rehearsal with equal schema and seeds after both reviewed replacements.

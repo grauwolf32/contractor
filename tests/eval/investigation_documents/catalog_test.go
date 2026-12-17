@@ -17,7 +17,17 @@ import (
 func TestInvestigationDocumentsPreserveAuthorityAndExecution(t *testing.T) {
 	_, file, _, _ := runtime.Caller(0)
 	root := filepath.Join(filepath.Dir(file), "../../../configs")
-	catalog, _, err := configload.LoadUnionReadOnly(catalogtest.WithHistory(t, root), filepath.Join(t.TempDir(), "managed"))
+	staged := catalogtest.WithHistory(t, root)
+	// The original review pair depended on a retired template field. Compare
+	// the independent document fixtures already used by the process tests.
+	if err := os.CopyFS(staged, os.DirFS(filepath.Join(filepath.Dir(file), "../../e2e/testdata/worker-recovery"))); err != nil {
+		t.Fatal(err)
+	}
+	managed := filepath.Join(t.TempDir(), "managed")
+	if _, err := configload.UpdateCatalogLock(staged, managed); err != nil {
+		t.Fatal(err)
+	}
+	catalog, _, err := configload.LoadUnionReadOnly(staged, managed)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,7 +41,7 @@ func TestInvestigationDocumentsPreserveAuthorityAndExecution(t *testing.T) {
 	if err := json.Unmarshal(lockBytes, &lock); err != nil {
 		t.Fatal(err)
 	}
-	for _, ref := range []string{"security-analysis@3", "project-findings-review@2"} {
+	for _, ref := range []string{"security-analysis@3", "project-findings-review@1", "project-findings-review@2", "project-findings-review@3"} {
 		if _, err := catalog.Workflow(ref); err == nil {
 			t.Fatalf("Retired document identity %s would collide with a published demo caller", ref)
 		}
@@ -43,7 +53,7 @@ func TestInvestigationDocumentsPreserveAuthorityAndExecution(t *testing.T) {
 		{"taint-trace-from-workspace", "2", "3", "taint-trace-planner-documents-v2.md"},
 		{"taint-trace-from-workspace-compact", "2", "3", "taint-trace-planner-documents-v2.md"},
 		{"security-analysis", "2", "4", "security-analysis-planner-documents-v2.md"},
-		{"project-findings-review", "1", "3", "project-findings-review-documents-v2.md"},
+		{"review-fixture", "1", "3", "project-findings-review-documents-v2.md"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			before, err := catalog.Workflow(c.name + "@" + c.old)

@@ -61,7 +61,12 @@ func TestHTTPCaidoE2EConfigurationClosure(t *testing.T) {
 	}
 	selection := workflow.Stages["analyze"].ExecutionConfig.Agents["explorer"]
 	policy := selection.ModelPolicy
+	deployed, err := production.ModelPolicy("worker@1")
+	if err != nil {
+		t.Fatal(err)
+	}
 	expected := worker
+	expected.Model = deployed.Model
 	expected.Ref = policy.Ref
 	expected.MaxModelCalls = httpCaidoFixtureModelCalls()
 	if policy.Ref.PolicyID != "http-caido-worker" || policy.Ref.Version != "1" || expected.MaxModelCalls != 14 || !reflect.DeepEqual(policy, expected) {

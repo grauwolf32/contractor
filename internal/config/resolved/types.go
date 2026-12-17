@@ -31,8 +31,24 @@ func (r PlannerRef) Selector() string {
 	return r.PlannerID + "@" + r.Version
 }
 
-// ParameterSlot is the v1alpha1 string parameter contract.
-type ParameterSlot = contracts.ActionParameter
+// ParameterSlot permits an omitted description in an ordinary Workflow.
+// Conversion to ActionParameter keeps constraints identical while the wire
+// projection requires a description for every field offered to a Worker.
+type ParameterSlot struct {
+	Required    bool     `json:"required" strictjson:"required"`
+	Description string   `json:"description,omitempty"`
+	MinLength   int      `json:"minLength,omitempty"`
+	MaxLength   int      `json:"maxLength,omitempty"`
+	Enum        []string `json:"enum,omitempty"`
+}
+
+func (p ParameterSlot) Validate() error {
+	return contracts.ActionParameter(p).Validate(false)
+}
+
+func (p ParameterSlot) Accepts(v string) bool {
+	return contracts.ActionParameter(p).Accepts(v)
+}
 
 // ArtifactBinding identifies one versionless RunScope binding selected by
 // trusted Workflow configuration.

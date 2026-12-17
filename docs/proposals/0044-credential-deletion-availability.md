@@ -4,7 +4,7 @@ Proposal 0044 · Status: **Draft; recommendation only. RCF-R52, RCF-R53 and
 RCF-R72 stay in force until a separately accepted feature task changes them.**
 
 Recorded on 2026-10-23 for V407-018, from findings D1 and D13 of the
-[2026-10-23 Server and Runtime review](../research/2026-10-23-server-runtime-review.md),
+2026-10-23 Server and Runtime review (`.local/docs/research/2026-10-23-server-runtime-review.md`),
 and checked against `925a614c`, which includes V407-019's reconciliation of the
 process-wide deletion fence. It describes how managed LLM credential deletion
 and startup recovery trade availability for safety today, maps every credential

@@ -42,10 +42,14 @@ func TestPostgresEvalStateSetsMatchSchema(t *testing.T) {
 					"paused":   {string(evaldomain.StatePaused)},
 					"idle":     {string(evaldomain.StateDraft), string(evaldomain.StateReady)},
 					"terminal": terminal,
+					"nonterminal": slices.DeleteFunc(slices.Clone(experiments), func(value string) bool {
+						return evaldomain.State(value).Terminal()
+					}),
 				},
 				Partitions: [][]string{{"active", "paused", "idle", "terminal"}},
 			}},
 			Indexes: map[string]map[string]string{
+				"eval_experiments_model_preflight_idx":       {"state": "nonterminal"},
 				"eval_experiments_claim_active_idx":          {"state": "active"},
 				"eval_experiments_claim_paused_deadline_idx": {"state": "paused"},
 				"eval_experiments_dataset_revision_idx":      nil,

@@ -37,7 +37,7 @@ func TestRowTriggerGuardsFireOnTheColumnsTheyCompare(t *testing.T) {
 		{name: "audit_executions", guards: 3, why: "collection, prepared source and Task identity guards",
 			qualifiers: explaintest.Qualifiers{"audit_execution_protect_prepared_source": {"state"}}},
 	} {
-		if guards := explaintest.RequireColumnScopedGuards(t, ctx, pool, table.name, table.qualifiers); guards != table.guards {
+		if guards := explaintest.RequireColumnScopedGuards(t, ctx, pool, table.name, table.qualifiers, nil); guards != table.guards {
 			t.Errorf("found %d column-scoped guards of %s, want %d: %s (PER-R22)", guards, table.name, table.guards, table.why)
 		}
 	}
@@ -73,6 +73,7 @@ var rowTriggerInventory = map[string]map[string]rowTrigger{
 			retained: "deleting an Audit removes the execution its Eval members project"},
 	},
 	"artifact_bindings": {
+		"artifact_temporary_retire": {definition: "CREATE TRIGGER artifact_temporary_retire BEFORE DELETE ON artifact_bindings FOR EACH ROW WHEN ((old.scope_kind = 'run'::text)) EXECUTE FUNCTION contractor_retire_temporary_binding()"},
 		"artifact_bindings_audit_admission": {definition: "CREATE TRIGGER artifact_bindings_audit_admission BEFORE INSERT OR UPDATE ON artifact_bindings FOR EACH ROW WHEN ((new.scope_kind = 'audit'::text)) EXECUTE FUNCTION contractor_guard_audit_artifact_admission()",
 			retained: "every UPDATE of an Audit binding is fenced against Audit deletion; the decision reads the owning Audit and Project, not the binding's mutable columns"},
 		"artifact_bindings_project_admission": {definition: "CREATE TRIGGER artifact_bindings_project_admission BEFORE INSERT OR UPDATE ON artifact_bindings FOR EACH ROW WHEN ((new.scope_kind = 'project'::text)) EXECUTE FUNCTION contractor_guard_project_artifact_admission()",
@@ -93,6 +94,13 @@ var rowTriggerInventory = map[string]map[string]rowTrigger{
 			retained: "every execution write changes the state, Run, terminal outcome, collection or Run deletion that Eval inventory reads, and the function's work is one indexed probe of eval_submissions"},
 	},
 	"workflow_runs": {
+		"workflow_runs_checkpoint_hold":                     {definition: "CREATE TRIGGER workflow_runs_checkpoint_hold AFTER UPDATE ON workflow_runs FOR EACH ROW WHEN ((old.worker_checkpoint IS DISTINCT FROM new.worker_checkpoint)) EXECUTE FUNCTION contractor_hold_worker_checkpoint()"},
+		"workflow_runs_checkpoint_release":                  {definition: "CREATE TRIGGER workflow_runs_checkpoint_release AFTER DELETE ON workflow_runs FOR EACH ROW WHEN ((old.worker_checkpoint IS NOT NULL)) EXECUTE FUNCTION contractor_hold_worker_checkpoint()"},
+		"workflow_runs_close_checkpoint":                    {definition: "CREATE TRIGGER workflow_runs_close_checkpoint BEFORE UPDATE OF state ON workflow_runs FOR EACH ROW WHEN (((old.worker_checkpoint IS NOT NULL) AND (new.state = ANY (ARRAY['succeeded'::text, 'failed'::text, 'cancelled'::text, 'cancelling'::text])))) EXECUTE FUNCTION contractor_close_worker_checkpoint()"},
+		"workflow_runs_close_input":                         {definition: "CREATE TRIGGER workflow_runs_close_input BEFORE UPDATE OF state ON workflow_runs FOR EACH ROW WHEN ((old.awaiting_input AND (new.state <> 'running'::text))) EXECUTE FUNCTION contractor_close_run_input()"},
+		"workflow_runs_fork_hold":                           {definition: "CREATE TRIGGER workflow_runs_fork_hold AFTER UPDATE ON workflow_runs FOR EACH ROW WHEN (((old.worker_checkpoint IS DISTINCT FROM new.worker_checkpoint) AND (old.worker_checkpoint ? 'fork'::text))) EXECUTE FUNCTION contractor_hold_fork_readers()"},
+		"workflow_runs_fork_release":                        {definition: "CREATE TRIGGER workflow_runs_fork_release AFTER DELETE ON workflow_runs FOR EACH ROW WHEN ((old.worker_checkpoint ? 'fork'::text)) EXECUTE FUNCTION contractor_hold_fork_readers()"},
+		"workflow_runs_notify_input":                        {definition: "CREATE TRIGGER workflow_runs_notify_input AFTER UPDATE OF input_stage_id, input_answered_at ON workflow_runs FOR EACH ROW WHEN (((old.awaiting_input IS DISTINCT FROM new.awaiting_input) AND (old.state = new.state))) EXECUTE FUNCTION contractor_notify_run_input()"},
 		"workflow_runs_protect_engagement_credentials":      {definition: "CREATE TRIGGER workflow_runs_protect_engagement_credentials BEFORE UPDATE OF engagement_credential_ids ON workflow_runs FOR EACH ROW WHEN ((old.engagement_credential_ids IS DISTINCT FROM new.engagement_credential_ids)) EXECUTE FUNCTION contractor_protect_artifact_immutable()"},
 		"workflow_runs_hold_audit_inputs_on_insert":         {definition: "CREATE TRIGGER workflow_runs_hold_audit_inputs_on_insert AFTER INSERT ON workflow_runs FOR EACH ROW WHEN ((new.audit_input_materialization IS NOT NULL)) EXECUTE FUNCTION contractor_hold_audit_run_inputs()"},
 		"workflow_runs_hold_audit_inputs_on_update":         {definition: "CREATE TRIGGER workflow_runs_hold_audit_inputs_on_update AFTER UPDATE OF audit_input_materialization ON workflow_runs FOR EACH ROW WHEN (((old.audit_input_materialization)::text IS DISTINCT FROM (new.audit_input_materialization)::text)) EXECUTE FUNCTION contractor_hold_audit_run_inputs()"},

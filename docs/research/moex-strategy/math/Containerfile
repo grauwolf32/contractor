@@ -1,9 +1,0 @@
-FROM localhost/contractor-math@sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10
-# The build mounts the verified wheel set read-only. Keep the supervisor,
-# system Python used by Sage, Lean installation and original entrypoint.
-COPY requirements.txt /opt/contractor/math-requirements.txt
-RUN /usr/local/bin/python3 -I -B -m pip --isolated install \
-      --disable-pip-version-check --no-cache-dir --no-compile \
-      --no-index --find-links=/dist --require-hashes --only-binary=:all: \
-      -r /opt/contractor/math-requirements.txt && \
-    /usr/local/bin/python3 -I -B -m pip --isolated check

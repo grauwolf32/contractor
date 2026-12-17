@@ -262,7 +262,7 @@ func resolveParameters(source *map[string]parameterSlotSource) (map[string]resol
 			}
 			v.MaxLength = *slot.MaxLength
 		}
-		if err := v.Validate(false); err != nil {
+		if err := v.Validate(); err != nil {
 			return nil, err
 		}
 		result[name] = v

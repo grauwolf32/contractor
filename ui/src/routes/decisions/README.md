@@ -1,7 +1,7 @@
 # Decision and finding components (`src/routes/decisions`)
 
 Shared by Inbox, Issues and Checks
-([build contract](../../../../docs/design/ui/v3b-build-contract.md) §7).
+(build contract (`.local/docs/design/ui/v3b-build-contract.md`) §7).
 Import from the folder:
 
 ```tsx

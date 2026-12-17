@@ -26,7 +26,7 @@ var contextFiles = map[string][]string{
 		"agent_template_usage.go", "catalog_discovery.go",
 	},
 	"costHandlers":      {"llm_cost_handlers.go"},
-	"projectHandlers":   {"project_handlers.go", "sitemap_handlers.go"},
+	"projectHandlers":   {"project_handlers.go", "project_models.go", "sitemap_handlers.go"},
 	"runHandlers":       {"run_handlers.go", "failure_overview.go", "spend.go", "performance.go", "run_recovery.go", "run_diagnostic_handlers.go"},
 	"runRepeatHandlers": {"run_repeat_handlers.go"},
 	"queueHandlers":     {"queue_handlers.go"},

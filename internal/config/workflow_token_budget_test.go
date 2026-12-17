@@ -43,7 +43,10 @@ func TestRunTokenBudgetPublication(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, test := range []struct{ old, next string }{
-		{budget, ""}, {grant, ""}, {"22000", "-1"}, {"22000", "9007199254740992"}, {"22000", "20000.0"}, {"6000", "22001"},
+		{budget, ""}, {grant, ""}, {"maxTotalTokens: 22000", "maxTotalTokens: -1"},
+		{"maxTotalTokens: 22000", "maxTotalTokens: 9007199254740992"},
+		{"maxTotalTokens: 22000", "maxTotalTokens: 20000.0"},
+		{"verificationReserve: 6000", "verificationReserve: 22001"},
 		{"planner: 0", "planner: 1"}, {"planner: 0", "planner: null"}, {"planner: 0, ", ""}, {"verification: true", "verification: null"},
 		{"builder: 8000", "other: 8000"}, {"builder: 8000", "builder: 8000, other: 1"}, {"builder: 8000", "builder: 0"}, {"builder: 8000", "builder: 0.3"}, {"builder: 8000", "builder: 8000.1"},
 	} {

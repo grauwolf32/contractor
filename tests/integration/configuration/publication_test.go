@@ -9,17 +9,24 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/configload"
+	"github.com/grauwolf32/contractor/internal/persistence/postgres"
+	"github.com/grauwolf32/contractor/internal/persistence/postgrestest"
 )
 
 // This black-box test pins the durable crash-window contract outside the
 // config package: a response is not reported as successful before the snapshot
 // swap, while the already-renamed YAML is ordinary startup input.
 func TestManagedPublicationRecoversRenameBeforeSnapshotSwap(t *testing.T) {
+	pool := postgrestest.NewPool(t, t.Context(), "", postgrestest.Options{})
+	if _, err := postgres.ApplyMigrations(t.Context(), pool, postgres.MigrationBudgets{}); err != nil {
+		t.Fatal(err)
+	}
 	operator := copyTree(t, "../../../testdata/configs")
 	managed := filepath.Join(t.TempDir(), "managed")
 	simulatedCrash := errors.New("simulated process crash")
 	manager, _, err := configload.NewManager(config.ManagerOptions{
 		OperatorRoot: operator, ManagedRoot: managed,
+		PublicationKeys:     config.NewPublicationKeys(pool),
 		AfterDurablePublish: func(config.ConfigurationResource) error { return simulatedCrash },
 	})
 	if err != nil {
@@ -28,7 +35,7 @@ func TestManagedPublicationRecoversRenameBeforeSnapshotSwap(t *testing.T) {
 	request := config.PublicationRequest{
 		Kind: config.ConfigurationModelPolicies, Name: "restart-policy", Version: "1",
 		IdempotencyKey: "restart-publication",
-		ModelPolicy:    &config.ModelPolicyPublication{Model: "restart-model"},
+		ModelPolicy:    &config.ModelPolicyPublication{Model: "worker-model"},
 	}
 	if _, err := manager.Publish(t.Context(), request); !errors.Is(err, simulatedCrash) {
 		t.Fatalf("crash-window publication error = %v", err)
@@ -38,7 +45,8 @@ func TestManagedPublicationRecoversRenameBeforeSnapshotSwap(t *testing.T) {
 	}
 
 	restarted, _, err := configload.NewManager(config.ManagerOptions{
-		OperatorRoot: operator, ManagedRoot: managed,
+		PublicationKeys: config.NewPublicationKeys(pool),
+		OperatorRoot:    operator, ManagedRoot: managed,
 	})
 	if err != nil {
 		t.Fatal(err)

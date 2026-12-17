@@ -1,0 +1,44 @@
+schema_version: '1.0'
+id: V582-021
+title: Verify the current Runtime declaration and input contracts
+milestone: hub-audit-defects-2026-10
+epic: quality
+kind: defect
+introduced_by: V580-009
+priority: P2
+status: completed
+depends_on: []
+languages:
+- python
+goal: Verify the current Runtime declaration and input contracts.
+context:
+  authority: User 2026-12-17 requested fixes for remaining Server and Runtime failures with focused tests
+    only.
+  severity: medium
+  finding: runtime/tests/test_tool_input_errors.py:284 Obsolete line arguments and incomplete declarations
+    fail four targeted Runtime tests.
+  siblings: Check all schema variants, allocation isolation, model-facing input diagnostics and the serialized
+    contract snapshots.
+scope:
+  in:
+  - Verify the current Runtime declaration and input contracts
+  - Check all schema variants, allocation isolation, model-facing input diagnostics and the serialized
+    contract snapshots.
+  out:
+  - No changes to stored user data, deployed settings or release-wide checks.
+acceptance_criteria:
+- id: A1
+  text: Obsolete line arguments and incomplete declarations fail four targeted Runtime tests. Reproduce
+    the original failure and exercise the corrected path.
+- id: A2
+  text: Check all schema variants, allocation isolation, model-facing input diagnostics and the serialized
+    contract snapshots. Preserve negative cases and the existing contract.
+tests:
+- command: cd runtime && uv run pytest tests/test_tool_input_errors.py tests/test_tool_version_surfaces.py
+    tests/test_finding_tool_contracts.py tests/test_allocation.py::test_next_allocation_rebuilds_identical_tool_declarations
+  covers:
+  - A1
+  - A2
+implementation_commit: acc2f272136fe08afcff700306d51731b8489423
+verification: >-
+  The four original failures passed again. Targeted Runtime contract, allocation, input offset and action checks passed with Ruff.

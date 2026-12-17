@@ -30,7 +30,7 @@ for (const theme of ["light", "dark", "black"])
       const profiles = [
         assertionProfileFixture(),
         profileFixture("owasp-top10-2025-source-risk"),
-        profileFixture("owasp-asvs-5-0-l1-source-pilot"),
+        profileFixture("owasp-asvs-5-0-l1-source-review"),
         profileFixture("openapi-operation-trace", {
           inputs: {
             source: { required: true, media_types: ["application/zip"] },

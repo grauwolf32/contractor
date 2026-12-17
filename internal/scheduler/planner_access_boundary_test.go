@@ -210,6 +210,24 @@ func checkCancelledPlannerHandoff(t *testing.T, cause error, duringLookup bool) 
 	h.store.stages = []runstore.StageExecution{execution}
 	ctx, cancel := context.WithCancelCause(memoryFixtureClaim(t.Context(), h))
 	defer cancel(nil)
+	// prepareAndPlan normally reserves the effective model routes before
+	// entering this handoff. Exercise the same admission on the direct path.
+	if _, err := h.scheduler.readLaneLimits(ctx); err != nil {
+		t.Fatal(err)
+	}
+	profiles, err := stageProfiles(stage.ExecutionConfig, h.scheduler.options.Inventory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	claim, err := claimIDForRun(ctx, h.store.run.RunID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	grant, ok := h.scheduler.capacity.reserve(execution.StageExecutionID, claim, profiles, capacityWait{})
+	if !ok {
+		t.Fatal("model admission failed")
+	}
+	defer h.scheduler.capacity.release(grant)
 	prepared, err := h.scheduler.prepareStageWorkers(ctx, h.store.run, workflow, execution, h.scheduler.stageDeadline(execution, stage))
 	if err != nil || prepared == nil || prepared.executor == nil {
 		t.Fatalf("executor preparation failed: %v", err)

@@ -1999,7 +1999,8 @@ to list a page. An accepted result, its source footprint and submission
 provenance share a single row. A mutable latest pointer would lose a prior
 selection. Reconsider retention if source history ceases to outlive its Run.
 
-The offline conversion checks exact source ownership and preserves the
+The retired chain’s offline conversion ([PER-R30](../platform/persistence.md))
+checks exact source ownership and preserves the
 original record ID and creation time. An active hold, a lineage dependency,
 an unavailable blob or an immutable retest embedding a retired confirmation
 reference blocks the entire cutover with the affected identity. Preserve

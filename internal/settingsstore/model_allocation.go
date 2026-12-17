@@ -2,13 +2,9 @@ package settingsstore
 
 import (
 	"context"
-	"encoding/json"
 	"maps"
 	"math"
 	"strconv"
-	"strings"
-
-	"github.com/jackc/pgx/v5"
 )
 
 // ModelAllocation is an explicit complete replacement for an initialized
@@ -28,25 +24,8 @@ func (p ModelAllocation) Validate(target ModelInventory) error {
 	return nil
 }
 
-// StageModelAllocation supplies transaction-local input only to the cutover
-// migration. The SQL compares the current revision under the migration lock.
-func StageModelAllocation(plan *ModelAllocation) func(context.Context, pgx.Tx, string) error {
-	return func(ctx context.Context, tx pgx.Tx, name string) error {
-		if plan == nil || !strings.HasSuffix(name, "_model_capacity.sql") {
-			return nil
-		}
-		data, err := json.Marshal(plan)
-		if err != nil {
-			return err
-		}
-		_, err = tx.Exec(ctx, "SELECT set_config('contractor.model_allocation',$1,true)", string(data))
-		return err
-	}
-}
-
-// TransferModelAllocation runs inside the offline transaction. The cutover
-// from a scalar and the retry of an acknowledged or lost commit both arrive
-// with exactly the requested target at expected+1. Neither may write twice.
+// TransferModelAllocation runs inside the offline transaction. An exact
+// retry after a lost commit reply at expected+1 must not write twice.
 func (s *PostgresTxStore) TransferModelAllocation(ctx context.Context, plan ModelAllocation, target ModelInventory) (SchedulerSettings, error) {
 	if err := plan.Validate(target); err != nil {
 		return SchedulerSettings{}, err

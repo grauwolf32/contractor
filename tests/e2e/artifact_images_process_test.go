@@ -18,7 +18,6 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/api/v1alpha1/runtimepb"
-	"go.yaml.in/yaml/v4"
 )
 
 func TestArtifactImagesAcrossProcesses(t *testing.T) {
@@ -159,16 +158,6 @@ spec:
 // Keep the scenario's own budgets and image capability on a declared route.
 func imageFixturePolicy(t *testing.T, root string, maxTools int) string {
 	t.Helper()
-	data, err := os.ReadFile(filepath.Join(root, "model-policies", "worker.yaml"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var worker struct {
-		Spec struct{ Model string }
-	}
-	if err := yaml.Unmarshal(data, &worker); err != nil || worker.Spec.Model == "" {
-		t.Fatalf("staged worker policy has no model: %v", err)
-	}
 	return fmt.Sprintf(`apiVersion: contractor/v1alpha1
 kind: ModelPolicy
 metadata: {name: image-fixture, version: "1"}
@@ -180,7 +169,7 @@ spec:
   maxModelCalls: 8
   maxToolCalls: %d
   maxTotalTokens: 32768
-`, worker.Spec.Model, maxTools)
+`, stagedWorkerModel(t, root), maxTools)
 }
 
 const imageFixtureWorkflow = `apiVersion: contractor/v1alpha1

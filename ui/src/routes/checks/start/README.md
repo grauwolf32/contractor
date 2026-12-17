@@ -1,7 +1,7 @@
 # Start a check (`/checks/new`)
 
 The Start page replaces the New Audit dialog and the Start Audit time-limit
-dialog ([build contract](../../../../../docs/design/ui/v3b-build-contract.md)
+dialog (build contract (`.local/docs/design/ui/v3b-build-contract.md`)
 §5). [StartCheckRoute](../start.tsx) renders the [start page](start-page.tsx).
 The [material picker](material-picker.tsx) opens the shared
 [chooser](../../artifacts/material-chooser.tsx).

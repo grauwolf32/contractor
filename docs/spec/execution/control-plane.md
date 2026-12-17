@@ -994,8 +994,11 @@ only the isolated profile. No matching policy pin on an otherwise compatible
 Runtime is a denial. If every possible assignment needs a failed or denied
 image, return the classified preparation failure. An absent compatible fleet
 still waits. Track at most eight waiting Runs per process, one pin per Run
-on that process. Return their unexpired union on heartbeat. Detach on
-cancellation, settled failure or readiness. Server restart reconstructs
+on that process. Return their unexpired union on heartbeat. Keep at most
+80,000 Run deadlines in the Registry (10,000 processes times eight slots).
+At capacity, defer new cold requests without publishing pins. Expiring or
+replacing a process frees its pins and preserves the Run deadline. Detach
+on cancellation, settled failure or readiness. Server restart reconstructs
 demand from ordinary claims. At reservation recheck readiness under the
 Registry lock and send the exact matched pin as `AllocationSpec.sandboxImage`
 only for bound Podman Workers. Replays match the full original binding.

@@ -1,5 +1,5 @@
 /**
- * User-facing vocabulary of the V3B UI (docs/design/ui/v3b-build-contract.md
+ * User-facing vocabulary of the V3B UI (.local/docs/design/ui/v3b-build-contract.md
  * §3): one term, one meaning. Pages take labels and tones from here instead of
  * writing their own strings.
  *

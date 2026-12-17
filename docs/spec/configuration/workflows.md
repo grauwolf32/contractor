@@ -1165,8 +1165,8 @@ or `draft_likec4` only. Failure or interruption publishes neither Workflow
 output. The optional overview comes from an explicitly selected input.
 Project discovery remains a separate Audit.
 
-The opt-in `openapi-with-reminder@1`, `likec4-with-reminder@1`,
-`openapi-with-groups@1` and `likec4-with-groups@1` variants carry
+The opt-in `openapi-with-reminder@2`, `likec4-with-reminder@2`,
+`openapi-with-groups@2` and `likec4-with-groups@2` variants carry
 `progress` via the ordinary copy operation and the original checked
 document as companion. Their output slots and bounds are identical
 to the primary builders. At exhaustion the last checked report remains

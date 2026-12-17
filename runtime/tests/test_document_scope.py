@@ -45,6 +45,20 @@ def test_pass_rejects_unrelated_or_invalid_scope(data):
         DocumentScope.from_record("groups", SOURCE, DOC, data)
 
 
+def test_pass_rejects_contradictory_saved_groups():
+    closed = {"group": "orders", "outcome": "checked", "reason": "Covered by schema"}
+    valid = record(resolutions=[closed])
+    prior = DocumentScope.from_record("groups", SOURCE, DOC, valid)
+    assert prior.projection()["previousPass"]["openGroups"] == ["billing", "shipping"]
+    for invalid in (
+        record(resolutions=[closed, closed | {"group": " orders ", "outcome": "excluded"}]),
+        record(resolutions=[closed | {"group": " billing "}]),
+        record(reasons=["initial", "groups", "groups"]),
+    ):
+        with pytest.raises(ValueError):
+            DocumentScope.from_record("groups", SOURCE, DOC, invalid)
+
+
 def test_pass_needs_explicit_resolution_even_on_quiet_review():
     old = DocumentScope.from_record("groups", SOURCE, DOC, record())
     assert old.reconcile(([], []))["openGroups"] == ["billing", "shipping"]

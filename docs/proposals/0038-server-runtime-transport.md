@@ -367,7 +367,7 @@ the same way, whatever the transport.
 | Streaming | Server and bidirectional streams | None; heartbeat and Worker State are request/response, A2A results are polled |
 | Artifact transfer | Chunked streams, precondition fields of our own, 4 MiB default message limit | Native HTTP: binary bodies, ETags and conditional requests |
 | Debugging and tests | Needs grpcurl or reflection; raw-HTTP tests rewritten | curl; tests drive raw HTTP |
-| Runtime dependencies | `grpcio` with native wheels, which is not in the Runtime lock today; the Runtime's resident memory is tracked ([runtime memory](../operations/runtime-memory-2026-09-19.md)) | None new |
+| Runtime dependencies | `grpcio` with native wheels, which is not in the Runtime lock today; the Runtime's resident memory is tracked (`.local/docs/operations/runtime-memory-2026-09-19.md`) | None new |
 
 The Planner ↔ Worker channel stays A2A in every option. The A2A specification
 defines a gRPC binding and both SDKs in use ship one (`a2a-go` package

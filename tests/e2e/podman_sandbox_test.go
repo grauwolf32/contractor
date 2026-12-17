@@ -127,7 +127,7 @@ func TestPodmanSandboxAcrossProductionProcesses(t *testing.T) {
 	var source bytes.Buffer
 	bundle := zip.NewWriter(&source)
 	for _, name := range []string{"calculator.py", "check.py"} {
-		data, err := os.ReadFile(filepath.Join(root, "configs/fixtures/podman-python-check", name))
+		data, err := os.ReadFile(filepath.Join(root, "tests/e2e/testdata/podman-python-check", name))
 		if err != nil {
 			t.Fatal(err)
 		}

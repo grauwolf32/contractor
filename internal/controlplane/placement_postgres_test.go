@@ -843,6 +843,8 @@ func TestPodmanSandboxImagesPostgres(t *testing.T) {
 	defer cancel()
 	pool := isolatedPlacementPool(t, ctx)
 	f := newPlacementFixture(t, ctx, pool, nil)
+	clock := newTestClock()
+	f.registry.monotonicNow = clock.MonotonicNow
 	f.template.SandboxProfile = contracts.SandboxProfileRef{SandboxProfileID: "podman", Version: "1"}
 	reg := f.candidateRegistration(nil, nil)
 	reg.AllocationSlots = 2
@@ -871,7 +873,28 @@ func TestPodmanSandboxImagesPostgres(t *testing.T) {
 	if err != nil || len(ack.RequestedSandboxImages) != 1 || ack.RequestedSandboxImages[0] != pin {
 		t.Fatalf("demand: %+v %v", ack, err)
 	}
-	beat.HeartbeatSeq, beat.EchoedAckSeq = 5, 4
+	for seq := uint64(5); seq <= 64; seq++ {
+		clock.Advance(10 * time.Second)
+		beat.HeartbeatSeq, beat.EchoedAckSeq = seq, seq-1
+		if _, err := f.registry.HeartbeatAuthenticated(id, beat); err != nil {
+			t.Fatal(err)
+		}
+	}
+	peer := req
+	peer.RunID = "another-run"
+	if err := f.registry.stageImages(peer, nil); !errors.Is(err, ErrInsufficientCapacity) {
+		t.Fatalf("competing demand: %v", err)
+	}
+	var failure *SandboxImageFailure
+	if err := f.allocator.EnsureSandboxImages(ctx, req); !errors.As(err, &failure) || failure.reason != "timeout" {
+		t.Fatalf("deadline renewed: %v", err)
+	}
+	f.allocator.ForgetSandboxImages(req.RunID)
+	f.allocator.ForgetSandboxImages(peer.RunID)
+	if err := f.allocator.EnsureSandboxImages(ctx, req); !errors.Is(err, ErrInsufficientCapacity) {
+		t.Fatalf("new wait: %v", err)
+	}
+	beat.HeartbeatSeq, beat.EchoedAckSeq = 65, 64
 	beat.SandboxImages[0].State = "ready"
 	if _, err := f.registry.HeartbeatAuthenticated(id, beat); err != nil {
 		t.Fatal(err)
@@ -884,6 +907,9 @@ func TestPodmanSandboxImagesPostgres(t *testing.T) {
 		if err != nil || len(out) != 1 || out[0].SandboxImage != pin {
 			t.Fatalf("placement: %v", err)
 		}
+	}
+	if len(f.registry.imageDeadlines) != 0 {
+		t.Fatal("ready placement retained a deadline")
 	}
 	if rows, err := store.ListStageAllocations(ctx, req.StageExecutionID); err != nil || len(rows) != 1 {
 		t.Fatalf("ready allocation: %d %v", len(rows), err)

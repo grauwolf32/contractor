@@ -1,5 +1,5 @@
 /*
- * V3B application shell (docs/design/ui/v3b-build-contract.md §4 and §6):
+ * V3B application shell (.local/docs/design/ui/v3b-build-contract.md §4 and §6):
  * the rail, the top bar with the command button, the account menu, the
  * command palette and the phone layout. See shell.tsx for structure.
  * Colours come only from theme.css tokens.

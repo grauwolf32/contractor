@@ -15,8 +15,8 @@ live in `src/app` and are listed under [App helpers](#app-helpers).
 
 Styles live in `src/ui/ui.css` (imported once from `src/main.tsx`, classes
 start with `ui-`). Colours come only from `src/app/theme.css` tokens, so every
-component works in the light, dark and black themes. See [current screens](../../../docs/design/ui/v3b-panes.md)
-and the [build contract](../../../docs/design/ui/v3b-build-contract.md).
+component works in the light, dark and black themes. See current screens (`.local/docs/design/ui/v3b-panes.md`)
+and the build contract (`.local/docs/design/ui/v3b-build-contract.md`).
 
 Optional props also accept `undefined`, so values can be passed through under
 `exactOptionalPropertyTypes`.

@@ -73,7 +73,7 @@ This separate arithmetic control has one selector (50 tokens), one summary
 After three readings the paths tie. The fourth reading saves 40 tokens.
 After eight the paths cost 770 and 570. Sharing the note calls with the
 reserve comparator gives 1,290 physical tokens. These are synthetic inputs.
-See [L03](../../../docs/research/research-cycle-reuse-20261213.md) for measurements.
+See L03 (`.local/docs/research/research-cycle-reuse-20261213.md`) for measurements.
 
 Each JSON line records a matched case, at most 64 KiB, 64 cases per series.
 All rows share a token budget, a fixed reserve and 1–8 ordered goals. The

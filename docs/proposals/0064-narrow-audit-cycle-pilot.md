@@ -99,7 +99,7 @@ Existing demo, debug traces до исполнения. Два уже извес�
 
 ## Результат первого пилота
 
-[Серия завершена](../research/narrow-audit-cycle-evaluation-20261211.md):
+Серия завершена (`.local/docs/research/narrow-audit-cycle-evaluation-20261211.md`):
 8/8 участников released,58 дочерних Runs,32 принятых результата из33 проверок.
 Пять Runs прерваны инфраструктурой; полное token accounting есть у4/8 участников.
 Преимущество кандидата не установлено. Post-hoc четыре сопоставимые успешные
@@ -144,7 +144,7 @@ GPU нужен лимит1. Global `maxConcurrentRuns` изменён12→1 в11
 
 ## Результат R2 и дальнейшее предложение
 
-[Все восемь исходных участников R2 завершены](../research/narrow-audit-budget-repeat-20261211.md),
+Все восемь исходных участников R2 завершены (`.local/docs/research/narrow-audit-budget-repeat-20261211.md`),
 85/85 child Runs успешны и released, учёт токенов и traces полный. Модель
 и frozen plan сохранены; успешная серия не перезапускалась только ради1.
 У всех34 генераторов бюджет прочитан до submit, все34 сохранённых пакета

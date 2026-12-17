@@ -6,6 +6,25 @@ import (
 	"testing"
 )
 
+func TestStateCleanupCannotBypassColumnGuards(t *testing.T) {
+	const body = "BEGIN NEW.x := NULL; RETURN NEW; END"
+	trigger := guardTrigger{language: "plpgsql", source: body, updateOf: []string{"state"}}
+	if err := checkStateCleanup(trigger, body, set([]string{"state"})); err != nil {
+		t.Fatal(err)
+	}
+	if checkStateCleanup(trigger, body, set([]string{"state", "x"})) == nil {
+		t.Fatal("guarded assignment accepted")
+	}
+	trigger.source = strings.Replace(body, "NULL", "1", 1)
+	if checkStateCleanup(trigger, body, nil) == nil {
+		t.Fatal("unreviewed assignment accepted")
+	}
+	trigger.source, trigger.updateOf = body, nil
+	if checkStateCleanup(trigger, body, nil) == nil {
+		t.Fatal("unscoped cleanup accepted")
+	}
+}
+
 // guardFixture is a column-scoped guard of x that a change of x rejects
 // unless the stored state is open.
 const guardFixture = `

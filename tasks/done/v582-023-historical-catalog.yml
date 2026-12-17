@@ -1,0 +1,41 @@
+schema_version: '1.0'
+id: V582-023
+title: Resolve the pinned historical project document comparison from test fixtures
+milestone: hub-audit-defects-2026-10
+epic: workflows
+kind: defect
+introduced_by: V573-001
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: Resolve the pinned historical project document comparison from test fixtures.
+context:
+  authority: User 2026-12-17 requested fixes for remaining Server and Runtime failures with focused tests
+    only.
+  severity: medium
+  finding: tests/eval/investigation_documents/catalog_test.go:51 The existing comparison cannot resolve
+    project-findings-review@1 in the private union.
+  siblings: Use the existing test-only declarations and preserve all shipped versions and lock digests.
+scope:
+  in:
+  - Resolve the pinned historical project document comparison from test fixtures
+  - Use the existing test-only declarations and preserve all shipped versions and lock digests.
+  out:
+  - No changes to stored user data, deployed settings or release-wide checks.
+acceptance_criteria:
+- id: A1
+  text: The existing comparison cannot resolve project-findings-review@1 in the private union. Reproduce
+    the original failure and exercise the corrected path.
+- id: A2
+  text: Use the existing test-only declarations and preserve all shipped versions and lock digests. Preserve
+    negative cases and the existing contract.
+tests:
+- command: go test -count=1 ./tests/eval/investigation_documents -run TestInvestigationDocumentsPreserveAuthorityAndExecution
+  covers:
+  - A1
+  - A2
+implementation_commit: 77ed06cfbeb0a8e341fbff55bb85363eaf09b763
+verification: >-
+  Offline investigation document catalog comparison passed with the locked private fixtures and retired identity assertions.
