@@ -6,7 +6,7 @@ epic: persistence
 kind: defect
 introduced_by: V582-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -38,3 +38,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: e01068229d81ab13fc98a1133f514799942d1471
+verification: >-
+  SQL guard, publication budget, migration lease and integration Project history purge checks passed.

@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V573-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -36,3 +36,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 77ed06cfbeb0a8e341fbff55bb85363eaf09b763
+verification: >-
+  Offline investigation document catalog comparison passed with the locked private fixtures and retired identity assertions.

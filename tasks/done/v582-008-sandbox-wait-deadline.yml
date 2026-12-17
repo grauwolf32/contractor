@@ -6,7 +6,7 @@ epic: sandbox
 kind: defect
 introduced_by: V566-043
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: Stop a Run that has already spent ten minutes waiting even if another Run requested the same Runtime first.
@@ -47,3 +47,6 @@ acceptance_criteria:
 tests:
   - command: go test -count=1 ./internal/controlplane -run '^TestPodmanSandboxImage'
     covers: [A1, A2, A3]
+implementation_commit: 1d9ac91a0bbf16dd8d678dd939efbfe892dee355
+verification: >-
+  Registry, PostgreSQL placement, queue pause, cancellation, abort and inventory cap tests passed.

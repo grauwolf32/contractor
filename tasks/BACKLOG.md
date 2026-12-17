@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-163 open tasks: 38 in progress, 103 pending, 4 partial, 18 deferred. 2475 finished: 2450 completed, 25 archived.
+152 open tasks: 27 in progress, 103 pending, 4 partial, 18 deferred. 2487 finished: 2462 completed, 25 archived.
 
 ## In progress
 
@@ -35,18 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V582-008](v582-008-sandbox-wait-deadline.yml) | sandbox | defect | P1 | Preserve the original image wait deadline across competing claims |
-| [V582-013](v582-013-planner-handoff.yml) | quality | defect | P1 | Exercise cancellation after real model admission |
-| [V582-014](v582-014-preflight-state-sets.yml) | persistence | defect | P2 | Declare the actual state subsets for model preflight and held authors |
-| [V582-015](v582-015-lifecycle-triggers.yml) | persistence | defect | P2 | Verify the mutations and firing scope of lifecycle triggers |
-| [V582-016](v582-016-eval-series-body.yml) | persistence | defect | P1 | Bind the generated Eval series expression at schema installation |
-| [V582-017](v582-017-sql-guards.yml) | persistence | defect | P2 | Keep persistence conventions enforceable after the fold |
-| [V582-018](v582-018-action-description.yml) | quality | defect | P1 | Require the action description on the wire and retain ordinary Workflow parameters |
-| [V582-019](v582-019-project-model-readers.yml) | quality | defect | P2 | Limit Project model handlers to read dependencies |
-| [V582-020](v582-020-publication-restart.yml) | quality | defect | P2 | Preserve publication key binding across the simulated restart |
-| [V582-021](v582-021-runtime-tool-surface.yml) | quality | defect | P2 | Verify the current Runtime declaration and input contracts |
-| [V582-022](v582-022-read-budgets.yml) | persistence | defect | P2 | Keep bounded PostgreSQL reads across additional candidate indexes |
-| [V582-023](v582-023-historical-catalog.yml) | workflows | defect | P2 | Resolve the pinned historical project document comparison from test fixtures |
+| [V582-024](v582-024-main-sync.yml) | workflows | chore | P1 | Reconcile the jump research test and the local G55 archive with main |
 | [V584-004](v584-004-run-moex-strategy-pilot.yml) | evals | chore | P1 | Replay the fixed seven-stock momentum rule and measure costs on the demo |
 | [V584-005](v584-005-qualify-jump-research-cycle.yml) | workflows | feature | P1 | Qualify an open cycle for agent-written jump hypotheses on synthetic bars |
 
@@ -291,13 +280,13 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 11 | 96 | 50 | 42 | 75 |
+| Workflow catalog and document workflows (`workflows`) | 11 | 96 | 50 | 43 | 76 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 56 | 32 | 105 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 45 | 67 | 74 | 149 | 103 |
-| Podman sandbox (`sandbox`) | 7 | 21 | 3 | 6 | 8 |
+| Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
 | Web UI (`ui`) | 2 | 98 | 108 | 58 | 118 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 58 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
-| PostgreSQL persistence and schema (`persistence`) | 9 | 0 | 38 | 59 | 26 |
-| Quality, CI and process (`quality`) | 20 | 2 | 49 | 190 | 35 |
+| PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |
+| Quality, CI and process (`quality`) | 15 | 2 | 49 | 190 | 35 |

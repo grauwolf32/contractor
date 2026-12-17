@@ -6,7 +6,7 @@ epic: quality
 kind: defect
 introduced_by: V580-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -36,3 +36,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: c52e0e7fe9085ea4506103b94bf9ab875d088d00
+verification: >-
+  Strict member and action tests passed, including absence, whitespace and unchanged ordinary parameter encoding. The shipped lock validated.

@@ -5,7 +5,7 @@ milestone: hub-audit-defects-2026-10
 epic: persistence
 kind: defect
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -40,3 +40,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: ea6bcaeadef77c6584d5a67eedd1de09066bdb47
+verification: >-
+  Custom and generic plan checks passed for all three readers on PostgreSQL 17.11 with unchanged read limits.

@@ -6,7 +6,7 @@ epic: persistence
 kind: defect
 introduced_by: V497-060
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - sql
@@ -40,3 +40,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 8b39eecb608d915f8547d91b48a438e954b2c80b
+verification: >-
+  PostgreSQL 17.11 passed backup and restore, generated keys, model limits and the version 17 rehearsal with equal schema and seeds after both reviewed replacements.

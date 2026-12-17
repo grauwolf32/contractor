@@ -6,7 +6,7 @@ epic: persistence
 kind: defect
 introduced_by: V577-008
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -38,3 +38,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 8af8184e0fdcea5b9d426ea66f972766904805cb
+verification: >-
+  All four schema state inventories passed on PostgreSQL 17.11.

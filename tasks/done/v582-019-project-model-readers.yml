@@ -6,7 +6,7 @@ epic: quality
 kind: defect
 introduced_by: V577-005
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -37,3 +37,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 50346de2116918b6a332134dc9db09fdf4e08d4a
+verification: >-
+  Project model, context dependency and settings reader checks passed.

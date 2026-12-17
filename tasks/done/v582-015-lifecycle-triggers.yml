@@ -6,7 +6,7 @@ epic: persistence
 kind: defect
 introduced_by: V581-011
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -41,3 +41,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 20acb22caa08d503f30aa63609e55a58b5a95d25
+verification: >-
+  Trigger inventory, cleanup rejection, Run input, checkpoint, fork and binding write checks passed on PostgreSQL.

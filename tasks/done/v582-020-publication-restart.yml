@@ -5,7 +5,7 @@ milestone: hub-audit-defects-2026-10
 epic: quality
 kind: defect
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -37,3 +37,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 3c6bfecf6bdb6e2bec40a5e1e24045494229766e
+verification: >-
+  Durable publication restart and lost receipt tests passed against PostgreSQL 17.11.

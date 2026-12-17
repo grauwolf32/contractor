@@ -6,7 +6,7 @@ epic: quality
 kind: defect
 introduced_by: V580-009
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -39,3 +39,6 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: acc2f272136fe08afcff700306d51731b8489423
+verification: >-
+  The four original failures passed again. Targeted Runtime contract, allocation, input offset and action checks passed with Ruff.
