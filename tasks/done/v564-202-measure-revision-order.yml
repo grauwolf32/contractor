@@ -5,11 +5,17 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: c7044e35fb24b7b6cb7c01dd02aab8cef1faf5ba
 depends_on: [V564-201]
 languages: [python]
 goal: Determine when a failed explanation calls for new hypotheses or a fresh distinguishing test.
 context:
+  report: docs/research/revision-order-20261217/README.md
+  verification: >-
+    98 successful ordinary Runs including 14 pilot Runs. Verified 196 trace files, 889 logical calls, two paired orders, matched-frequency and noise controls.
+    Offline recount, research map build and link validation, focused
+    browser checks (21 tests) and task validation passed.
   authority: >-
     User 2026-12-17 asks to improve the loop using X39 and G54 and permits
     live runs. Use the existing demo, configured DeepSeek, gw-home and
