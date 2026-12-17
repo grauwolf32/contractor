@@ -1,0 +1,36 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: jump-review, version: "1"}
+spec:
+  parameters: {}
+  tokenBudget: {maxTotalTokens: 393216, verificationReserve: 393216}
+  inputs:
+    packet: {required: true, mediaTypes: [application/zip]}
+  outputs:
+    decision: {required: true, mediaTypes: [application/json]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: review
+  stages:
+    review:
+      objective: Independently audit the evidence and its limits.
+      instructions: {ref: instructions/jump-review.md}
+      planner: passthrough@1
+      tokenGrant: {planner: 0, agents: {review: 393216}, verification: true}
+      agents:
+        review: {template: jump_review@1, namespace: review}
+      context:
+        artifacts:
+          packet: {namespace: inputs, name: packet, required: true}
+        workspace:
+          mode: direct
+          sources:
+            - {artifact: packet, target: study}
+      result:
+        artifacts:
+          decision: {required: true, mediaTypes: [application/json], from: {namespace: review, name: decision}}
+      workflowOutputs: {decision: decision}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

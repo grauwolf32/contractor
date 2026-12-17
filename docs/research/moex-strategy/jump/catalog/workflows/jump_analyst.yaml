@@ -1,0 +1,36 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: jump-analyst, version: "1"}
+spec:
+  parameters: {}
+  tokenBudget: {maxTotalTokens: 393216, verificationReserve: 0}
+  inputs:
+    packet: {required: true, mediaTypes: [application/zip]}
+  outputs:
+    decision: {required: true, mediaTypes: [application/json]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: analyst
+  stages:
+    analyst:
+      objective: Choose the next experiments from observed forecast errors.
+      instructions: {ref: instructions/jump-analyst.md}
+      planner: passthrough@1
+      tokenGrant: {planner: 0, agents: {analyst: 393216}, verification: false}
+      agents:
+        analyst: {template: jump_analyst@1, namespace: analyst}
+      context:
+        artifacts:
+          packet: {namespace: inputs, name: packet, required: true}
+        workspace:
+          mode: direct
+          sources:
+            - {artifact: packet, target: study}
+      result:
+        artifacts:
+          decision: {required: true, mediaTypes: [application/json], from: {namespace: analyst, name: decision}}
+      workflowOutputs: {decision: decision}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
