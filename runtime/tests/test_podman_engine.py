@@ -9,6 +9,7 @@ import sys
 import time
 from dataclasses import replace
 from pathlib import Path
+from stat import S_IMODE
 
 import pytest
 
@@ -546,8 +547,14 @@ def test_owner_lock_rejects_unsafe_files(tmp_path: Path, fault: str):
         original.touch(mode=0o600)
         path.hardlink_to(original)
     elif fault == "permissions":
-        path.touch()
+        saved_umask = os.umask(0o077)
+        try:
+            path.touch(mode=0o644)
+        finally:
+            os.umask(saved_umask)
+        assert S_IMODE(path.stat().st_mode) == 0o600
         path.chmod(0o644)
+        assert S_IMODE(path.stat().st_mode) == 0o644
     lock = ServiceOwnerLock(directory, "service")
     if fault == "replacement":
         lock.acquire()

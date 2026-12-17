@@ -19,6 +19,13 @@ context:
     fails with DID NOT RAISE SandboxContractError. The production mode check
     at runtime/src/contractor_runtime/sandbox/podman/ownership.py:87-97 is
     correct; the fixture does not establish its declared unsafe state.
+  verification: >-
+    The permissions fixture verifies mode 0600 after creation with umask 077,
+    restores the previous umask, and explicitly sets and verifies mode 0644
+    before exercising owner-lock rejection. The complete Podman engine test
+    module passed with warnings treated as errors, including all four
+    unsafe-file variants. The full Runtime gate and repository lint were
+    not run; the task remains in progress pending broader verification.
   siblings: >-
     The symlink, hardlink and replacement variants establish different unsafe
     states and do not depend on a permissive umask. No production behavior or
