@@ -29,9 +29,9 @@ context:
     Preserve the deployment's other model assignments.
   proposal: docs/proposals/0067-research-cycle.md
   design:
-    - docs/research/moex-strategy/kit/PROTOCOL.md
-    - docs/research/moex-strategy/replay.md
-    - docs/research/evals-map/README.md
+    - .local/docs/research/moex-strategy/kit/PROTOCOL.md
+    - .local/docs/research/moex-strategy/replay.md
+    - .local/docs/research/evals-map/README.md
   specification:
     - docs/spec/artifacts/projects.md#PRJ-R23
     - docs/spec/tools/code-execution.md#EXE-R23
@@ -48,7 +48,7 @@ context:
 scope:
   in:
     - One task-owned demo Project, a trace calibration and one historical candidate with one clean replay on the same pins.
-    - An auditable report under docs/research/moex-strategy, an offline recount, evidence links and the research map.
+    - An auditable report under .local/docs/research/moex-strategy, an offline recount, evidence links and the research map.
   out:
     - Managed Eval, Audit, hidden data, live trading, multiple strategies, selection by realized performance, new services and tool development.
 requirements:
@@ -110,7 +110,11 @@ lifecycle:
   - entity: Demo Project and pilot record
     delete: Preserve existing business data. Record task-owned IDs and leave deletion to the owner.
     cascade: Allocation cleanup leaves exact Run outputs. Store redacted evidence before any authorized purge.
-    retention: Keep the plan, hashes, aggregate results, failure evidence and comparison script in Git. Exclude source market payloads and private traces.
+    retention: >-
+      Per the 2026-12-17 archive policy in AGENTS.md, keep the plan, hashes,
+      aggregate results, failure evidence, comparison script and map in the
+      original checkout's ignored .local/docs/research archive. Keep source
+      market payloads and private traces out of reports and Git.
 acceptance_criteria:
   - id: A1
     text: >-
@@ -129,9 +133,9 @@ acceptance_criteria:
       whether a missing tool affected the result and which follow-up, if
       any, the evidence justifies. Links and map interactions work.
 tests:
-  - command: python3 docs/research/moex-strategy/verify_pilot.py --offline
+  - command: python3 .local/docs/research/moex-strategy/verify_pilot.py --offline
     covers: [A1, A2, A3]
-  - command: python3 docs/research/evals-map/build.py --check
+  - command: python3 .local/docs/research/evals-map/build.py --check
     covers: [A3]
-  - command: node --test docs/research/evals-map/browser.test.cjs
+  - command: node --test .local/docs/research/evals-map/browser.test.cjs
     covers: [A3]
