@@ -494,25 +494,80 @@ func writeFiles(files []outputFile, force bool) error {
 		}
 	}
 
+	if force {
+		if len(files) == 1 {
+			return os.Rename(temporary[0], files[0].path)
+		}
+		return publishForcedPair(files, temporary, os.Rename)
+	}
+
 	created := make([]string, 0, len(files))
 	for index, file := range files {
-		if force {
-			if err := os.Rename(temporary[index], file.path); err != nil {
-				return err
+		if err := os.Link(temporary[index], file.path); err != nil {
+			for _, path := range created {
+				_ = os.Remove(path)
 			}
-		} else {
-			if err := os.Link(temporary[index], file.path); err != nil {
-				for _, path := range created {
-					_ = os.Remove(path)
-				}
-				return err
-			}
-			created = append(created, file.path)
-			if err := os.Remove(temporary[index]); err != nil {
-				return err
-			}
+			return err
+		}
+		created = append(created, file.path)
+		if err := os.Remove(temporary[index]); err != nil {
+			return err
 		}
 		temporary[index] = ""
+	}
+	return nil
+}
+
+// Back up each existing file next to its destination before publishing either
+// replacement. This recovers from a returned publication error, not a process
+// crash between renames; operators must not run concurrent rotations.
+func publishForcedPair(files []outputFile, temporary []string, rename func(string, string) error) error {
+	type backup struct{ directory, path string }
+	backups := make([]backup, len(files))
+	defer func() {
+		for _, saved := range backups {
+			if saved.directory != "" {
+				_ = os.RemoveAll(saved.directory)
+			}
+		}
+	}()
+	for i, file := range files {
+		info, err := os.Lstat(file.path)
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("cannot replace non-regular certificate pair file: %s", file.path)
+		}
+		dir, err := os.MkdirTemp(filepath.Dir(file.path), ".contractor-pki-backup-*")
+		if err != nil {
+			return err
+		}
+		backups[i] = backup{directory: dir, path: filepath.Join(dir, filepath.Base(file.path))}
+		if err := os.Link(file.path, backups[i].path); err != nil {
+			return err
+		}
+	}
+	for i, file := range files {
+		if err := rename(temporary[i], file.path); err != nil {
+			for j := i - 1; j >= 0; j-- {
+				saved := backups[j]
+				if saved.path != "" {
+					if restoreErr := os.Rename(saved.path, files[j].path); restoreErr != nil {
+						// Keep the old file available for manual recovery.
+						backups[j].directory = ""
+						err = errors.Join(err, fmt.Errorf("restore previous file from %s: %w", saved.path, restoreErr))
+					}
+				} else if removeErr := os.Remove(files[j].path); removeErr != nil {
+					err = errors.Join(err, fmt.Errorf("remove partially published file: %w", removeErr))
+				}
+			}
+			return err
+		}
+		temporary[i] = ""
 	}
 	return nil
 }

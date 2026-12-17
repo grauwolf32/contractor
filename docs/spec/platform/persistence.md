@@ -241,9 +241,11 @@ client backs off instead of reading a missing resource until the standby takes
 over (PER-R4) or the client reaches the active Server. The general `/readyz`
 dependency check is [OPS-R115](../operations/operations.md).
 
-**PER-R4.** When the active Server detects lease-session loss, it closes its
-listeners and cancels the Scheduler; the standby then takes over
-(FAIL-PER-1).
+**PER-R4.** When the active Server detects lease-session loss, it stops both
+HTTP servers, closes their active connections and cancels the Scheduler without
+waiting for the normal public-request drain. This also applies if a listener
+has already stopped and the active Server is already draining. The standby
+takes over after the lease handover (FAIL-PER-1, PER-R34).
 
 **PER-R11.** Multiple active Control Plane replicas, shared fleet coordination
 and durable liveness state must not be approximated by sharing an unfenced

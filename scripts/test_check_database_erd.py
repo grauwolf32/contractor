@@ -70,6 +70,51 @@ class GeneratedPageTest(unittest.TestCase):
         self.assertIn("request_idempotency_key IS NOT NULL", indexes["workflow_runs_owner_idempotency_key"]["predicate"])
 
 
+class CatalogParityTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.builder = check.load_builder()
+        self.schema = {
+            "tables": [
+                {"name": "parent", "cols": [{"n": "id", "t": "text", "nn": True, "gen": False}],
+                 "pk": ["id"], "uniq": None, "uniqueIndexes": None, "triggers": None},
+                {"name": "child", "cols": [{"n": "parent_id", "t": "text", "nn": True, "gen": False}],
+                 "pk": None, "uniq": None, "uniqueIndexes": None, "triggers": None},
+            ],
+            "fks": [{"name": "child_parent_fkey", "from": "child", "to": "parent", "fc": ["parent_id"],
+                     "tc": ["id"], "del": "r", "deferrable": False, "deferred": False,
+                     "targetPK": True, "maxOne": False}],
+        }
+        self.data = {
+            "tables": [
+                {"name": "parent", "cols": [{"n": "id", "t": "text", "nn": True, "gen": False,
+                                              "pk": True, "fk": False}],
+                 "pk": ["id"], "uniq": [], "uniqueIndexes": [], "triggers": []},
+                {"name": "child", "cols": [{"n": "parent_id", "t": "text", "nn": True, "gen": False,
+                                             "pk": False, "fk": True}],
+                 "pk": [], "uniq": [], "uniqueIndexes": [], "triggers": []},
+            ],
+            "fks": [dict(self.schema["fks"][0])],
+        }
+
+    def problems(self) -> list[str]:
+        html = '<script type="application/json" id="data">' + json.dumps(self.data) + "</script>"
+        return self.builder.schema_problems(html, self.schema)
+
+    def test_matching_schema_is_independent_of_layout_and_usage(self) -> None:
+        self.data["tables"][0]["usage"] = ["internal/example"]
+        self.data["layouts"] = {"all": {}}
+        self.assertEqual(self.problems(), [])
+
+    def test_removed_relationships_and_nullable_column_drift_are_detected(self) -> None:
+        self.data["fks"].clear()
+        self.data["tables"][1]["cols"][0]["nn"] = False
+        self.assertEqual(self.problems(), ["child: columns differ", "foreign-key relationships differ"])
+
+    def test_foreign_key_delete_action_drift_is_detected(self) -> None:
+        self.data["fks"][0]["del"] = "c"
+        self.assertEqual(self.problems(), ["foreign-key relationships differ"])
+
+
 class MigratedTablesTest(unittest.TestCase):
     def test_statements_apply_in_order_and_skip_what_is_not_executed(self) -> None:
         self.assertEqual(check.migrated_tables(MIGRATIONS), set(TABLES))

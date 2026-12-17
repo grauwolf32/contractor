@@ -140,6 +140,15 @@ jobs:
         if: matrix.stage == 'release-verify-ui'
         run: python3 scripts/check_ui_container_install.py
 
+      - name: Verify ERD schema against scratch PostgreSQL
+        if: matrix.stage == 'release-verify-lint'
+        run: |
+          if ! command -v psql >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+          make verify-erd-schema
+
       - name: Run ${{ matrix.stage }}
         shell: bash
         run: |

@@ -1,7 +1,7 @@
 # Formatting, linting, code generation and the checks that hold the
 # public API and the architecture model to the specifications.
 
-.PHONY: fmt lint ui-gates generate-public-client generate-public-client-check verify-architecture docs-erd \
+.PHONY: fmt lint ui-gates generate-public-client generate-public-client-check verify-architecture docs-erd verify-erd-schema \
 	docs-error-registry verify-public-api verify-public-api-postgres run-local tasks-backlog test-ansible test-hybrid
 
 fmt:
@@ -96,6 +96,9 @@ verify-architecture:
 # the current schema; see scripts/erd/README.md. make lint fails while the page
 # lags the migrations (scripts/check_database_erd.py) or the packages that use
 # each table (TestERDUsageMatchesTheSQLScan).
+verify-erd-schema:
+	python3 scripts/erd/build_erd.py --check
+
 docs-erd:
 	npm ci --prefix scripts/erd --no-audit --no-fund
 	python3 scripts/erd/build_erd.py

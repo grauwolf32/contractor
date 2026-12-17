@@ -78,6 +78,24 @@ func ServeSystem(
 	schedulerContext, cancelScheduler := context.WithCancel(context.WithoutCancel(ctx))
 	defer cancelScheduler()
 
+	// Lease loss must interrupt a graceful drain even if an HTTP listener
+	// reported its exit first. Close servers, not only their listen sockets:
+	// the former also retire already accepted connections.
+	leaseLossDone := make(chan struct{})
+	stopLeaseLoss := context.AfterFunc(ctx, func() {
+		defer close(leaseLossDone)
+		if errors.Is(context.Cause(ctx), errControlPlaneLeaseLost) {
+			cancelScheduler()
+			_ = publicServer.Close()
+			_ = privateServer.Close()
+		}
+	})
+	defer func() {
+		if !stopLeaseLoss() {
+			<-leaseLossDone
+		}
+	}()
+
 	publicDone := make(chan error, 1)
 	privateDone := make(chan error, 1)
 	schedulerDone := make(chan error, 1)
@@ -94,14 +112,6 @@ func ServeSystem(
 	publicFinished, privateFinished, schedulerFinished := false, false, false
 	select {
 	case <-ctx.Done():
-		// A lost lease allows another Server to take ownership immediately.
-		// Stop accepting both APIs and cancel the Scheduler without waiting for
-		// the normal public-request drain before releasing process-local work.
-		if errors.Is(context.Cause(ctx), errControlPlaneLeaseLost) {
-			cancelScheduler()
-			_ = publicServer.Close()
-			_ = privateServer.Close()
-		}
 	case err := <-publicDone:
 		publicFinished = true
 		firstErr = componentError("public HTTP server", err)

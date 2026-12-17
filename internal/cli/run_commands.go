@@ -304,7 +304,11 @@ func (c *CLI) watchRun(ctx context.Context, client *publicclient.Client, printer
 			if !publicclient.IsTransient(getErr) {
 				return getErr
 			}
-			if err := waitForWatchPoll(ctx, interval); err != nil {
+			delay := publicclient.RetryDelay(getErr)
+			if delay > publicclient.MaximumAutomaticRetryDelay {
+				return getErr
+			}
+			if err := waitForWatchPoll(ctx, max(interval, delay)); err != nil {
 				return err
 			}
 			continue
@@ -422,7 +426,7 @@ func getRunStatus(ctx context.Context, client *publicclient.Client, runID string
 	if err != nil {
 		return nil, err
 	}
-	if err := publicclient.CheckResponse(response, http.StatusOK); err != nil {
+	if err := publicclient.CheckHTTPResponse(response, response.HTTPResponse, http.StatusOK); err != nil {
 		return nil, err
 	}
 	return response.JSON200, nil

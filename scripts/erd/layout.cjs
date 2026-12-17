@@ -13,13 +13,6 @@ const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
 const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
 const usage = JSON.parse(fs.readFileSync(usagePath, 'utf8'));
 
-const TYPE = {
-  'timestamp with time zone': 'timestamptz', 'boolean': 'bool', 'integer': 'int',
-  'bigint': 'bigint', 'smallint': 'smallint', 'double precision': 'float8',
-  'text[]': 'text[]', 'character varying': 'varchar', 'jsonb': 'jsonb', 'bytea': 'bytea',
-};
-const shortType = (t) => TYPE[t] || t.replace('timestamp with time zone', 'timestamptz');
-
 // Geometry, shared with the page renderer.
 const G = { head: 26, row: 16, padY: 6, charCol: 6.6, charHead: 7.3, padX: 10, mark: 36, gap: 14, more: 16 };
 
@@ -44,7 +37,7 @@ const tables = schema.tables.map((t) => {
   const [group, desc, why, procs] = meta.tables[t.name];
   const pk = new Set(t.pk || []);
   const fk = fkCols[t.name] || new Set();
-  const cols = t.cols.map((c) => ({ n: c.n, t: shortType(c.t), nn: c.nn, pk: pk.has(c.n), fk: fk.has(c.n), gen: c.gen }));
+  const cols = t.cols.map((c) => ({ n: c.n, t: c.t, nn: c.nn, pk: pk.has(c.n), fk: fk.has(c.n), gen: c.gen }));
   return {
     name: t.name, group, desc, why: why || '', procs: procs || [], cols, pk: t.pk || [], uniq: t.uniq || [],
     uniqueIndexes: t.uniqueIndexes || [], triggers: t.triggers || [], usage: usage[t.name] || [],

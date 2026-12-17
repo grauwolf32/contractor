@@ -203,6 +203,85 @@ func TestServeSystemStopsSchedulerImmediatelyWhenLeaseIsLost(t *testing.T) {
 	}
 }
 
+func TestServeSystemStopsSchedulerWhenLeaseLossArrivesDuringPublicDrain(t *testing.T) {
+	publicListener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer publicListener.Close()
+	privateListener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer privateListener.Close()
+
+	ctx, cancel := context.WithCancelCause(t.Context())
+	defer cancel(nil)
+	started := make(chan struct{})
+	release := make(chan struct{})
+	defer close(release)
+	stopped := make(chan struct{})
+	result := make(chan error, 1)
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	go func() {
+		result <- ServeSystem(ctx, publicListener, privateListener, 5*time.Second, logger,
+			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				close(started)
+				<-release
+				writeHealthy(w, r)
+			}), http.HandlerFunc(writeHealthy), &cancellationProbeRunner{stopped: stopped})
+	}()
+	requestDone := make(chan struct{})
+	go func() {
+		defer close(requestDone)
+		client := &http.Client{Timeout: 4 * time.Second}
+		response, err := client.Get("http://" + publicListener.Addr().String() + "/hold")
+		if err == nil {
+			_ = response.Body.Close()
+		}
+	}()
+	select {
+	case <-started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("public request did not start")
+	}
+	if err := privateListener.Close(); err != nil {
+		t.Fatal(err)
+	}
+	// Wait until the public listen socket is closed. The private listener
+	// exit has now won the first select, and the held public request stops
+	// graceful shutdown from advancing any further.
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		conn, err := net.DialTimeout("tcp", publicListener.Addr().String(), 10*time.Millisecond)
+		if err != nil {
+			break
+		}
+		_ = conn.Close()
+		if time.Now().After(deadline) {
+			t.Fatal("public listener did not enter drain")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	cancel(errControlPlaneLeaseLost)
+	select {
+	case <-stopped:
+	case <-time.After(time.Second):
+		t.Fatal("Scheduler remained active after lease loss arrived during public drain")
+	}
+	select {
+	case <-requestDone:
+	case <-time.After(time.Second):
+		t.Fatal("in-flight public request connection survived lease loss")
+	}
+	select {
+	case <-result:
+	case <-time.After(time.Second):
+		t.Fatal("Server did not stop after lease loss")
+	}
+}
+
 func TestServeSystemGivesSchedulerItsOwnShutdownBudget(t *testing.T) {
 	publicListener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

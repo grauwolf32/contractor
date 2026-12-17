@@ -11,8 +11,10 @@ the page). Needs psql, Go and Node.js; run `npm ci --prefix scripts/erd` first
 (`make docs-erd` does both).
 """
 
+import argparse
 import json
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -29,6 +31,11 @@ EXCLUDED_TABLES = ("contractor_schema_migrations",)
 # The Go test that writes the usage lists to the file USAGE_OUTPUT names.
 USAGE_TEST = "TestERDUsageMatchesTheSQLScan"
 USAGE_OUTPUT = "CONTRACTOR_ERD_USAGE_OUT"
+PAGE_DATA = re.compile(r'<script type="application/json" id="data">(.*?)</script>', re.S)
+SHORT_TYPES = {
+    "timestamp with time zone": "timestamptz", "boolean": "bool", "integer": "int",
+    "double precision": "float8", "character varying": "varchar",
+}
 
 TABLES_SQL = """
 SELECT json_agg(t ORDER BY t.name) FROM (
@@ -116,10 +123,49 @@ def sql_text_array(values: tuple[str, ...]) -> str:
 
 def read_schema(url: str) -> dict:
     excluded = sql_text_array(EXCLUDED_TABLES)
-    return {
-        "tables": json.loads(psql(url, TABLES_SQL % excluded)),
-        "fks": json.loads(psql(url, FOREIGN_KEYS_SQL % (excluded, excluded))),
-    }
+    tables = json.loads(psql(url, TABLES_SQL % excluded))
+    for table in tables:
+        for column in table["cols"]:
+            name = column["t"]
+            column["t"] = SHORT_TYPES.get(name, name.replace("timestamp with time zone", "timestamptz"))
+    return {"tables": tables, "fks": json.loads(psql(url, FOREIGN_KEYS_SQL % (excluded, excluded)))}
+
+
+def schema_problems(page: str, schema: dict) -> list[str]:
+    """Compare schema fields only, not descriptions, code usage or layout."""
+    data = PAGE_DATA.search(page)
+    if data is None:
+        return ["the ERD page has no schema data"]
+    try:
+        recorded = json.loads(data[1])
+        tables = {table["name"]: table for table in recorded["tables"]}
+        if len(tables) != len(recorded["tables"]):
+            return ["the ERD page draws a table more than once"]
+        problems = []
+        if tables.keys() != {table["name"] for table in schema["tables"]}:
+            problems.append("table inventory differs")
+        for table in schema["tables"]:
+            actual = tables.get(table["name"])
+            if actual is None:
+                continue
+            foreign_columns = {col for fk in schema["fks"] if fk["from"] == table["name"] for col in fk["fc"]}
+            expected_cols = [
+                {**col, "pk": col["n"] in (table["pk"] or []), "fk": col["n"] in foreign_columns}
+                for col in table["cols"]
+            ]
+            if actual["cols"] != expected_cols:
+                problems.append(f"{table['name']}: columns differ")
+            for key in ("pk", "uniq", "uniqueIndexes", "triggers"):
+                if actual[key] != (table[key] or []):
+                    problems.append(f"{table['name']}: {key} differs")
+        def edges(items: list[dict]) -> list[dict]:
+            return sorted(items, key=lambda fk: (fk["from"], fk["name"]))
+
+        if edges(recorded["fks"]) != edges(schema["fks"]):
+            problems.append("foreign-key relationships differ")
+    except (ValueError, KeyError, TypeError) as error:
+        return [f"the ERD schema data is unreadable: {error}"]
+    return problems
 
 
 def table_usage(path: Path) -> None:
@@ -141,6 +187,9 @@ def latest_migration() -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="compare catalog fields without rewriting the page")
+    args = parser.parse_args()
     server = server_url()
     scratch = "contractor_erd_" + secrets.token_hex(4)
     psql(server, f"CREATE DATABASE {scratch}")
@@ -155,6 +204,13 @@ def main() -> None:
         schema = read_schema(scratch_url)
     finally:
         psql(server, f"DROP DATABASE IF EXISTS {scratch}")
+
+    if args.check:
+        problems = schema_problems(OUTPUT.read_text(), schema)
+        if problems:
+            sys.exit("ERD schema is stale; run make docs-erd:\n  " + "\n  ".join(problems))
+        print("Database ERD matches the migrated PostgreSQL catalog")
+        return
 
     with tempfile.TemporaryDirectory() as work:
         work_dir = Path(work)

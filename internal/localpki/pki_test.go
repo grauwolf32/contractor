@@ -4,9 +4,12 @@ import (
 	"bytes"
 	"crypto/x509"
 	"encoding/pem"
+	"errors"
+	"fmt"
 	"net"
 	"net/url"
 	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 	"time"
@@ -207,4 +210,73 @@ func readTestCertificate(t *testing.T, path string) *x509.Certificate {
 		t.Fatal(err)
 	}
 	return certificate
+}
+
+func TestForcedPairFailureRestoresPriorFiles(t *testing.T) {
+	for _, initialCert := range []bool{false, true} {
+		t.Run(fmt.Sprint("existing_certificate_", initialCert), func(t *testing.T) {
+			certDir, keyDir := t.TempDir(), t.TempDir()
+			certPath, keyPath := filepath.Join(certDir, "cert"), filepath.Join(keyDir, "key")
+			files := []outputFile{{path: certPath}, {path: keyPath}}
+			temporary := []string{filepath.Join(certDir, "new-cert"), filepath.Join(keyDir, "new-key")}
+			for _, path := range append(append([]string{}, temporary...), keyPath) {
+				if err := os.WriteFile(path, []byte(filepath.Base(path)), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if initialCert {
+				if err := os.WriteFile(certPath, []byte("old certificate"), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			blocked := errors.New("injected second publication failure")
+			publish := func(from, to string) error {
+				if to == keyPath {
+					return blocked
+				}
+				return os.Rename(from, to)
+			}
+			if err := publishForcedPair(files, temporary, publish); !errors.Is(err, blocked) {
+				t.Fatalf("publication error = %v; want injected failure", err)
+			}
+			if got, err := os.ReadFile(keyPath); err != nil || string(got) != "key" {
+				t.Fatalf("old key not retained; read error: %v", err)
+			}
+			got, err := os.ReadFile(certPath)
+			if initialCert && (err != nil || string(got) != "old certificate") || !initialCert && !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("prior certificate state not restored; read error: %v", err)
+			}
+			for _, dir := range []string{certDir, keyDir} {
+				backups, err := filepath.Glob(filepath.Join(dir, ".contractor-pki-backup-*"))
+				if err != nil || len(backups) != 0 {
+					t.Fatalf("backup cleanup failed: %v, %v", backups, err)
+				}
+			}
+		})
+	}
+}
+
+func TestForceInitCAPreservesCertificateWhenKeyPathIsInvalid(t *testing.T) {
+	root := t.TempDir()
+	issuer := Generator{}
+	paths, err := issuer.InitCA(root, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := os.ReadFile(paths.Certificate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(paths.PrivateKey); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(paths.PrivateKey, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := issuer.InitCA(root, true); err == nil {
+		t.Fatal("force unexpectedly replaced an invalid key path")
+	}
+	if after, err := os.ReadFile(paths.Certificate); err != nil || !bytes.Equal(before, after) {
+		t.Fatalf("previous CA certificate not retained; read error: %v", err)
+	}
 }
