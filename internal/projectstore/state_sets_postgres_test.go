@@ -51,6 +51,7 @@ func TestPostgresProjectStateSetsMatchSchema(t *testing.T) {
 		Indexes: map[string]map[string]string{
 			"projects_deletion_claim_idx":         {"lifecycle_state": "deleting"},
 			"projects_http_target_credential_idx": nil,
+			"projects_model_preflight_idx":        nil,
 		},
 	})
 }
