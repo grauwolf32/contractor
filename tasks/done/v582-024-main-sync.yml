@@ -6,7 +6,7 @@ epic: workflows
 kind: chore
 introduced_by: V584-005
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V582-012]
 languages: [go, python, markdown]
 goal: Keep the new synthetic process fixture usable from a clean checkout after the release merge.
@@ -29,3 +29,6 @@ tests:
     covers: [A1]
   - command: python3 .local/docs/research/evals-map/build.py --check
     covers: [A2]
+implementation_commit: 3959885ce9ecb02a1ed23146fc5c985efc3f74d4
+verification: >-
+  After local merge 78d162e8e the relocated fixture emitted three files and passed the synthetic scenario. The local G55 map rebuilt and passed its consistency check. No docs/research path is tracked.
