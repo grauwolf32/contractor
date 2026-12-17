@@ -19,7 +19,7 @@ func workflowHasMaterialSets(workflow resolved.ResolvedWorkflow) bool {
 }
 
 // Only this adapter interprets Workflow input declarations and system exclusions.
-func checkWorkflowInputs(ctx context.Context, s *artifacts.Service, workflow resolved.ResolvedWorkflow, inputs map[string]contracts.ArtifactRef, authority artifacts.MaterialAuthority, source func(string) (artifacts.Scope, error), excluded map[string]bool, expected map[string]contracts.ExactArtifact, budget *contracts.MaterialBudget) (*artifacts.CheckedInputs, error) {
+func checkWorkflowInputs(ctx context.Context, s *artifacts.Service, workflow resolved.ResolvedWorkflow, inputs map[string]contracts.ArtifactRef, authority artifacts.MaterialAuthority, source func(string) (artifacts.Scope, error), excluded map[string]bool, expected map[string]contracts.ExactArtifact, budget *contracts.MaterialBudget, selections map[string][]contracts.ArtifactRef) (*artifacts.CheckedInputs, error) {
 	selected := make([]artifacts.MaterialInput, 0, len(inputs))
 	for _, slot := range sortedInputSlots(inputs) {
 		scope, err := source(slot)
@@ -32,6 +32,14 @@ func checkWorkflowInputs(ctx context.Context, s *artifacts.Service, workflow res
 			input.Expected = &exact
 		}
 		selected = append(selected, input)
+	}
+	for _, name := range sortedInputSlots(selections) {
+		scope, err := source(name)
+		if err != nil {
+			return nil, err
+		}
+		slot := workflow.Inputs[name]
+		selected = append(selected, artifacts.MaterialInput{Name: name, Source: scope, Selected: selections[name], MediaTypes: slot.MediaTypes, Set: slot.MaterialSet, Required: slot.Required, Research: true})
 	}
 	checked, err := s.CheckInputMaterials(ctx, authority, selected, budget)
 	if err != nil {

@@ -1,0 +1,13 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: research_data_explore, version: "1"}
+spec:
+  description: Inspect the available files and propose competing, falsifiable explanations.
+  runtime: adk@1
+  instructions: {ref: instructions/research-data-explore-v1.md}
+  sandboxProfile: podman@1
+  toolsets:
+    - {ref: filesystem@1, tools: [ls, read_file, grep]}
+    - {ref: edit-files@1, tools: [mkdir, write_file, edit]}
+    - {ref: code-execution@1, tools: [exec_command]}
+    - {ref: run-artifacts@1, tools: [write_directory_artifact]}

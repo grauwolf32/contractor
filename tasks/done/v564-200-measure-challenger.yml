@@ -1,0 +1,49 @@
+schema_version: '1.0'
+id: V564-200
+title: Measure discovery of shared exceptions with a live Challenger
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: completed
+implementation_commit: 41c369ed64b4b9b0bf8200722944c036ad2605bf
+depends_on: [V564-199]
+languages: [python]
+goal: Test whether challenging the whole initial pool provides observable counterexamples without spoiling correct alternatives.
+context:
+  report: docs/research/challenger-20261217/README.md
+  verification: >-
+    108 ordinary Runs over pilots and main, 216 trace files. Retained all failures and one missing usage interval.
+    Offline recount, research map build and link validation, focused
+    browser checks (21 tests) and task validation passed.
+  authority: >-
+    User 2026-12-17 requests a live DeepSeek comparison on gw-home at
+    1200000 tokens per path when every initial hypothesis is wrong.
+    On the same date the user selected a ten-minute maximum for a single
+    sandbox command. Use the existing operator limit on gw-home and qualify a
+    separate common math template before opening the main cases. Before the
+    second calibration the user changed both arms to 1200000 per Worker,
+    2400000 per path. Use the same verified timeout recovery on both sides.
+  review: >-
+    G52 allowed exhaustive local computation. Hold back the exact rule in
+    the evaluator. Give both designers the same inputs and a common blind
+    reviewer, with controls containing a correct candidate.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R116
+    - docs/spec/tools/workspace.md#WSP-R187
+scope:
+  in:
+    - Freeze paired tasks, exceptions, controls, queries, cost and transfer checks.
+    - Run on the existing demo with ordinary traced research Runs and pinned math sandbox.
+    - Check all forecasts, counterexamples and final answers against the exact worlds.
+  out:
+    - No product release, source changes to Server or Runtime, extra models, cloud execution or Managed Eval claims.
+acceptance_criteria:
+  - {id: A1, text: "Check hiding, ground truth, possibility of a common counterexample and control outcomes on separate calibration cases."}
+  - {id: A2, text: "Compare paired selection and final decisions, preserving delivery failures, false alarms, evidence, trace coverage and token cost."}
+  - {id: A3, text: "Publish the frozen setup, source results, independent recount, limits and map entry."}
+tests:
+  - command: Targeted mathematical controls and independent recount of G53 paths
+    covers: [A1, A2]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]

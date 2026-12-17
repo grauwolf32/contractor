@@ -43,8 +43,14 @@ class WorkspaceOperationGuard:
 
         return await self.run_async(threaded, deadline=deadline)
 
-    async def run_async(self, operation: Callable[[], Awaitable[T]], *, deadline: float) -> T:
-        """Same owner for async sandbox execution and synchronous filesystem I/O."""
+    async def run_async(
+        self,
+        operation: Callable[[], Awaitable[T]],
+        *,
+        deadline: float,
+        cleanup_deadline: Callable[[], float] | None = None,
+    ) -> T:
+        """A separate cleanup allowance never extends lock acquisition or launch."""
         remaining = _remaining(deadline)
         if self._fenced or self._closing:
             raise WorkspaceStorageError("workspace_unavailable")
@@ -69,6 +75,13 @@ class WorkspaceOperationGuard:
         # A zero timeout also fences ownership if the deadline expires between
         # launching the owner and starting the wait.
         try:
+            if cleanup_deadline is not None:
+                # The operation can enter a separately bounded cleanup phase.
+                # A stuck launch cannot spend that allowance.
+                done, _ = await asyncio.wait({task}, timeout=max(0.0, deadline - time.monotonic()))
+                if done:
+                    return task.result()
+                deadline = cleanup_deadline()
             return await asyncio.wait_for(
                 asyncio.shield(task), max(0.0, deadline - time.monotonic())
             )

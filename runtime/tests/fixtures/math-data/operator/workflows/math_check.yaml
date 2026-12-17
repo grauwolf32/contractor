@@ -1,0 +1,34 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: math-check, version: "1"}
+spec:
+  parameters: {}
+  inputs:
+    source: {required: true, mediaTypes: [application/zip]}
+  outputs:
+    report: {required: true, mediaTypes: [application/json]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, modelPolicy: worker@2}
+  entryStage: check
+  stages:
+    check:
+      objective: Run the offline math environment probe and publish the verified report.
+      instructions: {ref: instructions/math-check.md}
+      planner: passthrough@1
+      sandboxEnvironment: math@2
+      agents:
+        builder: {template: math_check@1, namespace: builder}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+        workspace:
+          mode: direct
+          sources: [{artifact: source, target: ""}]
+      result:
+        artifacts:
+          report: {required: true, mediaTypes: [application/json], from: {namespace: builder, name: check_report}}
+      workflowOutputs: {report: report}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

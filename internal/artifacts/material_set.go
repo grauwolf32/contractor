@@ -3,8 +3,11 @@ package artifacts
 import (
 	"context"
 	"fmt"
+
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
 // MaterialAuthority is supplied by the authenticated owner, never the JSON.
@@ -48,6 +51,35 @@ func (s *Service) checkMaterialSet(ctx context.Context, p materialSetSelection, 
 	if err != nil {
 		return contracts.MaterialSet{}, nil, err
 	}
+	return s.checkSetMembers(ctx, p, set, nil)
+}
+
+// SelectionRef separates Run-owned selection documents from member handles.
+func SelectionRef(slot string) contracts.ArtifactRef {
+	return contracts.ArtifactRef{Namespace: "material-inputs", Name: "selection-" + contentdigest.Bytes([]byte(slot))[7:]}
+}
+
+func projectSelection(input MaterialInput, metadata map[string]contracts.ExactArtifact, budget *contracts.MaterialBudget) (contracts.MaterialSet, []byte, error) {
+	var members contracts.MaterialBudget
+	for _, ref := range input.Selected {
+		m := metadata[ref.Key()]
+		if !m.Ref.SameExact(ref) {
+			return contracts.MaterialSet{}, nil, ErrArtifactNotFound
+		}
+		if err := members.Add(contracts.MaterialDescriptor{ScopeKind: string(ScopeProject), ScopeID: input.Source.ID(), Ref: m.Ref, Digest: m.Digest, MediaType: m.MediaType, SizeBytes: m.SizeBytes}); err != nil {
+			return contracts.MaterialSet{}, nil, err
+		}
+	}
+	set := contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: members.Materials()}
+	data, err := strictjson.Canonical(set)
+	if err == nil {
+		err = budget.ChargeSetDocument(int64(len(data)))
+	}
+	return set, data, err
+}
+
+func (s *Service) checkSetMembers(ctx context.Context, p materialSetSelection, set contracts.MaterialSet, actual map[Scope]map[string]contracts.ExactArtifact) (contracts.MaterialSet, []contracts.MaterialDescriptor, error) {
+	var err error
 	if p.Required && len(set.Materials) == 0 {
 		return contracts.MaterialSet{}, nil, fmt.Errorf("%w: required material set is empty", ErrInvalidName)
 	}
@@ -82,8 +114,13 @@ func (s *Service) checkMaterialSet(ctx context.Context, p materialSetSelection, 
 		}
 
 	}
-	actual := map[Scope]map[string]contracts.ExactArtifact{}
+	if actual == nil {
+		actual = map[Scope]map[string]contracts.ExactArtifact{}
+	}
 	for _, scope := range groupOrder {
+		if actual[scope] != nil {
+			continue
+		}
 		store, e := s.Scoped(scope)
 		if e != nil {
 			return contracts.MaterialSet{}, nil, e

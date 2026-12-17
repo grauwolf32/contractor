@@ -45,6 +45,13 @@ func OriginalInputSources(ctx context.Context, run WorkflowRun, store artifacts.
 			if run.ProjectID != nil && slot.SourceScope != "user" {
 				expected, scopeErr = artifacts.ProjectScope(*run.ProjectID)
 			}
+			if run.ProjectID != nil && slot.MaterialSet && edge.SourceScope == artifacts.ScopeRun {
+				selection := artifacts.SelectionRef(edge.Target.Name)
+				if edge.Source.Namespace != selection.Namespace || edge.Source.Name != selection.Name {
+					return nil, blob.ErrIntegrity
+				}
+				expected, scopeErr = artifacts.RunScope(run.RunID)
+			}
 			if scopeErr != nil || edge.TargetScope != artifacts.ScopeRun || edge.TargetScopeID != run.RunID ||
 				edge.SourceScope != expected.Kind() || edge.SourceScopeID != expected.ID() || edge.Source.ValidateExact() != nil {
 				return nil, fmt.Errorf("%w: input %s has an invalid source scope", blob.ErrIntegrity, edge.Target.Name)

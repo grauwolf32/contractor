@@ -92,7 +92,7 @@ def test_every_podman_limit_is_finite_typed_and_bounded(field: str, kind: str) -
         {"owner": ""},
         {"owner": "../runtime"},
         {"owner": "x" * 64},
-        {"command_max_seconds": 59},
+        {"command_max_seconds": 299},
         {"preview_bytes": 1 << 20},
         {"memory_bytes": 1024},
         {"pids": 2.5},

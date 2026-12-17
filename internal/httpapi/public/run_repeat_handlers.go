@@ -37,6 +37,13 @@ func (h *runRepeatHandlers) getRunRepeatDraft(w http.ResponseWriter, r *http.Req
 		}
 		for slot, input := range draft.Inputs {
 			selection := runRepeatInputSelection{Status: input.Status, SourceScope: input.SourceScope, Artifact: input.Artifact, Code: input.Code, Message: input.Message}
+			if input.Members != nil {
+				members := make([]artifactMetadataResponse, 0, len(input.Members))
+				for _, m := range input.Members {
+					members = append(members, artifactMetadataResponse{Metadata: m})
+				}
+				selection.Members = &members
+			}
 			if input.Metadata != nil {
 				selection.Metadata = &artifactMetadataResponse{Metadata: *input.Metadata, CanUploadNewVersion: input.CanReplace}
 			}

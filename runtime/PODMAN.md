@@ -140,7 +140,7 @@ For example, `--podman-command-max-seconds` is
 | `--podman-tmpfs-bytes` | 268435456 | Positive integer, at most 4 GiB and no larger than memory |
 | `--podman-workspace-quota` | `false` | Explicit `true` requires one bounded filesystem per slot |
 | `--podman-workspace-bytes` | 2147483648 | Positive integer up to 64 GiB. Explicit values require the quota switch |
-| `--podman-command-max-seconds` | 300 | Integer, 60–3600; accommodates the tool's fixed 60-second default. `exec_command` advertises it and rejects larger `timeout_seconds` |
+| `--podman-command-max-seconds` | 300 | Integer, 300–3600. The tool defaults to 300 seconds for `run` and `start`. It accepts explicit `timeout_seconds` from 1 through the operator maximum. |
 | `--podman-prepare-max-seconds` | 30 | Positive integer, at most 120 |
 | `--podman-stop-grace-seconds` | 5 | Positive integer, at most 30 |
 | `--podman-preview-bytes` | 32768 | Positive integer, at most 1 MiB per stream |
@@ -270,6 +270,16 @@ behind a barrier after preparation. The test checks the Python report and
 runs the theorem checker in replay mode twice. It fails on any registry
 request. No Server or model endpoint is required.
 
+### Offline Python data tools
+
+The math@2 qualification (`.local/docs/research/moex-strategy/math/README.md`)
+adds a test-only operator mapping for the Linux amd64 data image.
+Set `CONTRACTOR_TEST_PODMAN_MATH_DATA_IMAGE` to the installed repository
+digest alongside the variables above. Run
+`uv run --locked pytest --capture=tee-sys tests/test_podman_math_data.py`
+from `runtime/` to check two isolated allocations and print their timings.
+The test refuses an unapproved digest before creating a workload.
+
 ## Workspace quota
 
 Without opt-in the project bind has no Runtime-enforced quota. To enable it,
@@ -339,6 +349,13 @@ use `exec_command(action="stop", session_id=ID)`. A confirmed `stopped`
 retires the container for this allocation. Project files remain available
 until release. Never retry ambiguous input. Detached services remain forbidden.
 
+If a command times out and its result contains `sandboxRestarted: true`,
+the same Worker can continue. Check the workspace for partial writes before
+deciding how to proceed. The replacement keeps the allocation, image and
+network policy. Old processes, session IDs, temporary files and user installs
+are gone. The command is never replayed. A lost lease, cancellation, output
+overflow, uncertain outcome or failed cleanup still stops execution.
+
 The original allocation lane owns the exec until the trusted completion
 check or confirmed stop. The owner accepts bounded pipe operations over the
 control channel only for that allocation and its matching live session.
@@ -364,6 +381,7 @@ No lifecycle/engine handle is added to ordinary tools or the ADK Worker context.
 
 The structured result has `status`, nullable `exitCode`, `stdout`, `stderr`,
 `stdoutTruncated`, `stderrTruncated`, `durationMs` and nullable stable `errorCode`.
+Only a confirmed replacement adds the `sandboxRestarted` flag.
 Nonzero program exit is still `completed`; infrastructure failures have no
 trusted program exit code. Request/output and ownership fields are excluded
 from diagnostic reprs. Preview limits count captured bytes before UTF-8

@@ -1,0 +1,159 @@
+schema_version: "1.0"
+id: V584-003
+title: Hand an agent-written strategy to a clean Worker with existing tools
+milestone: strategy-research-pilot-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+implementation_commit: a469d0b802e73fe2ce4ae1283f39d71a189bdd34
+depends_on: [V584-001, V584-002, V474-013]
+languages: [yaml, markdown, python, go]
+goal: >-
+  Give a researcher a two-Stage Workflow that saves Python code, parameters
+  and tests and can rerun them from the saved directory after workspace cleanup.
+demonstration: >-
+  Using a synthetic control and scripted model replies, run both Stages
+  through a real Server, PostgreSQL and Linux Runtime. Change the Project
+  price binding after admission. The replay still uses the first prices
+  and code. Omit an imported module in the negative control and observe
+  a real execution error without a stale report.
+context:
+  authority: >-
+    On 2026-12-17 the user requested a first trading strategy pilot using
+    existing tools. Two sequential Workers and the control cases are
+    proposed in 0067. The user selected gw-home with math@2 for both
+    controls on 2026-12-17. No new tool or evaluator service is needed.
+  proposal: docs/proposals/0067-research-cycle.md
+  specification:
+    - docs/spec/artifacts/projects.md#PRJ-R24
+    - docs/spec/artifacts/artifact-store.md#ART-R31
+    - docs/spec/artifacts/artifact-store.md#ART-R36
+    - docs/spec/configuration/workflows.md#WFL-R71
+    - docs/spec/configuration/workflows.md#WFL-R116
+    - docs/spec/tools/workspace.md#WSP-R1
+    - docs/spec/tools/workspace.md#WSP-R187
+    - docs/spec/tools/code-execution.md#EXE-R9
+    - docs/spec/tools/code-execution.md#EXE-R29
+    - docs/spec/tools/code-execution.md#EXE-R89
+  boundary: >-
+    Use ordinary Run inputs and Stage result bindings. Runtime prepares
+    and packages archives. Virtual reference mounts are invisible to
+    Python. The Workflow selects tools and the kit owns calculations.
+    Since both sandboxes are writable this demonstrates transport and
+    repeatability only. Revisit isolation for a future independent test.
+scope:
+  in:
+    - Study-owned immutable Workflow, templates, instructions and validation fixtures under docs/research/moex-strategy.
+    - Two ordinary named Project inputs, explicit Stage results, a positive control and an incomplete-code control.
+  out:
+    - Project multi-select, materialSet, research-open, Audit, attach_material, automatic Project publication, a new Server operation or service.
+    - Real model dispatch, strategy optimization, broker access and a claim of independent verification.
+requirements:
+  - id: R1
+    text: >-
+      Configure two sequential passthrough Stages with distinct Workers,
+      namespaces and sessions, the same exact approved math environment,
+      podman@1 without network and local direct workspaces. Bind required
+      application/zip inputs prices and kit through workspace.sources to
+      data/ and lab/ on each Stage. Do not have a model handle archives.
+  - id: R2
+    text: >-
+      Author uses filesystem reads, edit-files@1 mkdir, write_file and
+      edit, then code-execution@1 exec_command to run tests and calculations.
+      Save strategy/ through write_directory_artifact with name strategy.
+      Include only source, parameters and tests. Keep out/, data/, lab/,
+      generated caches, links and prior results outside that directory.
+      Publish out/trades.csv and out/metrics.json with write_artifact.
+  - id: R3
+    text: >-
+      Replay mounts the accepted strategy revision as the third source
+      at strategy/. Start from a fresh workspace and empty output path,
+      run the frozen commands and publish two new reports. From
+      run-artifacts@1 expose only write_artifact to replay. Exclude first
+      reports, shared conversation, generic readers, memory and repair
+      instructions. Check actual prompts, tool calls and contents of the
+      code bundle. Treat any detected code or kit change as a deviation.
+  - id: R4
+    text: >-
+      Map all five results explicitly to distinct Run outputs. Record
+      input and output refs, digests, environment, commands, exit codes
+      and failure stage. Compare outside the Worker with the frozen
+      comparator. Validate configs using ordinary publication rules and
+      new immutable identities. Supply the demo operator with both exact
+      Stage selectors and the required image pin. No new credentials or
+      model overrides.
+failure_outcomes:
+  - operation: Prepare inputs, run offline commands and save exact Stage results
+    permanent: Reject invalid archives, missing inputs, failed tests, nonzero execution and missing reports. Never reuse a previous report.
+    retryable: Keep native bounded Artifact and allocation retries only. Record each attempt and preserve the original pins.
+    ambiguous: Reconcile Run admission by key and output writes by existing publication receipts and captured bytes.
+    cancelled: Join commands and writes before release. Do not start replay without the accepted strategy revision.
+    timeout: Keep the command deadline inside the Worker budget. Mark timeout separately from a strategy comparison.
+cardinality:
+  - collection: One ordinary Run
+    expected: Two sequential allocations, two input ZIPs, one delivered strategy ZIP and two pairs of reports.
+    maximum: Three disjoint sources per Worker, five named results and one strategy candidate.
+    bound: Enforce existing Artifact and workspace limits including expanded bytes, command output and kit report caps.
+lifecycle:
+  - entity: Private workspaces and accepted strategy results
+    delete: Runtime cleans the allocation on release. The owner controls retention and deletion of the Run.
+    cascade: Purging test Runs releases their bindings. Do not alter unrelated Project files.
+    retention: The five exact outputs are Run artifacts. Store the code revision and replay evidence before cleanup of the test Project.
+acceptance_criteria:
+  - id: A1
+    given: The small known-answer control and two prepared inputs
+    when: A scripted Worker writes a strategy and the Project price binding advances between Stages
+    then: >-
+      The second allocation recovers the exact original inputs and code
+      after release. Both report pairs match the expected control and each
+      other. Only declared outputs survive. Replay cannot read the first reports.
+  - id: A2
+    given: A second independent control with an incomplete strategy directory
+    when: The replay entry point imports the omitted module
+    then: The error is visible and no successful replay report or numerical conclusion is recorded.
+  - id: A3
+    given: Changed or excessive input, lost publication acknowledgement and interrupted command cases
+    when: The ordinary workspace and publication paths run
+    then: Rejection or reconciliation preserves exact outputs, isolation and cleanup. No model-side archive handling occurs.
+tests:
+  - command: cd runtime && uv run --locked pytest tests/test_directory_artifact.py tests/test_podman_command_coordination.py
+    covers: [A1, A3]
+  - command: go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestStrategyReplayAcrossProductionProcesses$'
+    covers: [A1, A2, A3]
+  - command: python3 docs/research/moex-strategy/verify_workflow.py
+    covers: [A1, A2]
+  - command: cd runtime && uv run --locked pytest tests/test_projectfs_zip.py::test_zip_limits_are_exact_and_compression_bombs_fail_closed tests/test_source_analysis_toolset.py::test_workspace_preparation_rejects_links_invalid_zip_media_and_versionless_refs
+    covers: [A3]
+verification:
+  date: "2026-12-17"
+  platform: gw-home, Linux amd64, rootless Podman, disposable PostgreSQL 17
+  report: docs/research/moex-strategy/replay.md
+  evidence: docs/research/moex-strategy/replay-evidence.json
+  decision: >-
+    The immediately following Stage pins author/strategy before the
+    transaction that creates outputs/strategy. An earlier test draft
+    attempting to mount the latter interrupted replay during preparation
+    with context_artifact_missing. Use the single-writer Stage binding
+    for the handoff and keep the external output fork for download.
+    Check both against the accepted revision. Revisit for concurrent
+    writers or another publication to the same binding.
+  results: >-
+    Both process controls passed on math@2 without network. The complete
+    control advanced Project prices and lost a committed strategy write
+    acknowledgement. The accepted revision survived. All five outputs
+    were frozen with the expected lineage. Both report pairs matched
+    their known hashes and the independent comparison process agreed.
+    The second Run failed as designed after replay was interrupted with a
+    non-retryable result_contract_violation. Missing ranking.py
+    produced exit 1 during unittest with no replay report or comparison.
+    The three author outputs survived. All allocations were released.
+  checks: >-
+    Both controls passed verify_workflow.py locally and on gw-home.
+    The targeted Linux Runtime selection passed 20 tests. The kit passed
+    14 tests. The isolated catalog lock and validation, release graph,
+    four reachability checks, Ruff and formatting passed. No full suite.
+  limits: >-
+    Scripted replies and synthetic bars only. Both working copies are
+    writable. A live model, historical conclusions and demo publication
+    remain outside this task.

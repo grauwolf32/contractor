@@ -1,0 +1,132 @@
+schema_version: "1.0"
+id: V584-005
+title: Qualify an open cycle for agent-written jump hypotheses on synthetic bars
+milestone: moex-jump-research-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V584-003]
+languages: [yaml, python, go, markdown]
+goal: >-
+  Let agents invent and revise executable combinations of indicators while
+  the researcher controls when prices, observations and scores become visible.
+demonstration: >-
+  Run two scripted authors on synthetic bars through real Server, PostgreSQL
+  and offline math@2 Workers. Feed a measured disagreement to the analyst.
+  Its next action changes a version on fresh bars. Replay the selected source
+  and have a separate Reviewer verify the record. Demonstrate abstention too.
+context:
+  authority: >-
+    On 2026-12-17 the user requested autonomous hypothesis generation and
+    indicator search for price jumps, keeping the fixed strategy as a
+    separate experiment. The study driver, limits and scoring design below
+    are proposals for testing that cycle with existing tools.
+  proposal: docs/proposals/0067-research-cycle.md
+  design: docs/research/moex-strategy/jump-cycle.md
+  specification:
+    - docs/spec/artifacts/projects.md#PRJ-R24
+    - docs/spec/artifacts/projects.md#PRJ-R56
+    - docs/spec/artifacts/artifact-store.md#ART-R31
+    - docs/spec/artifacts/artifact-store.md#ART-R36
+    - docs/spec/configuration/workflows.md#WFL-R71
+    - docs/spec/configuration/workflows.md#WFL-R116
+    - docs/spec/tools/workspace.md#WSP-R1
+    - docs/spec/tools/code-execution.md#EXE-R23
+    - docs/spec/tools/code-execution.md#EXE-R29
+    - docs/spec/tools/code-execution.md#EXE-R89
+  boundary: >-
+    The shipped research-cycle@2 Workflow shares a JSON source and has
+    no numerical execution path. Reuse the architecture in 0067, exact
+    Project Runs, offline Podman and directory publications. A bounded
+    study driver outside the agent sessions connects Runs, computes facts
+    and measures predictions. Workers own hypotheses, code, next questions
+    and review. Revisit shared infrastructure only for a demonstrated gap.
+scope:
+  in:
+    - Study-owned Workflow versions, prompts, neutral input builder, scorer, ledger and synthetic fixtures under docs/research/moex-strategy.
+    - A scripted real-process test and an offline recount with known answers.
+  out:
+    - Live model or market runs, demo deployment, a product controller, new tools, evaluator service and changes to strategy-replay@1 or its kit.
+requirements:
+  - id: R1
+    text: >-
+      Validate new immutable manifests with the ordinary catalog rules.
+      Author Workers use podman@1 without network, math@2 and direct local
+      workspaces. Runtime prepares only the visible cut of raw history, a
+      neutral interface and the assigned revision of research state. Exclude
+      all future columns, dates, manifests, prior study solutions, examples
+      of indicators and scoring answers. Inspect actual prompts, tool menus
+      and files. Keep sessions separate. Never ask a model to handle ZIPs.
+  - id: R2
+    text: >-
+      Record each candidate's identity, parent, author, explanation, scope,
+      feature definitions, expected contrast and falsifier. Preserve exact
+      source, parameters and tests through write_directory_artifact. Use
+      accepted Run revisions and their digests. When outputs already exist
+      in Project, verify publication receipts and transfer the exact current
+      Run bytes under a fresh binding. Never substitute an older result.
+  - id: R3
+    text: >-
+      Implement the chronology and controls in the design. Run untrusted
+      feature code only in a fresh bounded offline sandbox with the pinned
+      image and inputs available at the cutoff. The trusted process alone
+      holds future bars, trains the common estimators and scores the
+      predictions. Validate the complete keyed matrix before opening labels.
+      Replacing future prices must leave past features and probabilities
+      unchanged. Never trust a Worker-written score or execute its code on
+      the host. A writable full-history mount cannot serve as a blind test.
+  - id: R4
+    text: >-
+      Bind the pre-measurement state, forecasts, observed facts, evidence
+      refs and cost to each turn. The analyst chooses exploration, refinement,
+      rechecking or confirmation from the visible history and cites a
+      disagreement or gap. Retain prior versions, rejected and duplicate
+      proposals, missing observations and failed attempts. Account for the
+      last action before stopping. Implement the precommitted selection,
+      clean replay, single final evaluation or abstention, and an independent
+      Reviewer. A Reviewer can withhold support but cannot change a score.
+failure_outcomes:
+  - operation: Publish a version, release one measurement and advance the study
+    permanent: Reject invalid or changed inputs, wrong pins, leakage, malformed output, duplicate keys, missing forecasts and non-reproducible code. Do not advance to hidden data.
+    retryable: Bound transient reads by service backoff, attempts and deadline. Never regenerate a proposal to replace a poor outcome.
+    ambiguous: Reconcile exact Project and Run keys, revisions and receipts against the saved ledger before advancing. Never open a block twice.
+    cancelled: Stop work, join commands and release test resources. Preserve the last completed state and interrupted attempt.
+    timeout: Record command, allocation and client limits separately. Recheck terminal state before recording a failure.
+cardinality:
+  - collection: One scripted study
+    expected: Two alternatives, feedback, a revision, a clean replay and separate review.
+    maximum: Six candidate versions, three fresh development blocks, one final block, ten ordinary Runs and seven instruments. At most four components and two joint functions per version.
+    bound: Cap bytes, rows, calls, CPU, time, storage and tokens before execution. Use the existing artifact limits. Reserve review capacity. Test the final allowed turn.
+lifecycle:
+  - entity: Synthetic study and accepted artifacts
+    delete: Remove only owned disposable databases, containers and scratch after release. Preserve qualified image pins.
+    cascade: Keep exact input and output receipts until the synthetic recount completes.
+    retention: Commit only synthetic fixtures, sanitized evidence, hashes and reproduction instructions.
+acceptance_criteria:
+  - id: A1
+    given: Competing scripted rules, a duplicate and a counterexample
+    when: An observation changes and the cycle continues on a fresh block
+    then: >-
+      The actual next action and recorded reason reflect the changed evidence.
+      The accepted parent remains intact, a distinct revision is tested and
+      both the clean replay and review use the right pins.
+  - id: A2
+    given: Boundary jumps, a split, missing sessions and altered future bars
+    when: The trusted evaluator computes eligibility, predictions and scores
+    then: >-
+      Hand answers and equal-date Brier scores agree, forecasts precede
+      outcomes, early outputs stay unchanged and hidden files are absent.
+      The same candidates are compared on the same eligible rows.
+  - id: A3
+    given: No qualifying candidate, interrupted publication, bad code or a depleted budget
+    when: The driver stops or reconciles a receipt
+    then: >-
+      No stale report, invented fact or extra final test appears.
+      The ledger distinguishes failure, abstention and an observed loss.
+      Recount verifies all actual attempts and cleanup.
+tests:
+  - command: python3 docs/research/moex-strategy/verify_jump_cycle.py --synthetic
+    covers: [A1, A2, A3]
+  - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestJumpResearchCycleAcrossProductionProcesses$'
+    covers: [A1, A2, A3]

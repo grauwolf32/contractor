@@ -1,0 +1,126 @@
+schema_version: "1.0"
+id: V583-002
+title: Trace open inquiry observations to the exact selected Project documents
+milestone: project-material-inputs-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: pending
+depends_on: [V583-001, V564-160]
+languages: [python, go, yaml, markdown]
+goal: >-
+  Let a researcher ask one question across several documents and inspect
+  exactly which revision and passage supported each conclusion.
+demonstration: >-
+  Select a goal, a log and a manual in the Project form. Both contain the
+  same sentence. Record one observation from each on successive turns. In
+  the final review follow each citation to the correct passage even after
+  the Project binding has changed. A1 covers both ways to reach review.
+context:
+  authority: >-
+    The user requested Project material tasks on 2026-12-17. This proposal
+    applies 0067 to the bounded open inquiry. The initial text and turn
+    budgets are design choices to evaluate before increasing access.
+  proposal: docs/proposals/0067-research-cycle.md
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R143
+    - docs/spec/artifacts/artifact-store.md#ART-R148
+    - docs/spec/artifacts/artifact-store.md#ART-R156
+    - docs/spec/artifacts/artifact-store.md#ART-R157
+    - docs/spec/artifacts/artifact-store.md#ART-R158
+    - docs/spec/artifacts/artifact-store.md#ART-R159
+    - docs/spec/configuration/workflows.md#WFL-R101
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/platform/limits.md#LIM-ART-17
+  boundary: >-
+    research-open@2 validates a single original across turns. Concatenation
+    loses source identity. The generic read_input selection also exposes
+    read_artifact. Prefer a scoped projection through the inquiry tools
+    backed by exact Run inputs. Keep the mounted-file profile unchanged.
+    Revisit larger collections only after measuring reading cost and omissions.
+scope:
+  in:
+    - A new immutable research-open selection, instructions and role templates plus Runtime records and source checks.
+    - The existing Project picker, two unrelated text collections and both review exits through real processes.
+  out:
+    - Audit continuation, attach_material, automatic Project publication, strategy execution and broad file or Artifact access.
+requirements:
+  - id: R1
+    text: >-
+      Bind one goal and one required flat set of UTF-8 text, Markdown or
+      JSON as text. Freeze its exact composition for the Run. Offer bounded
+      member summaries with stable handles, origin, type and size, then
+      read a selected passage on demand. A name or digest alone grants no
+      access. Keep unrelated Project metadata and payloads out of prompts.
+  - id: R2
+    text: >-
+      Preserve the four ART-R157 projections. Inspection sees its question
+      and assigned sources without predictions. Assessment sees verified
+      observations. Review sees history without provisional assessments
+      and the same original sources on early stop and exhaustion. Check
+      tool menus and prompt context, including indirect readers.
+  - id: R3
+    text: >-
+      Runtime assembles source identity from the issued handle and verifies
+      each quote against the exact member and an unambiguous UTF-8 range.
+      Carry the source set identity, member, range and decision through
+      observation, history and review. Reject changed links and invalid
+      boundaries on write and reread. Keep gaps, repeated-source attribution,
+      distinct cited turns and forecast-before-observation eligibility.
+  - id: R4
+    text: >-
+      Specify record shapes, reader authority and budgets in the owning
+      specs. Use shared positive and negative fixtures at any changed wire
+      boundary. Validate and lock new published identities. Keep the pinned
+      single-document Workflow and unrelated material consumers operable.
+failure_outcomes:
+  - operation: Inspect a pinned member and publish or verify an observation or review
+    permanent: >-
+      Reject off-menu reads, absent or changed refs, invalid UTF-8, range
+      mismatch and overflow under existing inquiry and Artifact errors.
+      No fabricated gap, alternate source or unverified winner.
+    retryable: Retry only classified transient reads under the existing Artifact deadline and attempt cap.
+    ambiguous: Reconcile the original exact write and its receipt before advancing a turn.
+    cancelled: Join pending reads and writes before allocation release. Preserve completed turns only.
+    timeout: Respect the Artifact request deadline and remaining Stage budget. An incomplete review is a failure.
+cardinality:
+  - collection: One Run with one goal and a set of original texts
+    expected: Two to four documents over two turns.
+    maximum: >-
+      LIM-ART-14 including the goal, at most 31 distinct texts. Start with
+      32 KiB of original text in aggregate, 4096 goal bytes and the existing
+      LIM-ART-17 bounds of three turns, three citations and 192 KiB per history or review.
+    bound: Sum exact sizes before reading. Bound catalog and passage replies and retain only cited excerpts in history.
+lifecycle:
+  - entity: Inquiry source references and history
+    delete: The Run owner uses ordinary Run deletion. A source change cannot retarget accepted observations.
+    cascade: Purge releases the Run records and input holds without deleting independent Project materials.
+    retention: Keep both exit reports traceable for the retained Run. Do not copy the full collection into every turn.
+acceptance_criteria:
+  - id: A1
+    given: Two files share an excerpt and a third unselected file suggests a different answer
+    when: A scripted Gateway drives a real Project Run through early review and another through exhaustion
+    then: >-
+      The Reviewer can verify each exact selected passage including the last
+      turn. Tools and captured prompts expose only the role projection.
+      The unselected file is inaccessible. A Project update changes no citation.
+  - id: A2
+    given: A tampered member link, changed set, invalid offsets, duplicate turn, missing evidence or oversized text
+    when: Runtime validates new records and retained history at the boundary and one beyond
+    then: >-
+      Invalid records fail explicitly. Identical quotes cannot retarget a
+      saved observation. A valid gap permits abstention. Lost replies do not
+      append a duplicate turn or publish a second review.
+  - id: A3
+    given: A retained single-document Workflow and the new published selection
+    when: Both run on a second subject using the ordinary catalog path
+    then: Both keep exact identities and the documented limits. Neither grants generic Artifact reads.
+tests:
+  - command: cd runtime && uv run --locked pytest tests/test_inquiry.py tests/test_inquiry_completion.py tests/test_inquiry_schema.py tests/test_inquiry_materials.py
+    covers: [A1, A2, A3]
+  - command: go test -tags=e2e -count=1 ./tests/e2e -run '^TestInquiryMaterialsAcrossProductionProcesses$'
+    covers: [A1, A2, A3]
+  - command: contractor server config validate --root ./configs
+    covers: [A3]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2, A3]

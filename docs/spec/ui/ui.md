@@ -882,6 +882,14 @@ for finite choices. Validate included strings, including repeated drafts,
 against those constraints before showing readiness or sending a request.
 Count Unicode code points and distinguish an omitted value from an empty one.
 
+For a Project material set use the complete Project inventory (PRJ-R34),
+filter by member type, and expose addition, removal and confirmation for
+each exact member. Follow PRJ-R39–R41 on refresh. Show retained revisions
+on repeat and require fresh confirmation. An inventory failure offers
+retry and blocks submission. Send the reviewed refs under `materialSets`
+without uploading a helper. Standalone and retained descriptor choices
+select an exact JSON document.
+
 **UI-R77.** The drawer reuses the shared modal stack, inert background,
 keyboard focus containment and focus restoration; closed disclosure contents
 are excluded from the focus loop. Nested upload, Git import and discard dialogs

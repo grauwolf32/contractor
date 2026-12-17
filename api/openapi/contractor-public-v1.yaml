@@ -18857,6 +18857,11 @@ components:
       additionalProperties: false
       required: [status]
       properties:
+        members:
+          description: Original Project selection. Present even for a selected empty set. Excludes artifact and metadata.
+          type: array
+          maxItems: 32
+          items: {$ref: '#/components/schemas/ArtifactMetadata'}
         status: {type: string, enum: [available, unavailable]}
         sourceScope: {type: string, enum: [user, project]}
         artifact: {$ref: '#/components/schemas/ExactArtifactRef'}
@@ -19406,6 +19411,19 @@ components:
       additionalProperties: false
       required: [workflow]
       properties:
+        materialSets:
+          type: object
+          description: >-
+            Project materialSet slots only. Select exact Project revisions
+            instead of supplying an artifacts entry for the same slot.
+            Order and duplicates do not matter. Required slots need at
+            least one member. Optional sets may be omitted or empty.
+            Up to 32 distinct materials in total including ordinary inputs.
+          maxProperties: 32
+          additionalProperties:
+            type: array
+            maxItems: 32
+            items: {$ref: '#/components/schemas/ExactArtifactRef'}
         expectedModelSelectionDigest: {$ref: '#/components/schemas/Digest'}
         findingCheck:
           description: >-

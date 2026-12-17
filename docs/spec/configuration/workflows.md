@@ -1489,7 +1489,8 @@ spec:
 
 **WFL-R96.** Only a Workflow input may declare `materialSet: true`; false,
 null, output/Stage-result use and combination with `sourceScope` are invalid.
-Its `mediaTypes` constrain every selected member. The ordinary exact Run input
+Its `mediaTypes` constrain every selected member. The Project form may supply
+exact members per PRJ-R23. Server builds the same descriptor for them. The ordinary exact Run input
 ref names `application/json` bytes of `contractor.material-set.v1`, whose
 `materials` array carries full scoped exact descriptors (scope kind/ID, ref,
 digest, media type and size). The common Run preparation checks the entire

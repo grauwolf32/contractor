@@ -63,6 +63,8 @@ def source_archive():
 
 
 class ArtifactPeer:
+    expected_report = EXPECTED_REPORT
+
     def __init__(self):
         self.source = source_archive()
         self.source_ref = ArtifactRef(
@@ -106,7 +108,8 @@ class ArtifactPeer:
         assert target == ArtifactRef(namespace="builder", name="check_report")
         assert media_type == "application/json" and expected_revision is None
         # Static scripted model bytes cannot hide a failed/missing disk result.
-        assert data == EXPECTED_REPORT == (await self.session.read_text("report.json")).encode()
+        assert data == self.expected_report
+        assert data == (await self.session.read_text("report.json")).encode()
         ref = target.model_copy(update={"revision": sha256_digest(data)})
         self.writes.append((ref, data))
         self.observed.append(ref)
@@ -118,6 +121,11 @@ class ArtifactPeer:
 def sample_spec(peer):
     template = document("agent-templates/podman_python_fixer_v2_memory.yaml")
     workflow = document("workflows/podman_python_check_v2_memory.yaml")["spec"]
+    return workflow_spec(peer, FIXTURE, template, workflow)
+
+
+def workflow_spec(peer, root, template, workflow):
+    """Resolve the single-source, single-report Podman fixtures with a common test policy."""
     stage = workflow["stages"][workflow["entryStage"]]
     authored = template["spec"]
     spec = allocation_spec()
@@ -126,7 +134,7 @@ def sample_spec(peer):
     spec.agent_template.ref.template_id = template["metadata"]["name"]
     spec.agent_template.ref.version = template["metadata"]["version"]
     spec.agent_template.description = authored["description"]
-    text = (FIXTURE / authored["instructions"]["ref"]).read_text()
+    text = (root / authored["instructions"]["ref"]).read_text()
     spec.agent_template.instructions = ResolvedInstructions(
         ref=authored["instructions"]["ref"], text=text, digest=sha256_digest(text.encode())
     )
@@ -143,6 +151,11 @@ def sample_spec(peer):
     ]
     policy = document("model-policies/worker.yaml")
     metadata = policy["metadata"]
+    assert (
+        stage["agents"]["builder"]["template"]
+        == f"{spec.agent_template.ref.template_id}@{spec.agent_template.ref.version}"
+    )
+    assert stage["context"]["workspace"]["sources"] == [{"artifact": "source", "target": ""}]
     assert (
         workflow["executionConfig"]["workers"]["modelPolicy"]
         == f"{metadata['name']}@{metadata['version']}"
@@ -164,7 +177,7 @@ def sample_spec(peer):
         deadline=datetime.now(UTC) + timedelta(hours=1),
         subtaskId="0",
         objective=stage["objective"],
-        instructions=(FIXTURE / stage["instructions"]["ref"]).read_text(),
+        instructions=(root / stage["instructions"]["ref"]).read_text(),
         parameters={},
         artifacts={"source": peer.source_ref},
         resultArtifacts={

@@ -23,6 +23,9 @@ func publicRequestDigest(params PublicCreateParams) (string, error) {
 	canonical := map[string]any{
 		"workflow": params.Workflow, "parameters": parameters, "artifacts": inputs,
 	}
+	if len(params.MaterialSets) > 0 {
+		canonical["materialSets"] = params.MaterialSets
+	}
 	if params.ExpectedModelSelectionDigest != "" {
 		canonical["expectedModelSelectionDigest"] = params.ExpectedModelSelectionDigest
 	}

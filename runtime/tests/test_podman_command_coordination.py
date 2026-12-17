@@ -253,7 +253,7 @@ def test_waiter_timeout_or_cancel_never_releases_running_writer(tmp_path, cancel
 
 @pytest.mark.parametrize(
     "code",
-    [SandboxErrorCode.TIMEOUT, SandboxErrorCode.OUTPUT_LIMIT, SandboxErrorCode.OUTCOME_UNKNOWN],
+    [SandboxErrorCode.OUTPUT_LIMIT, SandboxErrorCode.OUTCOME_UNKNOWN],
 )
 def test_failed_transport_stops_entire_container_before_return(tmp_path, code):
     async def scenario():
@@ -396,5 +396,91 @@ def test_selected_execution_changes_analysis_and_explicit_artifact_publication(t
                     await tool.close()
                 await service.finalize(finalization(spec))
                 await service.release(release(spec))
+
+    asyncio.run(scenario())
+
+
+def test_transport_timeout_replaces_only_the_sandbox_before_unlock(tmp_path):
+    async def scenario():
+        async with owner(tmp_path) as fixture:
+            service, _, spec, _, _ = await service_for(tmp_path, fixture)
+            await service.prepare(spec)
+            context = allocation_context(service)
+            handle = context.execution
+            old = handle.identity
+            commands = Commands()
+            fixture.backend.commands = commands
+            commands.resume.set()
+            commands.result = CommandCapture(None, b"partial", b"", 7, 0, SandboxErrorCode.TIMEOUT)
+            entered, resume = asyncio.Event(), asyncio.Event()
+            attach = fixture.backend.attach
+
+            async def waiting(identity, bound):
+                entered.set()
+                await resume.wait()
+                return await attach(identity, bound)
+
+            fixture.backend.attach = waiting
+            running = asyncio.create_task(
+                handle.executor.execute(ExecutionRequest("slow"), deadline=deadline())
+            )
+            await asyncio.wait_for(entered.wait(), 3)
+            assert context.project_workspace.execution_guard._lock.locked()
+            assert old.container_id not in fixture.cli.containers
+            resume.set()
+            result = await running
+            assert result.observation()["sandboxRestarted"] is True
+            assert result.stdout == "partial" and result.exit_code is None
+            assert result.error_code == SandboxErrorCode.TIMEOUT
+            assert handle.identity.container_id != old.container_id
+            assert len(fixture.cli.containers) == 1 and not handle.stopped.is_set()
+            assert not handle.rejected and not context.project_workspace.execution_guard.fenced
+            assert context.resources.execution.failure is None
+            commands.result = CommandCapture(0, b"ok", b"", 2, 0)
+            assert (
+                await handle.executor.execute(ExecutionRequest("next"), deadline=deadline())
+            ).exit_code == 0
+            assert [v[1] for v in commands.calls] == ["slow", "next"]
+            await service.finalize(finalization(spec))
+            await service.release(release(spec))
+            assert not fixture.cli.containers
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("reason", ["remove", "attach", "revoke"])
+def test_failed_timeout_replacement_stays_fenced(tmp_path, reason):
+    async def scenario():
+        async with owner(tmp_path) as fixture:
+            service, _, spec, _, _ = await service_for(tmp_path, fixture)
+            await service.prepare(spec)
+            context = allocation_context(service)
+            handle = context.execution
+            commands = Commands()
+            commands.resume.set()
+            fixture.backend.commands = commands
+            commands.result = CommandCapture(None, b"", b"", 0, 0, SandboxErrorCode.TIMEOUT)
+            if reason == "remove":
+                fixture.cli.noop_remove = True
+            elif reason == "attach":
+                fixture.attach_fail = True
+            else:
+                attach = fixture.backend.attach
+
+                async def revoke(identity, bound):
+                    fresh = await attach(identity, bound)
+                    fixture.backend.reject(identity.allocation_id)
+                    return fresh
+
+                fixture.backend.attach = revoke
+            result = await handle.executor.execute(ExecutionRequest("slow"), deadline=deadline())
+            assert not result.sandbox_restarted and result.error_code
+            assert handle.rejected and context.project_workspace.execution_guard.fenced
+            assert context.resources.execution.failure is not None
+            assert len(commands.calls) == 1
+            fixture.cli.noop_remove = False
+            await service.finalize(finalization(spec))
+            await service.release(release(spec))
+            assert not fixture.cli.containers
 
     asyncio.run(scenario())

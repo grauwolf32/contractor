@@ -22,13 +22,14 @@ import (
 )
 
 type createRunRequest struct {
-	ExpectedModelSelectionDigest *string                          `json:"expectedModelSelectionDigest,omitempty"`
-	FindingCheck                 *contracts.FindingCheck          `json:"findingCheck,omitempty"`
-	Workflow                     string                           `json:"workflow"`
-	RuntimeLabels                runRuntimeLabels                 `json:"runtimeLabels,omitempty"`
-	Labels                       runMetadataLabels                `json:"labels,omitempty"`
-	Parameters                   runParameters                    `json:"parameters"`
-	Artifacts                    map[string]contracts.ArtifactRef `json:"artifacts"`
+	MaterialSets                 map[string][]contracts.ArtifactRef `json:"materialSets,omitempty"`
+	ExpectedModelSelectionDigest *string                            `json:"expectedModelSelectionDigest,omitempty"`
+	FindingCheck                 *contracts.FindingCheck            `json:"findingCheck,omitempty"`
+	Workflow                     string                             `json:"workflow"`
+	RuntimeLabels                runRuntimeLabels                   `json:"runtimeLabels,omitempty"`
+	Labels                       runMetadataLabels                  `json:"labels,omitempty"`
+	Parameters                   runParameters                      `json:"parameters"`
+	Artifacts                    map[string]contracts.ArtifactRef   `json:"artifacts"`
 }
 
 func (r *createRunRequest) UnmarshalJSON(data []byte) error {
@@ -38,7 +39,7 @@ func (r *createRunRequest) UnmarshalJSON(data []byte) error {
 	if err != nil {
 		return err
 	}
-	if fields.null("expectedModelSelectionDigest") {
+	if fields.null("expectedModelSelectionDigest") || fields.null("materialSets") {
 		return errInvalidRequest
 	}
 	if fields.null("findingCheck") || value.FindingCheck != nil && value.FindingCheck.Validate() != nil {
@@ -274,12 +275,13 @@ type runRepeatDraft struct {
 }
 
 type runRepeatInputSelection struct {
-	Status      string                    `json:"status"`
-	SourceScope artifacts.ScopeKind       `json:"sourceScope,omitempty"`
-	Artifact    *contracts.ArtifactRef    `json:"artifact,omitempty"`
-	Metadata    *artifactMetadataResponse `json:"metadata,omitempty"`
-	Code        string                    `json:"code,omitempty"`
-	Message     string                    `json:"message,omitempty"`
+	Members     *[]artifactMetadataResponse `json:"members,omitempty"`
+	Status      string                      `json:"status"`
+	SourceScope artifacts.ScopeKind         `json:"sourceScope,omitempty"`
+	Artifact    *contracts.ArtifactRef      `json:"artifact,omitempty"`
+	Metadata    *artifactMetadataResponse   `json:"metadata,omitempty"`
+	Code        string                      `json:"code,omitempty"`
+	Message     string                      `json:"message,omitempty"`
 }
 
 type runRepeatDraftNotice = runservice.RepeatNotice

@@ -8,6 +8,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from contractor_runtime.sandbox.contracts import (
+    DEFAULT_COMMAND_SECONDS,
     EXECUTION_CHANNELS,
     EXECUTION_TOOLS,
     EXECUTION_TOOLSET,
@@ -93,8 +94,11 @@ _DESCRIPTION = """Run a shell command as a non-root user in the Python 3 allocat
     the process holds the workspace. Finish it before using file tools or another
     command. Send eof for a normal exit, then read until completed. Stop ends
     container execution for this allocation. No detached processes. The original
-    timeout and combined output limit cover the whole session. Exceeding either
-    terminates the allocation. Partial file changes remain.
+    timeout and combined output limit cover the whole session. After timed_out
+    with sandboxRestarted=true, a fresh container is ready. The command was
+    interrupted and not replayed. Check /workspace for partial changes. Processes,
+    sessions and temporary files are gone. A hard output limit or unconfirmed
+    cleanup terminates the allocation.
 
     Args:
         command: Shell command for run or start. Omit for session updates.
@@ -102,7 +106,7 @@ _DESCRIPTION = """Run a shell command as a non-root user in the Python 3 allocat
         session_id: Exact sessionId from start. Required for session updates only.
         stdin: Text for write, including any newline. Up to {stdin_limit} UTF-8 bytes total.
         cwd: Workspace-relative working directory; empty means the workspace root.
-        timeout_seconds: Wall-clock limit from 1 to {maximum} seconds; defaults to 60.
+        timeout_seconds: Wall-clock limit from 1 to {maximum} seconds; defaults to {default}.
             Larger values are rejected. The limit also covers waiting for the
             workspace and {reserve} kept for cleanup, so the command itself may be
             stopped that much earlier.
@@ -156,6 +160,7 @@ class ExecCommandTool:
             stdin_limit=MAX_STDIN_BYTES,
             limits=limits,
             maximum=self._maximum,
+            default=DEFAULT_COMMAND_SECONDS,
             reserve=reserve,
         )
         self.__name__ = self.name
@@ -192,7 +197,7 @@ class ExecCommandTool:
         self,
         command: str = "",
         cwd: str = "",
-        timeout_seconds: int = 60,
+        timeout_seconds: int = DEFAULT_COMMAND_SECONDS,
         action: str = "run",
         session_id: str = "",
         stdin: str = "",
@@ -224,7 +229,7 @@ class ExecCommandTool:
                 duration_ms=max(0, int((time.monotonic() - started) * 1000)),
             )
             raise
-        if result.error_code not in {
+        if not result.sandbox_restarted and result.error_code not in {
             None,
             SandboxErrorCode.INVALID_COMMAND,
             SandboxErrorCode.INVALID_CWD,

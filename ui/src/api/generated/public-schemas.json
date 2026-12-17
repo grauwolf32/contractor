@@ -11463,6 +11463,13 @@
       "additionalProperties": false,
       "required": ["status"],
       "properties": {
+        "members": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ArtifactMetadata"
+          }
+        },
         "status": { "type": "string", "enum": ["available", "unavailable"] },
         "sourceScope": { "type": "string", "enum": ["user", "project"] },
         "artifact": {
@@ -12583,6 +12590,17 @@
       "additionalProperties": false,
       "required": ["workflow"],
       "properties": {
+        "materialSets": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ExactArtifactRef"
+            }
+          }
+        },
         "expectedModelSelectionDigest": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Digest"
         },

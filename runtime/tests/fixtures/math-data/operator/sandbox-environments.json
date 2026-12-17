@@ -1,0 +1,5 @@
+[
+  {"ref":"python@1","amd64":"sha256:faea9fa41ec757ad3c18bf3a947409692f2fcc374a87c1d209185175b0d215ca"},
+  {"ref":"math@1","amd64":"sha256:9668496882f4c5d944efc8e51e0e0477eba9cdf6802fc80996efad563abdcc10"},
+  {"ref":"math@2","amd64":"sha256:43c71211319363068d29ed5c9ba032bb145cae2a45eb5fe70b138ba646ea1ed5"}
+]

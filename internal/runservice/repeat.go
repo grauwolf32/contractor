@@ -81,6 +81,7 @@ type RepeatDraft struct {
 }
 
 type RepeatInput struct {
+	Members       []artifacts.Metadata
 	Status        string
 	SourceScope   artifacts.ScopeKind
 	Artifact      *contracts.ArtifactRef
@@ -187,6 +188,11 @@ func (h *RepeatReader) Read(ctx context.Context, ownerID, runID string) (RepeatP
 	}
 	response.Draft = draft
 	draft.Inputs, err = h.repeatInputsFromSources(ctx, run, inputs, projectUploadsAllowed)
+	if errors.Is(err, blob.ErrIntegrity) {
+		response.Draft = nil
+		response.Notices = append(response.Notices, RepeatNotice{Code: "input_provenance_invalid", Severity: "blocking", Field: "inputs", Message: "The retained material selection could not be verified."})
+		return response, nil
+	}
 	if err != nil {
 		return RepeatProjection{}, err
 	}
@@ -196,7 +202,7 @@ func (h *RepeatReader) Read(ctx context.Context, ownerID, runID string) (RepeatP
 			if run.ProjectID != nil && currentWorkflow.Inputs[slot].SourceScope != "user" {
 				expected = artifacts.ScopeProject
 			}
-			if source.SourceScope != expected {
+			if source.SourceScope != expected && !(source.SourceScope == artifacts.ScopeRun && currentWorkflow.Inputs[slot].MaterialSet && expected == artifacts.ScopeProject) {
 				draft.Inputs[slot] = RepeatInput{Status: RepeatStatusUnavailable, Code: "input_source_scope_changed", Message: "The Workflow now selects a different source scope. Select the input again before creating another Run."}
 			}
 		}
@@ -257,6 +263,31 @@ func (h *RepeatReader) repeatInputsFromSources(
 	for _, slot := range sortedArtifactSlots(inputs) {
 		kind := inputs[slot].SourceScope
 		groups[kind] = append(groups[kind], slot)
+	}
+	if slots := groups[artifacts.ScopeRun]; len(slots) > 0 {
+		if run.ProjectID == nil {
+			return nil, blob.ErrIntegrity
+		}
+		workflow, err := resolved.DecodeResolvedWorkflowSnapshot(run.WorkflowSnapshot)
+		if err != nil {
+			return nil, err
+		}
+		store, err := h.Artifacts.Run(run.RunID)
+		if err != nil {
+			return nil, err
+		}
+		specs := make([]artifacts.MaterialInput, 0, len(slots))
+		for _, name := range slots {
+			slot := workflow.Inputs[name]
+			specs = append(specs, artifacts.MaterialInput{Name: name, Required: slot.Required, MediaTypes: slot.MediaTypes, Set: true})
+		}
+		selected, err := store.ProjectSelections(ctx, artifacts.MaterialAuthority{OwnerID: run.OwnerID, ProjectID: *run.ProjectID}, specs)
+		if err != nil {
+			return nil, err
+		}
+		for slot, members := range selected {
+			result[slot] = RepeatInput{Status: RepeatStatusAvailable, SourceScope: artifacts.ScopeProject, Members: members}
+		}
 	}
 	for _, kind := range []artifacts.ScopeKind{artifacts.ScopeUser, artifacts.ScopeProject} {
 		slots := groups[kind]

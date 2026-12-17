@@ -117,6 +117,7 @@ type Service struct {
 }
 
 type PublicCreateParams struct {
+	MaterialSets                 map[string][]contracts.ArtifactRef
 	ExpectedModelSelectionDigest string
 	requiredPlacementLabels      []string
 	FindingCheck                 *contracts.FindingCheck

@@ -12,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/config"
@@ -85,7 +87,7 @@ func TestPostgresMaterialSetsCountMountsPerWorkspace(t *testing.T) {
 			budget := &contracts.MaterialBudget{}
 			_, err := checkWorkflowInputs(ctx, service, workflow, inputs, owner, func(string) (artifacts.Scope, error) {
 				return artifacts.UserScope(owner.OwnerID)
-			}, nil, nil, budget)
+			}, nil, nil, budget, nil)
 			if tc.overflow {
 				if !errors.Is(err, ErrInvalid) || len(budget.Materials()) != 32 {
 					t.Fatalf("33 mounts of 32 sources: %v", err)
@@ -105,30 +107,7 @@ func TestPostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection(t *testing
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 	defer cancel()
 	pool := isolatedRunServicePool(t, ctx, databaseURL)
-	root := t.TempDir()
-	for _, dir := range []string{"workflows", "agent-templates", "instructions", "model-policies", "llm-gateways", "audit-profiles"} {
-		if e := os.MkdirAll(filepath.Join(root, dir), 0700); e != nil {
-			t.Fatal(e)
-		}
-	}
-	for _, file := range []string{"workflows/nuclei.yaml", "agent-templates/nuclei.yaml", "instructions/scan.md"} {
-		raw, e := os.ReadFile(filepath.Join("..", "config", "testdata", "scan-catalog", file))
-		if e != nil {
-			t.Fatal(e)
-		}
-		text := string(raw)
-		if strings.HasPrefix(file, "workflows/") {
-			text = strings.Replace(text, "inputs: {}", "inputs:\n    materials: {required: true, materialSet: true, mediaTypes: [text/plain]}\n    second: {required: false, materialSet: true, mediaTypes: [text/plain]}\n    singleton: {required: false, mediaTypes: [text/plain]}", 1)
-		}
-		if e := os.WriteFile(filepath.Join(root, file), []byte(text), 0600); e != nil {
-			t.Fatal(e)
-		}
-	}
-	manager, _, e := configload.NewManager(config.ManagerOptions{OperatorRoot: root, ManagedRoot: filepath.Join(t.TempDir(), "managed")})
-	if e != nil {
-		t.Fatal(e)
-	}
-	runs := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
+	options, lose := selectionFixture(t, pool)
 	store := artifacts.NewService(artifactpgtest.NewStorage().Repository(pool))
 	user, _ := store.User("material-owner")
 	members := make([]contracts.MaterialDescriptor, 33)
@@ -136,16 +115,6 @@ func TestPostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection(t *testing
 		m := writeExact(t, ctx, user, "reports", fmt.Sprintf("report-%02d", i), "text/plain", []byte(fmt.Sprint("exact source ", i)))
 		members[i] = contracts.MaterialDescriptor{ScopeKind: "user", ScopeID: "material-owner", Ref: m.Ref, Digest: m.Digest, MediaType: m.MediaType, SizeBytes: m.SizeBytes}
 	}
-	lostResponse := false
-	transaction := postgresPublicTransaction(pool)
-	options := Options{Runs: runs, Workflows: manager, LLMCredentials: emptyCredentialLookup{}, CredentialGuard: openCredentialGuard{}, RuntimeCredentials: acceptRuntimeCredentials{}, Projects: projectstore.NewPostgresStore(pool), PublicTransaction: func(ctx context.Context, fn func(PublicRunWriter, *artifacts.Service, RuntimeCredentialValidator) error) error {
-		err := transaction(ctx, fn)
-		if err == nil && lostResponse {
-			lostResponse = false
-			return io.ErrUnexpectedEOF
-		}
-		return err
-	}}
 	service, e := New(options)
 	if e != nil {
 		t.Fatal(e)
@@ -205,7 +174,7 @@ func TestPostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection(t *testing
 				params.Inputs["materials"] = source.Ref
 			}
 			if scenario.name == "lost-response" {
-				lostResponse = true
+				lose()
 			}
 			made, e := service.CreatePublic(ctx, params)
 			if scenario.name == "lost-response" {
@@ -319,7 +288,7 @@ func TestSharedPostgresRetainedSingletonSharesOriginalMaterialSetBudget(t *testi
 				singleton = fork.TargetRef
 			}
 			budget := &contracts.MaterialBudget{}
-			_, err = checkWorkflowInputs(ctx, art, workflow, map[string]contracts.ArtifactRef{"materials": retained.TargetRef, "singleton": singleton}, authority, func(string) (artifacts.Scope, error) { return auditScope, nil }, nil, nil, budget)
+			_, err = checkWorkflowInputs(ctx, art, workflow, map[string]contracts.ArtifactRef{"materials": retained.TargetRef, "singleton": singleton}, authority, func(string) (artifacts.Scope, error) { return auditScope, nil }, nil, nil, budget, nil)
 			if overflow {
 				if err == nil {
 					t.Fatal("33 independent equal-byte sources were merged")
@@ -350,5 +319,186 @@ func TestSharedPostgresRetainedSingletonSharesOriginalMaterialSetBudget(t *testi
 				}
 			}
 		})
+	}
+}
+
+func selectionFixture(t *testing.T, pool *pgxpool.Pool) (Options, func()) {
+	t.Helper()
+	runs := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
+	root := t.TempDir()
+	for _, dir := range []string{"workflows", "agent-templates", "instructions", "model-policies", "llm-gateways", "audit-profiles"} {
+		if e := os.MkdirAll(filepath.Join(root, dir), 0700); e != nil {
+			t.Fatal(e)
+		}
+	}
+	for _, file := range []string{"workflows/nuclei.yaml", "agent-templates/nuclei.yaml", "instructions/scan.md"} {
+		raw, e := os.ReadFile(filepath.Join("..", "config", "testdata", "scan-catalog", file))
+		if e != nil {
+			t.Fatal(e)
+		}
+		text := string(raw)
+		if strings.HasPrefix(file, "workflows/") {
+			text = strings.Replace(text, "inputs: {}", "inputs:\n    materials: {required: true, materialSet: true, mediaTypes: [text/plain]}\n    second: {required: false, materialSet: true, mediaTypes: [text/plain]}\n    singleton: {required: false, mediaTypes: [text/plain]}", 1)
+		}
+		if e := os.WriteFile(filepath.Join(root, file), []byte(text), 0600); e != nil {
+			t.Fatal(e)
+		}
+	}
+	manager, _, e := configload.NewManager(config.ManagerOptions{OperatorRoot: root, ManagedRoot: filepath.Join(t.TempDir(), "managed")})
+	if e != nil {
+		t.Fatal(e)
+	}
+	lostResponse := false
+	transaction := postgresPublicTransaction(pool)
+	options := Options{Runs: runs, Workflows: manager, LLMCredentials: emptyCredentialLookup{}, CredentialGuard: openCredentialGuard{}, RuntimeCredentials: acceptRuntimeCredentials{}, Projects: projectstore.NewPostgresStore(pool), PublicTransaction: func(ctx context.Context, fn func(PublicRunWriter, *artifacts.Service, RuntimeCredentialValidator) error) error {
+		err := transaction(ctx, fn)
+		if err == nil && lostResponse {
+			lostResponse = false
+			return io.ErrUnexpectedEOF
+		}
+		return err
+	}}
+	return options, func() { lostResponse = true }
+}
+
+func TestPostgresProjectMaterialSelection(t *testing.T) {
+	url := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("CONTRACTOR_TEST_DATABASE_URL is not set")
+	}
+	ctx := t.Context()
+	pool := isolatedRunServicePool(t, ctx, url)
+	opts, lose := selectionFixture(t, pool)
+	service, err := New(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	storage := artifacts.NewService(artifactpgtest.NewStorage().Repository(pool))
+	id := "selection-project"
+	projects := projectstore.NewPostgresStore(pool)
+	for _, pid := range []string{id, "other"} {
+		_, _, err := projects.Create(ctx, projectstore.CreateParams{ProjectID: pid, OwnerID: "selection-owner", Kind: projectstore.KindProject, Name: pid, IdempotencyKey: pid, RequestDigest: testDigest("1")})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	project, _ := storage.Project(id)
+	other, _ := storage.Project("other")
+	refs := []contracts.ArtifactRef{}
+	for i := range 33 {
+		ref := contracts.ArtifactRef{Namespace: "reports", Name: fmt.Sprintf("doc-%02d", max(1, i))}
+		var prev *string
+		if i == 1 {
+			prev = refs[0].Revision
+		}
+		w, err := project.Write(ctx, ref, artifacts.Payload{MediaType: "text/plain", Data: []byte(fmt.Sprint("observation ", i))}, prev)
+		if err != nil {
+			t.Fatal(err)
+		}
+		refs = append(refs, w.Ref)
+	}
+	params := func(k string, selected []contracts.ArtifactRef) PublicCreateParams {
+		return PublicCreateParams{OwnerID: "selection-owner", ProjectID: &id, Workflow: "nuclei-target@1", Parameters: map[string]string{"target": "https://fixture.invalid/"}, Inputs: map[string]contracts.ArtifactRef{}, MaterialSets: map[string][]contracts.ArtifactRef{"materials": selected}, IdempotencyKey: k, NewRunID: func() (string, error) { return "selection-" + k, nil }}
+	}
+	reject := func(t *testing.T, p PublicCreateParams) {
+		t.Helper()
+		if _, err := service.CreatePublic(ctx, p); err == nil {
+			t.Fatal("invalid selection accepted")
+		}
+		var n int
+		rid, _ := p.NewRunID()
+		if e := pool.QueryRow(ctx, "SELECT (SELECT count(*) FROM workflow_runs WHERE run_id=$1)+(SELECT count(*) FROM artifact_bindings WHERE scope_kind='run' AND scope_id=$1)", rid).Scan(&n); e != nil || n != 0 {
+			t.Fatal("partial run", n, e)
+		}
+	}
+	raw, err := os.ReadFile("../../api/testdata/project-material-selection.json")
+	var cases []struct {
+		Name                                          string
+		Extra                                         string
+		Members                                       []int
+		Valid, Optional, Versionless, Dual, Singleton bool
+		Count                                         int
+	}
+	if err != nil || json.Unmarshal(raw, &cases) != nil || len(cases) < 8 {
+		t.Fatal("shared selection cases", err)
+	}
+	for _, c := range cases {
+		t.Run(c.Name, func(t *testing.T) {
+			members := make([]contracts.ArtifactRef, 0, len(c.Members))
+			for _, i := range c.Members {
+				members = append(members, refs[i].Clone())
+			}
+			p := params(c.Name, members)
+			slot := "materials"
+			if c.Optional {
+				slot = "second"
+				p.MaterialSets[slot] = members
+				p.MaterialSets["materials"] = refs[:1]
+			}
+			if c.Extra != "" {
+				p.MaterialSets[c.Extra] = members
+			}
+			if c.Dual {
+				p.Inputs[slot] = refs[0]
+			}
+			if c.Singleton {
+				p.Inputs["singleton"] = refs[32]
+			}
+			if c.Versionless {
+				members[0].Revision = nil
+			}
+			if !c.Valid {
+				reject(t, p)
+				return
+			}
+			lose()
+			if _, err := service.CreatePublic(ctx, p); !errors.Is(err, io.ErrUnexpectedEOF) {
+				t.Fatal("lost response", err)
+			}
+			fresh, err := New(opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if c.Name == "deduplicate" {
+				p.MaterialSets[slot] = refs[1:3]
+			}
+			made, err := fresh.CreatePublic(ctx, p)
+			if err != nil || !made.Replayed {
+				t.Fatal("replay", err)
+			}
+			store, _ := storage.Run(made.Run.RunID)
+			original, err := runstore.OriginalInputSources(ctx, made.Run, store)
+			if err != nil || original[slot].SourceScope != artifacts.ScopeRun {
+				t.Fatal("selection source", err)
+			}
+			reader := NewRepeatReader(RepeatOptions{Artifacts: storage})
+			inputs, err := reader.repeatInputsFromSources(ctx, made.Run, original, true)
+			if err != nil || inputs[slot].Members == nil || len(inputs[slot].Members) != c.Count {
+				t.Fatal("repeat verification", err, len(inputs[slot].Members))
+			}
+			p.MaterialSets[slot] = refs[32:]
+			if _, e := fresh.CreatePublic(ctx, p); !errors.Is(e, contracts.ErrIdempotencyConflict) {
+				t.Fatal("changed selection", e)
+			}
+		})
+	}
+	for name, invalid := range map[string]contracts.ArtifactRef{
+		"foreign": writeExact(t, ctx, other, "reports", "alien", "text/plain", []byte("x")).Ref,
+		"hidden":  writeExact(t, ctx, project, "reports", "memory.hidden", "text/plain", []byte("x")).Ref,
+		"media":   writeExact(t, ctx, project, "reports", "zip", "application/zip", []byte("x")).Ref,
+	} {
+		reject(t, params(name, []contracts.ArtifactRef{refs[0], invalid}))
+	}
+	for _, bad := range []string{"unknown", "singleton"} {
+		p := params(bad, refs[:1])
+		p.MaterialSets[bad] = refs[:1]
+		reject(t, p)
+	}
+	p := params("no-project", refs[:1])
+	p.ProjectID = nil
+	reject(t, p)
+	var count int
+	if err := pool.QueryRow(ctx, "select count(*) from artifact_bindings where scope_kind='project' and scope_id=$1", id).Scan(&count); err != nil || count != 34 {
+		t.Fatal("unexpected project material", count, err)
 	}
 }

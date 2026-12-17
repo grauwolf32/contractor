@@ -6345,6 +6345,8 @@ export interface components {
             message: string;
         };
         RunRepeatInput: {
+            /** @description Original Project selection. Present even for a selected empty set. Excludes artifact and metadata. */
+            members?: components["schemas"]["ArtifactMetadata"][];
             /** @enum {string} */
             status: "available" | "unavailable";
             /** @enum {string} */
@@ -6790,6 +6792,10 @@ export interface components {
             artifacts?: components["schemas"]["CreateRunArtifactInputs"];
         };
         CreateProjectRunRequest: {
+            /** @description Project materialSet slots only. Select exact Project revisions instead of supplying an artifacts entry for the same slot. Order and duplicates do not matter. Required slots need at least one member. Optional sets may be omitted or empty. Up to 32 distinct materials in total including ordinary inputs. */
+            materialSets?: {
+                [key: string]: components["schemas"]["ExactArtifactRef"][];
+            };
             expectedModelSelectionDigest?: components["schemas"]["Digest"];
             /** @description Project Run only. Select one existing Finding revision, retained source receipt and bounded assertion. Omit source for finding-http-validation@1 or supply an exact same-Project ZIP source for finding-source-validation@1. An exact baseline judgment Artifact revision selects the compatible HTTP/source retest profile; source retest may instead select the supported original source-discovery proposal with retained executor provenance. Server prepares exact finding, context, source and baseline inputs. HTTP alone pins the current Project target/credential; source analysis grants no live-target access and establishes no deployment identity. Parameters and artifacts must be empty. Missing/foreign material is 404 not_found; unsupported method/profile, changed assertion, wrong source media or exceeded input budget is 400 invalid_request; stale Finding or changed keyed payload is 409 conflict. Same-key replay returns the original Run before mutable selection is resolved. */
             findingCheck?: components["schemas"]["FindingCheck"];

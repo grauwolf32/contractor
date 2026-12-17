@@ -15,6 +15,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
+	publicapi "github.com/grauwolf32/contractor/internal/publicclient/generated"
 )
 
 // Exercise the shipped profile through config, scheduling, private wire,
@@ -204,6 +205,104 @@ func testLikeC4Materials(t *testing.T) {
 				t.Errorf("unexpected output %s", slot)
 			}
 		}
+	}
+	if h.gateway.CompletedStages() != 2 || len(h.gateway.Failures()) > 0 {
+		t.Fatal(h.gateway.Failures())
+	}
+}
+
+func TestProjectMaterialSelectionAcrossProductionProcesses(t *testing.T) {
+	const draft = "Describe the widget service."
+	const revision = "Inventory receives the order."
+	member := func(i int) domainGatewayStep {
+		return toolGatewayStep("read_file", func(request map[string]any) (map[string]any, error) {
+			results := findingsToolResponses(request, "ls")
+			if len(results) != 1 {
+				return nil, fmt.Errorf("missing file list")
+			}
+			items, _ := results[0]["entries"].([]any)
+			if len(items) != 2 {
+				return nil, fmt.Errorf("expected exactly two selected files, got %d", len(items))
+			}
+			entry, _ := items[i].(map[string]any)
+			return map[string]any{"path": entry["path"]}, nil
+		})
+	}
+	save := toolGatewayStep("save_file", fixedArguments(map[string]any{"path": "notes.md", "text": revision}))
+	save.validate = func(req map[string]any) error {
+		reads := findingsToolResponses(req, "read_file")
+		if len(reads) != 3 || !strings.Contains(fmt.Sprint(reads[0]), draft) {
+			return fmt.Errorf("draft was not mounted")
+		}
+		for _, want := range []string{"original north", "original south"} {
+			if !strings.Contains(fmt.Sprint(reads[1:]), want) {
+				return fmt.Errorf("missing %s", want)
+			}
+		}
+		if strings.Contains(fmt.Sprint(req["messages"]), "outside selection") {
+			return fmt.Errorf("unselected text disclosed")
+		}
+		return nil
+	}
+	stage := domainGatewayStage{name: "likec4_build", tools: []string{"ls", "glob", "read_file", "grep", "view_image", "save_file", "read_context_history", "load_likec4", "read_likec4", "append_likec4", "replace_likec4", "validate_likec4", "check_likec4_views"}, steps: []domainGatewayStep{
+		toolGatewayStep("read_file", fixedArguments(map[string]any{"path": "notes.md"})),
+		toolGatewayStep("ls", fixedArguments(map[string]any{"path": "references"})), member(0), member(1), save,
+		toolGatewayStep("append_likec4", fixedArguments(map[string]any{"content": likeC4Seed + likeC4ModelBlock + likeC4ViewsBlock})),
+		toolGatewayStep("check_likec4_views", fixedArguments(nil)),
+		finalGatewayStep("Updated model and notes", map[string]domainArtifactBinding{"architecture": {namespace: "builder", name: "architecture"}, "revised": {namespace: "builder", name: "revised"}}),
+	}}
+	h := startConfiguredFindingsHarness(t, []domainGatewayStage{stage, stage}, nil)
+	p := createProjectResource(t, h.client, h.baseURL).ProjectID
+	upload := func(name, media, content string) artifactRef {
+		return uploadProjectScopeArtifact(t, h.client, h.baseURL, p, "docs", name, media, []byte(content))
+	}
+	d := upload("draft", "text/markdown", draft)
+	a := upload("north", "text/plain", "original north")
+	b := upload("south", "text/plain", "original south")
+	upload("private", "text/plain", "outside selection")
+	body, err := json.Marshal(map[string]any{"workflow": "likec4-from-materials@2", "artifacts": map[string]artifactRef{"draft": d}, "materialSets": map[string][]artifactRef{"references": {b, a, b}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range 2 {
+		rid := postProjectRun(t, h.client, h.baseURL, p, fmt.Sprintf("selected-%d", i), body, false)
+		waitForFindingsRun(t, h, rid, "succeeded")
+		if i == 0 {
+			r, err := http.NewRequest(http.MethodPut, h.baseURL+"/v1/projects/"+p+"/artifacts/docs/north", strings.NewReader("outside selection"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			r.Header.Set("Authorization", "Bearer "+publicToken)
+			r.Header.Set("Content-Type", "text/plain")
+			r.Header.Set("If-Match", fmt.Sprintf("%q", *a.Revision))
+			response := do(t, h.client, r, http.StatusOK)
+			response.Body.Close()
+		}
+		var result publicapi.RunRepeatDraftResponse
+		getAuthenticatedJSON(t, h.client, h.baseURL+"/v1/runs/"+rid+"/repeat-draft", &result)
+		if result.Draft == nil || result.Draft.Inputs["references"].Members == nil {
+			t.Fatal("missing repeat", result.Notices)
+		}
+		refs := *result.Draft.Inputs["references"].Members
+		if len(refs) != 2 {
+			t.Fatal("missing verified selection")
+		}
+		wanted := map[string]bool{*a.Revision: true, *b.Revision: true}
+		next := []publicapi.ExactArtifactRef{}
+		for _, m := range refs {
+			delete(wanted, string(m.Artifact.Revision))
+			next = append(next, m.Artifact)
+		}
+		if len(wanted) != 0 {
+			t.Fatal("repeat retargeted")
+		}
+		if i == 0 {
+			body, err = json.Marshal(map[string]any{"workflow": "likec4-from-materials@2", "artifacts": map[string]artifactRef{"draft": d}, "materialSets": map[string][]publicapi.ExactArtifactRef{"references": next}})
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		deleteASVSBacktraceRun(t, h.ctx, h.client, h.baseURL, rid)
 	}
 	if h.gateway.CompletedStages() != 2 || len(h.gateway.Failures()) > 0 {
 		t.Fatal(h.gateway.Failures())
