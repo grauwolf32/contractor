@@ -1,0 +1,30 @@
+schema_version: "1.0"
+id: V582-012
+title: Include the data research Workflow and retain the new reports in the local archive
+milestone: hub-audit-defects-2026-10
+epic: workflows
+kind: chore
+priority: P1
+status: in_progress
+depends_on: [V582-009]
+languages: [markdown, yaml]
+goal: Preserve the active research catalog and keep its evolving reports out of the release.
+context:
+  authority: User requested all research selections be preserved and research evidence be moved to .local.
+  review: Main advanced to 77cb1ad421f86a950de8c2141fc1624b04b1fc2a before release-verify finished.
+  finding: New G53, G54 and MOEX reports and the independent research-data Workflow landed after the prior snapshot.
+scope:
+  in:
+    - Pin that revision, reconcile local archives and regenerate counts and dependencies.
+  out:
+    - Live work, additional removals and any publication.
+acceptance_criteria:
+  - id: A1
+    text: The locked catalog contains research-data and every approved retained profile.
+  - id: A2
+    text: The refreshed map and dependency graph validate and research reports stay untracked.
+tests:
+  - command: make docs-dependencies-check
+    covers: [A1, A2]
+  - command: python3 .local/docs/research/evals-map/build.py --check
+    covers: [A2]

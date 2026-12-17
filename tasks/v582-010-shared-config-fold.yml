@@ -1,0 +1,36 @@
+schema_version: "1.0"
+id: V582-010
+title: Keep shared metadata limit generation working after the fold
+milestone: hub-audit-defects-2026-10
+epic: persistence
+kind: defect
+introduced_by: V582-001
+priority: P1
+status: in_progress
+depends_on: [V582-009]
+languages: [sql]
+goal: Preserve the metadata generator contract and identical database behavior.
+context:
+  authority: User requested focused checks after the release gate on 2026-12-17.
+  severity: high
+  finding: >-
+    scripts/generate_shared_config.py:341 rejects the deparsed SQL in 000001_baseline.sql
+    because pg_dump expanded the key range and inserted casts and aliases.
+  siblings: Check git URL limits and blob size limits via the same generator.
+scope:
+  in:
+    - Keep the existing source form for the three limits and compare installed definitions.
+  out:
+    - Policy changes, schema changes, editing previously deployed ledgers and relaxed generator checks.
+acceptance_criteria:
+  - id: A1
+    text: The previously failing generator checks current limits without proposing another migration.
+  - id: A2
+    text: A populated transfer and schema comparison against the full seventeen files still match.
+tests:
+  - command: make shared-config-check
+    covers: [A1]
+  - command: python3 scripts/test_generate_shared_config.py
+    covers: [A1]
+  - command: make test-backup-restore
+    covers: [A2]

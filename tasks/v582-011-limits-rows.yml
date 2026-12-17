@@ -1,0 +1,30 @@
+schema_version: "1.0"
+id: V582-011
+title: Restore the five-column limit registry for persistence readers
+milestone: hub-audit-defects-2026-10
+epic: quality
+kind: defect
+introduced_by: V564-160
+priority: P2
+status: in_progress
+depends_on: []
+languages: [markdown]
+goal: Let executable limit checks read the complete registry without losing bounds or owners.
+context:
+  authority: User requested release review and focused retests on 2026-12-17.
+  severity: medium
+  finding: docs/spec/platform/limits.md has three cells in LIM-ART-17 and both LIM-SOP-11 and LIM-SOP-12, and four in LIM-TLS-8.
+  siblings: Check rows from V576-008 and V580-009, including the retired identifier. Preserve all policy values.
+scope:
+  in:
+    - Split the existing rows by applicability, enforcement and owning requirement.
+  out:
+    - New limits and changing the reader to accept malformed input.
+acceptance_criteria:
+  - id: A1
+    text: Each of the four rows supplies the five registered cells.
+  - id: A2
+    text: Run all three release consumers that failed while parsing the first malformed row.
+tests:
+  - command: go test -count=1 ./internal/persistence/postgres ./internal/planner/session ./internal/runstore -run 'StoredSizeChecks|SessionStateBound|StoredJSONBounds'
+    covers: [A1, A2]
