@@ -5,7 +5,8 @@ milestone: moex-jump-research-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: d1e98ec0882f195c943e2279fd842b2d183eba7a
 depends_on: [V584-003]
 languages: [yaml, python, go, markdown]
 goal: >-
@@ -130,3 +131,19 @@ tests:
     covers: [A1, A2, A3]
   - command: go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestJumpResearchCycleAcrossProductionProcesses$'
     covers: [A1, A2, A3]
+verification:
+  outcome: >-
+    On gw-home two scripted authors and a measured counterexample drove
+    different actions on identical first predictions. V3 replayed exactly
+    and the independent Reviewer vetoed the claim. The other study
+    abstained before holdout. Both recovered the committed source revision
+    after a lost response. See docs/research/moex-strategy/jump-control.json.
+  checks: >-
+    verify_jump_cycle.py --synthetic and native recount, two paired
+    TestJumpResearchCycleAcrossProductionProcesses executions with disposable
+    PostgreSQL, offline math@2 and scripted Gateway, Ruff, operator catalog
+    lock and validation, release graph and changed links passed.
+  limits: >-
+    Synthetic observations establish the execution path only. No live model
+    or market outcomes. A new operator journal cannot resume an interrupted
+    final block. Live evidence and delivery remain in V584-006.

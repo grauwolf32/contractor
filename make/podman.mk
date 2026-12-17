@@ -32,6 +32,10 @@ test-podman-e2e: test-podman-prerequisites
 test-independent-data-research-e2e: test-podman-prerequisites
 	go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestIndependentDataResearchAcrossProductionProcesses$$'
 
+.PHONY: test-jump-research-e2e
+test-jump-research-e2e: test-podman-prerequisites
+	go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestJumpResearchCycleAcrossProductionProcesses$$'
+
 test-strategy-replay-e2e: test-podman-prerequisites
 	go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestStrategyReplayAcrossProductionProcesses$$'
 

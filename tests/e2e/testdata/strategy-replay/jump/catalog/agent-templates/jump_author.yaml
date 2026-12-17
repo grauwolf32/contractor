@@ -1,0 +1,13 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: jump_author, version: "1"}
+spec:
+  description: Form and test one original falsifiable price displacement hypothesis.
+  runtime: adk@1
+  instructions: {ref: instructions/jump-author.md}
+  sandboxProfile: podman@1
+  toolsets:
+    - {ref: filesystem@1, tools: [ls, read_file, grep]}
+    - {ref: edit-files@1, tools: [mkdir, write_file, edit]}
+    - {ref: code-execution@1, tools: [exec_command]}
+    - {ref: run-artifacts@1, tools: [write_directory_artifact]}

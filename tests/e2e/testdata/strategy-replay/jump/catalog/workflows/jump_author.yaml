@@ -1,0 +1,37 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: jump-author, version: "1"}
+spec:
+  parameters: {}
+  tokenBudget: {maxTotalTokens: 786432, verificationReserve: 0}
+  inputs:
+    packet: {required: true, mediaTypes: [application/zip]}
+  outputs:
+    candidate: {required: true, projectMaterial: true, mediaTypes: [application/zip]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: author
+  stages:
+    author:
+      objective: Form and test one original falsifiable price displacement hypothesis.
+      instructions: {ref: instructions/jump-author.md}
+      planner: passthrough@1
+      sandboxEnvironment: math@2
+      tokenGrant: {planner: 0, agents: {author: 786432}, verification: false}
+      agents:
+        author: {template: jump_author@1, namespace: author}
+      context:
+        artifacts:
+          packet: {namespace: inputs, name: packet, required: true}
+        workspace:
+          mode: direct
+          sources:
+            - {artifact: packet, target: study}
+      result:
+        artifacts:
+          candidate: {required: true, mediaTypes: [application/zip], from: {namespace: author, name: candidate}}
+      workflowOutputs: {candidate: candidate}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
