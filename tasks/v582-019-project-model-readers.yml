@@ -1,0 +1,39 @@
+schema_version: '1.0'
+id: V582-019
+title: Limit Project model handlers to read dependencies
+milestone: hub-audit-defects-2026-10
+epic: quality
+kind: defect
+introduced_by: V577-005
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Limit Project model handlers to read dependencies.
+context:
+  authority: User 2026-12-17 requested fixes for remaining Server and Runtime failures with focused tests
+    only.
+  severity: medium
+  finding: internal/httpapi/public/context_dependencies_test.go:74 The Project model file is unclassified
+    and imports operations-wide management contracts.
+  siblings: Check both model selection and scheduler settings reads while retaining write interfaces on
+    Operations.
+scope:
+  in:
+  - Limit Project model handlers to read dependencies
+  - Check both model selection and scheduler settings reads while retaining write interfaces on Operations.
+  out:
+  - No changes to stored user data, deployed settings or release-wide checks.
+acceptance_criteria:
+- id: A1
+  text: The Project model file is unclassified and imports operations-wide management contracts. Reproduce
+    the original failure and exercise the corrected path.
+- id: A2
+  text: Check both model selection and scheduler settings reads while retaining write interfaces on Operations.
+    Preserve negative cases and the existing contract.
+tests:
+- command: go test -count=1 ./internal/httpapi/public -run "ContextFiles|ProjectModel"
+  covers:
+  - A1
+  - A2

@@ -1,0 +1,39 @@
+schema_version: '1.0'
+id: V582-020
+title: Preserve publication key binding across the simulated restart
+milestone: hub-audit-defects-2026-10
+epic: quality
+kind: defect
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Preserve publication key binding across the simulated restart.
+context:
+  authority: User 2026-12-17 requested fixes for remaining Server and Runtime failures with focused tests
+    only.
+  severity: medium
+  finding: tests/integration/configuration/publication_test.go:34 The missing publication key store prevents
+    the fixture reaching its crash boundary. The original implementation predates the current root.
+  siblings: Use the same database across manager recreation and verify the durable replay and pre-crash
+    snapshot.
+scope:
+  in:
+  - Preserve publication key binding across the simulated restart
+  - Use the same database across manager recreation and verify the durable replay and pre-crash snapshot.
+  out:
+  - No changes to stored user data, deployed settings or release-wide checks.
+acceptance_criteria:
+- id: A1
+  text: The missing publication key store prevents the fixture reaching its crash boundary. The original
+    implementation predates the current root. Reproduce the original failure and exercise the corrected
+    path.
+- id: A2
+  text: Use the same database across manager recreation and verify the durable replay and pre-crash snapshot.
+    Preserve negative cases and the existing contract.
+tests:
+- command: go test -count=1 ./tests/integration/configuration ./internal/config -run "ManagedPublicationRecovers|PublicationKeysPostgres"
+  covers:
+  - A1
+  - A2

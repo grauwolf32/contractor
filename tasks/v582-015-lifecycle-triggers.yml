@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V582-015
+title: Verify the mutations and firing scope of lifecycle triggers
+milestone: hub-audit-defects-2026-10
+epic: persistence
+kind: defect
+introduced_by: V581-011
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+- markdown
+goal: Verify the mutations and firing scope of lifecycle triggers.
+context:
+  authority: User 2026-12-17 requested fixes for remaining Server and Runtime failures with focused tests
+    only.
+  severity: medium
+  finding: internal/persistence/postgres/row_trigger_scope_postgres_test.go:158 Temporary bindings and
+    owner checkpoints are absent from trigger inventories. The guard checker treats cleanup assignments
+    as validation.
+  siblings: Cover Run cleanup, holds, fork readers and artifact deletion. Check assignment targets and
+    preserve the guard invariant for other columns.
+scope:
+  in:
+  - Verify the mutations and firing scope of lifecycle triggers
+  - Cover Run cleanup, holds, fork readers and artifact deletion. Check assignment targets and preserve
+    the guard invariant for other columns.
+  out:
+  - No changes to stored user data, deployed settings or release-wide checks.
+acceptance_criteria:
+- id: A1
+  text: Temporary bindings and owner checkpoints are absent from trigger inventories. The guard checker
+    treats cleanup assignments as validation. Reproduce the original failure and exercise the corrected
+    path.
+- id: A2
+  text: Cover Run cleanup, holds, fork readers and artifact deletion. Check assignment targets and preserve
+    the guard invariant for other columns. Preserve negative cases and the existing contract.
+tests:
+- command: go test -count=1 ./internal/persistence/postgres ./internal/artifacts/postgres -run "Trigger|GuardsFire"
+  covers:
+  - A1
+  - A2
