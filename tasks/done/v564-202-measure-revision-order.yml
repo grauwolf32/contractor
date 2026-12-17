@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V564-202
+title: Compare early revision with asking first in a paired live research cycle
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P1
+status: completed
+implementation_commit: c7044e35fb24b7b6cb7c01dd02aab8cef1faf5ba
+depends_on: [V564-201]
+languages: [python]
+goal: Determine when a failed explanation calls for new hypotheses or a fresh distinguishing test.
+context:
+  report: docs/research/revision-order-20261217/README.md
+  verification: >-
+    98 successful ordinary Runs including 14 pilot Runs. Verified 196 trace files, 889 logical calls, two paired orders, matched-frequency and noise controls.
+    Offline recount, research map build and link validation, focused
+    browser checks (21 tests) and task validation passed.
+  authority: >-
+    User 2026-12-17 asks to improve the loop using X39 and G54 and permits
+    live runs. Use the existing demo, configured DeepSeek, gw-home and
+    1200000 tokens per Worker. The proposed order experiment uses a shared
+    seed, two questions per turn and a common blind review.
+  review: >-
+    In G54 both final batches left some pools with no compatible rule.
+    X39 distinguishes an unreliable reading from lack of a distinguishing test.
+    Examine observable routing signals without using truth for action choice.
+scope:
+  in:
+    - Freeze protocol and independent tasks. Compare both orders from the same state on exact evidence.
+    - Measure recovery, hidden errors, value of delaying revision, abstention and actual costs.
+    - Separate retrospective evidence and noisy-source recommendations from live outcomes.
+  out:
+    - No server algorithm, numerical adapter, changes to shared deployment, production data or managed leaderboard.
+acceptance_criteria:
+  - {id: A1, text: "Freeze predictions and transfer inputs, verify shared state, budget and traces on distinct pilot projects."}
+  - {id: A2, text: "Run both strategies on new problems, retain delivery gaps, compare routing with a matched-frequency control and check outcome denominators."}
+  - {id: A3, text: "Record the results, decision, costs and limits in a reproducible report and research map."}
+tests:
+  - command: Focused G55 projection controls, offline replay of releases and cost accounting
+    covers: [A1, A2]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
