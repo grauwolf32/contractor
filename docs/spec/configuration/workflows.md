@@ -1503,6 +1503,11 @@ The rewritten local JSON has its own exact digest and size. Trusted context
 describes that local revision; result collection verifies its ordinary input
 lineage before translating evidence back to the accepted source.
 
+The Project inquiry binds `goal` and one required set named `materials`.
+Pass the exact set as a named context Artifact to each design, inspection,
+assessment and review Stage, including both repeat exits. ART-R157 owns
+the role views. This does not require a filesystem mount.
+
 
 **WFL-R97.** `on.succeeded` may explicitly select `fail: {}` to complete a Run
 with failure after a successful cleanup or publication Stage. This does not

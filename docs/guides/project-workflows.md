@@ -58,6 +58,25 @@ selected AgentTemplate actually exposes `http_request`. It is never a Project
 artifact and is not sent to Planner, unrelated Workers, model requests or UI
 query state.
 
+## Check a question against several documents
+
+Choose [`research-open@3`](../../configs/workflows/research_open_v3.yaml)
+in a Project. Select a plain-text question under `goal` (up to 4096 bytes)
+and confirm 1–31 files under `materials` (UTF-8 plain text, Markdown or
+JSON as text, 32 KiB total). For example, ask whether an event was
+approved and supply both a meeting log and a revised notice.
+
+The designer proposes a question. The inspector sees the question and
+the document list. The assessor compares the answer to earlier predictions.
+After up to three turns a separate reviewer checks the original documents.
+Inspect `outputs/result` for the decision and `evidence`. To verify an
+excerpt, open its `passage.origin` revision or its retained Run copy
+`passage.member`. Slice the original bytes from `start` up to, excluding,
+`end` before decoding UTF-8. The same document can be cited several times.
+An insufficient result records unresolved evidence. For an inquiry with
+one text and the original tool menu, use
+[`research-open@2`](../../configs/workflows/research_open_v2.yaml).
+
 ## Assemble Markdown from a mixed selection
 
 Choose [`document-compose-materials@2`](../../configs/workflows/document_compose_materials_v2.yaml)
