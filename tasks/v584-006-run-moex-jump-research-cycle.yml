@@ -5,7 +5,7 @@ milestone: moex-jump-research-2026-12
 epic: evals
 kind: chore
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V584-005]
 languages: [python, markdown, json]
 goal: >-
@@ -24,7 +24,10 @@ context:
     invent hypotheses and search for combinations of indicators predicting
     price jumps. The user retained the original fixed strategy as a separate
     experiment. The event, dates, model family, limits and decision rules
-    below are study proposals to freeze before observation.
+    below are study proposals to freeze before observation. The user
+    authorized demo processing including the configured DeepSeek model,
+    installing math@2 and the pilot configurations and running both studies.
+    Select the standard DeepSeek entry on the study Projects only.
   proposal: docs/proposals/0067-research-cycle.md
   design:
     - docs/research/moex-strategy/jump-cycle.md
@@ -49,7 +52,7 @@ scope:
     - One research Project on the existing demo, separate synthetic trace calibration and one bounded historical cycle of ordinary Runs.
     - Frozen plan, candidate lineage, forecasts, fact and evidence records, independent scoring, review, report and research map.
   out:
-    - Strategy replay as the research objective, predefined indicator candidates, live orders, direction or return claims, Managed Eval, Audit, a new product service and model overrides.
+    - Strategy replay as the research objective, predefined indicator candidates, live orders, direction or return claims, Managed Eval, Audit, a new product service and changes to other Projects or model defaults.
 requirements:
   - id: R1
     text: >-
