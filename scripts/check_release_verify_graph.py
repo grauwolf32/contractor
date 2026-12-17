@@ -103,6 +103,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestRuntimePlacementAcrossProductionProcesses",
     "TestRuntimePlacementScannerFixture",
     "TestRuntimeAllocationSlotsAcrossProductionProcesses",
+    "TestCapacitySmokeProcess",
     "TestSchedulerConcurrencyAcrossProductionProcesses",
     "TestModelCapacityOfflineTransfer",
     "TestModelCapacityAcrossProducers",
@@ -686,6 +687,7 @@ def check_runtime_commands(commands: list[str]) -> None:
         "release_test_reports.py verify-findings", "shared_fixture_gate.py --go-report",
         "release_test_reports.py verify-iterative-postgres",
         "release_test_reports.py verify-iterative-process",
+        "release_test_reports.py verify-capacity-smoke",
     ):
         if not any(marker in command for command in commands):
             raise SystemExit(f"release lost executed-report verification: {marker}")
@@ -1188,7 +1190,7 @@ if __name__ == "__main__":
     family = selections("release-verify-families", "RELEASE_CONSOLIDATED=0")
     check_selected_tests_exist(family, inventory)
     check_family_coverage(family, release, inventory)
-    focused = selections("test-runtime-placement-e2e")
+    focused = selections("test-runtime-placement-e2e", "test-capacity-smoke")
     named = check_selected_tests_exist(release + focused + [test for tests in opt_in.values() for test in tests], inventory)
     tagged = check_e2e_reachable(e2e_tagged_tests(inventory), release, opt_in, inventory)
     check_non_race_passes(race_constrained_packages(), release, inventory)

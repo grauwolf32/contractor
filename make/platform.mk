@@ -12,7 +12,7 @@
 	test-lifecycle-controls-e2e test-lifecycle-controls-browser \
 	test-lifecycle-controls-release test-scheduler-concurrency-matrix \
 	test-scheduler-concurrency-hardening test-scheduler-concurrency-process \
-	test-scheduler-concurrency-browser test-scheduler-concurrency-e2e \
+	test-scheduler-concurrency-browser test-scheduler-concurrency-e2e test-capacity-smoke \
 	test-performance-matrix test-performance-go test-performance-runtime \
 	test-performance-postgres test-performance-browser \
 	test-performance-metrics benchmark-performance test-git-artifacts \
@@ -88,6 +88,12 @@ test-scheduler-concurrency-matrix: test-hardening-matrices
 
 test-scheduler-concurrency-hardening: test-scheduler-concurrency-matrix require-database
 	$(call run-family-test,CONTRACTOR_TEST_DATABASE_URL="$$CONTRACTOR_TEST_DATABASE_URL" go test -tags=integration -race -count=1 ./internal/persistence/postgres ./internal/settingsstore ./internal/runstore ./internal/scheduler ./internal/projectlifecycle -run '^(TestPostgresSchemaSeedsOneProtectedSchedulerSetting|TestPostgresSchedulerSettingsSeedCASRestartAndFailClosed|TestPostgresSchedulerSupervisorBoundsRealRunClaims|TestPostgresSchedulerSupervisorResizesAndDrainsDurableLanes|TestPostgresClaimRunnableRunRotatesAfterDeferredRelease|TestPostgresQueuePauseAllowsTerminalResultCommit|TestPostgresCancelAndSuccessRaceSerializesOnRunRow|TestProjectDeletionCancelsDrainsPurgesAndRetainsSharedResources|TestSchedulerLeaseLossInterruptsPlannerAndStartsBoundedAbort|TestTerminalReleaseFailureDoesNotBlockClaimPath|TestSchedulerSupervisorFailsClosedAndShutdownReleasesClaim)$$')
+
+CONTRACTOR_CAPACITY_REPORT_DIR ?= $(RELEASE_REPORTS)/capacity-smoke
+
+test-capacity-smoke: require-database runtime-venv
+	CONTRACTOR_CAPACITY_REPORT_DIR="$(CONTRACTOR_CAPACITY_REPORT_DIR)" python3 scripts/release_test_reports.py run --report "$(RELEASE_REPORTS)/go-capacity-smoke.jsonl" --timeout-seconds 660 -- go test -json -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestCapacitySmokeProcess$$'
+	python3 scripts/release_test_reports.py verify-capacity-smoke --report "$(RELEASE_REPORTS)/go-capacity-smoke.jsonl"
 
 test-scheduler-concurrency-process: require-database runtime-venv
 	$(call run-family-test,go test -tags=e2e -count=1 -timeout=8m ./tests/e2e -run '^(TestSchedulerConcurrencyAcrossProductionProcesses|TestModelCapacityMixedStages)$$')
