@@ -15,13 +15,18 @@ from contractor_runtime.toolsets.common.artifact_visibility import require_model
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import ArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
+from contractor_runtime.toolsets.text_artifacts.inquiry_materials import (
+    MAX_TEXT_BYTES,
+    Documents,
+    Passage,
+)
 
 MAX_TURNS = 3
 MAX_TEXT = 1024
 MAX_PREDICTIONS = 3
 _MAX_HISTORY = 192 * 1024
 _MAX_GOAL = 4096
-_MAX_SOURCE = 32768
+_MAX_SOURCE = MAX_TEXT_BYTES
 
 
 def _local_nonblank(schema: dict[str, Any]) -> None:
@@ -158,6 +163,19 @@ class _History(_Record):
     turns: list[_Turn] = Field(max_length=MAX_TURNS)
 
 
+class _DocumentObservation(_Observation):
+    passage: Passage | None
+
+
+class _DocumentTurn(_Turn):
+    observation: _DocumentObservation
+    record: _Pin
+
+
+class _DocumentHistory(_History):
+    turns: list[_DocumentTurn] = Field(max_length=MAX_TURNS)
+
+
 def _encode(value: dict, limit: int = _MAX_HISTORY) -> str:
     text = json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     if len(text.encode()) > limit:
@@ -182,12 +200,14 @@ def _check_choice(rows: list[dict], leader: str | None, citations: list[int]) ->
         raise ToolInputError("Cite a quoted turn that tested this hypothesis ID, or omit it")
 
 
-def _project(data: dict, role: str):
+def _project(data: dict, role: str, documents: Documents | None = None):
+    history_type = _DocumentHistory if documents else _History
+    observation_type = _DocumentObservation if documents else _Observation
     ref, media, raw = data["history" if role == "review" else "state"]
     if media == "text/plain" and role != "review" and len(raw) <= _MAX_GOAL:
-        history = _History(goal=raw.decode(), origin=ref, turns=[])
+        history = history_type(goal=raw.decode(), origin=ref, turns=[])
     elif media == "application/json":
-        history = _History.model_validate(strict_json_loads(raw.decode()))
+        history = history_type.model_validate(strict_json_loads(raw.decode()))
         if not history.turns or len(history.goal.encode()) > _MAX_GOAL:
             raise ValueError("Bad history")
     else:
@@ -199,6 +219,8 @@ def _project(data: dict, role: str):
     rows: list[dict] = []
 
     def append(plan, witness):
+        if documents and witness.source.model_dump() != documents.ref.model_dump():
+            raise ValueError("Wrong set")
         if source and witness.source != source:
             raise ValueError("Changed source")
         predictions = []
@@ -215,6 +237,11 @@ def _project(data: dict, role: str):
             }
         )
 
+        if documents:
+            rows[-1]["passage"] = witness.passage.model_dump() if witness.passage else None
+            rows[-1]["source"] = witness.source.model_dump()
+            rows[-1]["decision"] = witness.decision.model_dump()
+
     for turn in history.turns:
         append(turn.plan, turn.observation)
         a = turn.assessment
@@ -226,7 +253,13 @@ def _project(data: dict, role: str):
         if source and source.model_dump() != data["material"][0]:
             raise ValueError("Different source")
         view["material"] = data["material"][2].decode()
-    if role == "review" and any(r["quote"] and r["quote"] not in view["material"] for r in rows):
+    if documents and role == "review":
+        view["documents"] = documents.summary()
+    if (
+        not documents
+        and role == "review"
+        and any(r["quote"] and r["quote"] not in view["material"] for r in rows)
+    ):
         raise ValueError("Invalid source quote")
     plan = witness = None
     if role == "select":
@@ -240,9 +273,13 @@ def _project(data: dict, role: str):
         if plan.state.model_dump() != ref:
             raise ValueError("Stale question")
         if role == "observe":
-            view = {"question": plan.question, "material": view["material"]}
+            view = {"question": plan.question}
+            if documents:
+                view["documents"] = documents.summary()
+            else:
+                view["material"] = data["material"][2].decode()
         else:
-            witness = _Observation.model_validate(
+            witness = observation_type.model_validate(
                 strict_json_loads(data["observation"][2].decode())
             )
             if witness.decision.model_dump() != data["decision"][0]:
@@ -252,7 +289,14 @@ def _project(data: dict, role: str):
 
 
 class Inquiry:
-    def __init__(self, client: ModelArtifacts, resources: ToolResources):
+    def __init__(
+        self,
+        client: ModelArtifacts,
+        resources: ToolResources,
+        *,
+        documents: Documents | None = None,
+    ):
+        self.documents = documents
         self.client = client
         self.resources = resources
 
@@ -261,7 +305,12 @@ class Inquiry:
         return self.resources.invocation_artifacts
 
     async def read(self, expected: str | None = None):
-        role = next((role for role, keys in _ROLES.items() if self.refs.keys() == keys), None)
+        roles = _ROLES
+        if self.documents:
+            roles = {
+                k: (v - {"material"}) | {"materials"} for k, v in _ROLES.items() if k != "select"
+            }
+        role = next((role for role, keys in roles.items() if self.refs.keys() == keys), None)
         if role is None or (expected and role != expected):
             raise ToolInputError("Missing or unexpected inquiry role inputs")
         data = {}
@@ -269,6 +318,8 @@ class Inquiry:
             require_model_visible_binding(ref.namespace, ref.name)
             if ref.revision is None:
                 raise ToolInputError("Expected an exact inquiry input")
+            if key == "materials":
+                continue
             limit = _MAX_HISTORY if key in ("state", "history") else _MAX_SOURCE
             value = await self.client.read_artifact(ref, max_bytes=limit)
             allowed = {"application/json"}
@@ -280,11 +331,72 @@ class Inquiry:
                 raise ToolInputError("Inquiry input mismatch")
             data[key] = (ref.model_dump(), value.media_type, value.data)
         try:
-            return await threads.to_thread_until_done(
-                lambda: _project(data, role), name="inquiry-inputs"
+            if self.documents:
+                await self.documents.bind(self.refs["materials"])
+            projected = await threads.to_thread_until_done(
+                _project, data, role, self.documents, name="inquiry-inputs"
             )
+            if self.documents:
+                history, _, _, witness = projected
+                await self._verify_records(history, witness)
+            return projected
         except (ValueError, TypeError, RecursionError):
             raise ToolInputError("Invalid or stale inquiry inputs") from None
+
+    async def _verify_records(
+        self, history: _DocumentHistory, pending: _DocumentObservation | None
+    ) -> None:
+        # Re-read the immutable records for this repeat, including the final turn.
+        # Equal quotations cannot conceal a replacement of both member and origin.
+        async def verify(pin: _Pin, namespace: str, name: str, record: _Record):
+            if (pin.namespace, pin.name) != (namespace, name):
+                raise ValueError("Unexpected turn binding")
+            value = await self.client.read_artifact(pin, max_bytes=_MAX_SOURCE)
+            if (
+                value.artifact.model_dump() != pin.model_dump()
+                or value.media_type != "application/json"
+                or len(value.data) > _MAX_SOURCE
+            ):
+                raise ValueError("Changed turn binding")
+            saved = await threads.to_thread_until_done(
+                lambda: type(record).model_validate(strict_json_loads(value.data.decode())),
+                name="inquiry-original",
+            )
+            if saved != record:
+                raise ValueError("Changed turn record")
+
+        if (history.origin.namespace, history.origin.name) != ("inputs", "goal"):
+            raise ValueError("Unexpected goal")
+        for i, turn in enumerate(history.turns, 1):
+            o = turn.observation
+            await verify(o.decision, f"r{i}_ask", "decision", turn.plan)
+            await verify(turn.record, f"r{i}_observe", "observation", o)
+            await self.documents.verify(o.quote, o.passage)
+        if pending:
+            await self.documents.verify(pending.quote, pending.passage)
+
+    async def document_observation(
+        self, interpretation: str, handle: str | None, quote: str | None, start: int | None
+    ) -> str:
+        await self.read("observe")
+        if (quote is None) != (handle is None) or (quote is None and start is not None):
+            raise ToolInputError("Pair a quote with its document handle, or omit both for a gap")
+        try:
+            passage = (
+                await self.documents.locate(handle, quote, start) if quote is not None else None
+            )
+            report = _DocumentObservation(
+                decision=self.refs["decision"].model_dump(),
+                source=self.refs["materials"].model_dump(),
+                interpretation=interpretation,
+                quote=quote,
+                passage=passage,
+            )
+        except ToolInputError:
+            raise
+        except (ValueError, TypeError):
+            raise ToolInputError("Check the text, document handle and UTF-8 byte range") from None
+        return _encode(report.model_dump(), _MAX_SOURCE)
 
     async def question(self, **args) -> str:
         history, _, _, _ = await self.read("ask")
@@ -346,7 +458,17 @@ class Inquiry:
         except ValueError:
             raise ToolInputError("Check leader, citations, reason and gap") from None
         _check_choice(view["history"], a.leader, a.citations)
-        history.turns.append(_Turn(plan=plan, observation=witness, assessment=a))
+        if self.documents:
+            history.turns.append(
+                _DocumentTurn(
+                    plan=plan,
+                    observation=witness,
+                    assessment=a,
+                    record=self.refs["observation"].model_dump(),
+                )
+            )
+        else:
+            history.turns.append(_Turn(plan=plan, observation=witness, assessment=a))
         return await threads.to_thread_until_done(
             lambda: _encode(history.model_dump()), name="inquiry-state"
         )
@@ -370,7 +492,15 @@ class Inquiry:
                 "evidence": [
                     {
                         "turn": i,
-                        "source": self.refs["material"].model_dump(),
+                        "source": history.turns[i - 1].observation.source.model_dump(),
+                        **(
+                            {
+                                "passage": rows[i - 1]["passage"],
+                                "record": history.turns[i - 1].record.model_dump(),
+                            }
+                            if self.documents
+                            else {}
+                        ),
                         "decision": history.turns[i - 1].observation.decision.model_dump(),
                         "question": rows[i - 1]["question"],
                         "predictions": rows[i - 1]["predictions"],

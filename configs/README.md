@@ -1,6 +1,6 @@
 # Contractor configuration
 
-The shipped catalog has 26 AuditProfiles and 149 Workflow versions across
+The shipped catalog has 26 AuditProfiles and 150 Workflow versions across
 84 Workflow names. Select the exact published version. Removed identities stay
 reserved in `catalog.lock.json`. See [catalog selection](#catalog-selection)
 for the remaining alternatives and the impact on Repeat.

@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: inquiry_review, version: "3"}
+spec:
+  description: Decide whether the evidence warrants a conclusion.
+  runtime: adk@1
+  instructions: {ref: instructions/inquiry-review-v3.md}
+  toolsets:
+    - ref: inquiry-materials@1
+      tools: [read_inquiry, finish_inquiry]
+  sandboxProfile: local-workdir@1

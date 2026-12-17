@@ -12,6 +12,7 @@ goal: Preserve the active research catalog and keep its evolving reports out of 
 context:
   authority: User requested all research selections be preserved and research evidence be moved to .local.
   review: Main advanced to 77cb1ad421f86a950de8c2141fc1624b04b1fc2a before release-verify finished.
+  integration: Include research-open@3 from ed9f49277b2800698b6df97247e15d5fea1a08fb to reconcile the same LIM-ART-17 row. Keep its current bounds and five columns.
   finding: New G53, G54 and MOEX reports and the independent research-data Workflow landed after the prior snapshot.
 scope:
   in:

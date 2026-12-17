@@ -1760,6 +1760,14 @@ Project sources. A repeat verifies the frozen document, its initial input
 fork, the local member correspondence and original Project metadata before
 returning the selection. Only a new Run can choose a different set.
 
+For a Project descriptor supplied through `artifacts`, freeze its checked,
+normalized list at the same per-slot address for source attribution. Keep
+the original Project descriptor fork as the repeat source. In both paths
+a reader must pair each origin with its assigned local handle using the
+full canonical descriptor hash and verify the exact metadata. This index
+carries no member payload, confers no Project authority and is purged with
+the Run. It does not participate in the selected material count.
+
 One Artifact-owned checking operation handles declared flat sets and singleton
 inputs, exact metadata, original retention lineage and the shared budget.
 Callers supply declarations and research exclusions; the Artifact owner does
@@ -2115,7 +2123,8 @@ Each output is at most 32 KiB. Server retains final validation under
 ### Open research turns
 
 **ART-R156.** A standalone open inquiry starts from a pinned plain-text goal
-and one UTF-8 material (plain text, Markdown or JSON treated as text).
+and either one UTF-8 material or one required Project set of UTF-8 materials
+(plain text, Markdown or JSON treated as text).
 No parameter, candidate list, measurement table or task vocabulary is
 required. The Workflow uses ordinary [bounded repeat](../configuration/workflows.md)
 and exact Artifact bindings. The initial state is the goal. The next state
@@ -2161,6 +2170,35 @@ checks on tool input and stored records.
   identifies the turn, original material, decision revision, question,
   predictions, excerpt and interpretation. Exhaustion includes the last
   completed assessment. A stop only requests review.
+
+The `inquiry-materials@1` projection requires the same exact `inputs/materials`
+set in all four roles. The Runtime validates the normalized Run view against
+the frozen Project catalog of ART-R143, including Run scope, unique full
+handles, origin refs, types, sizes and digests. Sum sizes before any member
+read. Only inspection and review see `documents` with `handle`, exact
+`origin`, `mediaType` and `sizeBytes`. Sort by Project namespace, name and
+revision and issue D1 through D31. Only those two roles can use
+`read_inquiry(handle, start=0)` to read a UTF-8 passage. The response has
+`handle`, zero-based byte `start`, exclusive `end`, `more` and `text`.
+Verify each exact Run member against its descriptor before decoding. Reject
+invalid UTF-8, unavailable members, mismatched pins, arbitrary refs and
+non-boundary offsets. Reuse verified bytes only within the assignment.
+The templates expose no other readers, including Project finding tools.
+
+`record_observation(interpretation, handle?, quote?, start?)` binds
+`source` to the exact set and `decision` to the question. A quote requires
+a handle. Resolve an omitted offset only for a unique occurrence within
+that document. Record the verified `passage` with handle, exact Run `member`,
+exact Project `origin` and UTF-8 byte interval [start, end). Gaps carry
+null quote and passage and accept no handle or range. Every retained turn
+also pins the observation as `record`. On history reads check the exact
+decision and observation against the original records from that repeat
+iteration, check each passage against its member and reapply ART-R158.
+Recheck the current observation before appending. The review evidence
+includes the same set, record, decision and passage for each cited turn.
+Identical text in a second document cannot retarget a saved citation.
+The review writer completes under ART-R159 with only `read_inquiry` as
+a companion. Other roles use the same publication rules as the single text.
 
 **ART-R158.** For both decisions, citations are distinct one-based turn
 numbers with nonempty verified excerpts. A leader or winner requires a

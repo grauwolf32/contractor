@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: inquiry_assess, version: "2"}
+spec:
+  description: Compare predictions to observations and identify any provisional leader.
+  runtime: adk@1
+  instructions: {ref: instructions/inquiry-assess-v2.md}
+  toolsets:
+    - ref: inquiry-materials@1
+      tools: [read_inquiry, assess_evidence]
+  sandboxProfile: local-workdir@1
