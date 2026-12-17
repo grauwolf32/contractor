@@ -324,7 +324,7 @@ export async function getSchedulerSettings(
   return requireSchedulerSettings(requireData(result), result.response);
 }
 
-export type SchedulerLimits =
+type SchedulerLimits =
   components["schemas"]["UpdateSchedulerSettingsRequest"];
 
 export function schedulerLimitBounds(name: keyof SchedulerLimits) {
