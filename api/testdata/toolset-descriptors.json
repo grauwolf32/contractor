@@ -257,6 +257,24 @@
       "findingProposalTools": [],
       "requiredWorkflowInputs": {}
     },
+    "inquiry-materials@1": {
+      "tools": [
+        "ask_question",
+        "assess_evidence",
+        "finish_inquiry",
+        "read_inquiry",
+        "record_observation",
+        "request_review"
+      ],
+      "infrastructureChannels": {},
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {}
+    },
     "inquiry-review@1": {
       "tools": [
         "finish_inquiry",

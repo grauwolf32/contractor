@@ -5,7 +5,8 @@ milestone: project-material-inputs-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: pending
+status: completed
+implementation_commit: 4706a9400e54faffbe1720748a66b327501ea823
 depends_on: [V583-001, V564-160]
 languages: [python, go, yaml, markdown]
 goal: >-
@@ -124,3 +125,20 @@ tests:
     covers: [A3]
   - command: python3 scripts/check_spec.py
     covers: [A1, A2, A3]
+verification:
+  outcome: >-
+    research-open@3 exposes only the assigned Project document catalog and
+    bounded windows to inspection and review. Runtime rechecks the exact
+    set, origin, member, offset and original records for each turn.
+  checks: >-
+    The real-process scripted Gateway test passed with two subjects,
+    early review, exhaustion, a Project update, identical quotes, direct
+    selection, a native descriptor and the original single-text profile.
+    All 93 targeted Python tests passed, including bad links, UTF-8 byte
+    boundaries, overflows, role isolation and lost write acknowledgement.
+    Catalog lock validation preserved prior pins and added nine identities.
+    Go parity, real PostgreSQL, Run admission and repeat checks passed,
+    as did Ruff, all four layer contracts, spec and release graph checks.
+  limits: >-
+    This is a bounded Project text inquiry. Verification tests binding
+    and attribution. Model judgement quality was not measured.

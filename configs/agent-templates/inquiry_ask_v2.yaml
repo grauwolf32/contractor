@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: inquiry_ask, version: "2"}
+spec:
+  description: Propose the most useful next question or request review.
+  runtime: adk@1
+  instructions: {ref: instructions/inquiry-ask-v2.md}
+  toolsets:
+    - ref: inquiry-materials@1
+      tools: [read_inquiry, ask_question, request_review]
+  sandboxProfile: local-workdir@1

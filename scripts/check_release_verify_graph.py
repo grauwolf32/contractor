@@ -36,6 +36,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestObservedPoolWorkerFixtures",
     "TestObservedPoolAcrossProductionProcesses",
     "TestOpenMenuAcrossProductionProcesses",
+    "TestInquiryMaterialsAcrossProductionProcesses",
     "TestInquiryReviewReceiptAcrossProductionProcesses",
     "TestWorkflowActionAcrossProductionProcesses",
     "TestWorkflowCallAcrossProductionProcesses",

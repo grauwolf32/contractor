@@ -79,6 +79,7 @@ from contractor_runtime.toolsets.taint_annotations.tools import TaintAnnotations
 from contractor_runtime.toolsets.text_artifacts.tools import (
     ActionSelectionToolsetFactory,
     InquiryDesignToolsetFactory,
+    InquiryMaterialsToolsetFactory,
     InquiryReviewToolsetFactory,
     TextArtifactsToolsetFactory,
 )
@@ -292,6 +293,7 @@ def built_in_factories(
     taint_annotations_toolset = TaintAnnotationsToolsetFactory()
     action_selection = ActionSelectionToolsetFactory(artifact_client_factory)
     inquiry_design = InquiryDesignToolsetFactory(artifact_client_factory)
+    inquiry_materials = InquiryMaterialsToolsetFactory(artifact_client_factory)
     inquiry_review = InquiryReviewToolsetFactory(artifact_client_factory)
     text_toolset = TextArtifactsToolsetFactory(artifact_client_factory)
     sandbox = LocalWorkdirFactory(work_root)
@@ -374,6 +376,7 @@ def built_in_factories(
             taint_annotations_toolset.ref: taint_annotations_toolset,
             action_selection.ref: action_selection,
             inquiry_design.ref: inquiry_design,
+            inquiry_materials.ref: inquiry_materials,
             inquiry_review.ref: inquiry_review,
             text_toolset.ref: text_toolset,
             workspace_changes_toolset.ref: workspace_changes_toolset,

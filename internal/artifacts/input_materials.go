@@ -159,6 +159,11 @@ func (s *Service) CheckInputMaterials(ctx context.Context, authority MaterialAut
 			var err error
 			if input.Selected == nil {
 				set, originals, err = s.checkMaterialSet(ctx, p, exact)
+				if err == nil && input.Source.Kind() == ScopeProject {
+					// Expose the same frozen, normalized origin catalog to a
+					// bounded reader for either kind of Project selection.
+					checked.selection, err = strictjson.Canonical(set)
+				}
 			} else {
 				set, checked.selection, err = projectSelection(input, metadata[input.Source], budget)
 				if err == nil {
@@ -313,14 +318,16 @@ func (s *Service) MaterializeInputs(ctx context.Context, runID string, checked *
 		}
 		source := input.spec.Source
 		if input.selection != nil {
-			// Keep the original descriptor in the owning Run. Only the exact
-			// selected members have Project input forks.
+			// A caller-supplied descriptor keeps its Project fork for repeat.
+			// Only a direct selection uses the frozen catalog as its source.
 			created, err := s.CreateFrozen(ctx, run, SelectionRef(input.spec.Name), Payload{MediaType: "application/json", Data: input.selection})
 			if err != nil {
 				return PreparedInputs{}, err
 			}
-			source = run
-			input.exact = contracts.ExactContent(created.Ref, created.MediaType, input.selection)
+			if input.spec.Selected != nil {
+				source = run
+				input.exact = contracts.ExactContent(created.Ref, created.MediaType, input.selection)
+			}
 		}
 		fork, err := s.Fork(ctx, Fork{Kind: kind, Source: source, SourceRef: input.exact.Ref, Target: run, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: input.spec.Name}})
 		if err != nil {

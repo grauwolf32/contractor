@@ -297,6 +297,9 @@ func builtInDescriptors() descriptorTable {
 			"inquiry-design@1": {
 				Tools: []string{"propose_questions", "read_inquiry", "request_review"},
 			},
+			"inquiry-materials@1": {
+				Tools: []string{"ask_question", "assess_evidence", "finish_inquiry", "read_inquiry", "record_observation", "request_review"},
+			},
 			"inquiry-review@1": {
 				Tools: []string{"finish_inquiry", "read_inquiry"},
 			},
