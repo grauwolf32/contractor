@@ -47,6 +47,7 @@ const (
 	acrossProducers
 	crossOwner
 	drainAndRestart
+	capacitySmoke
 )
 
 func runSchedulerConcurrency(t *testing.T, scenario capacityScenario) {
@@ -55,12 +56,18 @@ func runSchedulerConcurrency(t *testing.T, scenario capacityScenario) {
 	if scenario == drainAndRestart {
 		slots = "3"
 	}
+	if scenario == capacitySmoke {
+		slots = "2"
+	}
 	if testing.Short() {
 		t.Skip("end-to-end process test")
 	}
 	databaseURL := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
 	if databaseURL == "" {
 		t.Fatal("CONTRACTOR_TEST_DATABASE_URL is required")
+	}
+	if scenario == capacitySmoke {
+		requireLocalCapacityDatabase(t, databaseURL)
 	}
 	repositoryRoot := repoRoot(t)
 	temporaryRoot := t.TempDir()
@@ -96,8 +103,11 @@ func runSchedulerConcurrency(t *testing.T, scenario capacityScenario) {
 		}
 	}
 
-	gateway := newSchedulerConcurrencyGateway(llmGatewayToken)
+	gateway := newSchedulerConcurrencyGatewayWithCapacitySmoke(llmGatewayToken, scenario == capacitySmoke)
 	t.Cleanup(gateway.close)
+	if scenario == capacitySmoke {
+		defer gateway.releaseBarrier()
+	}
 	configRoot := stageE2EConfiguration(
 		t, filepath.Join(repositoryRoot, "configs", "e2e"),
 		filepath.Join(temporaryRoot, "configs"), gateway.URL(),
@@ -106,6 +116,9 @@ func runSchedulerConcurrency(t *testing.T, scenario capacityScenario) {
 	if mixed {
 		firstID = "fixture-a"
 		stageCapacityCatalog(t, configRoot)
+		if scenario == capacitySmoke {
+			stageSmokeCatalog(t, repositoryRoot, configRoot)
+		}
 		if scenario == acrossProducers {
 			for from, to := range map[string]string{"configs/workflows/document_merge_v3.yaml": "workflows/document_merge_v3.yaml", "tests/ui-stack/testdata/document_review.yaml": "audit-profiles/document_review.yaml"} {
 				b, err := os.ReadFile(filepath.Join(repositoryRoot, from))
@@ -188,6 +201,18 @@ func runSchedulerConcurrency(t *testing.T, scenario capacityScenario) {
 	)
 
 	uploaded := uploadInput(t, publicClient, publicBaseURL)
+	if scenario == capacitySmoke {
+		observeCapacitySmoke(t, ctx, poolSpec{
+			isolateURL: isolateURL, repositoryRoot: repositoryRoot, configRoot: configRoot,
+			server: server, runtimes: runtimes, gateway: gateway, client: publicClient,
+			baseURL: publicBaseURL, uploaded: uploaded, settings: initialSettings, etag: initialETag,
+		})
+		for index := range runtimes {
+			waitForRuntimeIdle(t, ctx, runtimes[index], controlClient, runtimeURLs[index], workRoots[index])
+		}
+		return
+	}
+
 	if mixed {
 		defer gateway.releaseBarrier()
 		var want schedulerSettingsPayload

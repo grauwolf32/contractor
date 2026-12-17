@@ -498,7 +498,7 @@ def main() -> int:
     parser.add_argument(
         "action",
         choices=("run", "verify-runtime", "verify-audit", "verify-findings", "verify-engagement-accounting", "findings-pattern",
-                 "verify-iterative-postgres", "verify-iterative-process", "iterative-pattern",
+                 "verify-iterative-postgres", "verify-iterative-process", "iterative-pattern", "verify-capacity-smoke",
                  "verify-compaction-go", "verify-compaction-process", "verify-compaction-runtime",
                  "compaction-pattern"),
     )
@@ -556,6 +556,8 @@ def main() -> int:
         print(f"Compaction {boundary}: {len(executed)} selected cases passed")
     elif args.action.startswith("verify-iterative-"):
         gate("test-audit-iterative.py")["verify"](args.report, args.action.removeprefix("verify-iterative-"))
+    elif args.action == "verify-capacity-smoke":
+        verify_go_report(args.report, {"github.com/grauwolf32/contractor/tests/e2e": ["TestCapacitySmokeProcess"]})
     elif args.action == "verify-runtime":
         verify_runtime(args.report)
     elif args.action == "verify-engagement-accounting":
