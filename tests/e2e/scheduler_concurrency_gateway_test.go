@@ -33,10 +33,6 @@ type schedulerConcurrencyGateway struct {
 	failures        []string
 }
 
-func newSchedulerConcurrencyGateway(token string) *schedulerConcurrencyGateway {
-	return newSchedulerConcurrencyGatewayWithCapacitySmoke(token, false)
-}
-
 func newSchedulerConcurrencyGatewayWithCapacitySmoke(token string, capacitySmoke bool) *schedulerConcurrencyGateway {
 	gateway := &schedulerConcurrencyGateway{token: token, capacitySmoke: capacitySmoke, barrier: make(chan struct{})}
 	gateway.server = httptest.NewServer(http.HandlerFunc(gateway.serveHTTP))
