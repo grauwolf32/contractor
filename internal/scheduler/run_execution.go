@@ -312,6 +312,7 @@ func (s *Scheduler) failActiveRun(ctx context.Context, runID, code string, cause
 	if err != nil {
 		return errors.Join(cause, err)
 	}
+	s.forgetSandboxImages(runID)
 	if s.options.GatewayRecovery != nil {
 		s.options.GatewayRecovery.EndRun(runID)
 	}

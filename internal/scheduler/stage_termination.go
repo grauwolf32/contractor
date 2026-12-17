@@ -154,6 +154,7 @@ func (s *Scheduler) resumeAborting(
 	if execution.Termination == nil || execution.AbortID == nil || execution.AbortDeadline == nil {
 		return s.failInvalidRunState(ctx, run.RunID, fmt.Errorf("aborting StageExecution is incomplete"))
 	}
+	s.forgetSandboxImages(run.RunID)
 	reservations = s.collectTerminalReports(ctx, run, workflow, execution, reservations)
 
 	commitContext, cancelCommit := s.terminalOperationContext(ctx)

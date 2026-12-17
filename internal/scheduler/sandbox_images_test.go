@@ -14,10 +14,11 @@ import (
 
 type pendingImage struct {
 	*memoryAllocator
-	request controlplane.ReservationRequest
+	request   controlplane.ReservationRequest
+	forgotten string
 }
 
-func (a *pendingImage) ForgetSandboxImages(string) {}
+func (a *pendingImage) ForgetSandboxImages(run string) { a.forgotten = run }
 func (a *pendingImage) EnsureSandboxImages(_ context.Context, r controlplane.ReservationRequest) error {
 	a.request = r
 	return controlplane.ErrInsufficientCapacity
@@ -41,5 +42,15 @@ func TestPodmanColdStageDefersBeforeModelAdmission(t *testing.T) {
 	}
 	if a.reserveCalls != 0 || h.planners.runCalls != 0 || len(h.scheduler.capacity.grants) != 0 || len(h.scheduler.capacity.blocked) != 0 || h.store.stages[0].AdmittedAt != nil {
 		t.Fatal("a cold image consumed admission")
+	}
+	run := h.store.run
+	run.State = runstore.RunPending
+	h.persistence.queuePaused = true
+	if err := h.scheduler.ensureSandboxImages(t.Context(), run, workflow, execution); !errors.Is(err, runstore.ErrQueuePaused) || a.forgotten != "" {
+		t.Fatalf("paused queue reset wait: %v, %q", err, a.forgotten)
+	}
+	h.scheduler.Cancel(run.RunID)
+	if a.forgotten != run.RunID {
+		t.Fatal("cancelled Run retained its wait")
 	}
 }

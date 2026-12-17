@@ -51,6 +51,7 @@ type InMemoryRegistry struct {
 	mu                         sync.Mutex
 	idMu                       sync.Mutex
 	agents                     map[string]*agentEntry
+	imageDeadlines             map[string]time.Duration
 	allocations                map[string]storedReservation
 	stageReservations          map[string]stageReservation
 	stageReservationTombstones []string

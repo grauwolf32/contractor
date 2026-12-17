@@ -344,7 +344,9 @@ Stage with an explicit sandbox environment, ask Control Plane for image
 readiness ([CTL-R185](control-plane.md)). Yield the claim while an image is
 pending. Waiting creates no placement hold, model grant, Stage admission
 timestamp or allocation. Keep all existing active Run deadlines. A fetch
-wait expires after ten minutes without renewal by polling. Failed or denied
+wait expires ten monotonic minutes after the first published demand.
+Polling, a paused owner queue, another Run reclaiming a pin and Runtime
+replacement preserve that deadline. Failed or denied
 images interrupt preparation with `allocation_preparation_failed` and a safe
 cause, without automatic Stage retry. Configuration rejection remains
 SCH-R187. After readiness, reapply ordinary placement and admission.

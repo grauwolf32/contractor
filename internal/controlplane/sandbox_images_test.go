@@ -76,7 +76,7 @@ func TestPodmanSandboxImageWaitersPlacementAndReplay(t *testing.T) {
 		}
 	}
 	entry := r.agents[registration.InstanceID]
-	if len(entry.imageWaiters) != 8 || len(entry.requestedImages(clock.MonotonicNow())) != 1 {
+	if len(r.imageDeadlines) != 8 || len(entry.imageWaiters) != 8 || len(entry.requestedImages(clock.MonotonicNow())) != 1 {
 		t.Fatal("unbounded demand")
 	}
 	for seq := uint64(7); seq <= 66; seq++ {
@@ -87,10 +87,19 @@ func TestPodmanSandboxImageWaitersPlacementAndReplay(t *testing.T) {
 			beat(seq, "fetching")
 		}
 	}
+	// Reuse expired heartbeat slots before the original Run is reclaimed.
+	newcomer := request("newcomer")
+	if err := r.stageImages(newcomer, nil); !errors.Is(err, ErrInsufficientCapacity) || len(entry.imageWaiters) != 1 {
+		t.Fatalf("reclaim expired demand: %v, %d pins", err, len(entry.imageWaiters))
+	}
 	expired := first
 	expired.RunID = "wait-0"
 	if err := r.stageImages(expired, nil); !errors.As(err, &failure) || failure.reason != "timeout" {
 		t.Fatalf("timeout: %v", err)
+	}
+	a.ForgetSandboxImages(newcomer.RunID)
+	if _, ok := r.imageDeadlines[newcomer.RunID]; ok || len(entry.imageWaiters) != 0 {
+		t.Fatal("cancellation retained demand")
 	}
 	beat(67, "storage")
 	if err := r.stageImages(first, nil); !errors.As(err, &failure) || failure.reason != "storage" {
@@ -114,5 +123,35 @@ func TestPodmanSandboxImageWaitersPlacementAndReplay(t *testing.T) {
 	first.Bindings[0].SandboxEnvironment.ARM64 = "sha256:" + strings.Repeat("b", 64)
 	if _, err := r.ReserveAll(first); !errors.Is(err, ErrReservationConflict) {
 		t.Fatalf("changed replay: %v", err)
+	}
+}
+
+func TestPodmanSandboxImageDeadlineCapacityAndRetirement(t *testing.T) {
+	clock := newTestClock()
+	r := newTestRegistry(t, clock)
+	registration := testRegistration("leaving")
+	registerReadyWith(t, r, registration)
+	entry := r.agents[registration.InstanceID]
+	r.imageDeadlines = make(map[string]time.Duration, maxImageDeadlines)
+	for i := range maxImageDeadlines {
+		r.imageDeadlines[strconv.Itoa(i)] = 10 * time.Minute
+	}
+	pending := map[*agentEntry]string{entry: "pin"}
+	if err := r.setImageDemand("new", 0, 10*time.Minute, pending); !errors.Is(err, ErrInsufficientCapacity) || len(entry.imageWaiters) != 0 {
+		t.Fatalf("full deadline inventory published a pin: %v", err)
+	}
+	a := &PlacementAllocator{registry: r}
+	a.ForgetSandboxImages("0")
+	if err := r.setImageDemand("new", 0, 10*time.Minute, pending); !errors.Is(err, ErrInsufficientCapacity) || len(entry.imageWaiters) != 1 {
+		t.Fatalf("freed demand slot unavailable: %v", err)
+	}
+	clock.Advance(10 * time.Minute)
+	r.expireAndRetireAgentsLocked(clock.MonotonicNow())
+	if len(r.agents) != 0 {
+		t.Fatal("expired process still present")
+	}
+	var failure *SandboxImageFailure
+	if err := r.stageImages(ReservationRequest{RunID: "new"}, nil); !errors.As(err, &failure) || failure.reason != "timeout" {
+		t.Fatalf("retirement lost the Run deadline: %v", err)
 	}
 }

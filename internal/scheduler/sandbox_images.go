@@ -29,7 +29,8 @@ func (s *Scheduler) ensureSandboxImages(ctx context.Context, run runstore.Workfl
 	}
 	if run.State == runstore.RunPending {
 		if err := s.requireOwnerQueueRunning(ctx, run.OwnerID); err != nil {
-			a.ForgetSandboxImages(run.RunID)
+			// A paused queue still owns its original wait. The heartbeat
+			// demand expires independently, even without another claim.
 			return err
 		}
 	}
@@ -41,14 +42,15 @@ func (s *Scheduler) ensureSandboxImages(ctx context.Context, run runstore.Workfl
 	defer cancel()
 	err = a.EnsureSandboxImages(op, stagePlacementRequest(run, w, e, reqs))
 	if ctx.Err() != nil {
-		a.ForgetSandboxImages(run.RunID)
+		if errors.Is(context.Cause(ctx), ErrRunCancellationRequested) {
+			a.ForgetSandboxImages(run.RunID)
+		}
 		return ctx.Err()
 	}
 	if errors.Is(err, controlplane.ErrInsufficientCapacity) {
 		return ErrDeferred
 	}
-	if err != nil {
-		a.ForgetSandboxImages(run.RunID)
-	}
+	// Preserve the deadline through transient failures or a lost abort
+	// receipt. Abort reconciliation detaches after the durable transition.
 	return err
 }
