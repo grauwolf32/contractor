@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: jump_analyst, version: "1"}
+spec:
+  description: Choose the next experiments from observed forecast errors.
+  runtime: adk@1
+  instructions: {ref: instructions/jump-analyst.md}
+  sandboxProfile: local-workdir@1
+  toolsets:
+    - {ref: filesystem@1, tools: [ls, read_file, grep]}
+    - {ref: text-artifacts@1, tools: [write_text_artifact]}

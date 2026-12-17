@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: jump_review, version: "1"}
+spec:
+  description: Independently audit the evidence and its limits.
+  runtime: adk@1
+  instructions: {ref: instructions/jump-review.md}
+  sandboxProfile: local-workdir@1
+  toolsets:
+    - {ref: filesystem@1, tools: [ls, read_file, grep]}
+    - {ref: text-artifacts@1, tools: [write_text_artifact]}

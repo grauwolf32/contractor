@@ -200,6 +200,10 @@ OPT_IN_E2E_TESTS = {
         "test-podman-e2e",
         "requires rootless Podman and a preinstalled digest-pinned image",
     ),
+    "TestJumpResearchCycleAcrossProductionProcesses": (
+        "test-jump-research-e2e",
+        "requires rootless Podman with the preinstalled Linux amd64 math@2 image",
+    ),
     "TestStrategyReplayAcrossProductionProcesses": (
         "test-strategy-replay-e2e",
         "requires rootless Podman with the pinned Linux amd64 math@2 image and host PyArrow",
