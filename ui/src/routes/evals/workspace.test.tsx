@@ -1,11 +1,13 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { QueryClient } from "@tanstack/react-query";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { queryKeys } from "../../api/query-keys";
 import { renderApplication } from "../../test/application";
-import { project } from "../../test/builders";
+import { artifactMetadata, project } from "../../test/builders";
 import { createEvalFixture } from "../../test/evals-fixture";
-import { json, page } from "../../test/responses";
+import { failure, json, page } from "../../test/responses";
 import { evalServer, stubEvalBrowser } from "./test-support";
 
 beforeEach(stubEvalBrowser);
@@ -87,6 +89,61 @@ describe("Current evaluation workspaces", () => {
     expect(submissions[0]!.key).toMatch(/^eval-ui-/);
     expect(server.sent("POST", "/eval-experiments")).toHaveLength(0);
     expect(view.router.state.location.pathname).toBe("/evals/new");
+  });
+
+  it("does not reuse a paginated artifact cursor when navigating to a cached workspace", async () => {
+    const server = evalServer(createEvalFixture());
+    server.route("GET /v1/projects/{projectId}", ({ params }) =>
+      json(project(params.projectId ?? "", { kind: "evaluation" }), 200, {
+        ETag: '"1"',
+      }),
+    );
+    server.route("GET /v1/projects/{projectId}/runs", () => json(page([])));
+    const wrongWorkspaceCursors: string[] = [];
+    server.route(
+      "GET /v1/projects/{projectId}/artifacts",
+      ({ params, url }) => {
+        const cursor = url.searchParams.get("cursor");
+        if (params.projectId === "workspace-b" && cursor) {
+          wrongWorkspaceCursors.push(cursor);
+          return failure(
+            400,
+            "invalid_request",
+            "Cursor belongs to another workspace",
+          );
+        }
+        const name = params.projectId + (cursor ? "-page-two" : "-page-one");
+        return json(
+          page(
+            [artifactMetadata("inputs", name)],
+            params.projectId === "workspace-a" && !cursor
+              ? "workspace-a-next"
+              : undefined,
+          ),
+        );
+      },
+    );
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    queryClient.setQueryData(
+      queryKeys.projects.detail("workspace-b"),
+      project("workspace-b", { kind: "evaluation" }),
+    );
+    const view = renderApplication("/evals/workspaces/workspace-a", {
+      server,
+      queryClient,
+    });
+    await screen.findByText("inputs/workspace-a-page-one");
+    await userEvent.click(
+      within(
+        screen.getByRole("navigation", { name: "Project Artifact pages" }),
+      ).getByRole("button", { name: "Next" }),
+    );
+    await screen.findByText("inputs/workspace-a-page-two");
+    await act(() => view.router.navigate("/evals/workspaces/workspace-b"));
+    await screen.findByText("inputs/workspace-b-page-one");
+    expect(wrongWorkspaceCursors).toEqual([]);
   });
 
   it.each([

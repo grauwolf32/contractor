@@ -107,6 +107,7 @@ export function EvaluationDetailRoute() {
           <AuditAnchor />
           <ProjectRunsRegion projectId={project.data.projectId} evaluation />
           <ProjectArtifactBindings
+            key={project.data.projectId}
             projectId={project.data.projectId}
             detailRoot="/evals/workspaces"
           />

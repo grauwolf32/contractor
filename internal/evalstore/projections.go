@@ -93,6 +93,14 @@ func (s *Store) ProjectMember(ctx context.Context, scope Scope, id, member strin
 	if err = evaldomain.Validate("MemberView", doc); err != nil {
 		return err
 	}
+	// observed_document stores these exact bytea bytes (LIM-PER-21).
+	// A nil observation is SQL NULL, not an empty document.
+	if observation != nil && len(observation) < 2 {
+		return evaldomain.Failure("eval_invalid")
+	}
+	if len(observation) > evaldomain.MaxDocumentBytes {
+		return evaldomain.Failure("eval_limit_exceeded")
+	}
 	// All dirty triggers and view publication take the queue before member
 	// rows. Acquire it only after collecting evidence, so no source-Audit or
 	// Artifact lock is taken while this private projection lock is held.
