@@ -834,10 +834,12 @@ identity alone cannot bound the probe.
 change. A guard that rejects changes to some columns fires on `UPDATE OF`
 exactly the columns its function or WHEN condition compares, reads no other
 column of NEW or OLD except a value that only qualifies a change of a listed
-column, such as the state in which that change is still allowed, and no
-BEFORE UPDATE trigger of its table assigns a column, so only an UPDATE that
-lists a guarded column runs it;
-an after-row or deferred trigger states in its WHEN condition the change it
+column, such as the state in which that change is still allowed. No BEFORE
+UPDATE trigger may assign a guarded column. Only the two Run state cleanups
+may assign NEW fields. They clear input and checkpoint data on the selected
+state transitions. Tests pin their exact bodies and conditions and reject
+overlap with any column-scoped guard.
+An after-row or deferred trigger states in its WHEN condition the change it
 reacts to, and fires on every INSERT when its function checks new rows. A Run
 event append, which only advances the Run's event sequence, therefore fires no
 trigger of `workflow_runs` except the deferred binding check of an

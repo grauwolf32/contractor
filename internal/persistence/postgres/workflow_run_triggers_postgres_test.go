@@ -10,9 +10,8 @@ import (
 
 // TestWorkflowRunGuardsFireOnTheColumnsTheyCompare checks the column-scoped
 // guards of workflow_runs (PER-R22): each reads through NEW and OLD only the
-// columns it lists in UPDATE OF and the declared qualifiers, and no BEFORE
-// UPDATE trigger assigns a column of NEW, which would change a value without
-// listing it.
+// columns it lists in UPDATE OF and the declared qualifiers. The two
+// state cleanups cannot write a guarded column.
 func TestWorkflowRunGuardsFireOnTheColumnsTheyCompare(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()
@@ -27,8 +26,29 @@ func TestWorkflowRunGuardsFireOnTheColumnsTheyCompare(t *testing.T) {
 		"workflow_runs_protect_audit_completion":            {"state"},
 		"workflow_runs_protect_skill_snapshot":              {"state"},
 	}
-	if guards := explaintest.RequireColumnScopedGuards(t, ctx, pool, "workflow_runs", qualifiers); guards < 4 {
-		t.Fatalf("found %d column-scoped guards of workflow_runs, want the four including placement requirements (PER-R22, RUN-R108)", guards)
+	cleanups := map[string]string{
+		"workflow_runs_close_checkpoint": `BEGIN
+ NEW.worker_checkpoint := NULL;
+ IF NEW.input_answered_at IS NOT NULL THEN
+  NEW.input_body := NULL;
+  NEW.input_key_id := NULL;
+  NEW.input_expires_at := NULL;
+  NEW.input_active_until := NULL;
+  NEW.input_remaining_us := NULL;
+ END IF;
+ RETURN NEW;
+END`,
+		"workflow_runs_close_input": `BEGIN
+ NEW.input_stage_id := NULL;
+ NEW.input_expires_at := NULL;
+ NEW.input_remaining_us := NULL;
+ NEW.input_key_id := NULL;
+ NEW.input_body := NULL;
+ RETURN NEW;
+END`,
+	}
+	if guards := explaintest.RequireColumnScopedGuards(t, ctx, pool, "workflow_runs", qualifiers, cleanups); guards != 6 {
+		t.Fatalf("found %d column-scoped guards of workflow_runs, want six including placement requirements (PER-R22, RUN-R108)", guards)
 	}
 }
 
@@ -43,7 +63,7 @@ func TestStageExecutionGuardsFireOnTheColumnsTheyCompare(t *testing.T) {
 	if _, err := ApplyMigrations(ctx, pool, MigrationBudgets{}); err != nil {
 		t.Fatal(err)
 	}
-	if guards := explaintest.RequireColumnScopedGuards(t, ctx, pool, "stage_executions", nil); guards != 3 {
+	if guards := explaintest.RequireColumnScopedGuards(t, ctx, pool, "stage_executions", nil, nil); guards != 3 {
 		t.Fatalf("found %d column-scoped guards of stage_executions, want the execution, transition and manual receipt guards (PER-R22)", guards)
 	}
 }

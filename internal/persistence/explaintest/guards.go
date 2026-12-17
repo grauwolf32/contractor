@@ -37,12 +37,12 @@ type Qualifiers map[string][]string
 //     between NEW and OLD,
 //   - and uses NEW and OLD only through their columns, apart from RETURN.
 //
-// No BEFORE UPDATE trigger of the table may assign a column of NEW, which
-// would change a value without listing it. A trigger function that is not
+// Only explicitly pinned state cleanup bodies may assign NEW fields. They
+// must leave every guarded column alone. A trigger function that is not
 // PL/pgSQL, or text the check cannot read, fails rather than being skipped.
 // The caller states how many guards it expects, so a guard that loses its
 // column list fails too.
-func RequireColumnScopedGuards(t testing.TB, ctx context.Context, q Querier, table string, qualifiers Qualifiers) int {
+func RequireColumnScopedGuards(t testing.TB, ctx context.Context, q Querier, table string, qualifiers Qualifiers, cleanups map[string]string) int {
 	t.Helper()
 	columns, err := tableColumns(ctx, q, table)
 	if err != nil {
@@ -60,8 +60,25 @@ func RequireColumnScopedGuards(t testing.TB, ctx context.Context, q Querier, tab
 	if err != nil {
 		t.Fatalf("read the BEFORE UPDATE triggers of %s: %v", table, err)
 	}
+	guarded := map[string]bool{}
+	for _, trigger := range triggers {
+		for _, col := range trigger.updateOf {
+			guarded[col] = true
+		}
+	}
+	for name := range cleanups {
+		if !slices.ContainsFunc(triggers, func(tr guardTrigger) bool { return tr.name == name }) {
+			t.Errorf("%s has no state cleanup %s", table, name)
+		}
+	}
 	guards := 0
 	for _, trigger := range triggers {
+		if source, ok := cleanups[trigger.name]; ok {
+			if err := checkStateCleanup(trigger, source, guarded); err != nil {
+				t.Errorf("%s.%s: %v", table, trigger.name, err)
+			}
+			continue
+		}
 		if len(trigger.updateOf) > 0 {
 			guards++
 		}
@@ -75,6 +92,25 @@ func RequireColumnScopedGuards(t testing.TB, ctx context.Context, q Querier, tab
 		}
 	}
 	return guards
+}
+
+// The exact body pins both the clearing conditions and the NULL assignments.
+// A future guard on a cleared field invalidates this exception automatically.
+func checkStateCleanup(trigger guardTrigger, source string, guarded map[string]bool) error {
+	if trigger.language != "plpgsql" || !slices.Equal(trigger.updateOf, []string{"state"}) || strings.TrimSpace(trigger.source) != strings.TrimSpace(source) {
+		return fmt.Errorf("expected the reviewed UPDATE OF state cleanup body")
+	}
+	tokens, err := tokenize(source)
+	if err != nil {
+		return err
+	}
+	for _, target := range assignments(tokens) {
+		column, ok := strings.CutPrefix(target, "NEW.")
+		if !ok || guarded[column] {
+			return fmt.Errorf("cleanup assigns guarded target %s", target)
+		}
+	}
+	return nil
 }
 
 func tableColumns(ctx context.Context, q Querier, table string) (map[string]bool, error) {

@@ -23,6 +23,7 @@ const (
 	bindingIdentity   = "artifact_bindings_protect_identity"
 	outputsOnInsert   = "eval_outputs_projection"
 	outputsOnUpdate   = "eval_outputs_projection_on_update"
+	temporaryRetire   = "artifact_temporary_retire"
 	outputsOnDelete   = "eval_outputs_projection_on_delete"
 	baselineImmutable = "Audit preparation baseline is immutable"
 )
@@ -33,7 +34,7 @@ const (
 // Project binding and for no other scope; the identity guard runs for every
 // update; the Eval output projection runs for a Run output that is created,
 // gets a revision or a frozen flag that differs, or is deleted, and for no
-// other binding.
+// other binding. Retiring temporary revisions checks every deleted Run binding.
 func TestPostgresArtifactBindingWritesFireOnlyTheTriggersTheyConcern(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
@@ -91,7 +92,7 @@ func TestPostgresArtifactBindingWritesFireOnlyTheTriggersTheyConcern(t *testing.
 	expect("repeated freeze", map[string]int64{bindingIdentity: 1}, func() error {
 		return artifactstest.FreezeOutputs(ctx, service, runID)
 	})
-	expect("Run purge", map[string]int64{outputsOnDelete: 1}, func() error {
+	expect("Run purge", map[string]int64{outputsOnDelete: 1, temporaryRetire: 2}, func() error {
 		purger, err := artifactStorage.Purger(probe)
 		if err != nil {
 			return err
