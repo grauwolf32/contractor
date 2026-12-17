@@ -8,6 +8,7 @@ import os
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from ipaddress import IPv6Address
 from pathlib import Path
 
 from contractor_runtime.contracts.base import WorkspaceStorage, parse_private_rpc_origin
@@ -247,6 +248,14 @@ def _parse_listen(parser: argparse.ArgumentParser, raw: str) -> tuple[str, int]:
         port = int(port_text)
     except (ValueError, AttributeError) as error:
         parser.error(f"invalid --listen value: {type(error).__name__}")
+    if "[" in host or "]" in host:
+        if not (host.startswith("[") and host.endswith("]")):
+            parser.error("--listen host must be a bracketed IPv6 address")
+        host = host[1:-1]
+        try:
+            IPv6Address(host)
+        except ValueError:
+            parser.error("--listen host must be a bracketed IPv6 address")
     if not host:
         parser.error("--listen host must not be empty")
     if not 0 <= port <= 65535:
