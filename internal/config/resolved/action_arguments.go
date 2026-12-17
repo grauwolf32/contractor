@@ -84,7 +84,7 @@ func (w ResolvedWorkflow) validateActionGate(s ResolvedStage) error {
 		}
 		open := 0
 		for name, b := range t.Parameters {
-			if ValidateMapKey("parameter", name) != nil || b.Slot.Validate(false) != nil {
+			if ValidateMapKey("parameter", name) != nil || b.Slot.Validate() != nil {
 				return fmt.Errorf("invalid action parameter")
 			}
 			switch b.Source {
@@ -98,7 +98,7 @@ func (w ResolvedWorkflow) validateActionGate(s ResolvedStage) error {
 					return fmt.Errorf("invalid literal for %q", name)
 				}
 			case "decision":
-				if b.Name != "" || b.Value != "" || !reflect.DeepEqual(spec.Fields[name], b.Slot) {
+				if b.Name != "" || b.Value != "" || !reflect.DeepEqual(spec.Fields[name], contracts.ActionParameter(b.Slot)) {
 					return fmt.Errorf("mismatched decision field %q", name)
 				}
 				open++

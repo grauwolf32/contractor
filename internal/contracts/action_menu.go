@@ -27,7 +27,7 @@ type ActionSpec struct {
 
 type ActionParameter struct {
 	Required    bool     `json:"required" strictjson:"required"`
-	Description string   `json:"description,omitempty"`
+	Description string   `json:"description" strictjson:"required"`
 	MinLength   int      `json:"minLength,omitempty"`
 	MaxLength   int      `json:"maxLength,omitempty"`
 	Enum        []string `json:"enum,omitempty"`

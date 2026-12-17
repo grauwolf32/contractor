@@ -154,7 +154,7 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		return fmt.Errorf("Workflow description exceeds 2000 characters")
 	}
 	for _, p := range workflow.Parameters {
-		if err := p.Validate(false); err != nil {
+		if err := p.Validate(); err != nil {
 			return err
 		}
 	}
