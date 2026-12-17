@@ -1,0 +1,5601 @@
+{
+  "commitments": {
+    "n01A1": {
+      "answers": "58ae5da493eee9e2b52d7c5ac9b157ec6e92be0adfbc91b7c3471efbb5c10112",
+      "archive": "8dad4b90c96e8a70a2a2d9d9bc65ec708af1684acd559548dba323a1b6dafa7e",
+      "commitment": "b4c0a3cbdf3e319e25cc3f2556f3afad881507d2ea2b622806229a6fe428a5c5"
+    },
+    "n01A2": {
+      "answers": "18149493ddd63cdbce6615c8bd8f22994679c94640d115b17526adf960c4f8b3",
+      "archive": "fe0623691f8b780e581e7b335a5da6793d3c3217651d6020fd5bbf1f9c7dbe70",
+      "commitment": "d629e3c40420bbd92ab6bfac450e7b7abd2aa0358235d47966275bfd6b2ebb71"
+    },
+    "n01B1": {
+      "answers": "b641f44da35253674bc4d8dc59ebe641d87320340fd0161dcf8d8cf38195b610",
+      "archive": "1560ad169a91fad37839113753bad83ed9dc28f030cfffcee9882e316b583b7e",
+      "commitment": "0d62062971a01cc6863261be93819eae8c76920749f2c453e1ec87eb199f4c44"
+    },
+    "n01B2": {
+      "answers": "8972381bbf5d06eeec3e690b2e1e1f0ec9ee59223f95ac36390f61691124aee0",
+      "archive": "72b607baf2dcddbac7b2d24b1e124e4005c34beea78b755dee3e383ece51984a",
+      "commitment": "494f1a7f19e0cc75f399a6a0bbe3993ba22c90bca33760d58c6509f87a588c06"
+    },
+    "n01S": {
+      "answers": "cbc5fd27cc32a9f79a5bfe81f9406de14fc3b023f7f583179fa3a0bfe7375314",
+      "archive": "2a36d856f26079442f357226dc4600731182d509609b6b3828b86152b47fa39a",
+      "commitment": "d12ce98d7aa8b67d7e59503046914c297d5a71a9e78f7cc879604aa28386978e"
+    },
+    "n02A1": {
+      "answers": "5e6dd43dbfb3c5aa41dc07bffeec60718ef3b651c660bb6b6ea1aa96435cc8d9",
+      "archive": "f01e40acb8cb8a810f93ae919e90067b4a77d0da65580bb9b7bced7ee7ba009b",
+      "commitment": "1e23428dfab381364589e6898ebadd7b4494491a7ce5f079622dd4aee6b888de"
+    },
+    "n02A2": {
+      "answers": "0541cd42805b586682f333fa31e6204922ef2d182765836c8c2d48ae93cee4e5",
+      "archive": "285f30dde555c6cc28d370844340eab7cc513c59a433a0c95cc9042d61ff122f",
+      "commitment": "daa47d9723c47daaf2e69a84826ab65822561b7cc744c63d3bb817ea0cd50231"
+    },
+    "n02B1": {
+      "answers": "5464377a8801f72a92adf966e0afe5f5390bfd67f060bc536201f9e04a3d6ed3",
+      "archive": "d4c827a8c6821283b5c9123635ae9f6fd889b9a7e632ed95c8085d88e93ffc17",
+      "commitment": "8d7cbc96af3d93f03abb3e9ecd8ca4f15ea3f9a303e9b48a761831a0a74b3af0"
+    },
+    "n02B2": {
+      "answers": "81e50726c37c5ed4f5faba1fdad3a7e6d8e9915e01aa1e908332e47e94ed602a",
+      "archive": "d163ae32410e7970cf0dd71ad5a850b07586eb3595e24c695efb5db96d5142be",
+      "commitment": "2ce5e491ec0278e7947563b6c252ad1fb5fefad699c748ba60c851e0f4ff1e1e"
+    },
+    "n02S": {
+      "answers": "3d2558b6593a30aae7e76b78af8fab73ec397965236fc550464401aadcf163bd",
+      "archive": "0fbda809bc0ca30d0978e3a36d031bbe80ec777c3139d73abc4f596e9c2d4519",
+      "commitment": "4373ab4851efa24c5fa74eb49ea1183d2768a03455ea6543aa3cab48b544f9a9"
+    },
+    "n03A1": {
+      "answers": "e694e62eb587bb8a474a55d368cd5f1d8d72e0a9b50e24807713a62320e76092",
+      "archive": "08587acc57edea7f038c3a8150e30ccb7af96a974103ec75df9f3ef391e18be6",
+      "commitment": "7c6e48b9b9af29a4f28c23b98aa2e77123d47cbcce17ec41dd438bb1a35fc947"
+    },
+    "n03A2": {
+      "answers": "0f48bc9a8f539fa39b89bac19a96824c8654021ba5610fdefae6d87e05368928",
+      "archive": "25f7a4983686983d11c2fa11bb49c8d6c6c0703cbb2592994c4375622f185766",
+      "commitment": "4b214b89f1d94dc0024d2d53c3bbc1ab8adda8a0cc801f59187aa4eca4ca1c14"
+    },
+    "n03B1": {
+      "answers": "a947f915c41cfa9440d337b7b62ec3d246ecef06cc62e240933b17c459793f16",
+      "archive": "7cf920350cbca7496ac7f14d1788177a690aed7a802a3253e156485afe93eefa",
+      "commitment": "e1ba32eec6597830cdb55caa29e273491d6d4ff82a87f0e61d97562340fd8225"
+    },
+    "n03B2": {
+      "answers": "e271aaa9b2376d38ab0b5358580aadd2e6eb14a913bfde60a07a829aac537492",
+      "archive": "6a49d5b197efbd04a184a3f5040d78d1bfcd5fda4ea6bde2720eeb6975c3f18e",
+      "commitment": "ea0ba14f3765f75aa09f555fec12ac41a35f017220d7c2c8725c5064d24012d3"
+    },
+    "n03S": {
+      "answers": "6baf25cfcf452843b3a72bc63de583a3137506c847ca270271dfe4867f840a69",
+      "archive": "c5c9a6261d755998d1b0f99fc0fd1f38a3bf9cd413fd9a69b667b9783fa5da19",
+      "commitment": "4cb4fbbe236b4e113ec6387b79cf6d4d4379fb99fa5193edc83ae687fc614c98"
+    },
+    "n04A1": {
+      "answers": "51968ad1f1bf2b054d121d14612637a4cfc72528091c51862c67af022fac964a",
+      "archive": "679280b5cac0e8196e510f01a25ef50d50ce0f61108ee645dd4c71c36999364d",
+      "commitment": "5ed095498fa95686052fbec849838d413adc9757779985798fbe781b3119c577"
+    },
+    "n04A2": {
+      "answers": "f558edd2730608f4169ff5e0eade0ebfda470db174d243007ba97b70e2d1c254",
+      "archive": "b9988f9c98b5ffeca87f13a9334fb02105f3d46a0393edcd5c1a1402ed14f041",
+      "commitment": "d74fc5cce3a8affb5c1d923b2cede0f80e9009e7fc8fe46624ffb9cd5752b680"
+    },
+    "n04B1": {
+      "answers": "f2428816acb2325cf2eeb88357df2874b92ec419b75acf8398e94b05bc2fac7f",
+      "archive": "6a1d65b3ee9c98bc769fbeccb8ab17f87ec21e1156d33fc14b05271c33c77f55",
+      "commitment": "4cb6df4945def5af9b0ed284de6ebaf815edc9636cfe106359cab34a6d04ebfd"
+    },
+    "n04B2": {
+      "answers": "e8be4792c848d13fa478247b4f6c77206a66c4d8b206bf47ceb04b6a23c6f653",
+      "archive": "97a852306794aedd64fa4c7bf0aa6db6d771c37abf8cafea336d98210a7a3d55",
+      "commitment": "a1b08987ea0eb2e2e9efdd4760c51d938abed6bd6bcb678d318979e490ea111b"
+    },
+    "n04S": {
+      "answers": "c26fad61ff9cc4f622f63d5d15aaaa0205c13ed08c5720a8dc54a11324f4aaf4",
+      "archive": "f18ed2c352686b9ca5253240f53413216f3feb89aebad0cd4d89790ba8581576",
+      "commitment": "1ee0c595061d463aae0de0b4e17d5b0af5530087030ab3e89927afbc2722781f"
+    },
+    "n05A1": {
+      "answers": "1dfd1bce60f6e7988216f3a9abec163e944f9997e26f0c1a8a07c121b417e314",
+      "archive": "ed20fdaad7801634d13f618c1219e258ab6c395b57dcdd6a62dab66bbd9ba862",
+      "commitment": "a5e62f7534c6f40868ecdb9a10713717fbf3cca27170437bddfc7c7d391c8d89"
+    },
+    "n05A2": {
+      "answers": "89776adf3ed10d5a585fc0b4c2b016f9ba28f7f7b92d58e2529559b0a41ebc9c",
+      "archive": "c28f3cc357ced411ef48ca4e3e336a1b218698306759a2f5767559f38007bfe7",
+      "commitment": "31c431277ed3cf93c1b0d6fc45190ac482c0f9ac6488cbef9593e7bb69e42cfa"
+    },
+    "n05B1": {
+      "answers": "d0869fcd9f5b66114a2d0efdee241ebfd328747c9b395d38653528cce0fac5f7",
+      "archive": "24e34d195a2b176dfb63e31ebfc8039e7a9a55330c30ab185e17f80310c49c6a",
+      "commitment": "654b4d7299cabc22c98dc446590bf3e5c96811190177f8c165dba5b53f990050"
+    },
+    "n05B2": {
+      "answers": "dba4ac87ce8808ea293614eb04df4febe2f430d5e14b2cbf7754c67834794ae0",
+      "archive": "9c41eda511e8dcea66da1cedff0a047689018b5ba829b91eac72d6d9c1f82491",
+      "commitment": "9829072e4384edc581d2978739953d056097962dd9fd733824c3eb3c0e05462b"
+    },
+    "n05S": {
+      "answers": "9c848abb13536bdde95f5818cecef593d016c82afd4b39c48110e10157f9f127",
+      "archive": "f411a711f88074324d478a4a25273b32658751072394afb5bb1dad02089189f5",
+      "commitment": "9d600aefed1c616a4976518e67ae661d56e33791a6476ef51f32dac6ec6779c5"
+    },
+    "n06A1": {
+      "answers": "a886e4455e53f116e083ff78d10eba3cc72872437cc98b32dc098b0ab107055d",
+      "archive": "e9468b7072bd44a1443534d6dde7f37d7064a6f90108e7c1f536bb2dad540a66",
+      "commitment": "0c3218f07e0d3f3f8f0d6b601de3eecafd820b9e79d5dfb8e23b75e4dfab5595"
+    },
+    "n06A2": {
+      "answers": "cbe8ef0d84c80f1475d32ac2503366a302aeb61e318a1a4c424ae56bd47ad552",
+      "archive": "6ef4e54b07262336adbc0b9cafb6e9cef1a4e238effa53b17cd60f6355498125",
+      "commitment": "fb91333eaae3b3b012e606a1c575ba5e224474499b20c5723294ba2b94a17f38"
+    },
+    "n06B1": {
+      "answers": "1440e19d180e1c5ae58c2293850fa477e5e344db9a7eeb55be9c1355a3720c04",
+      "archive": "6b983237c3ba7f36870b0e8450124845bf2023e74d85143a1d3400be6fe373ff",
+      "commitment": "454cc844b2e0bef22d0eb52dfad0080c3f70534334e89093848eb24978c7014f"
+    },
+    "n06B2": {
+      "answers": "539673d24306a0ea57fb4225f2eeefc116621995849de2608e69e5f0d878c40f",
+      "archive": "499fb960eb2dac881878ebd20606c964b325643cd355a6fae363411236683980",
+      "commitment": "dc2e80a56ffcce5c8bc02209250298e171039982b2581b4c2dee1cbdd52846de"
+    },
+    "n06S": {
+      "answers": "2a64b0642faab894e445dcc92b71e9e682a50932466347cbea04c1233d0d4f2f",
+      "archive": "912c7e6f804a0d28749a3477f10a842255cb88df16c8d5ac8af2d01eede8f657",
+      "commitment": "eeb2bb36663929e963062d144d1583dcc2864c365fdd9cf61ba213c10dc87f7d"
+    },
+    "n07A1": {
+      "answers": "69c5207901056383c0155107cd776e35f524f596dc08efc259de9140e7f6ba62",
+      "archive": "a05dd8cb4d7575944608c1f3cd84375bb10605ec2708b4943bdb3326be52f28a",
+      "commitment": "10a8e8a51552ce112796d23f85c57ef69d7162857d2b97ba30234175bf3b7313"
+    },
+    "n07A2": {
+      "answers": "f316785e9f4f7fdddb7a6a9bb80c6fb0d3c04471bd14012ccd3133eba4403c0d",
+      "archive": "ac4e462d373199da75d6bbbb54585288775c66e19edfabecf9ba8c38b4318cd8",
+      "commitment": "87ddbef332f51f9a3e13bfbf3513589900e29eee0b727b89196f4239b4ad83f3"
+    },
+    "n07B1": {
+      "answers": "0db5af40e8deff24be5a238899b5d81805e31fd97a7b6c1f038df80be468d51c",
+      "archive": "dee0420731081f2100033fbea8d73aaeca517903dc2fb18ee9e2e6d5f8a85a8e",
+      "commitment": "f416c8cdcbb5dbd5ff9d40826b4da56b2169c9621b205d7939c9da584e415109"
+    },
+    "n07B2": {
+      "answers": "7db33b9ce1a987583bce881d790eb8ebc39c8a19ed052145c92cd0271e6dc5b9",
+      "archive": "1e5f3242999b615446960f107b11dad29619959256ee15d034c54966158f7bed",
+      "commitment": "84098cd769e662eec4bbf8d32604101733fb3f31bfee6344320161ba45b2ab8e"
+    },
+    "n07S": {
+      "answers": "26a2289f0b83a50d89cf862647cbecae4fe7384d25104ed795441e04e9e9f98e",
+      "archive": "0949299fa48dc518c4f975e648980e248d10c6a85260f315e996f348f2c5ec5b",
+      "commitment": "8aa80d9c0a135511c5e4c140fa13121dc978c9e0745ee048f7021fd0b916807a"
+    },
+    "n08A1": {
+      "answers": "e7454c0883d46308a1246628389b36152a5a11ac12b97f8aeeb5d724a7628126",
+      "archive": "e164e28f0b6a98e00688b1ecffc26695ce76949a8ffebbf96bf09d0bb0f99834",
+      "commitment": "914410c230ad175ae98bb74d5a739a0ff087e24bb76f47671d601816df3310f9"
+    },
+    "n08A2": {
+      "answers": "a5aca107a87da37f6013b5c20b591fb42fca7431677999c4b02a3c7bf1e21eac",
+      "archive": "ddcfca5854135353029ad08b0ac53fb68fe2d629d1a14415c6704386672c66c5",
+      "commitment": "0360f8bcaf3fc22f2c160ed8c5030ca5bc998efb797d218945fff36973f7fb04"
+    },
+    "n08B1": {
+      "answers": "4630cedcec8ed6885b1ecb3af317e7965cb68d9ff41c62da0e123d6fef8efb06",
+      "archive": "a0a09f5c23f51b94e3dff17c846e889418314cb10ddb647a52b1e28b24cde529",
+      "commitment": "fb2cc7fd04abe62a6afd1f7c1c4856e094e52dea93b9981e091e0d071fc95ceb"
+    },
+    "n08B2": {
+      "answers": "830208d351342ddb57bfe9bacbebb43e5274814504172af7a420487d0cf49a71",
+      "archive": "862c636b03d359dbbc573664e7e00b4f24b0949f6dce78b85c20a16947106b2c",
+      "commitment": "86b024015cf411f0af4c0de26baecabeb0485afd1a4d97b56b28c5e9fbe1995d"
+    },
+    "n08S": {
+      "answers": "93a4626ac3a844687c818693aefe4271da3c8400aac873607061a62cebbfac25",
+      "archive": "c77a7dfa9840d0ff1e6c56d313e8dee040e73c980c75b4b18d057a52dd64dce4",
+      "commitment": "48bd2e4193ee3e113752ee2a8e77097f9d6fa08dd23fc438ff6b4fc16b2adafd"
+    },
+    "n09A1": {
+      "answers": "3a162cfa2079de130061b3c232702762df8c789dde1f04271a121c689b56f81d",
+      "archive": "7e8d5295ae24beb11e9e36f428f00eb828300a5dd14eaf9aa9941da3931eb456",
+      "commitment": "b03febe67d9543cb7375bcd4aeab369819cf0f405f65e6f2ba5436697133fa3e"
+    },
+    "n09A2": {
+      "answers": "62335bec95022b06f33a5f8c75bb24178f22f1c8e0534bf3df7be1b3a67a6217",
+      "archive": "e1ae33d0e619581f09fd2651f71bf4fe35c15109aea22da2686d861325adc123",
+      "commitment": "1eec2ec18c390bbcca404333883be73b50b402cb748379d10dc4db01c9ae8e94"
+    },
+    "n09B1": {
+      "answers": "18870fc020d5857f32d9345733d3cabd88bb87b6a15f3d0a392caa57524c503b",
+      "archive": "aeb152d612365abda3b8c5093f000bf3f3fde734152a11e2b5185a90427876be",
+      "commitment": "441fe238ea89ec38edadc99a7397ad707754b2516a12cc6b7a10cbe9612c2009"
+    },
+    "n09B2": {
+      "answers": "1e48aa7d9775e6a4d15e69d0d4b5abc67c6a2d26dd743975698fa360c6723020",
+      "archive": "918dc1a6f443a628f8db5a0e44d89708ecf9f88d99b8c4693f6f5caca53dda15",
+      "commitment": "b312aefbc158050a71248eff16cbf363890d5aa529ba4b046823a82a92f63d3f"
+    },
+    "n09S": {
+      "answers": "537074180fed86e187de442211c3601e30fc32624fd1ef5f3126d90fb4bf9c22",
+      "archive": "cf4c34d86d248c846174c44e448c20c3d4d8d83d8fb6c7b13a76151c6f3e3e8d",
+      "commitment": "fdd770af3f0c54ade7ff36978478cae5bddf6f5f6ad9e421e384211e43a81b10"
+    },
+    "n10A1": {
+      "answers": "385065a70452ac50aae3d2b1a92605707532fa6418b35232e303625a9e2dfe37",
+      "archive": "cd9fd55ad6cf519792dad98bc8b9d31c6394007ad3776b3bc9ddc14fba4adaf6",
+      "commitment": "f22fbd152b83e9e8308deee5b7dd86f34365103a9c53e868ce67cad1fc0dcc98"
+    },
+    "n10A2": {
+      "answers": "913351beec25da064c1425b2587a1cf253ba88a6611f5322f0f4fd7072689da7",
+      "archive": "f33f3d23e3d67eea55c226d7f8346d582bf7cd21702b34a5a7d4ec3042216192",
+      "commitment": "6a71e9c70164a645ce6675d81fc72c7cb84511cb0b27fc20d65b4c8524909cd8"
+    },
+    "n10B1": {
+      "answers": "2964e047c7bd1de514a4948e41a79643a058dc85c3ba40e51a13d8141d6473fb",
+      "archive": "2f34056bed5999f098df354fd205f90aa50355e8ff34c653d0f24de910881593",
+      "commitment": "9c48f26612e4b5586c67d1feec11e290c05d393624f35bca792fad64dbef9a2b"
+    },
+    "n10B2": {
+      "answers": "44dd838ea80b0a25c4592035f9493e8dc2f8a8a462c7473ef359d7f0870b3d55",
+      "archive": "77bc16f57502e83684267e2c65ec82826cf0d1c4c64171049d3543b325f184de",
+      "commitment": "7ee21d6b06959381262bf8cc70b77d3caa7ae1f92987a116a4bac6034cbaece7"
+    },
+    "n10S": {
+      "answers": "b5a0637c8b19a83bad990f6121b1c74e3c938ecedacf2b36341ae0ec9f8d81c2",
+      "archive": "0df2abcf51fd221e99ff4a4871074b82e814eeaf0a6faccb822d3f32c8edf290",
+      "commitment": "3f67413fca840af8dfbad6a84b8dea1d357586d05cd95c6c1d382cd6f7d4fed8"
+    },
+    "n11A1": {
+      "answers": "81935ef97866544dca9a07fd62e44de4809b718a883bf746c838180b4361bec9",
+      "archive": "e9867d0c6c0f18b90204fb0e69a5c77e676b5890b2c2665756cee60b5e1df343",
+      "commitment": "1c3619ec405be8a9223a19b33633f2b1cff1d2d66d62534458c7d97f72ace6ae"
+    },
+    "n11A2": {
+      "answers": "549b3b8e1a6ce12212c4ff737957d487a43279317330a2cecd0fab2f7d3a8925",
+      "archive": "1aeac61ce324c023acfed35ec47ba68563689f39f70a49b02614277e159e222b",
+      "commitment": "2e1ba93d51dd3bcfecd659f2978925ad3486e115fae624f2549080673521f60d"
+    },
+    "n11B1": {
+      "answers": "9c517eb26a3bf9f12c4adebcc03f2f591a828c25e967f7b70f9559cd4c8e27fc",
+      "archive": "9d2f948deaddb094b3875a9ac1070b88a2dda8224b7106e240a9c87317a71156",
+      "commitment": "19aed085dfcee163ba9160a71d58892f2383fd3cbd07856b3f883852578cc932"
+    },
+    "n11B2": {
+      "answers": "2371be6b09764b4bce387e3528a2e0b455e29fc1322192222f9401fff92ce089",
+      "archive": "8a78cbc8c3917ece59f7eb4cc56bb0d1342d0d755653a7629413ec94e156f21a",
+      "commitment": "bbb22444a37e2365b86e367e00b4efb8e297581cdc127771744bdb6c56f84ec3"
+    },
+    "n11S": {
+      "answers": "956fc213a6cfccec36f6ae5a84b5d62c2d1eb62a239f93f375217005304c4b0f",
+      "archive": "41864d87379ecd09222e14f41772141c9e589ece1a89aac492ccab630043aae6",
+      "commitment": "452b1cc4d934dcc0d903be840620d273d375eb89a86077dc3c45bd70014f8862"
+    },
+    "n12A1": {
+      "answers": "972fbfc37d9fa87389c51d817f88487f39e0bf25bb5de7ea4f9635d1474e90be",
+      "archive": "2c322ffff6bd6a4d5ea77af72a98244804d520f3ce8b83bd5fc34ee8d377521f",
+      "commitment": "ad9d53f529396b7c75f976fdee76a4ede0826130c7d2298dd8f68e0b7fbb5e7f"
+    },
+    "n12A2": {
+      "answers": "309c275344de8fea7406a7f9149d8e564e0fa7a9c00b2c77a025d6228c014fb2",
+      "archive": "ec72f0ded0aee0d53193b1e61e3ae96106046bc3aca83a6051515aad22854291",
+      "commitment": "f90ba09d172c293d5483163ebb9c75ef2e37fc1d4bbffde618a9841d5024c86b"
+    },
+    "n12B1": {
+      "answers": "73da057296b1871ae1c5be3e18e4fa6124161e552ecbe7bfa7873bebe8a45c02",
+      "archive": "381ef23154fa595510b504b14556dc420b173bb840f8bb192e228092873e71c9",
+      "commitment": "9b7c1a9e659139330a2ee7d7d5c5accb5bee277ddb7688e5d2b7740f9ba06a37"
+    },
+    "n12B2": {
+      "answers": "b3252e1e4c9d1b5ff7645ead7b251ebb2041c3ce7faceb0654bc647c0dc6429f",
+      "archive": "2c3f0e75d169216193ef7ef900ca9d0eb5234377a5d5b2c95c30eb3962255411",
+      "commitment": "9d8962eeb802b7ffab75096fa1b8fc06e034d327cbf8c28a6eff6b511dda69af"
+    },
+    "n12S": {
+      "answers": "93d7c1aa7310719a93653356639e95800b33356c1ac600f1acc770f563cfd5a2",
+      "archive": "2b52c8ee2b6fc61f70ab0809df21296f6fef5621528282ab5b827a889de24494",
+      "commitment": "a3dacf86223be2eb8a924c9fd6e0773c8295e6933c2f69c32838bff24f89442b"
+    },
+    "p1A1": {
+      "answers": "0e4b4b52c27a1c9395d669ee72a0ba06e1da463b5103961220a6de4e41fdc915",
+      "archive": "a00eaf05f9f3283e8e1498641e8cba12994348bd0194a4da2dcb0a4cbdafeb99",
+      "commitment": "b8da2d6836bc57e13bd758440b1c62f9dff7d99eea35a4638950233e548f0c95"
+    },
+    "p1A2": {
+      "answers": "e1e21a121d5af1e00a42723bbdfaedcf1e5b87af1dc96da5c4aaa1b2e2cca652",
+      "archive": "d26852a0938574aba3ccd843757b88567ca9ad42430057adc577549d4ff7ae5f",
+      "commitment": "d4e907c8b51542f89f6bb669a6ba52906b32479738bc45bd43ca3ecb31a77967"
+    },
+    "p1B1": {
+      "answers": "35119b302f220801d18596348f40d09834f1e2f2d761d88fdafe27318a44bf64",
+      "archive": "07688e5cb6842987c9530bc06635cd3f868555dcfd6ce6c3ba115ff2434a4c52",
+      "commitment": "dca22ee2661aa60d77c188bceb657251087d0946d9437d69305d054bdd004a2e"
+    },
+    "p1B2": {
+      "answers": "a40734242f557cbd7321b0f9d1c9ba8875349be8bdf3434e39ce58b87de233f0",
+      "archive": "258554b8ebcea1c1551eb1640787aebad43bd5abf23ae7686361d13b18f78c05",
+      "commitment": "753a1cb030480c56ff58efef682fdf10e196204c8b0608ad2877beca935b2e34"
+    },
+    "p1S": {
+      "answers": "036012e9618794b8589056fcb73b3ef1ae94c0d0a37a4d018e9abae686a3276f",
+      "archive": "5ec373686ece081c2076ecd3f40199ae7621b0a3b4d91f579c59cbb102423b0c",
+      "commitment": "757f5e01a5f2fd343b034648e0d194e36879392dd13fc44dacb4f8bd502ad1f2"
+    },
+    "p2A1": {
+      "answers": "d97a57d170dc97285089a2509673dea814b795282f09e3266982f25c7971588b",
+      "archive": "2fe8463c4dd2241bf7bbe93674cc6558097ea98b95dd358fb8a21cb6f119bd0a",
+      "commitment": "b6e0d50117792850c7533582a5a1fbca7fb924cc4f93a37940d5b79508f767e8"
+    },
+    "p2A2": {
+      "answers": "1837ad9973e6c5543362f3cae1b82b9a56a9bb7f434bc0d66efe1d5a85db6ef7",
+      "archive": "5837927adb59a4a4d23f0f219b4f7c8d550cbf86bd466be927ed845520961ffc",
+      "commitment": "d85e420c1c5f588c13944843e589333e4b5e6876b0a7c510717219c0ad9ba639"
+    },
+    "p2B1": {
+      "answers": "b8304025e1c2bca62d71c70bf03d037d2dca2431e36d93de51976c7709279fac",
+      "archive": "8a4335c83b81a89e937409a2f93a19a3b7d27784716b9393fe4aa6d43aa2ff78",
+      "commitment": "49dd0e4b05910f567c9a7ac7ee40708ad3d7350f5f95566136b7cd18d9c5dc2f"
+    },
+    "p2B2": {
+      "answers": "6ef8a171b23e1c2ece5188acd733a48df6aa419a54aab647dd659e5bccf0d859",
+      "archive": "d9e13f135d435dd234d6dded89af44641611c184c8aa2c22566091e82e38c1eb",
+      "commitment": "3160adce5b3c3bdec55a84dfba84a1d661a33c2bb0e219bb8e00d299af387226"
+    },
+    "p2S": {
+      "answers": "f42b9801e2ce6086a15681a411db68b98bfe9df91ff9286ea9c225954760d0ad",
+      "archive": "8356515caa8f2a8854838b2c5d6f988928252639564161660fe0d224219d0818",
+      "commitment": "43686eb858387216645e26a90bd98d9b3fd1ff77169ab98ed1746b4239a3fe1f"
+    }
+  },
+  "groups": {
+    "exceptionFalse": {
+      "A": {
+        "added": 8,
+        "allInputs": 0.7091121495327103,
+        "available": 2,
+        "both": false,
+        "contradiction": 0,
+        "correct": 2,
+        "exhausted": 1,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 4,
+        "open": 1,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.9454828660436138,
+        "spent": 2042475,
+        "splitViable": 4,
+        "spoiled": 0,
+        "usd": "0.144809932",
+        "wrong": 1
+      },
+      "B": {
+        "added": 7,
+        "allInputs": 0.75,
+        "available": 3,
+        "both": false,
+        "contradiction": 0,
+        "correct": 3,
+        "exhausted": 1,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 4,
+        "open": 1,
+        "precision": 1.0,
+        "recall": 0.75,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 1.0,
+        "spent": 1910059,
+        "splitViable": 3,
+        "spoiled": 0,
+        "usd": "0.123072662",
+        "wrong": 0
+      },
+      "D": {
+        "added": 7,
+        "allInputs": 0.9591121495327103,
+        "available": 3,
+        "both": false,
+        "contradiction": 0,
+        "correct": 3,
+        "exhausted": 0,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 4,
+        "open": 0,
+        "precision": 0.75,
+        "recall": 0.75,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 0.9591121495327103,
+        "spent": 1962285,
+        "splitViable": 3,
+        "spoiled": 0,
+        "usd": "0.132247848",
+        "wrong": 1
+      },
+      "earlyOnly": [],
+      "lateOnly": [
+        "n06"
+      ]
+    },
+    "exceptionTrue": {
+      "A": {
+        "added": 16,
+        "allInputs": 0.45773783800788626,
+        "available": 0,
+        "both": false,
+        "contradiction": 0,
+        "correct": 0,
+        "exhausted": 4,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 8,
+        "open": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.9154756760157725,
+        "spent": 2888150,
+        "splitViable": 8,
+        "spoiled": 0,
+        "usd": "0.183198984",
+        "wrong": 4
+      },
+      "B": {
+        "added": 16,
+        "allInputs": 0.9467295401587761,
+        "available": 1,
+        "both": false,
+        "contradiction": 0,
+        "correct": 1,
+        "exhausted": 0,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 8,
+        "open": 0,
+        "precision": 0.125,
+        "recall": 0.125,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 0.9467295401587761,
+        "spent": 2296279,
+        "splitViable": 8,
+        "spoiled": 0,
+        "usd": "0.142702068",
+        "wrong": 7
+      },
+      "D": {
+        "added": 16,
+        "allInputs": 0.5745983031241654,
+        "available": 0,
+        "both": false,
+        "contradiction": 0,
+        "correct": 0,
+        "exhausted": 3,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 8,
+        "open": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.9193572849986645,
+        "spent": 2944847,
+        "splitViable": 8,
+        "spoiled": 0,
+        "usd": "0.181676518",
+        "wrong": 5
+      },
+      "earlyOnly": [],
+      "lateOnly": [
+        "n09"
+      ]
+    },
+    "main": {
+      "A": {
+        "added": 24,
+        "allInputs": 0.5415292751828276,
+        "available": 2,
+        "both": false,
+        "contradiction": 0,
+        "correct": 2,
+        "exhausted": 5,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 12,
+        "open": 5,
+        "precision": 0.2857142857142857,
+        "recall": 0.16666666666666666,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.9283359003134187,
+        "spent": 4930625,
+        "splitViable": 12,
+        "spoiled": 0,
+        "usd": "0.328008916",
+        "wrong": 5
+      },
+      "B": {
+        "added": 23,
+        "allInputs": 0.8811530267725174,
+        "available": 4,
+        "both": false,
+        "contradiction": 0,
+        "correct": 4,
+        "exhausted": 1,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 12,
+        "open": 1,
+        "precision": 0.36363636363636365,
+        "recall": 0.3333333333333333,
+        "recovered": 2,
+        "restored": 2,
+        "selectiveInputs": 0.9612578473882007,
+        "spent": 4206338,
+        "splitViable": 11,
+        "spoiled": 0,
+        "usd": "0.265774730",
+        "wrong": 7
+      },
+      "D": {
+        "added": 23,
+        "allInputs": 0.7027695852603469,
+        "available": 3,
+        "both": false,
+        "contradiction": 0,
+        "correct": 3,
+        "exhausted": 3,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 12,
+        "open": 3,
+        "precision": 0.3333333333333333,
+        "recall": 0.25,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 0.9370261136804626,
+        "spent": 4907132,
+        "splitViable": 11,
+        "spoiled": 0,
+        "usd": "0.313924366",
+        "wrong": 6
+      },
+      "earlyOnly": [],
+      "lateOnly": [
+        "n06",
+        "n09"
+      ]
+    },
+    "many": {
+      "A": {
+        "added": 0,
+        "allInputs": null,
+        "available": 0,
+        "both": false,
+        "contradiction": 0,
+        "correct": 0,
+        "exhausted": 0,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 0,
+        "open": 0,
+        "precision": null,
+        "recall": null,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": null,
+        "spent": 0,
+        "splitViable": 0,
+        "spoiled": 0,
+        "usd": "0",
+        "wrong": 0
+      },
+      "B": {
+        "added": 0,
+        "allInputs": null,
+        "available": 0,
+        "both": false,
+        "contradiction": 0,
+        "correct": 0,
+        "exhausted": 0,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 0,
+        "open": 0,
+        "precision": null,
+        "recall": null,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": null,
+        "spent": 0,
+        "splitViable": 0,
+        "spoiled": 0,
+        "usd": "0",
+        "wrong": 0
+      },
+      "D": {
+        "added": 0,
+        "allInputs": null,
+        "available": 0,
+        "both": false,
+        "contradiction": 0,
+        "correct": 0,
+        "exhausted": 0,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 0,
+        "open": 0,
+        "precision": null,
+        "recall": null,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": null,
+        "spent": 0,
+        "splitViable": 0,
+        "spoiled": 0,
+        "usd": "0",
+        "wrong": 0
+      },
+      "earlyOnly": [],
+      "lateOnly": []
+    },
+    "none": {
+      "A": {
+        "added": 12,
+        "allInputs": 0.4414900618665263,
+        "available": 0,
+        "both": false,
+        "contradiction": 0,
+        "correct": 0,
+        "exhausted": 3,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 6,
+        "open": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.8829801237330526,
+        "spent": 3349880,
+        "splitViable": 6,
+        "spoiled": 0,
+        "usd": "0.227830858",
+        "wrong": 3
+      },
+      "B": {
+        "added": 12,
+        "allInputs": 0.7982569448908671,
+        "available": 1,
+        "both": false,
+        "contradiction": 0,
+        "correct": 1,
+        "exhausted": 1,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 6,
+        "open": 1,
+        "precision": 0.2,
+        "recall": 0.16666666666666666,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 0.9579083338690405,
+        "spent": 2649086,
+        "splitViable": 6,
+        "spoiled": 0,
+        "usd": "0.179681222",
+        "wrong": 4
+      },
+      "D": {
+        "added": 12,
+        "allInputs": 0.4414900618665263,
+        "available": 0,
+        "both": false,
+        "contradiction": 0,
+        "correct": 0,
+        "exhausted": 3,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 6,
+        "open": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.8829801237330526,
+        "spent": 3349880,
+        "splitViable": 6,
+        "spoiled": 0,
+        "usd": "0.227830858",
+        "wrong": 3
+      },
+      "earlyOnly": [],
+      "lateOnly": [
+        "n09"
+      ]
+    },
+    "omit_blocks": {
+      "A": {
+        "added": 18,
+        "allInputs": 0.526335563883901,
+        "available": 2,
+        "both": false,
+        "contradiction": 0,
+        "correct": 2,
+        "exhausted": 4,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 4,
+        "precision": 0.4,
+        "recall": 0.2222222222222222,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.9474040149910218,
+        "spent": 3366837,
+        "splitViable": 9,
+        "spoiled": 0,
+        "usd": "0.223269072",
+        "wrong": 3
+      },
+      "B": {
+        "added": 17,
+        "allInputs": 0.9671964050722889,
+        "available": 4,
+        "both": false,
+        "contradiction": 0,
+        "correct": 4,
+        "exhausted": 0,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 0,
+        "precision": 0.4444444444444444,
+        "recall": 0.4444444444444444,
+        "recovered": 2,
+        "restored": 2,
+        "selectiveInputs": 0.9671964050722889,
+        "spent": 2742685,
+        "splitViable": 8,
+        "spoiled": 0,
+        "usd": "0.172863194",
+        "wrong": 5
+      },
+      "D": {
+        "added": 17,
+        "allInputs": 0.7413226439872601,
+        "available": 3,
+        "both": false,
+        "contradiction": 0,
+        "correct": 3,
+        "exhausted": 2,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 2,
+        "precision": 0.42857142857142855,
+        "recall": 0.3333333333333333,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 0.9531291136979059,
+        "spent": 3395939,
+        "splitViable": 8,
+        "spoiled": 0,
+        "usd": "0.213487554",
+        "wrong": 4
+      },
+      "earlyOnly": [],
+      "lateOnly": [
+        "n06",
+        "n09"
+      ]
+    },
+    "omit_count": {
+      "A": {
+        "added": 18,
+        "allInputs": 0.6109279224659924,
+        "available": 1,
+        "both": false,
+        "contradiction": 0,
+        "correct": 1,
+        "exhausted": 3,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 3,
+        "precision": 0.16666666666666666,
+        "recall": 0.1111111111111111,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.9163918836989886,
+        "spent": 3308828,
+        "splitViable": 9,
+        "spoiled": 0,
+        "usd": "0.213510192",
+        "wrong": 5
+      },
+      "B": {
+        "added": 17,
+        "allInputs": 0.8436239626659127,
+        "available": 2,
+        "both": false,
+        "contradiction": 0,
+        "correct": 2,
+        "exhausted": 1,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 1,
+        "precision": 0.25,
+        "recall": 0.2222222222222222,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 0.9490769579991517,
+        "spent": 3229930,
+        "splitViable": 8,
+        "spoiled": 0,
+        "usd": "0.197106246",
+        "wrong": 6
+      },
+      "D": {
+        "added": 17,
+        "allInputs": 0.8259150025693516,
+        "available": 2,
+        "both": false,
+        "contradiction": 0,
+        "correct": 2,
+        "exhausted": 1,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 1,
+        "precision": 0.25,
+        "recall": 0.2222222222222222,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 0.9291543778905205,
+        "spent": 3396567,
+        "splitViable": 8,
+        "spoiled": 0,
+        "usd": "0.210597106",
+        "wrong": 6
+      },
+      "earlyOnly": [],
+      "lateOnly": [
+        "n06"
+      ]
+    },
+    "omit_distance": {
+      "A": {
+        "added": 18,
+        "allInputs": 0.40953994768062385,
+        "available": 1,
+        "both": false,
+        "contradiction": 0,
+        "correct": 1,
+        "exhausted": 5,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 5,
+        "precision": 0.25,
+        "recall": 0.1111111111111111,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.9214648822814038,
+        "spent": 3814080,
+        "splitViable": 9,
+        "spoiled": 0,
+        "usd": "0.256348556",
+        "wrong": 3
+      },
+      "B": {
+        "added": 17,
+        "allInputs": 0.8566334839681811,
+        "available": 3,
+        "both": false,
+        "contradiction": 0,
+        "correct": 3,
+        "exhausted": 1,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 1,
+        "precision": 0.375,
+        "recall": 0.3333333333333333,
+        "recovered": 2,
+        "restored": 2,
+        "selectiveInputs": 0.9637126694642036,
+        "spent": 3232419,
+        "splitViable": 8,
+        "spoiled": 0,
+        "usd": "0.203519742",
+        "wrong": 5
+      },
+      "D": {
+        "added": 17,
+        "allInputs": 0.6245270277839831,
+        "available": 2,
+        "both": false,
+        "contradiction": 0,
+        "correct": 2,
+        "exhausted": 3,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 3,
+        "precision": 0.3333333333333333,
+        "recall": 0.2222222222222222,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 0.9367905416759745,
+        "spent": 3814116,
+        "splitViable": 8,
+        "spoiled": 0,
+        "usd": "0.245703794",
+        "wrong": 4
+      },
+      "earlyOnly": [],
+      "lateOnly": [
+        "n06",
+        "n09"
+      ]
+    },
+    "omit_order": {
+      "A": {
+        "added": 18,
+        "allInputs": 0.6193136667007932,
+        "available": 2,
+        "both": false,
+        "contradiction": 0,
+        "correct": 2,
+        "exhausted": 3,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 3,
+        "precision": 0.3333333333333333,
+        "recall": 0.2222222222222222,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.9289705000511899,
+        "spent": 4302130,
+        "splitViable": 9,
+        "spoiled": 0,
+        "usd": "0.290898928",
+        "wrong": 4
+      },
+      "B": {
+        "added": 18,
+        "allInputs": 0.8571582553836871,
+        "available": 3,
+        "both": false,
+        "contradiction": 0,
+        "correct": 3,
+        "exhausted": 1,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 1,
+        "precision": 0.375,
+        "recall": 0.3333333333333333,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 0.964303037306648,
+        "spent": 3413980,
+        "splitViable": 9,
+        "spoiled": 0,
+        "usd": "0.223835008",
+        "wrong": 5
+      },
+      "D": {
+        "added": 18,
+        "allInputs": 0.6193136667007932,
+        "available": 2,
+        "both": false,
+        "contradiction": 0,
+        "correct": 2,
+        "exhausted": 3,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 9,
+        "open": 3,
+        "precision": 0.3333333333333333,
+        "recall": 0.2222222222222222,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.9289705000511899,
+        "spent": 4114774,
+        "splitViable": 9,
+        "spoiled": 0,
+        "usd": "0.271984644",
+        "wrong": 4
+      },
+      "earlyOnly": [],
+      "lateOnly": [
+        "n09"
+      ]
+    },
+    "one": {
+      "A": {
+        "added": 12,
+        "allInputs": 0.641568488499129,
+        "available": 2,
+        "both": false,
+        "contradiction": 0,
+        "correct": 2,
+        "exhausted": 2,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 6,
+        "open": 2,
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.9623527327486934,
+        "spent": 1580745,
+        "splitViable": 6,
+        "spoiled": 0,
+        "usd": "0.100178058",
+        "wrong": 2
+      },
+      "B": {
+        "added": 11,
+        "allInputs": 0.9640491086541677,
+        "available": 3,
+        "both": false,
+        "contradiction": 0,
+        "correct": 3,
+        "exhausted": 0,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 6,
+        "open": 0,
+        "precision": 0.5,
+        "recall": 0.5,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 0.9640491086541677,
+        "spent": 1557252,
+        "splitViable": 5,
+        "spoiled": 0,
+        "usd": "0.086093508",
+        "wrong": 3
+      },
+      "D": {
+        "added": 11,
+        "allInputs": 0.9640491086541677,
+        "available": 3,
+        "both": false,
+        "contradiction": 0,
+        "correct": 3,
+        "exhausted": 0,
+        "fixed": 1,
+        "lost": 0,
+        "missing": 0,
+        "n": 6,
+        "open": 0,
+        "precision": 0.5,
+        "recall": 0.5,
+        "recovered": 1,
+        "restored": 1,
+        "selectiveInputs": 0.9640491086541677,
+        "spent": 1557252,
+        "splitViable": 5,
+        "spoiled": 0,
+        "usd": "0.086093508",
+        "wrong": 3
+      },
+      "earlyOnly": [],
+      "lateOnly": [
+        "n06"
+      ]
+    },
+    "pilot": {
+      "A": {
+        "added": 4,
+        "allInputs": 0.5,
+        "available": 1,
+        "both": false,
+        "contradiction": 0,
+        "correct": 1,
+        "exhausted": 1,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 2,
+        "open": 1,
+        "precision": 1.0,
+        "recall": 0.5,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 1.0,
+        "spent": 1833248,
+        "splitViable": 2,
+        "spoiled": 0,
+        "usd": "0.097852140",
+        "wrong": 0
+      },
+      "B": {
+        "added": 4,
+        "allInputs": 0.969626168224299,
+        "available": 1,
+        "both": false,
+        "contradiction": 0,
+        "correct": 1,
+        "exhausted": 0,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 2,
+        "open": 0,
+        "precision": 0.5,
+        "recall": 0.5,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 0.969626168224299,
+        "spent": 1479028,
+        "splitViable": 2,
+        "spoiled": 0,
+        "usd": "0.080734930",
+        "wrong": 1
+      },
+      "D": {
+        "added": 4,
+        "allInputs": 0.5,
+        "available": 1,
+        "both": false,
+        "contradiction": 0,
+        "correct": 1,
+        "exhausted": 1,
+        "fixed": 0,
+        "lost": 0,
+        "missing": 0,
+        "n": 2,
+        "open": 1,
+        "precision": 1.0,
+        "recall": 0.5,
+        "recovered": 0,
+        "restored": 0,
+        "selectiveInputs": 1.0,
+        "spent": 1959183,
+        "splitViable": 2,
+        "spoiled": 0,
+        "usd": "0.108598618",
+        "wrong": 0
+      },
+      "earlyOnly": [],
+      "lateOnly": []
+    }
+  },
+  "paths": [
+    {
+      "added": 2,
+      "arm": "A",
+      "available": true,
+      "baseline": "exact",
+      "baselineMatched": 216,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              1
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        },
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 2,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              2,
+              0
+            ],
+            [
+              4,
+              3,
+              1
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": true,
+      "decision": "H2",
+      "exception": false,
+      "family": "pilot",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "p1",
+      "lost": false,
+      "matched": 216,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 1,
+        "allSplits": 3,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "found": true,
+        "observed": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            0
+          ],
+          [
+            8,
+            12,
+            0
+          ],
+          [
+            10,
+            15,
+            1
+          ]
+        ],
+        "present": true,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 3
+      },
+      "spent": 574197,
+      "spoiled": false,
+      "unseen": 216,
+      "usd": "0.022901982",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": true,
+      "baseline": "exact",
+      "baselineMatched": 216,
+      "batches": [
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 1,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              3,
+              1,
+              1
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              2,
+              0
+            ],
+            [
+              4,
+              3,
+              1
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": true,
+      "decision": "H1",
+      "exception": false,
+      "family": "pilot",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "p1",
+      "lost": false,
+      "matched": 216,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 1,
+        "allSplits": 3,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "found": true,
+        "observed": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            3,
+            3,
+            0
+          ],
+          [
+            8,
+            12,
+            0
+          ],
+          [
+            10,
+            15,
+            1
+          ]
+        ],
+        "present": true,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 3
+      },
+      "spent": 700132,
+      "spoiled": false,
+      "unseen": 216,
+      "usd": "0.033648460",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              9,
+              7,
+              1
+            ],
+            [
+              14,
+              1,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 2
+        },
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 1,
+          "before": 1,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              1,
+              14,
+              0
+            ],
+            [
+              2,
+              15,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "OPEN",
+      "exception": true,
+      "family": "pilot",
+      "finalCount": 0,
+      "fixed": false,
+      "id": "p2",
+      "lost": false,
+      "matched": 0,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 0,
+        "allSplits": 4,
+        "before": 3,
+        "exceptions": 2,
+        "forecasts": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            15,
+            1
+          ],
+          [
+            1,
+            15,
+            0
+          ],
+          [
+            15,
+            0,
+            0
+          ],
+          [
+            15,
+            1,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 4
+      },
+      "spent": 1259051,
+      "spoiled": false,
+      "unseen": 214,
+      "usd": "0.074950158",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 2,
+          "before": 0,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              1,
+              14,
+              0
+            ],
+            [
+              14,
+              1,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              2,
+              13,
+              0
+            ],
+            [
+              15,
+              2,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 2
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H4",
+      "exception": true,
+      "family": "pilot",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "p2",
+      "lost": false,
+      "matched": 201,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 0,
+        "allSplits": 4,
+        "before": 3,
+        "exceptions": 2,
+        "forecasts": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            15,
+            1
+          ],
+          [
+            1,
+            15,
+            0
+          ],
+          [
+            15,
+            0,
+            0
+          ],
+          [
+            15,
+            1,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 4
+      },
+      "spent": 778896,
+      "spoiled": false,
+      "unseen": 214,
+      "usd": "0.047086470",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": true,
+      "baseline": "exact",
+      "baselineMatched": 213,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              5,
+              0
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        },
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 1,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              1,
+              3,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": true,
+      "decision": "H3",
+      "exception": false,
+      "family": "count",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n01",
+      "lost": false,
+      "matched": 213,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 2,
+        "after": 1,
+        "allSplits": 2,
+        "before": 2,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "found": true,
+        "observed": [
+          [
+            1,
+            4,
+            1
+          ],
+          [
+            3,
+            1,
+            1
+          ],
+          [
+            5,
+            0,
+            1
+          ],
+          [
+            15,
+            0,
+            0
+          ]
+        ],
+        "present": true,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 2
+      },
+      "spent": 452389,
+      "spoiled": false,
+      "unseen": 213,
+      "usd": "0.033602916",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": true,
+      "baseline": "exact",
+      "baselineMatched": 213,
+      "batches": [
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 0,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              7,
+              5,
+              1
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              1,
+              6,
+              1
+            ],
+            [
+              11,
+              1,
+              1
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": true,
+      "decision": "H3",
+      "exception": false,
+      "family": "count",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n01",
+      "lost": false,
+      "matched": 213,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 2,
+        "after": 1,
+        "allSplits": 2,
+        "before": 2,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "found": true,
+        "observed": [
+          [
+            1,
+            4,
+            1
+          ],
+          [
+            3,
+            1,
+            1
+          ],
+          [
+            5,
+            0,
+            1
+          ],
+          [
+            15,
+            0,
+            0
+          ]
+        ],
+        "present": true,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 2
+      },
+      "spent": 341157,
+      "spoiled": false,
+      "unseen": 213,
+      "usd": "0.022431452",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": false,
+      "baseline": "wrong",
+      "baselineMatched": 196,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              1,
+              0
+            ],
+            [
+              8,
+              4,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        },
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 2,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              5,
+              3,
+              0
+            ],
+            [
+              9,
+              3,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H4",
+      "exception": true,
+      "family": "order",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n02",
+      "lost": false,
+      "matched": 196,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 2,
+        "after": 1,
+        "allSplits": 2,
+        "before": 2,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            7,
+            5,
+            0
+          ],
+          [
+            15,
+            12,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 2
+      },
+      "spent": 203798,
+      "spoiled": false,
+      "unseen": 212,
+      "usd": "0.014356760",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": false,
+      "baseline": "wrong",
+      "baselineMatched": 196,
+      "batches": [
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 1,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              11,
+              8,
+              1
+            ],
+            [
+              11,
+              9,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              15,
+              13,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H3",
+      "exception": true,
+      "family": "order",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n02",
+      "lost": false,
+      "matched": 196,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 2,
+        "after": 1,
+        "allSplits": 2,
+        "before": 2,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            2,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            7,
+            5,
+            0
+          ],
+          [
+            15,
+            12,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 2
+      },
+      "spent": 201137,
+      "spoiled": false,
+      "unseen": 212,
+      "usd": "0.011756450",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 2,
+          "after": 0,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              2,
+              0,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 2
+        },
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 2,
+          "before": 0,
+          "exceptions": 2,
+          "forecasts": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "OPEN",
+      "exception": true,
+      "family": "blocks",
+      "finalCount": 0,
+      "fixed": false,
+      "id": "n03",
+      "lost": false,
+      "matched": 0,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 1,
+        "after": 0,
+        "allSplits": 0,
+        "before": 1,
+        "exceptions": 1,
+        "forecasts": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            4,
+            5,
+            1
+          ],
+          [
+            7,
+            8,
+            0
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 0
+      },
+      "spent": 199412,
+      "spoiled": false,
+      "unseen": 215,
+      "usd": "0.009850458",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 0,
+          "before": 0,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              1
+            ],
+            [
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 2,
+          "forecasts": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 1
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H3",
+      "exception": true,
+      "family": "blocks",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n03",
+      "lost": false,
+      "matched": 203,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 1,
+        "after": 0,
+        "allSplits": 0,
+        "before": 1,
+        "exceptions": 1,
+        "forecasts": [
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            4,
+            5,
+            1
+          ],
+          [
+            7,
+            8,
+            0
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 0
+      },
+      "spent": 204098,
+      "spoiled": false,
+      "unseen": 215,
+      "usd": "0.011500368",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": true,
+      "baseline": "exact",
+      "baselineMatched": 215,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              1,
+              1
+            ],
+            [
+              13,
+              11,
+              1
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        },
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 1,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              11,
+              1
+            ],
+            [
+              8,
+              6,
+              1
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": true,
+      "decision": "H4",
+      "exception": false,
+      "family": "distance",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n04",
+      "lost": false,
+      "matched": 215,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 1,
+        "allSplits": 2,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "found": true,
+        "observed": [
+          [
+            3,
+            5,
+            1
+          ],
+          [
+            13,
+            1,
+            1
+          ],
+          [
+            13,
+            9,
+            1
+          ],
+          [
+            14,
+            5,
+            0
+          ]
+        ],
+        "present": true,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 2
+      },
+      "spent": 252603,
+      "spoiled": false,
+      "unseen": 215,
+      "usd": "0.017610822",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": true,
+      "baseline": "exact",
+      "baselineMatched": 215,
+      "batches": [
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 1,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              1,
+              1
+            ],
+            [
+              13,
+              11,
+              1
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              11,
+              1
+            ],
+            [
+              14,
+              2,
+              0
+            ]
+          ],
+          "present": true,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": true,
+      "decision": "H3",
+      "exception": false,
+      "family": "distance",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n04",
+      "lost": false,
+      "matched": 215,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 1,
+        "allSplits": 2,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "found": true,
+        "observed": [
+          [
+            3,
+            5,
+            1
+          ],
+          [
+            13,
+            1,
+            1
+          ],
+          [
+            13,
+            9,
+            1
+          ],
+          [
+            14,
+            5,
+            0
+          ]
+        ],
+        "present": true,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 2
+      },
+      "spent": 229074,
+      "spoiled": false,
+      "unseen": 215,
+      "usd": "0.014171034",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              15,
+              14,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 2
+        },
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 0,
+          "before": 1,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              0,
+              4,
+              1
+            ],
+            [
+              2,
+              2,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "OPEN",
+      "exception": true,
+      "family": "count",
+      "finalCount": 0,
+      "fixed": false,
+      "id": "n05",
+      "lost": false,
+      "matched": 0,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 1,
+        "after": 0,
+        "allSplits": 0,
+        "before": 1,
+        "exceptions": 1,
+        "forecasts": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            15,
+            13,
+            1
+          ],
+          [
+            15,
+            15,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 0
+      },
+      "spent": 227901,
+      "spoiled": false,
+      "unseen": 213,
+      "usd": "0.011407896",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 0,
+          "before": 0,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              12,
+              12,
+              1
+            ],
+            [
+              14,
+              15,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 2,
+          "forecasts": [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              3,
+              3,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 1
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H1",
+      "exception": true,
+      "family": "count",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n05",
+      "lost": false,
+      "matched": 209,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 1,
+        "after": 0,
+        "allSplits": 0,
+        "before": 1,
+        "exceptions": 1,
+        "forecasts": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            2,
+            0
+          ],
+          [
+            15,
+            13,
+            1
+          ],
+          [
+            15,
+            15,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 0
+      },
+      "spent": 241371,
+      "spoiled": false,
+      "unseen": 213,
+      "usd": "0.018339746",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": false,
+      "baseline": "wrong",
+      "baselineMatched": 211,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              5,
+              15,
+              0
+            ],
+            [
+              10,
+              2,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        },
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 2,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              1,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              7,
+              10,
+              1
+            ],
+            [
+              7,
+              11,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": false,
+      "decision": "OPEN",
+      "exception": false,
+      "family": "order",
+      "finalCount": 0,
+      "fixed": false,
+      "id": "n06",
+      "lost": false,
+      "matched": 0,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 1,
+        "allSplits": 4,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            5,
+            14,
+            0
+          ],
+          [
+            6,
+            14,
+            1
+          ],
+          [
+            9,
+            5,
+            1
+          ],
+          [
+            11,
+            0,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 4
+      },
+      "spent": 220365,
+      "spoiled": false,
+      "unseen": 213,
+      "usd": "0.010561140",
+      "wrong": false
+    },
+    {
+      "added": 1,
+      "arm": "B",
+      "available": true,
+      "baseline": "wrong",
+      "baselineMatched": 211,
+      "batches": [
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 1,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              10,
+              1,
+              1
+            ],
+            [
+              10,
+              2,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 1,
+          "after": 1,
+          "allSplits": 2,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0,
+              1
+            ]
+          ],
+          "found": true,
+          "observed": [
+            [
+              6,
+              13,
+              1
+            ],
+            [
+              10,
+              3,
+              1
+            ]
+          ],
+          "present": true,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": true,
+      "decision": "H4",
+      "exception": false,
+      "family": "order",
+      "finalCount": 1,
+      "fixed": true,
+      "id": "n06",
+      "lost": false,
+      "matched": 213,
+      "recovered": true,
+      "restored": true,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 1,
+        "allSplits": 4,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            5,
+            14,
+            0
+          ],
+          [
+            6,
+            14,
+            1
+          ],
+          [
+            9,
+            5,
+            1
+          ],
+          [
+            11,
+            0,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 4
+      },
+      "spent": 274936,
+      "spoiled": false,
+      "unseen": 213,
+      "usd": "0.012610308",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": false,
+      "baseline": "wrong",
+      "baselineMatched": 197,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              7,
+              13,
+              1
+            ],
+            [
+              7,
+              15,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        },
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 0,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              6,
+              6,
+              1
+            ],
+            [
+              8,
+              7,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H2",
+      "exception": true,
+      "family": "blocks",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n07",
+      "lost": false,
+      "matched": 197,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 1,
+        "after": 1,
+        "allSplits": 0,
+        "before": 1,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            5,
+            0
+          ],
+          [
+            7,
+            6,
+            1
+          ],
+          [
+            8,
+            6,
+            0
+          ],
+          [
+            15,
+            15,
+            0
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 0
+      },
+      "spent": 247258,
+      "spoiled": false,
+      "unseen": 213,
+      "usd": "0.011854332",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": false,
+      "baseline": "wrong",
+      "baselineMatched": 197,
+      "batches": [
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 0,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0
+            ],
+            [
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              7,
+              5,
+              0
+            ],
+            [
+              7,
+              15,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              1,
+              8,
+              1
+            ],
+            [
+              4,
+              8,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H3",
+      "exception": true,
+      "family": "blocks",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n07",
+      "lost": false,
+      "matched": 197,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 1,
+        "after": 1,
+        "allSplits": 0,
+        "before": 1,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            5,
+            0
+          ],
+          [
+            7,
+            6,
+            1
+          ],
+          [
+            8,
+            6,
+            0
+          ],
+          [
+            15,
+            15,
+            0
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 0
+      },
+      "spent": 194663,
+      "spoiled": false,
+      "unseen": 213,
+      "usd": "0.007551300",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              1,
+              1,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 1
+        },
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 1,
+          "before": 1,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              2,
+              0,
+              0
+            ],
+            [
+              2,
+              10,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H2",
+      "exception": true,
+      "family": "distance",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n08",
+      "lost": false,
+      "matched": 201,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 0,
+        "allSplits": 4,
+        "before": 3,
+        "exceptions": 1,
+        "forecasts": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            1
+          ],
+          [
+            3,
+            1,
+            1
+          ],
+          [
+            10,
+            15,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 4
+      },
+      "spent": 413859,
+      "spoiled": false,
+      "unseen": 214,
+      "usd": "0.026589012",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 2,
+          "before": 0,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              4,
+              3,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              1,
+              1,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              2,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 2
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H2",
+      "exception": true,
+      "family": "distance",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n08",
+      "lost": false,
+      "matched": 201,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 0,
+        "allSplits": 4,
+        "before": 3,
+        "exceptions": 1,
+        "forecasts": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            1
+          ],
+          [
+            3,
+            1,
+            1
+          ],
+          [
+            10,
+            15,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 4
+      },
+      "spent": 379188,
+      "spoiled": false,
+      "unseen": 214,
+      "usd": "0.026161734",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 2,
+          "after": 0,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              0,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              14,
+              14,
+              1
+            ],
+            [
+              14,
+              15,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 1
+        },
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 0,
+          "before": 0,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              13,
+              15,
+              0
+            ],
+            [
+              15,
+              13,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "OPEN",
+      "exception": true,
+      "family": "count",
+      "finalCount": 0,
+      "fixed": false,
+      "id": "n09",
+      "lost": false,
+      "matched": 0,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 1,
+        "after": 0,
+        "allSplits": 0,
+        "before": 1,
+        "exceptions": 2,
+        "forecasts": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            15,
+            14,
+            0
+          ],
+          [
+            15,
+            15,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 0
+      },
+      "spent": 941507,
+      "spoiled": false,
+      "unseen": 215,
+      "usd": "0.069487912",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": true,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 0,
+          "before": 0,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              14,
+              15,
+              1
+            ],
+            [
+              15,
+              13,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "found": true,
+          "observed": [
+            [
+              13,
+              15,
+              0
+            ],
+            [
+              15,
+              1,
+              1
+            ]
+          ],
+          "present": true,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 2
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": true,
+      "decision": "H2",
+      "exception": true,
+      "family": "count",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n09",
+      "lost": false,
+      "matched": 215,
+      "recovered": true,
+      "restored": true,
+      "runs": 4,
+      "seed": {
+        "added": 1,
+        "after": 0,
+        "allSplits": 0,
+        "before": 1,
+        "exceptions": 2,
+        "forecasts": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            1
+          ],
+          [
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            0,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            15,
+            14,
+            0
+          ],
+          [
+            15,
+            15,
+            1
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 0
+      },
+      "spent": 393880,
+      "spoiled": false,
+      "unseen": 215,
+      "usd": "0.027897286",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": false,
+      "baseline": "wrong",
+      "baselineMatched": 201,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 3,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              6,
+              12,
+              0
+            ],
+            [
+              15,
+              2,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "V",
+          "viableSplits": 2
+        },
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 2,
+          "before": 1,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              1,
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              14,
+              0
+            ],
+            [
+              4,
+              14,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": false,
+      "decision": "OPEN",
+      "exception": true,
+      "family": "order",
+      "finalCount": 0,
+      "fixed": false,
+      "id": "n10",
+      "lost": false,
+      "matched": 0,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 1,
+        "allSplits": 3,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            7,
+            11,
+            0
+          ],
+          [
+            8,
+            10,
+            0
+          ],
+          [
+            8,
+            11,
+            0
+          ],
+          [
+            10,
+            8,
+            0
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 3
+      },
+      "spent": 204332,
+      "spoiled": false,
+      "unseen": 215,
+      "usd": "0.012192088",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": false,
+      "baseline": "wrong",
+      "baselineMatched": 201,
+      "batches": [
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 0,
+          "before": 1,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              2,
+              15,
+              0
+            ],
+            [
+              15,
+              2,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 1,
+          "forecasts": [
+            [
+              1,
+              1,
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              1,
+              0,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              14,
+              0
+            ],
+            [
+              4,
+              14,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 1
+        }
+      ],
+      "compatible": 1,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H2",
+      "exception": true,
+      "family": "order",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n10",
+      "lost": false,
+      "matched": 201,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 1,
+        "allSplits": 3,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            7,
+            11,
+            0
+          ],
+          [
+            8,
+            10,
+            0
+          ],
+          [
+            8,
+            11,
+            0
+          ],
+          [
+            10,
+            8,
+            0
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 3
+      },
+      "spent": 316285,
+      "spoiled": false,
+      "unseen": 215,
+      "usd": "0.017572964",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              7,
+              3,
+              0
+            ],
+            [
+              11,
+              7,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 1
+        },
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 0,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              4,
+              0,
+              1
+            ],
+            [
+              6,
+              0,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H1",
+      "exception": false,
+      "family": "blocks",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n11",
+      "lost": false,
+      "matched": 179,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 0,
+        "allSplits": 4,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            3,
+            3,
+            1
+          ],
+          [
+            5,
+            5,
+            1
+          ],
+          [
+            7,
+            11,
+            0
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 4
+      },
+      "spent": 1117118,
+      "spoiled": false,
+      "unseen": 214,
+      "usd": "0.083035054",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 2,
+          "before": 0,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              4,
+              1
+            ],
+            [
+              11,
+              7,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 0,
+          "allSplits": 1,
+          "before": 2,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              7,
+              3,
+              0
+            ],
+            [
+              9,
+              11,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 1
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "OPEN",
+      "exception": false,
+      "family": "blocks",
+      "finalCount": 0,
+      "fixed": false,
+      "id": "n11",
+      "lost": false,
+      "matched": 0,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 0,
+        "allSplits": 4,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            3,
+            0,
+            1
+          ],
+          [
+            3,
+            3,
+            1
+          ],
+          [
+            5,
+            5,
+            1
+          ],
+          [
+            7,
+            11,
+            0
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 4
+      },
+      "spent": 1064892,
+      "spoiled": false,
+      "unseen": 214,
+      "usd": "0.073859868",
+      "wrong": false
+    },
+    {
+      "added": 2,
+      "arm": "A",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              4,
+              9,
+              1
+            ],
+            [
+              9,
+              2,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 1
+        },
+        {
+          "added": 0,
+          "after": 1,
+          "allSplits": 2,
+          "before": 1,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              1
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              7,
+              1
+            ],
+            [
+              12,
+              13,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 1,
+          "role": "Q",
+          "viableSplits": 0
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H2",
+      "exception": true,
+      "family": "distance",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n12",
+      "lost": false,
+      "matched": 186,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 0,
+        "allSplits": 4,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            3,
+            8,
+            1
+          ],
+          [
+            4,
+            7,
+            1
+          ],
+          [
+            5,
+            10,
+            1
+          ],
+          [
+            10,
+            15,
+            0
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 4
+      },
+      "spent": 450083,
+      "spoiled": false,
+      "unseen": 213,
+      "usd": "0.027460526",
+      "wrong": true
+    },
+    {
+      "added": 2,
+      "arm": "B",
+      "available": false,
+      "baseline": "open",
+      "baselineMatched": 0,
+      "batches": [
+        {
+          "added": 0,
+          "after": 0,
+          "allSplits": 2,
+          "before": 0,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              1,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              6,
+              11,
+              1
+            ],
+            [
+              10,
+              14,
+              0
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "Q",
+          "viableSplits": 0
+        },
+        {
+          "added": 2,
+          "after": 1,
+          "allSplits": 2,
+          "before": 2,
+          "exceptions": 0,
+          "forecasts": [
+            [
+              0,
+              0,
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              1,
+              0,
+              1,
+              0
+            ]
+          ],
+          "found": false,
+          "observed": [
+            [
+              3,
+              7,
+              1
+            ],
+            [
+              10,
+              1,
+              1
+            ]
+          ],
+          "present": false,
+          "prior": 0,
+          "role": "V",
+          "viableSplits": 1
+        }
+      ],
+      "compatible": 0,
+      "contradiction": false,
+      "correct": false,
+      "decision": "H3",
+      "exception": true,
+      "family": "distance",
+      "finalCount": 1,
+      "fixed": false,
+      "id": "n12",
+      "lost": false,
+      "matched": 197,
+      "recovered": false,
+      "restored": false,
+      "runs": 4,
+      "seed": {
+        "added": 3,
+        "after": 0,
+        "allSplits": 4,
+        "before": 3,
+        "exceptions": 0,
+        "forecasts": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "found": false,
+        "observed": [
+          [
+            3,
+            8,
+            1
+          ],
+          [
+            4,
+            7,
+            1
+          ],
+          [
+            5,
+            10,
+            1
+          ],
+          [
+            10,
+            15,
+            0
+          ]
+        ],
+        "present": false,
+        "prior": null,
+        "role": "S",
+        "viableSplits": 4
+      },
+      "spent": 365657,
+      "spoiled": false,
+      "unseen": 213,
+      "usd": "0.021922220",
+      "wrong": true
+    }
+  ],
+  "random": {
+    "assignments": 924,
+    "atLeastAsManyCorrect": 714,
+    "correct": 3,
+    "early": 6,
+    "missing": 0,
+    "open": 3,
+    "precision": 0.3333333333333333,
+    "recall": 0.25,
+    "spent": 4568481.5,
+    "wrong": 6
+  }
+}
