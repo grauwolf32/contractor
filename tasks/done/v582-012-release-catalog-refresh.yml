@@ -5,7 +5,7 @@ milestone: hub-audit-defects-2026-10
 epic: workflows
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V582-009]
 languages: [markdown, yaml]
 goal: Preserve the active research catalog and keep its evolving reports out of the release.
@@ -29,3 +29,6 @@ tests:
     covers: [A1, A2]
   - command: python3 .local/docs/research/evals-map/build.py --check
     covers: [A2]
+implementation_commit: 740f796c22ea0ee141e0075c48c3163152afe5e1
+verification: >-
+  Pinned ed9f49277. The locked catalog contains 150 workflow versions in 84 families and 26 profiles in 25 families. The dependency graph, 13 configuration fixtures and 39 targeted Runtime tests passed. The local map passed its build check and 21 browser checks. Both synthetic replay input modes prepared with PyArrow 26.0.1. The Linux-only host replay was not run.

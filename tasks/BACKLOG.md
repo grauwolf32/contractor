@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-155 open tasks: 29 in progress, 104 pending, 4 partial, 18 deferred. 2472 finished: 2447 completed, 25 archived.
+152 open tasks: 26 in progress, 104 pending, 4 partial, 18 deferred. 2475 finished: 2450 completed, 25 archived.
 
 ## In progress
 
@@ -35,9 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V582-010](v582-010-shared-config-fold.yml) | persistence | defect | P1 | Keep shared metadata limit generation working after the fold |
-| [V582-011](v582-011-limits-rows.yml) | quality | defect | P2 | Restore the five-column limit registry for persistence readers |
-| [V582-012](v582-012-release-catalog-refresh.yml) | workflows | chore | P1 | Include the data research Workflow and retain the new reports in the local archive |
 | [V584-004](v584-004-run-moex-strategy-pilot.yml) | evals | chore | P1 | Replay the fixed seven-stock momentum rule and measure costs on the demo |
 | [V584-005](v584-005-qualify-jump-research-cycle.yml) | workflows | feature | P1 | Qualify an open cycle for agent-written jump hypotheses on synthetic bars |
 
@@ -283,7 +280,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 11 | 96 | 49 | 42 | 73 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 96 | 49 | 42 | 73 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 56 | 32 | 102 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 45 | 67 | 74 | 149 | 103 |
@@ -291,5 +288,5 @@ tasks in `introduced_by`.
 | Web UI (`ui`) | 2 | 98 | 108 | 58 | 117 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 57 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
-| PostgreSQL persistence and schema (`persistence`) | 5 | 0 | 33 | 59 | 25 |
-| Quality, CI and process (`quality`) | 16 | 2 | 44 | 190 | 35 |
+| PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 33 | 59 | 25 |
+| Quality, CI and process (`quality`) | 15 | 2 | 44 | 190 | 35 |

@@ -6,7 +6,7 @@ epic: quality
 kind: defect
 introduced_by: V564-160
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [markdown]
 goal: Let executable limit checks read the complete registry without losing bounds or owners.
@@ -30,3 +30,6 @@ acceptance_criteria:
 tests:
   - command: go test -count=1 ./internal/persistence/postgres ./internal/planner/session ./internal/runstore -run 'StoredSizeChecks|SessionStateBound|StoredJSONBounds'
     covers: [A1, A2]
+implementation_commit: 806beb25c45ae2a3c49ad1bb4bb4cab8fd35d428
+verification: >-
+  Fixed all four malformed rows. The newly readable registry exposed both missing stored-size entries. All three formerly failing consumers and three related owner input and checkpoint tests passed on PostgreSQL. All 52 specification documents passed.
