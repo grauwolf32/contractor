@@ -719,7 +719,7 @@ spec:
 | Задача | Что проверяем | Зависит от |
 |---|---|---|
 | [V583-001](../../tasks/done/v583-001-select-project-materials.yml) | В форме запуска можно выбрать несколько ревизий для одного входа и повторить запуск с тем же составом | Готовый механизм наборов |
-| [V583-002](../../tasks/v583-002-cite-inquiry-materials.yml) | На обоих выходах цикла Reviewer находит цитату в конкретной ревизии выбранного документа | V583-001 |
+| [V583-002](../../tasks/done/v583-002-cite-inquiry-materials.yml) | На обоих выходах цикла Reviewer находит цитату в конкретной ревизии выбранного документа | V583-001 |
 | [V584-001](../../tasks/done/v584-001-prepare-moex-research-kit.yml) | [Проверены история семи бумаг и контрольный расчёт](../research/moex-strategy/README.md). Зафиксированы протокол и два входа | Скачанный снимок MOEX |
 | [V584-002](../../tasks/done/v584-002-qualify-math-data-stack.yml) | В [проверенном образе для `math@2`](../research/moex-strategy/math/README.md) обычный `python3` прочитал Parquet и выполнил расчёт с NumPy, SciPy, pandas, PyArrow и scikit-learn без сети | Выбор окружения на этапе |
 | [V584-003](../../tasks/done/v584-003-replay-strategy-workflow.yml) | [Оба сценария проверены на gw-home с math@2](../research/moex-strategy/replay.md). Второй Worker воспроизвёл оба отчёта. Без обязательного модуля повтор завершился ошибкой импорта и не опубликовал отчётов | V584-001, V584-002 |
