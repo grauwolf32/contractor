@@ -20,6 +20,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
@@ -411,7 +412,7 @@ func TestPostgresProjectMaterialSelection(t *testing.T) {
 			t.Fatal("partial run", n, e)
 		}
 	}
-	raw, err := os.ReadFile("../../api/testdata/project-material-selection.json")
+	raw := contractstest.ReadFile(t, "api", "testdata", "project-material-selection.json")
 	var cases []struct {
 		Name                                          string
 		Extra                                         string
@@ -419,7 +420,7 @@ func TestPostgresProjectMaterialSelection(t *testing.T) {
 		Valid, Optional, Versionless, Dual, Singleton bool
 		Count                                         int
 	}
-	if err != nil || json.Unmarshal(raw, &cases) != nil || len(cases) < 8 {
+	if err := json.Unmarshal(raw, &cases); err != nil || len(cases) < 8 {
 		t.Fatal("shared selection cases", err)
 	}
 	for _, c := range cases {

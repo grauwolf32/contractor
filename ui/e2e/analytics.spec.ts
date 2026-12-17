@@ -131,8 +131,11 @@ for (const width of [390, 1440]) {
       ).toHaveAttribute("href", "/runs?view=spend&scope=all&days=30");
       await expect(panel.locator(".columnhead")).toHaveCount(1);
       expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toEqual(width);
+        await page.evaluate(() => {
+          const { scrollWidth, clientWidth } = document.documentElement;
+          return scrollWidth <= clientWidth;
+        }),
+      ).toBe(true);
       await page.screenshot({
         path: info.outputPath("performance.png"),
         fullPage: true,
@@ -269,8 +272,11 @@ for (const width of [390, 1440]) {
         fullPage: true,
       });
       expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toEqual(width);
+        await page.evaluate(() => {
+          const { scrollWidth, clientWidth } = document.documentElement;
+          return scrollWidth <= clientWidth;
+        }),
+      ).toBe(true);
       await page.getByLabel("Rank by").selectOption("cost");
       await expect(board.locator(".eh-item").first()).toContainText(
         "trace-b@1",
@@ -298,8 +304,11 @@ for (const width of [390, 1440]) {
         panel.getByRole("link", { name: /Open comparison/ }),
       ).toBeVisible();
       expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toEqual(width);
+        await page.evaluate(() => {
+          const { scrollWidth, clientWidth } = document.documentElement;
+          return scrollWidth <= clientWidth;
+        }),
+      ).toBe(true);
       await page.screenshot({
         path: info.outputPath("efficiency.png"),
         fullPage: true,

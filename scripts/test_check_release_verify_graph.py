@@ -472,6 +472,7 @@ class ConsolidatedFamilyTest(unittest.TestCase):
                 "release_test_reports.py verify-findings", "shared_fixture_gate.py --go-report report",
                 "release_test_reports.py verify-iterative-postgres",
                 "release_test_reports.py verify-iterative-process",
+                "release_test_reports.py verify-capacity-smoke",
             )
         ]
         guard.check_runtime_commands(commands)

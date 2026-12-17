@@ -15,6 +15,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/config/auditprofile"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
@@ -468,7 +469,7 @@ func TestModelCapacityCatalog(t *testing.T) {
 		t.Fatal(err)
 	}
 	var fixture struct{ Roles []string }
-	if err := json.Unmarshal(readFile(t, "../../api/testdata/model-capacity.json"), &fixture); err != nil {
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "model-capacity.json"), &fixture); err != nil {
 		t.Fatal(err)
 	}
 	c := manager.modelSelection.catalog
