@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-150 open tasks: 26 in progress, 102 pending, 4 partial, 18 deferred. 2490 finished: 2465 completed, 25 archived.
+149 open tasks: 25 in progress, 102 pending, 4 partial, 18 deferred. 2491 finished: 2466 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V584-004](v584-004-run-moex-strategy-pilot.yml) | evals | chore | P1 | Replay the fixed seven-stock momentum rule and measure costs on the demo |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
 
 ## Pending
@@ -281,7 +280,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 9 | 96 | 50 | 43 | 76 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 56 | 32 | 105 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 45 | 67 | 74 | 150 | 103 |
+| Evaluations (`evals`) | 44 | 67 | 74 | 150 | 103 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
 | Web UI (`ui`) | 2 | 98 | 108 | 58 | 118 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 58 |
