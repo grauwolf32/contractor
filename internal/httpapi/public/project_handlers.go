@@ -36,8 +36,8 @@ type ProjectDependencies struct {
 }
 
 type projectHandlers struct {
-	models   ModelSelectionManagement
-	settings SchedulerSettingsManagement
+	models   projectModelReader
+	settings projectSettingsReader
 	ProjectDependencies
 	cursors pageCursors
 }

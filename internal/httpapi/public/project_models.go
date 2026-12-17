@@ -8,11 +8,20 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/config/auditprofile"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/settingsstore"
 )
+
+type projectModelReader interface {
+	GetModelSelection(context.Context) (config.ModelSelectionInfo, error)
+}
+
+type projectSettingsReader interface {
+	GetSchedulerSettings(context.Context) (settingsstore.SchedulerSettings, error)
+}
 
 type projectModelResolver interface {
 	ResolveProjectRunWorkflow(context.Context, string, resolved.CredentialLookup, *string) (resolved.ResolvedWorkflow, settingsstore.ModelSelectionPin, error)
