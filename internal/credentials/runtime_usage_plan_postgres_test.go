@@ -17,13 +17,13 @@ import (
 )
 
 // The usage-plan history has several owners and is mostly terminal: one Run
-// in fifty is active, and every third Run belongs to its owner's Project and
+// in five is active, and every third Run belongs to its owner's Project and
 // pins an HTTP target credential. usageHistoryRun mirrors
 // populateUsageHistorySQL so the test knows which Runs the read must return.
 const (
-	usageHistorySize   = 5000
+	usageHistorySize   = 10000
 	usageHistoryOwners = 7
-	usageHistoryKeys   = 30
+	usageHistoryKeys   = 300
 )
 
 type usageHistoryRun struct {
@@ -34,13 +34,13 @@ type usageHistoryRun struct {
 
 func usageHistoryEntry(i int) usageHistoryRun {
 	run := usageHistoryRun{
-		id: fmt.Sprintf("run-usage-%05d", i), active: i%50 == 0,
+		id: fmt.Sprintf("run-usage-%05d", i), active: i%5 == 0,
 		runtime: fmt.Sprintf("runtime-%d", i%usageHistoryKeys),
 	}
 	if i%3 == 0 {
 		run.httpCred = fmt.Sprintf("runtime-%d", (i+10)%usageHistoryKeys)
 	}
-	if i%5 == 0 {
+	if i%7 == 0 {
 		run.engagementCred = fmt.Sprintf("runtime-%d", (i+20)%usageHistoryKeys)
 	}
 	return run
@@ -64,14 +64,14 @@ SELECT 'run-usage-' || lpad(i::text, 5, '0'), 'owner-' || (i % $2),
        CASE WHEN i % 3 = 0 THEN jsonb_build_object(
            'url', 'https://target.example.test/',
            'credential', jsonb_build_object('kind', 'http-origin-bearer@1', 'credentialId', 'runtime-' || ((i + 10) % $3))
-       ) END, CASE WHEN i % 5 = 0 THEN ARRAY['runtime-' || ((i + 20) % $3)] ELSE '{}'::text[] END, 'model',
+       ) END, CASE WHEN i % 7 = 0 THEN ARRAY['runtime-' || ((i + 20) % $3)] ELSE '{}'::text[] END, 'model',
        run.state, 'history', run.created_at, run.created_at,
        CASE WHEN run.state NOT IN ('initializing', 'pending') THEN run.created_at END,
        CASE WHEN run.state IN ('succeeded', 'failed') THEN run.created_at + interval '1 minute' END
 FROM generate_series(1, $4) AS i
 CROSS JOIN LATERAL (
     SELECT CASE
-               WHEN i % 50 = 0 THEN (ARRAY['initializing', 'pending', 'running', 'waiting'])[(i / 50) % 4 + 1]
+               WHEN i % 5 = 0 THEN (ARRAY['initializing', 'pending', 'running', 'waiting'])[(i / 5) % 4 + 1]
                WHEN i % 2 = 1 THEN 'failed'
                ELSE 'succeeded'
            END AS state,
@@ -158,9 +158,9 @@ func explainUsagePlan(t *testing.T, ctx context.Context, pool *pgxpool.Pool, sql
 // TestPostgresRuntimeCredentialRunUsageUsesActiveStateIndexes checks the
 // Runtime credential deletion check on a history that is mostly terminal: it
 // reports exactly the active Runs that pin the credential through their
-// RuntimeConfig snapshot or their Project HTTP target, pending and waiting
-// ones included, and it combines the two partial indexes over the active
-// states instead of reading the Run history.
+// RuntimeConfig, Project target or engagement, pending and waiting ones
+// included. Enough unrelated active Runs make a scan of all active Runs
+// costlier than the three selective indexes even on a freshly vacuumed table.
 func TestPostgresRuntimeCredentialRunUsageUsesActiveStateIndexes(t *testing.T) {
 	databaseURL := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
 	if databaseURL == "" {
