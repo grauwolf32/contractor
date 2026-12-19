@@ -33,7 +33,10 @@ execution_policy:
     with 16 targeted Go roots, 259 distinct UI cases and strict schema/generator checks passing.
     V61-013 separately corrected nine existing MCP OpenAPI annotations at
     77145ea079a804cc86a53126f0c3187f41545b4b. The owned PostgreSQL database was explicitly
-    dropped and its container removed. V61-008 is next;
+    dropped and its container removed. V61-008 completed connection selection and recoverable Operations setup at
+    f8dd12770ca3befff3e3ca7f59cd1f0a817b3a5a with 148 targeted UI cases and six mocked browser journeys
+    passing without skips. The existing five Assistant CSS and two export findings were unchanged.
+    V61-009 is next;
     the remaining tasks stay pending behind their existing dependencies. This supersedes the earlier V61 scheduling deferral. No production service,
     live-model execution, deployment or full test suite is selected.
     User decision 2026-12-12 for sitemap: the bridge is the primary proxy. Caido is optional and
