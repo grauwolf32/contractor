@@ -6,8 +6,8 @@ epic: runtime-config
 kind: defect
 introduced_by: V61-002
 priority: P2
-status: in_progress
-implementation_commit: null
+status: completed
+implementation_commit: f832ffe0dfcb7c10ab5f05e3502a4c2293a9114d
 depends_on: [V61-002]
 languages: [go]
 goal: A selected allocation receives the exact restricted MCP token accepted by credential creation.
