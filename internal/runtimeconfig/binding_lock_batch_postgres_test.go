@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -128,7 +129,7 @@ func TestPostgresBindingLockSetsTakeOneStatement(t *testing.T) {
 	}
 	defer tx.Rollback(context.Background())
 	f.trace.take()
-	pin, err := PinRunSnapshot(ctx, tx, reversed(f.labels), allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{})
+	pin, err := PinRunSnapshot(ctx, tx, reversed(f.labels), allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{}, resolved.RuntimeRequirements{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -248,12 +249,12 @@ func TestPostgresBatchedBindingLocksKeepModeAndOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer second.Rollback(context.Background())
-	if _, err := PinRunSnapshot(ctx, first, f.labels[:16], allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{}); err != nil {
+	if _, err := PinRunSnapshot(ctx, first, f.labels[:16], allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{}, resolved.RuntimeRequirements{}); err != nil {
 		t.Fatal(err)
 	}
 	// The deadline bounds a failure; the first pin stays open meanwhile.
 	pinCtx, cancelPin := context.WithTimeout(ctx, 5*time.Second)
-	_, err = PinRunSnapshot(pinCtx, second, reversed(f.labels[4:]), allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{})
+	_, err = PinRunSnapshot(pinCtx, second, reversed(f.labels[4:]), allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{}, resolved.RuntimeRequirements{})
 	cancelPin()
 	if err != nil {
 		t.Fatalf("overlapping pin waited for or failed on a shared lock: %v", err)
@@ -304,7 +305,7 @@ func TestPostgresBatchedBindingLocksKeepModeAndOrder(t *testing.T) {
 		probe string
 	}{
 		{"shared pin", func(ctx context.Context, tx pgx.Tx) error {
-			_, err := PinRunSnapshot(ctx, tx, reversed(f.labels[:16]), allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{})
+			_, err := PinRunSnapshot(ctx, tx, reversed(f.labels[:16]), allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{}, resolved.RuntimeRequirements{})
 			return err
 		}, "FOR UPDATE"},
 		{"exclusive set", func(ctx context.Context, tx pgx.Tx) error {

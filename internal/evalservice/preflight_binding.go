@@ -11,7 +11,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditstandards"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/credentials"
 	"github.com/grauwolf32/contractor/internal/evaldomain"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 	"github.com/jackc/pgx/v5"
@@ -61,10 +60,10 @@ func (r *Resolver) resolveBinding(ctx context.Context, owner string, v evaldomai
 	return b, nil
 }
 
-func (b *preflightBinding) pinDependencies(ctx context.Context, tx pgx.Tx, service *artifacts.Service, owner string, v evaldomain.Variant, lookup runtimeconfig.TransactionLLMCredentialLookup) error {
+func (b *preflightBinding) pinDependencies(ctx context.Context, tx pgx.Tx, service *artifacts.Service, owner string, v evaldomain.Variant, lookup runtimeconfig.TransactionLLMCredentialLookup, runtimeCredentials runtimeconfig.RuntimeCredentialValidator) error {
 	skillRefs := map[string]contracts.ArtifactRef{}
 	var skillSets [][]string
-	modelFree := true
+	requirements := resolved.RuntimeRequirements{ModelFree: true}
 	for _, workflow := range b.workflows {
 		if err := resolved.ValidateResolvedWorkflowCredentials(ctx, workflow, lookup); err != nil {
 			return workflowSelectionError(err)
@@ -77,10 +76,12 @@ func (b *preflightBinding) pinDependencies(ctx context.Context, tx pgx.Tx, servi
 			skillRefs[ref.Name] = ref
 		}
 		skillSets = append(skillSets, resolved.WorkflowSkillSets(workflow)...)
-		modelFree = modelFree && resolved.WorkflowToolWorkersOnly(workflow)
+		next := resolved.WorkflowRuntimeRequirements(workflow)
+		requirements.ModelFree = requirements.ModelFree && next.ModelFree
+		requirements.MCP = requirements.MCP || next.MCP
 	}
 	runtime, err := runtimeconfig.PinRunSnapshot(
-		ctx, tx, v.RuntimeLabels, credentials.NewRuntimeCredentialRepository(tx), lookup, modelFree,
+		ctx, tx, v.RuntimeLabels, runtimeCredentials, lookup, requirements,
 	)
 	if err != nil {
 		return preflightDependencyError(err)

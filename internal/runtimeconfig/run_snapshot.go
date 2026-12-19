@@ -66,10 +66,10 @@ func PinRunSnapshot(
 	explicitLabels []string,
 	runtimeCredentials RuntimeCredentialValidator,
 	llmCredentials TransactionLLMCredentialLookup,
-	modelFree ...bool,
+	requirements resolved.RuntimeRequirements,
 ) (RunSnapshot, error) {
-	if len(modelFree) > 1 {
-		return RunSnapshot{}, invalid("Run RuntimeConfig pinning accepts at most one model-free selection")
+	if requirements.ModelFree && requirements.MCP {
+		return RunSnapshot{}, invalid("model-free Run cannot select MCP")
 	}
 	labels, err := NormalizeLabels(explicitLabels)
 	if err != nil {
@@ -117,16 +117,20 @@ func PinRunSnapshot(
 			return RunSnapshot{}, ErrUnknownLabel
 		}
 		version := versions[binding.Ref]
-		if len(modelFree) == 1 && modelFree[0] {
+		if requirements.ModelFree {
 			version.Spec = WithoutWorkerModel(PinnedRuntimeConfig{Spec: version.Spec}).Spec
 		}
-		if validateErr := validateSpecRuntimeCredentials(ctx, version.Spec, runtimeCredentials); validateErr != nil {
+		credentialSpec := version.Spec
+		if !requirements.MCP {
+			credentialSpec.Worker.MCP = AtomicPatch[MCPConfig]{}
+		}
+		if validateErr := validateSpecRuntimeCredentials(ctx, credentialSpec, runtimeCredentials); validateErr != nil {
 			return RunSnapshot{}, validateErr
 		}
-		if validateErr := validateRunLLMCredential(ctx, version.Spec, llmCredentials); validateErr != nil {
+		if validateErr := validateRunLLMCredential(ctx, credentialSpec, llmCredentials); validateErr != nil {
 			return RunSnapshot{}, validateErr
 		}
-		collectCredentialIDs(version.Spec, llmIDs, runtimeIDs)
+		collectCredentialIDs(credentialSpec, llmIDs, runtimeIDs)
 		pin := PinnedLabel{
 			Label: label, Explicit: label != DefaultLabel,
 			BindingRevision: binding.Revision, Config: binding.Ref,
@@ -140,8 +144,16 @@ func PinRunSnapshot(
 			Label: label, Ref: binding.Ref, Spec: version.Spec,
 		})
 	}
-	if _, err := MergeSameLayer(explicitEntries); err != nil {
+	merged, err := MergeSameLayer(explicitEntries)
+	if err != nil {
 		return RunSnapshot{}, err
+	}
+	mcp := versions[result.Default.Config].Spec.Worker.MCP
+	if merged.Worker.MCP.Present {
+		mcp = merged.Worker.MCP
+	}
+	if requirements.MCP && (!mcp.Present || mcp.Clear) {
+		return RunSnapshot{}, invalid("Workflow requires a pinned MCP Gateway connection")
 	}
 	result.LLMCredentialIDs = sortedSet(llmIDs)
 	result.RuntimeCredentialIDs = sortedSet(runtimeIDs)

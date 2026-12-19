@@ -425,6 +425,19 @@ def _require_runtime_endpoint(field: str, value: str) -> str:
     return value
 
 
+def _require_mcp_endpoint(value: str) -> str:
+    _require_runtime_endpoint("MCP endpoint", value)
+    parsed = urlsplit(value)
+    if (
+        parsed.geturl() != value
+        or re.fullmatch(r"[A-Za-z0-9._~:/@!$&'()*+,;=%\[\]-]+", value) is None
+        or re.search(r"%(?![0-9A-Fa-f]{2})", value) is not None
+        or (parsed.scheme == "http" and parsed.hostname not in {"127.0.0.1", "::1"})
+    ):
+        raise ValueError("MCP endpoint must be an exact HTTPS URI or literal loopback fixture")
+    return value
+
+
 def _require_workspace_target(value: str) -> str:
     """Accept "" (the workspace root) or a relative path of the target grammar."""
 

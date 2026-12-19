@@ -1,6 +1,9 @@
 package control
 
-import "github.com/grauwolf32/contractor/internal/contracts"
+import (
+	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
+)
 
 // These groups retain AllocationSpec.Validate's evaluation order and errors.
 func (s AllocationSpec) validateEngagement() error {
@@ -65,6 +68,22 @@ func (s AllocationSpec) validateIdentity() error {
 }
 
 func (s AllocationSpec) validateWorkerConfiguration() error {
+	needsMCP := false
+	if s.AgentTemplate.Runtime.RuntimeID == "adk" && s.AgentTemplate.Runtime.Version == "1" {
+		for _, selection := range s.AgentTemplate.Toolsets {
+			needsMCP = needsMCP || selection.Ref.ToolsetID == "mcp" && selection.Ref.Version == "1"
+		}
+	}
+	refs := 0
+	for _, ref := range s.ResolvedRuntimeConfigProvenance.RuntimeCredentialRefs {
+		if ref.Kind == runtimesettings.RuntimeCredentialMCPGatewayKey {
+			refs++
+		}
+	}
+	if needsMCP != (s.RuntimeSettings.MCP != nil) || (needsMCP && refs != 1) || (!needsMCP && refs != 0) {
+		return contracts.Invalidf("MCP private settings and provenance require an eligible selected Worker")
+	}
+
 	if s.AgentTemplate.IsToolWorker() {
 		if !s.ModelPolicy.IsZero() || s.SummarizerModelPolicy != nil || s.RuntimeSettings.LLMGatewayURL != "" || s.RuntimeSettings.LLMGatewayToken != nil ||
 			s.ResolvedRuntimeConfigProvenance.LLMGatewayConfig != nil || s.ResolvedRuntimeConfigProvenance.LLMCredential != nil || s.Workspace != nil || s.CompletionContract != nil {

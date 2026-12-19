@@ -172,6 +172,17 @@ func (a *PlacementAllocator) resolveCandidateWithCache(
 			agentConfigs[i] = runtimeconfig.WithoutWorkerModel(agentConfigs[i])
 		}
 	}
+	usesMCP := resolved.TemplateUsesMCP(binding.AgentTemplate)
+	defaultConfig = runtimeconfig.ForMCPConsumer(defaultConfig, usesMCP)
+	runConfigs = slices.Clone(runConfigs)
+	for i, value := range runConfigs {
+		runConfigs[i] = runtimeconfig.ForMCPConsumer(value, usesMCP)
+	}
+	for _, value := range agentConfigs {
+		if value.Spec.Worker.MCP.Present {
+			return runtimeconfig.ResolvedRuntimeConfig{}, runtimeconfig.ErrAgentLabelNotApplicable
+		}
+	}
 	allConfigs := append([]runtimeconfig.PinnedRuntimeConfig{defaultConfig}, runConfigs...)
 	allConfigs = append(allConfigs, agentConfigs...)
 	gateways, err := a.gatewayCatalog(*binding.RuntimeSelection, allConfigs)
@@ -193,7 +204,7 @@ func (a *PlacementAllocator) resolveCandidateWithCache(
 		compactorModelPolicy = &policy
 	}
 	return runtimeconfig.ResolveRuntimeConfig(runtimeconfig.ResolveRuntimeConfigInput{
-		ModelFree:   binding.AgentTemplate.IsToolWorker(),
+		ModelFree: binding.AgentTemplate.IsToolWorker(), MCP: usesMCP,
 		ModelPolicy: binding.RuntimeSelection.ModelPolicy, SummarizerModelPolicy: summarizerModelPolicy,
 		CompactorModelPolicy: compactorModelPolicy,
 		Default:              defaultConfig,

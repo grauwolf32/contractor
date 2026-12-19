@@ -80,7 +80,7 @@ func newEvalAPIWithCatalog(t *testing.T, catalog evalTestCatalog) *evalAPIHarnes
 	if err != nil {
 		t.Fatal(err)
 	}
-	resolver := &evalservice.Resolver{Storage: artifactpgtest.NewStorage(), Pool: pool, Catalog: catalog, Credentials: transactionLLMCredentials, Barrier: credentialLookup}
+	resolver := &evalservice.Resolver{Storage: artifactpgtest.NewStorage(), Pool: pool, Catalog: catalog, Credentials: transactionLLMCredentials, RuntimeCredentials: evalRuntimeCredentialLookup{}, Barrier: credentialLookup}
 	h := &evalAPIHarness{pool: pool, resolver: resolver}
 	fixture := newHandlerFixtureWithAuth(t, publicCatalogFixture, newTestAuthentication(t), mustTestOrigins(t), false, nil, func(d *testServices) {
 		d.Config = catalog
@@ -696,4 +696,10 @@ func resignedEvalCursor(t *testing.T, cursor string, edit func(*evalCursor)) str
 	mac := hmac.New(sha256.New, digest[:])
 	mac.Write(raw)
 	return base64.RawURLEncoding.EncodeToString(append(raw, mac.Sum(nil)...))
+}
+
+type evalRuntimeCredentialLookup struct{}
+
+func (evalRuntimeCredentialLookup) ForRuntimeTransaction(tx pgx.Tx) (runtimeconfig.RuntimeCredentialValidator, error) {
+	return credentials.NewRuntimeCredentialRepository(tx), nil
 }

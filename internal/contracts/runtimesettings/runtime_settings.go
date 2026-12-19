@@ -237,6 +237,7 @@ type RuntimeSettings struct {
 	Telemetry                   *TelemetrySettings                   `json:"telemetry,omitempty" strictjson:"nullable"`
 	HTTPProxy                   *HTTPProxySettings                   `json:"httpProxy,omitempty" strictjson:"nullable"`
 	Caido                       *CaidoSettings                       `json:"caido,omitempty" strictjson:"nullable"`
+	MCP                         *MCPSettings                         `json:"mcp,omitempty"`
 	Interactsh                  *InteractshSettings                  `json:"interactsh,omitempty" strictjson:"nullable"`
 	HTTPOriginTarget            *HTTPOriginTargetSettings            `json:"httpOriginTarget,omitempty" strictjson:"nullable"`
 	RequestTimeoutSeconds       int                                  `json:"requestTimeoutSeconds" strictjson:"required"`
@@ -272,6 +273,9 @@ func (s RuntimeSettings) SecretValues() []string {
 	}
 	if s.Caido != nil && s.Caido.BearerToken != nil {
 		result = append(result, s.Caido.BearerToken.Reveal())
+	}
+	if s.MCP != nil {
+		result = append(result, s.MCP.Token.Reveal())
 	}
 	if s.Interactsh != nil && s.Interactsh.Token != nil {
 		result = append(result, s.Interactsh.Token.Reveal())
@@ -340,6 +344,11 @@ func (s RuntimeSettings) Validate() error {
 	}
 	if s.Caido != nil {
 		if err := s.Caido.Validate(); err != nil {
+			return err
+		}
+	}
+	if s.MCP != nil {
+		if err := s.MCP.Validate(); err != nil {
 			return err
 		}
 	}

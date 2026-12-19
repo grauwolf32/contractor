@@ -35,6 +35,7 @@ from contractor_runtime.contracts.base import (
     StrictWireModel,
     WireModel,
     _require_digest,
+    _require_mcp_endpoint,
     _require_runtime_endpoint,
     _require_runtime_labels,
     _require_selector,
@@ -715,6 +716,27 @@ class HTTPIdentityMaterial(WireModel):
         return {name: value.get_secret_value() for name, value in values.items()}
 
 
+class MCPSettings(WireModel):
+    endpoint: str
+    token: SecretStr
+    ca_bundle_pem: str | None = None
+    connect_timeout_seconds: int = Field(ge=1, le=60)
+    rpc_timeout_seconds: int = Field(ge=1, le=600)
+
+    @model_validator(mode="after")
+    def validate_mcp(self) -> Self:
+        _require_mcp_endpoint(self.endpoint)
+        if not _is_bounded_field_value(self.token.get_secret_value(), _MAX_BEARER_TOKEN_BYTES):
+            raise ValueError("MCP token is invalid")
+        if self.ca_bundle_pem is not None:
+            _validate_ca_bundle("MCP", self.ca_bundle_pem)
+        return self
+
+    @field_serializer("token", when_used="json")
+    def serialize_token(self, value: SecretStr) -> str:
+        return value.get_secret_value()
+
+
 class RuntimeSettings(WireModel):
     nullable_fields = frozenset(
         {
@@ -739,6 +761,7 @@ class RuntimeSettings(WireModel):
     http_proxy: HTTPProxySettings | None = None
     caido: CaidoSettings | None = None
     interactsh: InteractshSettings | None = None
+    mcp: MCPSettings | None = Field(default=None, exclude_if=lambda value: value is None)
     http_origin_target: HTTPOriginTargetSettings | None = None
     http_identities: dict[str, HTTPIdentityMaterial] | None = Field(
         default=None, min_length=1, max_length=7, exclude_if=lambda value: value is None

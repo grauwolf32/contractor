@@ -964,6 +964,56 @@ Credential dependency indexes and active binding, Run, Audit and unreleased
 allocation deletion barriers apply through the existing lifecycle mechanisms.
 Deleting the local credential does not revoke the upstream virtual key.
 
+**RCF-R189.** Run creation derives MCP requirements from every resolved Stage
+binding, including later Stages and inlined Workflow calls. When any eligible
+ADK Worker selects `mcp@1`, the locked default and Run label merge must supply
+one non-cleared connection. Missing configuration is `runtime_config_invalid`
+(400); disagreement in a Run layer is `runtime_config_conflict` (409). Neither
+outcome stores a partial Run. No remote discovery occurs in this transaction.
+Replay checks the accepted request before mutable catalog, binding or scope
+reads, as RCF-R134 requires. Definite transaction conflicts retain the existing
+bounded retry and `storage_transaction_conflict` (503) contract.
+
+**RCF-R190.** MCP-consuming Runs retain every source MCP credential ID from
+the pinned default and selected Run documents in the existing snapshot indexes,
+including a default overridden by a Run label. A Run with no eligible MCP
+consumer still validates ordinary same-layer conflicts, but neither decrypts
+MCP material nor retains MCP-only credential IDs. Existing Run, Audit and
+unreleased allocation reference fences own deletion; no new receipt or hold
+store is introduced. Generic MCP remains forbidden in Audit profiles under
+[AUD-R250](../audits/audits.md).
+
+**RCF-R191.** Placement filters MCP by the exact resolved template before
+credential catalog or material lookup. Only an ordinary `adk@1` Worker with
+an exact valid `mcp@1` selection receives the effective connection, its MCP
+origin and one effective MCP credential ref. Native Workers, `tool@1` and
+Planner consumers receive none of those fields. The selected endpoint joins
+the existing protected infrastructure destination set on both peers; it never
+grants authority to address that service as an engagement target. Agent-layer MCP members,
+including null, reject resolution. Model credentials stay independent.
+Replacements and later Stages resolve the retained immutable refs, never the
+current default or Run aliases. Repeat presents changed or removed bindings
+for review under [RUN-R97](../execution/runs.md) and a newly accepted Run pins
+its newly reviewed selection. These pins do not freeze the remote server's
+implementation, inventory or effective grant.
+
+**RCF-R192.** Private `RuntimeSettings.mcp` is a closed, optional but non-null
+object with required `endpoint`, secret `token`, `connectTimeoutSeconds` and
+`rpcTimeoutSeconds`, plus optional non-null `caBundlePem`. It carries the
+exact normalized RCF-R186 endpoint, CA and budgets; the token follows RCF-R114.
+Preparation rechecks the credential kind and encrypted endpoint scope before
+emitting any private payload. Both Go and Python require settings
+and exactly one MCP credential ref for a selected consumer, and reject MCP settings
+or refs on any other consumer. JSON Schema mirrors structural constraints;
+URI format annotation does not replace the strict endpoint parser on either
+peer. Safe durable provenance contains refs and origins only, never endpoint,
+CA or token. Only the private allocation encoder reveals the token over mTLS.
+Secret collection and shared report/telemetry redaction include it; terminal
+cleanup drops the connection and clears the retained secret under SCH-R178.
+Unknown, malformed or mismatched private settings fail before activation and
+never echo material in errors. Preparation, cancellation and release retain
+the existing allocation deadlines and lifecycle fences.
+
 The encrypted scope is the authority for RCF-R187. A public scope column would
 permit metadata-only checks but duplicate the endpoint identity; keeping one
 body reuses the established integrity and replay boundary. Revisit this choice
@@ -1590,6 +1640,12 @@ RuntimeSettings
     bearerToken?                     secret
     caBundlePem?
     requestTimeoutSeconds
+  mcp?                              eligible ordinary ADK selection only
+    endpoint                         exact path, no inference or redirect
+    token                            secret; separate from model credential
+    caBundlePem?
+    connectTimeoutSeconds            pinned LIM-MCP-1 budget
+    rpcTimeoutSeconds                pinned LIM-MCP-2 budget
   requestTimeoutSeconds
 
 AllocationSpec

@@ -11,6 +11,7 @@ from contractor_runtime.contracts.settings import (
     CaidoSettings,
     HTTPOriginTargetSettings,
     HTTPProxySettings,
+    MCPSettings,
     RuntimeSettings,
 )
 from contractor_runtime.core.target_policy import (
@@ -184,11 +185,18 @@ def test_runtime_endpoints_are_denied_by_name_and_resolved_address() -> None:
                     "control.internal": ("10.0.0.8",),
                     "caido.internal": ("10.0.0.9",),
                     "proxy.internal": ("10.0.0.10",),
+                    "mcp.internal": ("10.0.0.11",),
                 }
             ),
         )
         policy = await config.build(
             settings(
+                mcp=MCPSettings(
+                    endpoint="https://mcp.internal:8445/docs/mcp/",
+                    token="restricted-mcp-fixture-key",
+                    connectTimeoutSeconds=10,
+                    rpcTimeoutSeconds=60,
+                ),
                 httpProxy=HTTPProxySettings(
                     adapter="http-proxy@1",
                     proxyUrl="http://proxy.internal:3128",
@@ -207,6 +215,7 @@ def test_runtime_endpoints_are_denied_by_name_and_resolved_address() -> None:
             ("control.internal", 8443),
             ("proxy.internal", 3128),
             ("caido.internal", 8080),
+            ("mcp.internal", 8445),
         ):
             with pytest.raises(TargetDenied):
                 policy.check_host(host, port)
@@ -214,6 +223,7 @@ def test_runtime_endpoints_are_denied_by_name_and_resolved_address() -> None:
             ("10.0.0.7", 8443),
             ("10.0.0.8", 8443),
             ("10.0.0.9", 8080),
+            ("10.0.0.11", 8445),
             ("::ffff:10.0.0.10", 3128),
             # Loopback endpoints protect every loopback alias on that port.
             ("127.0.0.1", 9443),

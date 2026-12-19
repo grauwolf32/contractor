@@ -17,6 +17,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/engagementcontract"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
@@ -991,10 +992,13 @@ func (f *fakeRunStore) ResumeFailedRun(ctx context.Context, ownerID, runID, sour
 }
 
 func (f *fakeRunStore) PinRuntimeLabels(
-	ctx context.Context, labels []string, modelFree ...bool,
+	ctx context.Context, labels []string, requirements resolved.RuntimeRequirements,
 ) (runtimeconfig.RunSnapshot, error) {
 	if f.pinRuntimeLabels != nil {
 		return f.pinRuntimeLabels(ctx, labels)
+	}
+	if requirements.MCP {
+		return runtimeconfig.RunSnapshot{}, runtimeconfig.ErrInvalid
 	}
 	// Like runtimeconfig.PinRunSnapshot, a selected label without a binding
 	// is a request error.

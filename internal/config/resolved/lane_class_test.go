@@ -94,7 +94,7 @@ func TestWorkflowLaneClassAndToolWorkers(t *testing.T) {
 	if got := WorkflowLaneClass(scans); got != LaneClassTool {
 		t.Fatalf("model-free Workflow class = %q", got)
 	}
-	if WorkflowToolWorkersOnly(workflow) {
+	if WorkflowRuntimeRequirements(workflow).ModelFree {
 		t.Fatal("a Workflow with an ADK Worker reported tool Workers only")
 	}
 	workflow.EntryStage = "triage"
@@ -102,12 +102,33 @@ func TestWorkflowLaneClassAndToolWorkers(t *testing.T) {
 		t.Fatalf("triage entry Stage class = %q", got)
 	}
 	workflow.Stages["triage"] = laneTestStage("router", "tool")
-	if !WorkflowToolWorkersOnly(workflow) || EntryLaneClass(workflow) != LaneClassModel {
+	if !WorkflowRuntimeRequirements(workflow).ModelFree || EntryLaneClass(workflow) != LaneClassModel {
 		t.Fatal("a router over tool Workers needs no Worker credential but stays in the model pool")
 	}
 	for _, class := range []LaneClass{"", "scan", "Model"} {
 		if class.Valid() {
 			t.Fatalf("lane class %q is valid", class)
+		}
+	}
+}
+
+func TestMCPRequirementsIncludeLaterAndInlinedStages(t *testing.T) {
+	workflow := ResolvedWorkflow{EntryStage: "native", Stages: map[string]ResolvedStage{
+		"native": laneTestStage("streamline", "adk"),
+		"nested.lookup": {Agents: map[string]ResolvedAgentBinding{"reader": {Template: contracts.ResolvedAgentTemplate{
+			Runtime:  contracts.WorkerRuntimeRef{RuntimeID: "adk", Version: "1"},
+			Toolsets: []contracts.ToolsetSelection{{Ref: contracts.ToolsetRef{ToolsetID: "mcp", Version: "1"}, Tools: []string{"docs-lookup"}}},
+		}}}},
+	}}
+	requirements := WorkflowRuntimeRequirements(workflow)
+	if !requirements.MCP || requirements.ModelFree {
+		t.Fatal("later inlined MCP consumer was excluded from Run requirements")
+	}
+	for _, runtime := range []contracts.WorkerRuntimeRef{{RuntimeID: "tool", Version: "1"}, {RuntimeID: "adk", Version: "2"}} {
+		template := workflow.Stages["nested.lookup"].Agents["reader"].Template.Clone()
+		template.Runtime = runtime
+		if TemplateUsesMCP(template) {
+			t.Fatal("unsupported runtime became a private MCP consumer")
 		}
 	}
 }

@@ -185,7 +185,7 @@ func newHarness(t *testing.T) *serviceHarness {
 	}
 	run := &lostRunResponse{RunCreator: runs, lost: map[string]bool{}, pool: pool}
 	audit := &lostAuditResponse{AuditExecutor: audits, lost: map[string]bool{}}
-	resolver := &Resolver{Storage: artifactpgtest.NewStorage(), Pool: pool, Catalog: catalog, Credentials: transactionLLMCredentials, Barrier: testBarrier{}}
+	resolver := &Resolver{Storage: artifactpgtest.NewStorage(), Pool: pool, Catalog: catalog, Credentials: transactionLLMCredentials, RuntimeCredentials: testBarrier{}, Barrier: testBarrier{}}
 	driver := &Driver{Storage: artifactpgtest.NewStorage(), Pool: pool, Runs: run, Audits: audit}
 	service, err := New(Options{Storage: artifactpgtest.NewStorage(), Pool: pool, Resolver: resolver, Driver: driver})
 	if err != nil {
@@ -1605,4 +1605,8 @@ func (retainedExecutionCatalog) ResolveProjectRunWorkflow(context.Context, strin
 }
 func (retainedExecutionCatalog) ResolveProjectAuditProfile(context.Context, string, *string) (auditprofile.PinnedProgram, settingsstore.ModelSelectionPin, error) {
 	return auditprofile.PinnedProgram{}, settingsstore.ModelSelectionPin{}, errors.New("prepared Eval must not read Project choices")
+}
+
+func (testBarrier) ForRuntimeTransaction(tx pgx.Tx) (runtimeconfig.RuntimeCredentialValidator, error) {
+	return credentials.NewRuntimeCredentialRepository(tx), nil
 }

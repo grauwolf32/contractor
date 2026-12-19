@@ -44,6 +44,7 @@ func everySecretSettings() RuntimeSettings {
 			BearerToken: secret("canary-proxy-bearer"),
 			Targets:     []HTTPProxyTarget{ProxyTargetLLMGateway},
 		},
+		MCP:        &MCPSettings{Endpoint: "https://gateway.example/docs/mcp/", Token: contracts.NewSecretString("canary-mcp-gateway-key"), ConnectTimeoutSeconds: 10, RPCTimeoutSeconds: 60},
 		Interactsh: &InteractshSettings{Adapter: RuntimeAdapterInteractshHTTP, Endpoint: "https://oast.example", Token: secret("canary-interactsh-token"), RequestTimeoutSeconds: 30},
 		Caido: &CaidoSettings{
 			Adapter: RuntimeAdapterCaidoGraphQL, Endpoint: "https://caido.example/graphql",

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/apierror"
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
 )
@@ -40,14 +41,14 @@ func TestPostgresBindingPinsShareLocksAndExcludeWriters(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer second.Rollback(context.Background())
-	pin, err := PinRunSnapshot(ctx, first, []string{"zulu", "alpha"}, allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{})
+	pin, err := PinRunSnapshot(ctx, first, []string{"zulu", "alpha"}, allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{}, resolved.RuntimeRequirements{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	// The deadline is a failure bound, not a performance assertion. The first
 	// transaction remains open while the second pins the overlapping set.
 	readCtx, cancelRead := context.WithTimeout(ctx, time.Second)
-	other, err := PinRunSnapshot(readCtx, second, []string{"alpha", "zulu"}, allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{})
+	other, err := PinRunSnapshot(readCtx, second, []string{"alpha", "zulu"}, allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{}, resolved.RuntimeRequirements{})
 	cancelRead()
 	if err != nil || !reflect.DeepEqual(pin, other) {
 		t.Fatalf("concurrent pins differ: first=%+v second=%+v error=%v", pin, other, err)
@@ -103,7 +104,7 @@ func TestPostgresRunPinReportsAnUnboundLabelAsUnknown(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = PinRunSnapshot(ctx, tx, labels, allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{})
+		_, err = PinRunSnapshot(ctx, tx, labels, allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{}, resolved.RuntimeRequirements{})
 		if rollbackErr := tx.Rollback(ctx); rollbackErr != nil {
 			t.Fatal(rollbackErr)
 		}
@@ -141,7 +142,7 @@ func TestPostgresBindingCancelledPinReleasesEarlierLocks(t *testing.T) {
 		t.Fatal(err)
 	}
 	readCtx, cancelRead := context.WithTimeout(ctx, 100*time.Millisecond)
-	_, err = PinRunSnapshot(readCtx, reader, []string{"zulu"}, allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{})
+	_, err = PinRunSnapshot(readCtx, reader, []string{"zulu"}, allowRuntimeCredentialCatalog{}, TransactionLLMCredentialLookup{}, resolved.RuntimeRequirements{})
 	cancelRead()
 	reader.Rollback(ctx)
 	if err == nil {

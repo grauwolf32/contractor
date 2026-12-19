@@ -421,6 +421,8 @@ def runtime_service_urls(settings: RuntimeSettings) -> tuple[str, ...]:
         values.append(settings.caido.endpoint)
     if settings.interactsh is not None:
         values.append(settings.interactsh.endpoint)
+    if settings.mcp is not None:
+        values.append(settings.mcp.endpoint)
     return tuple(values)
 
 

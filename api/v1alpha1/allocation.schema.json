@@ -1779,6 +1779,9 @@
               }
             ]
           }
+        },
+        "mcp": {
+          "$ref": "#/$defs/MCPSettings"
         }
       },
       "required": [
@@ -1941,6 +1944,43 @@
       ],
       "title": "InteractshSettings",
       "type": "object"
+    },
+    "MCPSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "endpoint",
+        "token",
+        "connectTimeoutSeconds",
+        "rpcTimeoutSeconds"
+      ],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "maxLength": 2048,
+          "format": "uri",
+          "pattern": "^(?:https://[^/?#@\\s]+|http://(?:127\\.0\\.0\\.1|\\[::1\\])(?::[0-9]+)?)(?:/[^?#\\s]*)?$"
+        },
+        "token": {
+          "$ref": "#/$defs/CredentialFieldValue",
+          "maxLength": 8192
+        },
+        "caBundlePem": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "connectTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "rpcTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        }
+      }
     }
   },
   "oneOf": [
@@ -2049,6 +2089,82 @@
         },
         "report": {
           "$ref": "#/$defs/allocationFinalReport"
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "agentTemplate": {
+            "properties": {
+              "toolsets": {
+                "contains": {
+                  "properties": {
+                    "ref": {
+                      "properties": {
+                        "toolsetId": {
+                          "const": "mcp"
+                        },
+                        "version": {
+                          "const": "1"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "runtimeSettings": {
+            "required": [
+              "mcp"
+            ]
+          },
+          "resolvedRuntimeConfigProvenance": {
+            "properties": {
+              "runtimeCredentialRefs": {
+                "contains": {
+                  "properties": {
+                    "kind": {
+                      "const": "mcp-gateway-key@1"
+                    }
+                  }
+                },
+                "minContains": 1,
+                "maxContains": 1
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "runtimeSettings": {
+            "properties": {
+              "mcp": false
+            }
+          },
+          "resolvedRuntimeConfigProvenance": {
+            "properties": {
+              "runtimeCredentialRefs": {
+                "items": {
+                  "not": {
+                    "properties": {
+                      "kind": {
+                        "const": "mcp-gateway-key@1"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }

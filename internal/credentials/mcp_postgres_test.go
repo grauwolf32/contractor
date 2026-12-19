@@ -171,7 +171,7 @@ func TestMCPPostgresScopeReplayBindingRunHoldAndRotation(t *testing.T) {
 			return err
 		}
 		store := runstore.NewRunCreationPostgresStore(tx, lookup, validator, artifactpgtest.NewStorage())
-		pins, err := store.PinRuntimeLabels(f.ctx, []string{"docs"})
+		pins, err := store.PinRuntimeLabels(f.ctx, []string{"docs"}, resolved.RuntimeRequirements{MCP: true})
 		if err != nil {
 			return err
 		}

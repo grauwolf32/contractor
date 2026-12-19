@@ -23,6 +23,7 @@ func (s RuntimeSettings) RevealJSON() ([]byte, error) {
 		Telemetry        *revealedTelemetry              `json:"telemetry,omitempty"`
 		HTTPProxy        *revealedHTTPProxy              `json:"httpProxy,omitempty"`
 		Caido            *revealedCaido                  `json:"caido,omitempty"`
+		MCP              *revealedMCP                    `json:"mcp,omitempty"`
 		Interactsh       *revealedInteractsh             `json:"interactsh,omitempty"`
 		HTTPOriginTarget *revealedHTTPOriginTarget       `json:"httpOriginTarget,omitempty"`
 	}{
@@ -32,6 +33,7 @@ func (s RuntimeSettings) RevealJSON() ([]byte, error) {
 		Telemetry:        revealTelemetry(s.Telemetry),
 		HTTPProxy:        revealHTTPProxy(s.HTTPProxy),
 		Caido:            revealCaido(s.Caido),
+		MCP:              revealMCP(s.MCP),
 		Interactsh:       revealInteractsh(s.Interactsh),
 		HTTPOriginTarget: revealHTTPOriginTarget(s.HTTPOriginTarget),
 	})
@@ -162,4 +164,17 @@ func revealHTTPIdentities(source map[string]HTTPIdentityMaterial) map[string]rev
 		result[id] = revealedHTTPIdentity{Credential: material.Credential, Fields: fields}
 	}
 	return result
+}
+
+type plainMCP MCPSettings
+type revealedMCP struct {
+	plainMCP
+	Token string `json:"token"`
+}
+
+func revealMCP(settings *MCPSettings) *revealedMCP {
+	if settings == nil {
+		return nil
+	}
+	return &revealedMCP{plainMCP: plainMCP(*settings), Token: settings.Token.Reveal()}
 }

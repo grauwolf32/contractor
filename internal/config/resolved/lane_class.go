@@ -1,5 +1,7 @@
 package resolved
 
+import "github.com/grauwolf32/contractor/internal/contracts"
+
 // LaneClass is the Scheduler lane pool that progresses a StageExecution
 // (SCH-R175): `tool` for a Stage that calls no model, `model` for every other
 // Stage. It is derived from the pinned Stage spec, never from labels or
@@ -60,14 +62,36 @@ func StageToolWorkersOnly(stage ResolvedStage) bool {
 	return true
 }
 
-// WorkflowToolWorkersOnly reports whether every Worker of every Stage of
-// workflow is a tool Worker; such a Run needs no LLM credential for its
-// Workers.
-func WorkflowToolWorkersOnly(workflow ResolvedWorkflow) bool {
-	for _, stage := range workflow.Stages {
-		if !StageToolWorkersOnly(stage) {
-			return false
+// RuntimeRequirements is the union needed by every Worker in one Run snapshot.
+// It carries no material, implementation identity or remote availability claim.
+type RuntimeRequirements struct {
+	ModelFree bool
+	MCP       bool
+}
+
+// TemplateUsesMCP identifies only an eligible ordinary ADK selection, before
+// any MCP material or endpoint is requested for this consumer.
+func TemplateUsesMCP(template contracts.ResolvedAgentTemplate) bool {
+	if template.Runtime.RuntimeID != "adk" || template.Runtime.Version != "1" {
+		return false
+	}
+	for _, selection := range template.Toolsets {
+		if selection.Ref.ToolsetID == "mcp" && selection.Ref.Version == "1" && contracts.ValidateMCPToolSelection(selection) == nil {
+			return true
 		}
 	}
-	return true
+	return false
+}
+
+// WorkflowRuntimeRequirements visits every Stage binding once, including
+// inlined call closures and later Stages that have not executed yet.
+func WorkflowRuntimeRequirements(workflow ResolvedWorkflow) RuntimeRequirements {
+	result := RuntimeRequirements{ModelFree: true}
+	for _, stage := range workflow.Stages {
+		for _, binding := range stage.Agents {
+			result.ModelFree = result.ModelFree && binding.Template.IsToolWorker()
+			result.MCP = result.MCP || TemplateUsesMCP(binding.Template)
+		}
+	}
+	return result
 }
