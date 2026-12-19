@@ -5,7 +5,7 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: deferred
+status: in_progress
 deferral:
   date: "2026-10-11"
   previous_status: pending
@@ -30,12 +30,14 @@ demonstration: >-
 context:
   authority: >-
     User decision 2026-12-15 updates V61 to use LiteLLM as MCP Gateway and a standard MCP client in
-    Runtime. The 2026-12-03 deferral at P2 stands. September retained Streamable HTTP and exact
-    selection. The example consumer and technical bounds are proposals.
-  decision_needed: >-
-    User to name the first Workflow, service and functions before resuming. Recommend independent
-    read-only lookup. A service requiring state across calls needs separate qualification because
-    upstream sessions can change.
+    Runtime. User decision 2026-12-19 resumes all nine V61 tasks with a test-only Workflow using a
+    local function and read-only docs-lookup through LiteLLM MCP Gateway. Priority remains P2.
+    September retained Streamable HTTP and exact selection. The technical bounds remain proposals
+    for qualification.
+  selected_scenario: >-
+    User decision 2026-12-19 selects the proposed test-only Workflow with one local function and
+    read-only docs-lookup. Use isolated fixtures and the pinned LiteLLM Gateway, then proceed
+    through the remaining V61 tasks. No production service or live-model execution is selected.
   design: docs/plans/2026-09-19-toolset-runtime-configuration.md
   specification:
     - docs/spec/configuration/runtime-config.md#RCF-R10

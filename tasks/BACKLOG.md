@@ -5,12 +5,13 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-149 open tasks: 25 in progress, 102 pending, 4 partial, 18 deferred. 2491 finished: 2466 completed, 25 archived.
+149 open tasks: 26 in progress, 110 pending, 4 partial, 9 deferred. 2491 finished: 2466 completed, 25 archived.
 
 ## In progress
 
 | Task | Epic | Kind | Priority | Title |
 | --- | --- | --- | --- | --- |
+| [V61-001](v61-001-toolset-configuration-contracts.yml) | runtime-config | feature | P2 | Prove mixed Worker calls through the LiteLLM MCP Gateway and specify the contract |
 | [V261-001](v261-001-stabilize-release-gate-process-tests.yml) | quality | chore | P1 | Restore the deterministic release process gate |
 | [V341-001](v341-001-investigate-ci-tolerance-bumps.yml) | quality | chore | P2 | Investigate tolerances raised to unblock CI |
 | [V401-007](v401-007-runtime-suite-on-macos.yml) | quality | chore | P3 | Make the Runtime suite pass on macOS: declare the Linux-only Podman tests, make the other tests portable and file the macOS defects |
@@ -68,6 +69,14 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
+| [V61-002](v61-002-toolset-runtime-config-store.yml) | feature | P2 | V61-001 | Publish an atomic LiteLLM MCP connection and protect its dedicated Runtime credential |
+| [V61-003](v61-003-run-toolset-pinning-allocation.yml) | feature | P2 | V61-002, V61-004 | Pin the LiteLLM MCP connection at Run creation and scope delivery to selected Workers |
+| [V61-004](v61-004-allocation-tool-discovery.yml) | feature | P2 | V61-001 | Validate exact MCP selections and distinguish local client support from Gateway availability |
+| [V61-005](v61-005-mcp-session-lifecycle.yml) | feature | P2 | V61-003 | Own a bounded standard MCP SDK session to LiteLLM for each consuming allocation |
+| [V61-006](v61-006-mcp-tools-adk.yml) | feature | P2 | V61-005 | Dispatch selected Gateway functions through ADK with normal Worker accounting |
+| [V61-007](v61-007-toolset-configuration-read-api.yml) | feature | P2 | V61-003 | Show Workflow MCP requirements and safe LiteLLM connection coverage in existing reads |
+| [V61-008](v61-008-toolset-connections-ui.yml) | feature | P2 | V61-007 | Select a LiteLLM MCP connection at launch and recover interrupted Operations setup |
+| [V61-009](v61-009-toolset-configuration-release.yml) | feature | P2 | V61-006, V61-008 | Verify an ordinary Run through the LiteLLM MCP Gateway, Runtime, ADK and browser |
 | [V564-032](v564-032-reproduce-offline-worker-admission.yml) | chore | P2 | — | Isolate the pre-admission rejection of the 65536-token math profile |
 
 ### Run workspaces and project filesystem (`workspaces`)
@@ -243,15 +252,6 @@ Accepted partial delivery; remaining gaps are recorded in each task.
 | --- | --- | --- | --- |
 | [V40-002](v40-002-agent-instruction-paired-runner.yml) | evals | 2026-12-03 | The user selects a concrete unanswered instruction question and explicitly resumes the series after reviewing a current-contract experiment with new immutable identities, caller mappings, denominator, budgets and gates. |
 | [V40-003](v40-003-agent-instruction-eval-decision.yml) | evals | 2026-12-03 | The user selects a concrete unanswered instruction question and explicitly resumes the series after reviewing a current-contract experiment with new immutable identities, caller mappings, denominator, budgets and gates. |
-| [V61-001](v61-001-toolset-configuration-contracts.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
-| [V61-002](v61-002-toolset-runtime-config-store.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
-| [V61-003](v61-003-run-toolset-pinning-allocation.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
-| [V61-004](v61-004-allocation-tool-discovery.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
-| [V61-005](v61-005-mcp-session-lifecycle.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
-| [V61-006](v61-006-mcp-tools-adk.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
-| [V61-007](v61-007-toolset-configuration-read-api.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
-| [V61-008](v61-008-toolset-connections-ui.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
-| [V61-009](v61-009-toolset-configuration-release.yml) | runtime-config | 2026-10-11 | User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM MCP Gateway plan. |
 | [V62-008](v62-008-project-analysis-preparation.yml) | audits | 2026-09-20 | Explicit user approval of standalone analysis-report reuse and the additional two-Workflow chain. |
 | [V365-016](v365-016-fold-planner-execution-reports.yml) | persistence | 2026-10-04 | Explicit user approval of making Planner reports a mutable slot on stage_metrics. |
 | [V410-008](v410-008-sitemap-caido-history.yml) | http-tools | 2026-12-12 | The user explicitly selects incremental Caido history for a concrete consumer. |

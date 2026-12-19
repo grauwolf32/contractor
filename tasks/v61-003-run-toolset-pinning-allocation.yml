@@ -5,7 +5,7 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: deferred
+status: pending
 deferral:
   date: "2026-10-11"
   previous_status: pending
@@ -29,8 +29,10 @@ demonstration: >-
 context:
   authority: >-
     User decision 2026-12-15 updates V61 to use LiteLLM as MCP Gateway and a standard MCP client in
-    Runtime. The 2026-12-03 deferral at P2 stands. The September Run scope and existing Runtime
-    labels remain. V61-002 owns connection storage and V61-004 owns eligibility.
+    Runtime. User decision 2026-12-19 resumes all nine V61 tasks with a test-only Workflow using a
+    local function and read-only docs-lookup through LiteLLM MCP Gateway. Priority remains P2. The
+    September Run scope and existing Runtime labels remain. V61-002 owns connection storage and
+    V61-004 owns eligibility.
   design: docs/plans/2026-09-19-toolset-runtime-configuration.md
   specification:
     - docs/spec/configuration/runtime-config.md#RCF-R133
