@@ -17,7 +17,12 @@ execution_policy:
     lifecycle/race checks at 7be2d4f8c290248bb8d16a8d1dfab477a4d3c73e. V61-010 separately repaired the five existing strict shared-fixture violations at
     53014f9b37a4fccc22127217e14ca15749cb67b7. V61-004 completed exact MCP selection and explicit local
     allocation discovery at 280592e5c209439f98b02370edf22e5f343ffb32 with 22 targeted Go roots, 109 Python tests and
-    91 UI tests passing. Production MCP remains unadvertised until V61-006. V61-003 is next;
+    91 UI tests passing. V61-003 completed Run pinning and private allocation projection at
+    13ab98c874cffded33ecdba901f37d9b9929ab5c with 57 targeted Go roots and 87 Python tests passing without skips.
+    V61-011 separately repaired canonical MCP token storage at
+    f832ffe0dfcb7c10ab5f05e3502a4c2293a9114d.
+    These slices were landed after targeted acceptance. Production MCP remains unadvertised until
+    V61-006. V61-005 is next;
     the remaining tasks stay pending behind their existing dependencies. This supersedes the earlier V61 scheduling deferral. No production service,
     live-model execution, deployment or full test suite is selected.
     User decision 2026-12-12 for sitemap: the bridge is the primary proxy. Caido is optional and

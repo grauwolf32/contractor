@@ -5,10 +5,10 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 deferral:
   date: "2026-10-11"
-  previous_status: in_progress
+  previous_status: completed
   reason: >-
     The implementation verified on 2026-09-20 stayed on feat/v61-toolset-runtime-configuration. A
     trial merge found 35 conflicts and a migration clash. The later Gateway decision supersedes its
@@ -17,7 +17,7 @@ deferral:
     User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM
     MCP Gateway plan.
   branch_commit: "ba594c9ba7108666f05c1e2530ecf074b32c9655"
-implementation_commit: null
+implementation_commit: 13ab98c874cffded33ecdba901f37d9b9929ab5c
 depends_on: [V61-002, V61-004, V61-011, V25-005, V37-008]
 languages: [go, python, json, yaml, markdown]
 goal: >-
