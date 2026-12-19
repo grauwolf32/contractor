@@ -6,8 +6,8 @@ epic: runtime-config
 kind: defect
 introduced_by: V61-003
 priority: P2
-status: in_progress
-implementation_commit: null
+status: completed
+implementation_commit: 21729d984e35b926f707e474c113f6d0d525f227
 depends_on: [V61-003]
 languages: [go]
 goal: A real Server accepts ordinary Runs using a valid pinned MCP connection.
@@ -44,3 +44,10 @@ tests:
     covers: [A1, A2, A3]
   - command: make test-toolset-runtime-configuration-release
     covers: [A1, A2]
+
+verification:
+  date: "2026-12-19"
+  result: >-
+    The composed PostgreSQL regression failed with unavailable MCP scope validation before the fix. It now passes with MaxConns=1, alongside all native transaction retry, replay and rollback cases. Both full-stack Runs succeeded.
+  evidence: tasks/evidence/v61-009.json
+  integrated_gate: All 17 Gateway, 194 Runtime, 16 Go roots and one real browser journey passed without skips.
