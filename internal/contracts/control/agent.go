@@ -24,8 +24,9 @@ const (
 )
 
 type ToolsetCapability struct {
-	Ref   string   `json:"ref" strictjson:"required"`
-	Tools []string `json:"tools" strictjson:"required"`
+	AllocationDiscovery bool     `json:"allocationDiscovery,omitempty"`
+	Ref                 string   `json:"ref" strictjson:"required"`
+	Tools               []string `json:"tools" strictjson:"required"`
 }
 
 type AgentHeartbeat struct {
@@ -138,7 +139,16 @@ func ValidRuntimeCapabilityRef(value string) bool {
 // ValidateToolsetCapability requires a valid capability ref and 1 to
 // MaxToolsetCapabilityTools unique tool names in the shared name grammar
 // (contracts.ValidName).
-func ValidateToolsetCapability(ref string, tools []string) error {
+func ValidateToolsetCapability(ref string, tools []string, allocationDiscovery bool) error {
+	if allocationDiscovery {
+		if ref != contracts.MCPToolsetSelector || len(tools) != 0 || tools == nil {
+			return contracts.Invalidf("allocation discovery requires mcp@1 and an explicit empty tool inventory")
+		}
+		return nil
+	}
+	if ref == contracts.MCPToolsetSelector {
+		return contracts.Invalidf("mcp@1 requires explicit allocation discovery")
+	}
 	if !ValidRuntimeCapabilityRef(ref) {
 		return contracts.Invalidf("supportedToolsets.ref must be an exact selector of at most %d characters", MaxRuntimeCapabilityRefLength)
 	}
@@ -174,7 +184,7 @@ func validateCapabilities(runtimes []string, toolsets []ToolsetCapability, sandb
 	}
 	seen := make(map[string]struct{}, len(toolsets))
 	for _, capability := range toolsets {
-		if err := ValidateToolsetCapability(capability.Ref, capability.Tools); err != nil {
+		if err := ValidateToolsetCapability(capability.Ref, capability.Tools, capability.AllocationDiscovery); err != nil {
 			return err
 		}
 		if _, exists := seen[capability.Ref]; exists {

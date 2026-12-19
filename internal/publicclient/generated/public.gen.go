@@ -11689,6 +11689,9 @@ type MCPGatewayKeyMaterial struct {
 // MCPRPCTimeoutSeconds defines model for MCPRPCTimeoutSeconds.
 type MCPRPCTimeoutSeconds = int
 
+// MCPToolName defines model for MCPToolName.
+type MCPToolName = string
+
 // MediaType defines model for MediaType.
 type MediaType struct {
 	union json.RawMessage
@@ -13673,8 +13676,25 @@ type RuntimeTelemetryConfigAdapter string
 
 // RuntimeToolsetCapability defines model for RuntimeToolsetCapability.
 type RuntimeToolsetCapability struct {
-	Ref   RuntimeCapabilityRef `json:"ref"`
-	Tools []ConfigId           `json:"tools"`
+	// AllocationDiscovery Local allocation discovery only; does not report a connected service.
+	AllocationDiscovery *bool                `json:"allocationDiscovery,omitempty"`
+	Ref                 RuntimeCapabilityRef `json:"ref"`
+	Tools               []ConfigId           `json:"tools"`
+	union               json.RawMessage
+}
+
+// RuntimeToolsetCapability0 defines model for RuntimeToolsetCapability.0.
+type RuntimeToolsetCapability0 struct {
+	AllocationDiscovery interface{} `json:"allocationDiscovery"`
+	Ref                 interface{} `json:"ref,omitempty"`
+	Tools               interface{} `json:"tools,omitempty"`
+}
+
+// RuntimeToolsetCapability1 defines model for RuntimeToolsetCapability.1.
+type RuntimeToolsetCapability1 struct {
+	AllocationDiscovery interface{} `json:"allocationDiscovery,omitempty"`
+	Ref                 interface{} `json:"ref,omitempty"`
+	Tools               interface{} `json:"tools,omitempty"`
 }
 
 // RuntimeWorkerAuthorPatch defines model for RuntimeWorkerAuthorPatch.
@@ -14262,6 +14282,18 @@ type ToolExecutionConfig struct {
 type ToolsetSelection struct {
 	Ref   Selector   `json:"ref"`
 	Tools []ConfigId `json:"tools"`
+	union json.RawMessage
+}
+
+// ToolsetSelection0 defines model for ToolsetSelection.0.
+type ToolsetSelection0 struct {
+	Ref   interface{} `json:"ref,omitempty"`
+	Tools interface{} `json:"tools,omitempty"`
+}
+
+// ToolsetSelection1 defines model for ToolsetSelection.1.
+type ToolsetSelection1 struct {
+	Ref interface{} `json:"ref,omitempty"`
 }
 
 // USDAmount Exact canonical USD decimal; no binary floating-point accounting.
@@ -19866,6 +19898,128 @@ func (t *RuntimeResourceSummary) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsRuntimeToolsetCapability0 returns the union data inside the RuntimeToolsetCapability as a RuntimeToolsetCapability0
+func (t RuntimeToolsetCapability) AsRuntimeToolsetCapability0() (RuntimeToolsetCapability0, error) {
+	var body RuntimeToolsetCapability0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuntimeToolsetCapability0 overwrites any union data inside the RuntimeToolsetCapability as the provided RuntimeToolsetCapability0
+func (t *RuntimeToolsetCapability) FromRuntimeToolsetCapability0(v RuntimeToolsetCapability0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRuntimeToolsetCapability0 performs a merge with any union data inside the RuntimeToolsetCapability, using the provided RuntimeToolsetCapability0
+func (t *RuntimeToolsetCapability) MergeRuntimeToolsetCapability0(v RuntimeToolsetCapability0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsRuntimeToolsetCapability1 returns the union data inside the RuntimeToolsetCapability as a RuntimeToolsetCapability1
+func (t RuntimeToolsetCapability) AsRuntimeToolsetCapability1() (RuntimeToolsetCapability1, error) {
+	var body RuntimeToolsetCapability1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuntimeToolsetCapability1 overwrites any union data inside the RuntimeToolsetCapability as the provided RuntimeToolsetCapability1
+func (t *RuntimeToolsetCapability) FromRuntimeToolsetCapability1(v RuntimeToolsetCapability1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRuntimeToolsetCapability1 performs a merge with any union data inside the RuntimeToolsetCapability, using the provided RuntimeToolsetCapability1
+func (t *RuntimeToolsetCapability) MergeRuntimeToolsetCapability1(v RuntimeToolsetCapability1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RuntimeToolsetCapability) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	object := make(map[string]json.RawMessage)
+	if t.union != nil {
+		err = json.Unmarshal(b, &object)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	if t.AllocationDiscovery != nil {
+		object["allocationDiscovery"], err = json.Marshal(t.AllocationDiscovery)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'allocationDiscovery': %w", err)
+		}
+	}
+
+	object["ref"], err = json.Marshal(t.Ref)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ref': %w", err)
+	}
+
+	if t.Tools != nil {
+		object["tools"], err = json.Marshal(t.Tools)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'tools': %w", err)
+		}
+	}
+	b, err = json.Marshal(object)
+	return b, err
+}
+
+func (t *RuntimeToolsetCapability) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	if err != nil {
+		return err
+	}
+	object := make(map[string]json.RawMessage)
+	err = json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["allocationDiscovery"]; found {
+		err = json.Unmarshal(raw, &t.AllocationDiscovery)
+		if err != nil {
+			return fmt.Errorf("error reading 'allocationDiscovery': %w", err)
+		}
+	}
+
+	if raw, found := object["ref"]; found {
+		err = json.Unmarshal(raw, &t.Ref)
+		if err != nil {
+			return fmt.Errorf("error reading 'ref': %w", err)
+		}
+	}
+
+	if raw, found := object["tools"]; found {
+		err = json.Unmarshal(raw, &t.Tools)
+		if err != nil {
+			return fmt.Errorf("error reading 'tools': %w", err)
+		}
+	}
+
+	return err
+}
+
 // AsServerOperationConfigArguments3Value0 returns the union data inside the ServerOperationConfig_Arguments_3_Value as a ServerOperationConfigArguments3Value0
 func (t ServerOperationConfig_Arguments_3_Value) AsServerOperationConfigArguments3Value0() (ServerOperationConfigArguments3Value0, error) {
 	var body ServerOperationConfigArguments3Value0
@@ -20262,6 +20416,114 @@ func (t *StageContentResult) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.SummaryArtifact)
 		if err != nil {
 			return fmt.Errorf("error reading 'summaryArtifact': %w", err)
+		}
+	}
+
+	return err
+}
+
+// AsToolsetSelection0 returns the union data inside the ToolsetSelection as a ToolsetSelection0
+func (t ToolsetSelection) AsToolsetSelection0() (ToolsetSelection0, error) {
+	var body ToolsetSelection0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromToolsetSelection0 overwrites any union data inside the ToolsetSelection as the provided ToolsetSelection0
+func (t *ToolsetSelection) FromToolsetSelection0(v ToolsetSelection0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeToolsetSelection0 performs a merge with any union data inside the ToolsetSelection, using the provided ToolsetSelection0
+func (t *ToolsetSelection) MergeToolsetSelection0(v ToolsetSelection0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsToolsetSelection1 returns the union data inside the ToolsetSelection as a ToolsetSelection1
+func (t ToolsetSelection) AsToolsetSelection1() (ToolsetSelection1, error) {
+	var body ToolsetSelection1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromToolsetSelection1 overwrites any union data inside the ToolsetSelection as the provided ToolsetSelection1
+func (t *ToolsetSelection) FromToolsetSelection1(v ToolsetSelection1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeToolsetSelection1 performs a merge with any union data inside the ToolsetSelection, using the provided ToolsetSelection1
+func (t *ToolsetSelection) MergeToolsetSelection1(v ToolsetSelection1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ToolsetSelection) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	object := make(map[string]json.RawMessage)
+	if t.union != nil {
+		err = json.Unmarshal(b, &object)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	object["ref"], err = json.Marshal(t.Ref)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ref': %w", err)
+	}
+
+	if t.Tools != nil {
+		object["tools"], err = json.Marshal(t.Tools)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'tools': %w", err)
+		}
+	}
+	b, err = json.Marshal(object)
+	return b, err
+}
+
+func (t *ToolsetSelection) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	if err != nil {
+		return err
+	}
+	object := make(map[string]json.RawMessage)
+	err = json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ref"]; found {
+		err = json.Unmarshal(raw, &t.Ref)
+		if err != nil {
+			return fmt.Errorf("error reading 'ref': %w", err)
+		}
+	}
+
+	if raw, found := object["tools"]; found {
+		err = json.Unmarshal(raw, &t.Tools)
+		if err != nil {
+			return fmt.Errorf("error reading 'tools': %w", err)
 		}
 	}
 

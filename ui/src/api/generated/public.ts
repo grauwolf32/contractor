@@ -7366,10 +7366,17 @@ export interface components {
             credentialManager?: components["schemas"]["CredentialManagerDescriptor"];
             failureSignatures?: components["schemas"]["GatewayFailureSignatures"];
         };
+        MCPToolName: string;
         ToolsetSelection: {
             ref: components["schemas"]["Selector"];
             tools: components["schemas"]["ConfigId"][];
-        };
+        } & ({
+            /** @constant */
+            ref?: "mcp@1";
+            tools?: unknown;
+        } | {
+            ref?: unknown;
+        });
         WorkerSummarizerConfigBody: {
             instructions?: components["schemas"]["InstructionsRef"];
             cumulativeBudget?: number;
@@ -7386,7 +7393,7 @@ export interface components {
             skills?: components["schemas"]["AgentSkillRef"][];
             toolsets: components["schemas"]["ToolsetSelection"][];
             sandboxProfile: components["schemas"]["Selector"];
-        };
+        } & unknown;
         ToolExecutionConfig: {
             tool: string;
             resultArtifact: string;
@@ -7523,7 +7530,20 @@ export interface components {
         RuntimeToolsetCapability: {
             ref: components["schemas"]["RuntimeCapabilityRef"];
             tools: components["schemas"]["ConfigId"][];
-        };
+            /** @description Local allocation discovery only; does not report a connected service. */
+            allocationDiscovery?: boolean;
+        } & ({
+            /** @constant */
+            allocationDiscovery: true;
+            /** @constant */
+            ref?: "mcp@1";
+            tools?: unknown;
+        } | {
+            /** @constant */
+            allocationDiscovery?: false;
+            ref?: unknown;
+            tools?: unknown;
+        });
         WorkspaceLimits: {
             maxFiles: number;
             /** Format: int64 */

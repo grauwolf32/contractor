@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import mcpSelections from "../../../api/testdata/mcp-gateway/selection-and-capability-cases.json";
 import mcpCases from "../../../api/testdata/mcp-gateway/connection-and-credential-cases.json";
 import { schemaViolation } from "./contract";
 
@@ -118,4 +119,24 @@ describe("Runtime configuration invariants", () => {
       expect(canonicalStageRuntimeConfiguration({ allocations })).toBe(false);
     }
   });
+});
+
+describe("shared MCP selections and local capabilities", () => {
+  for (const test of mcpSelections.selections) {
+    it(`validates the exact selection ${test.name}`, () => {
+      expect(
+        schemaViolation("ToolsetSelection", {
+          ref: test.ref,
+          tools: test.tools,
+        }) === undefined,
+      ).toBe(test.valid);
+    });
+  }
+  for (const test of mcpSelections.capabilities) {
+    it(`validates the local capability ${test.name}`, () => {
+      expect(
+        schemaViolation("RuntimeToolsetCapability", test.value) === undefined,
+      ).toBe(test.valid);
+    });
+  }
 });

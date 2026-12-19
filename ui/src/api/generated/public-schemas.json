@@ -13817,6 +13817,19 @@
         }
       }
     },
+    "MCPToolName": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+      "not": {
+        "enum": [
+          "list_skills",
+          "load_skill",
+          "load_skill_resource",
+          "read_context_history"
+        ]
+      }
+    },
     "ToolsetSelection": {
       "type": "object",
       "additionalProperties": false,
@@ -13834,7 +13847,21 @@
             "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ConfigId"
           }
         }
-      }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "ref": { "const": "mcp@1" },
+            "tools": {
+              "maxItems": 64,
+              "items": {
+                "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/MCPToolName"
+              }
+            }
+          }
+        },
+        { "properties": { "ref": { "not": { "pattern": "^mcp@" } } } }
+      ]
     },
     "WorkerSummarizerConfigBody": {
       "type": "object",
@@ -13907,7 +13934,19 @@
         "sandboxProfile": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Selector"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "toolsets": {
+                "contains": { "properties": { "ref": { "pattern": "^mcp@" } } }
+              }
+            }
+          },
+          "then": { "properties": { "runtime": { "const": "adk@1" } } }
+        }
+      ]
     },
     "ToolExecutionConfig": {
       "type": "object",
@@ -14349,14 +14388,32 @@
         },
         "tools": {
           "type": "array",
-          "minItems": 1,
+          "minItems": 0,
           "maxItems": 256,
           "uniqueItems": true,
           "items": {
             "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ConfigId"
           }
+        },
+        "allocationDiscovery": { "type": "boolean" }
+      },
+      "oneOf": [
+        {
+          "required": ["allocationDiscovery"],
+          "properties": {
+            "allocationDiscovery": { "const": true },
+            "ref": { "const": "mcp@1" },
+            "tools": { "maxItems": 0 }
+          }
+        },
+        {
+          "properties": {
+            "allocationDiscovery": { "const": false },
+            "ref": { "not": { "const": "mcp@1" } },
+            "tools": { "minItems": 1 }
+          }
         }
-      }
+      ]
     },
     "WorkspaceLimits": {
       "type": "object",

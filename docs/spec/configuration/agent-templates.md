@@ -523,10 +523,22 @@ Rationale: a newly added Toolset function cannot become model-visible to an
 existing AgentTemplate without a template change and a new digest.
 
 **TPL-R42.** AgentTemplateCatalog rejects unknown Toolset refs, unknown
-selected tool names and cross-Toolset collisions in final model-visible tool
+static selected tool names and cross-Toolset collisions in final model-visible tool
 names, independently of the currently connected Runtime fleet. Runtime-side
 validation against a Runtime Agent's capability snapshot, and construction of
 only the selected tools, are owned by [Toolsets](../tools/toolsets.md).
+
+
+**TPL-R123.** `mcp@1` is the sole allocation-discovered Toolset. An ordinary
+`adk@1` Worker selects 1–64 explicit Gateway function names, each 1–64 ASCII
+characters matching `[A-Za-z0-9][A-Za-z0-9_.-]*` (LIM-MCP-3). Preserve case,
+prefixes and hyphens; sort selections before computing the template digest.
+Reject duplicates, wildcards, invalid versions and final-name collisions with
+other selected Toolsets. `list_skills`, `load_skill`, `load_skill_resource`
+and `read_context_history` remain reserved. Catalog load, draft validation,
+publication and private allocation decoding enforce this contract. Static
+Toolsets retain their exact exported inventories. `tool@1` and Planner
+allocations cannot select generic MCP.
 
 **TPL-R43.** The native ADK Agent Skill functions enabled by a non-empty
 `skills` field are the one bounded first-class exception to the Toolset

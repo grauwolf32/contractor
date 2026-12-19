@@ -570,6 +570,7 @@ export type PublicSchemaName =
   | "GatewayFailureSignature"
   | "GatewayFailureSignatures"
   | "LLMGatewayBody"
+  | "MCPToolName"
   | "ToolsetSelection"
   | "WorkerSummarizerConfigBody"
   | "AgentTemplateBody"

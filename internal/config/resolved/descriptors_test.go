@@ -168,6 +168,7 @@ func TestToolsetDescriptorRejectsInvalidInfrastructureChannels(t *testing.T) {
 
 // toolsetDescriptorFixture is one Toolset of api/testdata/toolset-descriptors.json.
 type toolsetDescriptorFixture struct {
+	AllocationDiscovery       bool                               `json:"allocationDiscovery"`
 	Tools                     []string                           `json:"tools"`
 	InfrastructureChannels    map[string][]infrastructureChannel `json:"infrastructureChannels"`
 	RequiresWorkspace         bool                               `json:"requiresWorkspace"`
@@ -207,7 +208,11 @@ func TestSharedToolsetDescriptorParity(t *testing.T) {
 			profiles = shared.RequiredSandboxProfiles
 		}
 		// The fixture spells an absent collection as an empty one.
+		if len(shared.Tools) == 0 {
+			shared.Tools = nil
+		}
 		want := toolsetDescriptor{
+			AllocationDiscovery:     shared.AllocationDiscovery,
 			RequiredSandboxProfiles: profiles, RequiresWorkspace: shared.RequiresWorkspace,
 			Tools: shared.Tools, InfrastructureChannels: shared.InfrastructureChannels,
 		}

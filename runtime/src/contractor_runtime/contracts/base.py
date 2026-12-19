@@ -51,6 +51,29 @@ VERSION_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 DIGEST_PATTERN = re.compile(r"^sha256:[0-9a-f]{64}$")
 SKILL_NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 NATIVE_SKILL_TOOL_NAMES = frozenset({"list_skills", "load_skill", "load_skill_resource"})
+MCP_TOOLSET = "mcp@1"
+MAX_MCP_SELECTED_TOOLS = 64
+MCP_TOOL_NAME_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
+
+
+def validate_mcp_tool_selection(toolset_id: str, version: str, tools: list[str]) -> None:
+    if toolset_id != "mcp":
+        return
+    if (
+        version != "1"
+        or not 1 <= len(tools) <= MAX_MCP_SELECTED_TOOLS
+        or len(set(tools)) != len(tools)
+    ):
+        raise ValueError("MCP selection requires mcp@1 and 1 to 64 unique exact names")
+    if any(
+        MCP_TOOL_NAME_PATTERN.fullmatch(name) is None
+        or name in NATIVE_SKILL_TOOL_NAMES
+        or name == "read_context_history"
+        for name in tools
+    ):
+        raise ValueError("MCP selection has an unsupported or reserved tool name")
+
+
 WORKER_SUBTASK_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 WORKER_FAILURE_CODE_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,63}$")
 RUN_METADATA_LABEL_KEY_PATTERN = re.compile(r"^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$")

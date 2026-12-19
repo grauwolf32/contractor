@@ -104,6 +104,7 @@ message AgentRegistrationResponse {
 message ToolsetCapability {
   optional string ref = 1;
   ListOfString tools = 2;
+  optional bool allocation_discovery = 3;
 }
 
 message ObservedAllocation {

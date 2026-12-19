@@ -121,7 +121,7 @@ func (source AgentRegistration) Clone() AgentRegistration {
 	result.SupportedToolsets = make([]ToolsetCapability, len(source.SupportedToolsets))
 	for index, capability := range source.SupportedToolsets {
 		result.SupportedToolsets[index] = capability
-		result.SupportedToolsets[index].Tools = append([]string(nil), capability.Tools...)
+		result.SupportedToolsets[index].Tools = append([]string{}, capability.Tools...)
 	}
 	return result
 }

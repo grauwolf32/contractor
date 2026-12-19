@@ -187,7 +187,7 @@ class ToolsetFactory(Protocol):
     # allocation preparation holds every created tool to it.
     workspace_observation_tools: frozenset[str] = frozenset()
 
-    async def probe(self) -> frozenset[str]: ...
+    async def probe(self) -> frozenset[str] | Literal["allocation"]: ...
 
     async def create_selected(
         self,
@@ -448,6 +448,8 @@ def _validate_toolset_channels(ref: str, factory: ToolsetFactory) -> None:
     channels = getattr(factory, "infrastructure_channels", None)
     if not isinstance(channels, Mapping):
         raise ValueError(f"Toolset {ref!r} has no infrastructure-channel descriptor")
+    if ref == "mcp@1" and (factory.exported_tools or channels):
+        raise ValueError("mcp@1 has allocation discovery and no static inventory")
     if ref == "code-execution@1" and (
         factory.exported_tools != frozenset({"exec_command"})
         or dict(channels) != {"exec_command": frozenset({"sandbox-execution"})}
@@ -468,3 +470,12 @@ def _validate_toolset_channels(ref: str, factory: ToolsetFactory) -> None:
             or selected != frozenset({"sandbox-execution"})
         ):
             raise ValueError("sandbox execution requires its exact isolated Toolset channel")
+
+
+def tool_infrastructure_channels(
+    factory: ToolsetFactory, name: str
+) -> frozenset[InfrastructureChannel]:
+    """The MCP contract uses the allocation infrastructure route for every selection."""
+    if factory.ref == "mcp@1":
+        return frozenset({"runtime-http-client"})
+    return factory.infrastructure_channels.get(name, frozenset())

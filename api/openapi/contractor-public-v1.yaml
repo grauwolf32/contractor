@@ -20255,18 +20255,44 @@ components:
         url: {type: string, format: uri, maxLength: 2048}
         credentialManager: {$ref: '#/components/schemas/CredentialManagerDescriptor'}
         failureSignatures: {$ref: '#/components/schemas/GatewayFailureSignatures'}
+    MCPToolName:
+      type: string
+      maxLength: 64
+      pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
+      not:
+        enum:
+        - list_skills
+        - load_skill
+        - load_skill_resource
+        - read_context_history
     ToolsetSelection:
       type: object
       additionalProperties: false
-      required: [ref, tools]
+      required:
+      - ref
+      - tools
       properties:
-        ref: {$ref: '#/components/schemas/Selector'}
+        ref:
+          $ref: '#/components/schemas/Selector'
         tools:
           type: array
           minItems: 1
           maxItems: 128
           uniqueItems: true
-          items: {$ref: '#/components/schemas/ConfigId'}
+          items:
+            $ref: '#/components/schemas/ConfigId'
+      oneOf:
+      - properties:
+          ref:
+            const: mcp@1
+          tools:
+            maxItems: 64
+            items:
+              $ref: '#/components/schemas/MCPToolName'
+      - properties:
+          ref:
+            not:
+              pattern: ^mcp@
     WorkerSummarizerConfigBody:
       type: object
       additionalProperties: false
@@ -20284,27 +20310,67 @@ components:
     AgentTemplateBody:
       type: object
       additionalProperties: false
-      required: [description, runtime, toolsets, sandboxProfile]
-      if: {properties: {runtime: {type: string, const: 'tool@1'}}}
+      required:
+      - description
+      - runtime
+      - toolsets
+      - sandboxProfile
+      if:
+        properties:
+          runtime:
+            type: string
+            const: tool@1
       then:
-        required: [execution]
-        properties: {instructions: {not: {}}, summarizer: {not: {}}}
+        required:
+        - execution
+        properties:
+          instructions:
+            not: {}
+          summarizer:
+            not: {}
       else:
-        required: [instructions]
-        properties: {execution: {not: {}}}
+        required:
+        - instructions
+        properties:
+          execution:
+            not: {}
       properties:
-        execution: {$ref: '#/components/schemas/ToolExecutionConfig'}
-        description: {type: string, maxLength: 4096}
-        runtime: {$ref: '#/components/schemas/Selector'}
-        instructions: {$ref: '#/components/schemas/InstructionsRef'}
-        summarizer: {$ref: '#/components/schemas/WorkerSummarizerConfigBody'}
+        execution:
+          $ref: '#/components/schemas/ToolExecutionConfig'
+        description:
+          type: string
+          maxLength: 4096
+        runtime:
+          $ref: '#/components/schemas/Selector'
+        instructions:
+          $ref: '#/components/schemas/InstructionsRef'
+        summarizer:
+          $ref: '#/components/schemas/WorkerSummarizerConfigBody'
         skills:
           type: array
           maxItems: 32
           uniqueItems: true
-          items: {$ref: '#/components/schemas/AgentSkillRef'}
-        toolsets: {type: array, maxItems: 128, items: {$ref: '#/components/schemas/ToolsetSelection'}}
-        sandboxProfile: {$ref: '#/components/schemas/Selector'}
+          items:
+            $ref: '#/components/schemas/AgentSkillRef'
+        toolsets:
+          type: array
+          maxItems: 128
+          items:
+            $ref: '#/components/schemas/ToolsetSelection'
+        sandboxProfile:
+          $ref: '#/components/schemas/Selector'
+      allOf:
+      - if:
+          properties:
+            toolsets:
+              contains:
+                properties:
+                  ref:
+                    pattern: ^mcp@
+        then:
+          properties:
+            runtime:
+              const: adk@1
     ToolExecutionConfig:
       type: object
       additionalProperties: false
@@ -20524,15 +20590,40 @@ components:
     RuntimeToolsetCapability:
       type: object
       additionalProperties: false
-      required: [ref, tools]
+      required:
+      - ref
+      - tools
       properties:
-        ref: {$ref: '#/components/schemas/RuntimeCapabilityRef'}
+        ref:
+          $ref: '#/components/schemas/RuntimeCapabilityRef'
         tools:
           type: array
-          minItems: 1
+          minItems: 0
           maxItems: 256
           uniqueItems: true
-          items: {$ref: '#/components/schemas/ConfigId'}
+          items:
+            $ref: '#/components/schemas/ConfigId'
+        allocationDiscovery:
+          type: boolean
+          description: Local allocation discovery only; does not report a connected service.
+      oneOf:
+      - required:
+        - allocationDiscovery
+        properties:
+          allocationDiscovery:
+            const: true
+          ref:
+            const: mcp@1
+          tools:
+            maxItems: 0
+      - properties:
+          allocationDiscovery:
+            const: false
+          ref:
+            not:
+              const: mcp@1
+          tools:
+            minItems: 1
     WorkspaceLimits:
       type: object
       additionalProperties: false

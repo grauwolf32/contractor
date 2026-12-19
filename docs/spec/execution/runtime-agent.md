@@ -302,7 +302,7 @@ native SkillToolset required by [Skills](../tools/skills.md), but no
 particular skill package; installed skill names are never advertised
 ([Skills](../tools/skills.md)).
 
-**RTA-R10.** A Toolset probe returns the exact subset of `exported_tools`
+**RTA-R10.** A static Toolset probe returns the exact subset of `exported_tools`
 that can honor their complete contracts, including required local
 executables, libraries and compatible versions. Filesystem Toolsets
 additionally require the immutable workspace storage provider of
@@ -353,6 +353,16 @@ failure does not prevent unrelated capabilities from being advertised
 
 **RTA-R16.** Probes must not use Workflow or User artifacts, make
 an LLM call or perform domain work.
+
+
+**RTA-R130.** A locally installed `mcp@1` factory probes its callable client
+implementation and the pinned official MCP SDK only. Its positive probe is
+`allocation`, distinct from a set of static tool names. Missing SDK, missing
+implementation or a failed local probe suppresses only this capability. No
+probe initializes a session, contacts the Gateway, infers grants or downloads
+remote inventory. Freeze the result for the Runtime instance. Production
+registration requires the complete Worker implementation; a test factory can
+qualify the positive contract independently.
 
 **RTA-R17.** Probes may create only uniquely named, bounded
 resources below a Runtime-owned probe or work root and must remove them before

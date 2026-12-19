@@ -1,0 +1,170 @@
+{
+  "task": "V61-004",
+  "date": "2026-12-19",
+  "base_commit": "3396107ccd6b2c634b1c308f476d1be1cbb09270",
+  "go": {
+    "command": "go test -json -count=1 ./internal/config/resolved ./internal/config ./internal/contracts ./internal/contracts/control ./internal/controlplane ./internal/auditservice ./internal/config/auditprofile ./internal/runtimewire ./internal/publicclient ./internal/httpapi/public -run 'MCP|TestSharedToolsetDescriptor|TestToolsetDescriptor|TestPublicConfigurationProjectionContracts|TestTypedRuntimeConfigRequestsPreservePatchStates|TestSharedPrivateRegistrationNormalizationFingerprintAndProjection'",
+    "outcome": "passed",
+    "packages": [
+      "github.com/grauwolf32/contractor/internal/config/resolved",
+      "github.com/grauwolf32/contractor/internal/contracts/control",
+      "github.com/grauwolf32/contractor/internal/contracts",
+      "github.com/grauwolf32/contractor/internal/publicclient",
+      "github.com/grauwolf32/contractor/internal/runtimewire",
+      "github.com/grauwolf32/contractor/internal/config/auditprofile",
+      "github.com/grauwolf32/contractor/internal/config",
+      "github.com/grauwolf32/contractor/internal/auditservice",
+      "github.com/grauwolf32/contractor/internal/controlplane",
+      "github.com/grauwolf32/contractor/internal/httpapi/public"
+    ],
+    "top_level_tests": [
+      "github.com/grauwolf32/contractor/internal/config/resolved:TestMCPDiscoveryDescriptorAndInfrastructureBoundary",
+      "github.com/grauwolf32/contractor/internal/config/resolved:TestToolsetDescriptorWorkflowInputRequirementsAreValidated",
+      "github.com/grauwolf32/contractor/internal/config/resolved:TestToolsetDescriptorRejectsNativeSkillToolNames",
+      "github.com/grauwolf32/contractor/internal/config/resolved:TestToolsetDescriptorRejectsInvalidWorkspaceObservationTools",
+      "github.com/grauwolf32/contractor/internal/config/resolved:TestToolsetDescriptorRejectsInvalidInfrastructureChannels",
+      "github.com/grauwolf32/contractor/internal/config/resolved:TestSharedToolsetDescriptorParity",
+      "github.com/grauwolf32/contractor/internal/config/resolved:TestSharedToolsetDescriptorToolNamesGoldenCases",
+      "github.com/grauwolf32/contractor/internal/contracts/control:TestSharedMCPRegistrationKeepsExplicitDiscovery",
+      "github.com/grauwolf32/contractor/internal/contracts/control:TestSharedPrivateRegistrationNormalizationFingerprintAndProjection",
+      "github.com/grauwolf32/contractor/internal/contracts:TestSharedMCPToolSelectionAndCapabilityCases",
+      "github.com/grauwolf32/contractor/internal/contracts:TestSharedMCPTemplateRejectsNonADKConsumersAndNativeCollisions",
+      "github.com/grauwolf32/contractor/internal/publicclient:TestSharedMCPGeneratedClientRetainsExactSelectionsAndDiscovery",
+      "github.com/grauwolf32/contractor/internal/publicclient:TestTypedRuntimeConfigRequestsPreservePatchStates",
+      "github.com/grauwolf32/contractor/internal/runtimewire:TestSharedMCPProtobufCapabilityRoundTrip",
+      "github.com/grauwolf32/contractor/internal/config/auditprofile:TestSharedMCPPinnedAuditProgramRejectsEveryClosure",
+      "github.com/grauwolf32/contractor/internal/config:TestSharedMCPCatalogSelections",
+      "github.com/grauwolf32/contractor/internal/auditservice:TestMCPAuditAdmissionRejectsEveryBinding",
+      "github.com/grauwolf32/contractor/internal/controlplane:TestMCPMixedFleetMatching",
+      "github.com/grauwolf32/contractor/internal/controlplane:TestMCPOperationsProjectsOnlyLocalDiscovery",
+      "github.com/grauwolf32/contractor/internal/httpapi/public:TestPublicConfigurationProjectionContracts",
+      "github.com/grauwolf32/contractor/internal/httpapi/public:TestSharedMCPGatewayPublicSchemasAndCredentialCreation",
+      "github.com/grauwolf32/contractor/internal/httpapi/public:TestSharedMCPPublicSelectionAndCapabilitySchemas"
+    ],
+    "passed_cases": 209,
+    "failures": 0,
+    "skips": 0
+  },
+  "runtime": {
+    "command": "cd runtime && uv run --frozen pytest -W error tests/test_capabilities.py tests/test_allocation_contracts.py tests/test_tool_worker.py",
+    "outcome": "passed",
+    "tests": 109,
+    "failures": 0,
+    "skips": 0
+  },
+  "ui": {
+    "command": "cd ui && corepack pnpm test --run src/api/runtime-configuration.test.ts src/config/runtime-config.test.ts --reporter=json --outputFile=../reports/v61-004-ui.json",
+    "outcome": "passed",
+    "tests": 91,
+    "failures": 0,
+    "pending": 0
+  },
+  "other_checks": [
+    {
+      "command": "make generate-public-client-check ui-generate-check runtime-wire-check",
+      "outcome": "passed"
+    },
+    {
+      "command": "cd ui && corepack pnpm exec tsc --noEmit",
+      "outcome": "passed"
+    },
+    {
+      "command": "cd ui && corepack pnpm exec eslint src/api/runtime-configuration.test.ts",
+      "outcome": "passed"
+    },
+    {
+      "command": "cd runtime && uv run --frozen ruff check src/contractor_runtime/contracts/base.py src/contractor_runtime/contracts/settings.py src/contractor_runtime/contracts/registration.py src/contractor_runtime/capabilities.py src/contractor_runtime/factories.py src/contractor_runtime/allocation/preparation.py src/contractor_runtime/allocation/validation.py tests/test_allocation_contracts.py tests/test_capabilities.py",
+      "outcome": "passed"
+    },
+    {
+      "command": "cd runtime && uv run --frozen lint-imports",
+      "outcome": "passed"
+    },
+    {
+      "command": "go test -count=1 ./internal/archtest -run '^TestLayerDependencies$'",
+      "outcome": "passed"
+    },
+    {
+      "command": "python3 scripts/shared_fixture_gate.py --sources-only",
+      "outcome": "passed"
+    },
+    {
+      "command": "python3 scripts/check_spec.py",
+      "outcome": "passed"
+    },
+    {
+      "command": "python3 scripts/check_tasks.py",
+      "outcome": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "outcome": "passed"
+    }
+  ],
+  "boundary_decisions": [
+    "Only mcp@1 has explicit allocationDiscovery=true with an empty static inventory; empty tools alone confer nothing.",
+    "Exact case-sensitive 1-64 portable names remain explicit; static inventories, native collisions, Skill and history reservations remain strict.",
+    "The MCP factory gets runtime-http-client through the existing allocation infrastructure channel, separate from engagement target authority.",
+    "Local SDK inspection runs in a joined thread inside the existing bounded factory probe. The positive fixture constructs no client or remote inventory; production built-ins do not install or advertise MCP.",
+    "Audit profile pinning, retained-pin decoding and launch reject generic MCP in every resolved Agent binding, including inlined call closures."
+  ],
+  "limits": [
+    "No production client, remote availability claim or MCP advertisement; V61-005 and V61-006 own that path.",
+    "No live model, Eval, deployment, full suite or database mutation was needed for this validation slice.",
+    "The source gate now passes after the separately authorized V61-010 repair; the earlier V61-002 baseline failure remains historical evidence."
+  ],
+  "sha256": {
+    "api/openapi/contractor-public-v1.yaml": "67757f34c0d64bd8597fd62d7c6b7ec2d584a0bb322562fdcaba35c8145ba389",
+    "api/testdata/mcp-gateway/selection-and-capability-cases.json": "dd5a3e09ee9dca5091502a4a8c9e81ae8463e99bac6645bba3b6b80d2235718b",
+    "api/testdata/readers.json": "e9efcb509071a81046074232339184228e174eb088cdfd82673c511ea0668ee5",
+    "api/testdata/toolset-descriptors.json": "da1005a06d94006ba73cd976d300a6170f23d3e82ea4ed6a11e056b1c22b62bb",
+    "api/v1alpha1/agent-registration.schema.json": "421e977c14f0328b5eeb1a3b14d09dff29bacf011c7a5b8dec6548bee8804023",
+    "api/v1alpha1/common.schema.json": "542a23693cf949b372b05579a686660879c7592a7754957a206e390ef885caf0",
+    "api/v1alpha1/runtime.proto": "3e25d06c1f72f88dd4d2bf605e6089f90bc9cbce90ed46f47431900a18c45d08",
+    "api/v1alpha1/runtimepb/runtime.pb.go": "18092bd5994e0f869b17e64972e1f0e01b7e3e997755437d86785c7096799ad1",
+    "docs/spec/audits/audits.md": "21f921034797142e8fb79472a8915a3fdd03165780ff5e6dfc1fd237e1da850e",
+    "docs/spec/configuration/agent-templates.md": "037216ae97be142ff1ec0b9d933c01d89b82f92284aae3238207558d3fe1a9d0",
+    "docs/spec/execution/control-plane.md": "2c0021a65dec4a814b2792d86d1f7f4e32fabfa808bcc0f555455b802cd12254",
+    "docs/spec/execution/runtime-agent.md": "54c1da3a0bdf2d979842d697ee84179a8a46a476d92b0713238ec265a24b24fc",
+    "docs/spec/platform/limits.md": "d0474077d99191655a6d0d21d009cec59c84bb241f1b4e31c636cf00b1842ab1",
+    "docs/spec/tools/toolsets.md": "5797c01988e15182f0ba2531c30099fd0278add85029448efe3c5e465776c8fc",
+    "internal/auditservice/common_start.go": "fc2e4f2acd231dac12999770a13f4f6402023068b0ed859b69c373408d42bcca",
+    "internal/auditservice/mcp_test.go": "21421763674875b8e9c3a3f51c7bf22ea5c7f777fe286e16c47fa05a82abe12b",
+    "internal/config/auditprofile/mcp_test.go": "9c66eaccae3be55a08679c88f050defe8d0c93b1c8d662b697805795b5bc8a10",
+    "internal/config/auditprofile/pinned_program.go": "430a76ccfec8eed7ca0dbedaaba49a1b113e7d0aa4d32f345d80a206d2549f26",
+    "internal/config/mcp_test.go": "d5d09b378dbb77d405fb42a362203a996abda5a78ade44f71b1165b55ce1720d",
+    "internal/config/resolved/descriptors.go": "11048759b7fc730c628943ae3079deefba74cc2430c1a8d3dcd32adfec46afc8",
+    "internal/config/resolved/descriptors_test.go": "5ba7ecdcfad1309f7d5d572514e8a97819c42b5595312de48dd6658617b14761",
+    "internal/config/resolved/mcp_test.go": "5250b594e19981d09bbf49c3a2696441b93ff29f9203cac88d0bcc10269d0111",
+    "internal/config/template.go": "37ae213e36043f30504929dd3982d6c22459ca83c59f077794c91debefe20c44",
+    "internal/contracts/agent_template.go": "bc537d8909d2cee7abc3aa06a730352252996f356de967607c4a665a8d1bbc72",
+    "internal/contracts/control/agent.go": "b3fa1a654757a6089ac3854bbe4ec9c5a57ced0526e23d107bb393d514ce448b",
+    "internal/contracts/control/mcp_test.go": "34a888385a83dc2156fc465c72fddf620f844a592bfe088ff8aa91cc2c3bd98d",
+    "internal/contracts/control/registration.go": "2976b2cb4e27942043150a72d9d3ba427a3b4f65c9b8549e65fd2c06d5794051",
+    "internal/contracts/mcp.go": "3c3c7b507641015c123c86653952f2d41fe43732678c53b1c53cbebcda056061",
+    "internal/contracts/mcp_test.go": "5f8f42aaacce2c50d01e5f0a0e548d02374318cc42f43a8b63930ddbf7095d31",
+    "internal/controlplane/capability_matching.go": "0373ccc553e2f102a9277bef364897034c6fa7f00c56710c952fe97eb5457103",
+    "internal/controlplane/mcp_test.go": "d9bdf999cd50012001de75e0b83451d2150785e0a146831cc5412eaaad40849c",
+    "internal/controlplane/operations.go": "ac88cc73d8b9fbc1ba7bbc20042c9777e359f821e3b0a100007ae39c21afbbf2",
+    "internal/httpapi/public/mcp_selection_test.go": "52c586792727ff49aee7be018f753726e05f50a40d82ae6c0b92b3b8e70c88e6",
+    "internal/publicclient/generated/public.gen.go": "8f0868d8e257c2bc7d5b9e5798044fa7c1ab51cea85c4ef8f98d757ee31eec7c",
+    "internal/publicclient/mcp_test.go": "8fa4bc2b3601867f16d5e87b26d165ca8ae39f913472752d4c2f815f6756064c",
+    "internal/runtimewire/mcp_test.go": "f130acd5b41c0a652fb1aee004b49b888bf071be6d2442bbb2440fdeccdfe75e",
+    "runtime/src/contractor_runtime/allocation/preparation.py": "55af8e009f7a580ec99849b90b671591849504a384f5072e8428a9e002dc38cb",
+    "runtime/src/contractor_runtime/allocation/validation.py": "8631b033ea7de99d939854d14234085fb9f2296037c69a6e6d9eb9d30ffd372f",
+    "runtime/src/contractor_runtime/capabilities.py": "f8e43f3f66bdf9c6e8b826efe345ae6a43fcf6e69905da571eec3b86eaded30f",
+    "runtime/src/contractor_runtime/contracts/base.py": "a456175251400e1ef2852674bbd0eef38bcabdc627e5f29aed11bae4465fabe3",
+    "runtime/src/contractor_runtime/contracts/grpc_wire/runtime_pb2.py": "2ac5cc1c1f17074c9ef534631bf021426bff2339717294eff8e5f6932ee60e0f",
+    "runtime/src/contractor_runtime/contracts/grpc_wire/runtime_pb2.pyi": "555157f59f32399869c50834724ab5ae05ce43326cdeafe4cc7c17a11702bbc5",
+    "runtime/src/contractor_runtime/contracts/registration.py": "1f4eee544078529ff8b27ae7e9b82f99b505311a078a02827b0d03332d24cb39",
+    "runtime/src/contractor_runtime/contracts/settings.py": "77981dc6c726c1d5ac598c66481014e3ad6f85e162082e4878075f0281928408",
+    "runtime/src/contractor_runtime/factories.py": "f9449bc1fdbdd68a0d5b74e91360750be41f6bad82ac4efe283325feb9fc2ccc",
+    "runtime/tests/test_allocation_contracts.py": "047cb8e49cc9e5897bbc636514d37aa260fffc2b0d209ea218820f1b7be945de",
+    "runtime/tests/test_capabilities.py": "387348f05b7645254a3ba79cf49c01ea5baa4158a4bdd23b17c4b39afc3eaa8f",
+    "ui/package.json": "8855c7a88d81924ba69e175810338da55144e8b93e84c22fc9c55604e04c6b28",
+    "ui/src/api/generated/public-schemas.json": "80ee4373b2492369f7e3585729e2434ed09936797f606303a760d1eff1d40ebf",
+    "ui/src/api/generated/public.ts": "e6423d5dd1f37558782075566b24c6641fef8e34c8af0dbb29041fb15a36648d",
+    "ui/src/api/generated/response-schemas.ts": "c05411128d0ae9424598524d36557afdcafb486e62882cbeab12975de8c2358c",
+    "ui/src/api/runtime-configuration.test.ts": "0c6ae7cd5158cca6695edd9495e55edcf8382f81fa3c1cdbe039f9de444fcfae"
+  }
+}

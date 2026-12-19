@@ -5,12 +5,13 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 25 in progress, 109 pending, 4 partial, 9 deferred. 2494 finished: 2469 completed, 25 archived.
+147 open tasks: 26 in progress, 108 pending, 4 partial, 9 deferred. 2494 finished: 2469 completed, 25 archived.
 
 ## In progress
 
 | Task | Epic | Kind | Priority | Title |
 | --- | --- | --- | --- | --- |
+| [V61-004](v61-004-allocation-tool-discovery.yml) | runtime-config | feature | P2 | Validate exact MCP selections and distinguish local client support from Gateway availability |
 | [V261-001](v261-001-stabilize-release-gate-process-tests.yml) | quality | chore | P1 | Restore the deterministic release process gate |
 | [V341-001](v341-001-investigate-ci-tolerance-bumps.yml) | quality | chore | P2 | Investigate tolerances raised to unblock CI |
 | [V401-007](v401-007-runtime-suite-on-macos.yml) | quality | chore | P3 | Make the Runtime suite pass on macOS: declare the Linux-only Podman tests, make the other tests portable and file the macOS defects |
@@ -69,7 +70,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V61-003](v61-003-run-toolset-pinning-allocation.yml) | feature | P2 | V61-004 | Pin the LiteLLM MCP connection at Run creation and scope delivery to selected Workers |
-| [V61-004](v61-004-allocation-tool-discovery.yml) | feature | P2 | — | Validate exact MCP selections and distinguish local client support from Gateway availability |
 | [V61-005](v61-005-mcp-session-lifecycle.yml) | feature | P2 | V61-003 | Own a bounded standard MCP SDK session to LiteLLM for each consuming allocation |
 | [V61-006](v61-006-mcp-tools-adk.yml) | feature | P2 | V61-005 | Dispatch selected Gateway functions through ADK with normal Worker accounting |
 | [V61-007](v61-007-toolset-configuration-read-api.yml) | feature | P2 | V61-003 | Show Workflow MCP requirements and safe LiteLLM connection coverage in existing reads |
