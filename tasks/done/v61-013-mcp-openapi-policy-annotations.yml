@@ -6,8 +6,8 @@ epic: runtime-config
 kind: defect
 introduced_by: V61-004
 priority: P2
-status: in_progress
-implementation_commit: null
+status: completed
+implementation_commit: "77145ea079a804cc86a53126f0c3187f41545b4b"
 depends_on: [V61-002, V61-004]
 languages: [yaml, go, typescript]
 goal: MCP public schemas pass the existing strict OpenAPI policy gate.
