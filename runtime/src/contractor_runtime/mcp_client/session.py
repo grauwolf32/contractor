@@ -92,6 +92,10 @@ class MCPSessionOwner:
     def closed(self) -> bool:
         return self._closed
 
+    def private_values(self) -> tuple[str, ...]:
+        """Return bounded opaque HTTP session values, never durable provenance."""
+        return self._http_transport.private_values() if self._http_transport is not None else ()
+
     def definition(self, name: str) -> ToolDefinition:
         if self.schema_digest is None or name not in self._definitions:
             raise MCPError("session_not_ready")

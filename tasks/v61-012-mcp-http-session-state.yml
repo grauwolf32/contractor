@@ -1,0 +1,57 @@
+schema_version: "1.0"
+id: V61-012
+title: Bound and protect allocation MCP HTTP session material
+milestone: toolset-runtime-configuration
+epic: runtime-config
+kind: defect
+introduced_by: V61-005
+priority: P2
+status: in_progress
+implementation_commit: null
+depends_on: [V61-005]
+languages: [python, markdown]
+goal: MCP HTTP session IDs and cookie state stay bounded and private for their allocation.
+context:
+  specification:
+    - docs/spec/execution/runtime-agent.md#RTA-R137
+    - docs/spec/platform/limits.md
+  severity: high
+  finding: >-
+    runtime/src/contractor_runtime/mcp_client/transport.py admitted a bounded session-ID header
+    but retained no private value for consumers; create_mcp_http_client used an unbounded cookie
+    jar. The V61-006 result boundary could reject configured credentials yet accept reflected
+    session material. Exact SDK logs were filtered, but that did not protect declarations/results.
+  siblings: >-
+    Cover initialization, subsequent responses, accumulated cookie state, isolated proxy clients
+    and confirmed cleanup. RuntimeSettings token/redaction remains covered by V61-003 and
+    V61-006 consumes the owning client's bounded private-value snapshot.
+  boundary_decision: >-
+    Keep session material in the existing client owner, never RuntimeSettings, provenance or a
+    second store. Reject changed session IDs, oversized Set-Cookie fields, a growing jar and
+    unbounded distinct private values before admitting data. Retain bounded old cookie values
+    through allocation cleanup so rotation cannot bypass redaction.
+scope:
+  in:
+    - Bound active cookies, Set-Cookie admission and private-value history on actual HTTP responses.
+    - Expose the owner's bounded private values for declaration/result redaction and erase them on confirmed cleanup.
+    - Add real TCP/SDK regressions that fail on the original code.
+  out:
+    - No cookie persistence, authentication fallback, upstream affinity guarantee or new lifecycle state.
+acceptance_criteria:
+  - id: A1
+    text: Real SDK responses admit at-limit session metadata and reject oversized or growing state before Worker activation or further dispatch.
+  - id: A2
+    text: The bounded snapshot includes the session ID and current/rotated cookie values; changed IDs reject and confirmed cleanup erases it.
+  - id: A3
+    text: Original regressions fail and existing SDK/session/proxy paths still pass without skips or exposing private values.
+tests:
+  - command: cd runtime && uv run --frozen pytest -W error tests/test_mcp_http_state.py tests/test_mcp_session.py tests/test_mcp_lifecycle.py
+    covers: [A1, A2, A3]
+  - command: make test-litellm-mcp-contract
+    covers: [A1, A2, A3]
+verification:
+  date: "2026-12-19"
+  results:
+    - command: cd runtime && uv run --frozen pytest -W error tests/test_mcp_http_state.py tests/test_mcp_session.py tests/test_mcp_lifecycle.py
+      outcome: All 42 selected tests passed without skips. Four real HTTP-state regressions failed on the original code.
+      covers: [A1, A2, A3]
