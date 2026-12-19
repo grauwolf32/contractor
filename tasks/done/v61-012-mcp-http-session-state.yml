@@ -6,8 +6,8 @@ epic: runtime-config
 kind: defect
 introduced_by: V61-005
 priority: P2
-status: in_progress
-implementation_commit: null
+status: completed
+implementation_commit: c633ef0dc46d43d9d2995efe64c04c38e2a17941
 depends_on: [V61-005]
 languages: [python, markdown]
 goal: MCP HTTP session IDs and cookie state stay bounded and private for their allocation.
@@ -55,3 +55,11 @@ verification:
     - command: cd runtime && uv run --frozen pytest -W error tests/test_mcp_http_state.py tests/test_mcp_session.py tests/test_mcp_lifecycle.py
       outcome: All 42 selected tests passed without skips. Four real HTTP-state regressions failed on the original code.
       covers: [A1, A2, A3]
+  evidence:
+    - tasks/evidence/v61-012-http-state-20261219.json
+    - tasks/evidence/v61-012-gateway-prefix-20261219.json
+  isolated_prefix: >-
+    The exact implementation commit was tested in a separate clean checkout without the V61-006
+    work in progress. All 42 tests passed again, and all 13 mandatory pinned Gateway/ADK cases
+    passed without skips. The fixture explicitly dropped its database and removed containers,
+    network and volume. Focused Ruff, all four import contracts and specification checks passed.

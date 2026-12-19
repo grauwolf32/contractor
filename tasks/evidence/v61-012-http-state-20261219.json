@@ -1,0 +1,30 @@
+{
+  "task": "V61-012",
+  "date": "2026-12-19",
+  "sourceCommit": "c633ef0dc46d43d9d2995efe64c04c38e2a17941",
+  "isolated_prefix": true,
+  "unfixed_regressions": 4,
+  "fixed_tests": 42,
+  "real_gateway_cases": 13,
+  "skips": 0,
+  "failures": 0,
+  "gateway_evidence": "tasks/evidence/v61-012-gateway-prefix-20261219.json",
+  "coverage": [
+    "Actual SDK retained session ID and rotated cookie values",
+    "Active cookie count and byte limits, including exact byte limit plus one",
+    "Set-Cookie response field byte limit plus one",
+    "Retained value count and aggregate byte limit plus one",
+    "Changed session ID rejected without another call or reinitialization",
+    "Confirmed cleanup clears bounded history",
+    "Existing real TCP/TLS, proxy, lifecycle and pinned Gateway/ADK paths"
+  ],
+  "cleanup": {
+    "fixture_database": "explicitly dropped",
+    "fixture_containers_network_volume": "removed",
+    "prefix_worktree": "removed after copying evidence"
+  },
+  "limits": [
+    "V61-006 changes are absent from this tested commit.",
+    "No full suite, live Eval, demo mutation or deployment."
+  ]
+}
