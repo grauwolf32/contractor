@@ -5,13 +5,12 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 26 in progress, 108 pending, 4 partial, 9 deferred. 2494 finished: 2469 completed, 25 archived.
+146 open tasks: 25 in progress, 108 pending, 4 partial, 9 deferred. 2495 finished: 2470 completed, 25 archived.
 
 ## In progress
 
 | Task | Epic | Kind | Priority | Title |
 | --- | --- | --- | --- | --- |
-| [V61-004](v61-004-allocation-tool-discovery.yml) | runtime-config | feature | P2 | Validate exact MCP selections and distinguish local client support from Gateway availability |
 | [V261-001](v261-001-stabilize-release-gate-process-tests.yml) | quality | chore | P1 | Restore the deterministic release process gate |
 | [V341-001](v341-001-investigate-ci-tolerance-bumps.yml) | quality | chore | P2 | Investigate tolerances raised to unblock CI |
 | [V401-007](v401-007-runtime-suite-on-macos.yml) | quality | chore | P3 | Make the Runtime suite pass on macOS: declare the Linux-only Podman tests, make the other tests portable and file the macOS defects |
@@ -69,7 +68,7 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V61-003](v61-003-run-toolset-pinning-allocation.yml) | feature | P2 | V61-004 | Pin the LiteLLM MCP connection at Run creation and scope delivery to selected Workers |
+| [V61-003](v61-003-run-toolset-pinning-allocation.yml) | feature | P2 | — | Pin the LiteLLM MCP connection at Run creation and scope delivery to selected Workers |
 | [V61-005](v61-005-mcp-session-lifecycle.yml) | feature | P2 | V61-003 | Own a bounded standard MCP SDK session to LiteLLM for each consuming allocation |
 | [V61-006](v61-006-mcp-tools-adk.yml) | feature | P2 | V61-005 | Dispatch selected Gateway functions through ADK with normal Worker accounting |
 | [V61-007](v61-007-toolset-configuration-read-api.yml) | feature | P2 | V61-003 | Show Workflow MCP requirements and safe LiteLLM connection coverage in existing reads |
@@ -267,7 +266,7 @@ tasks in `introduced_by`.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 75 | 114 | 73 | 157 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 150 |
-| Runtime labels, configuration and credentials (`runtime-config`) | 8 | 26 | 16 | 6 | 48 |
+| Runtime labels, configuration and credentials (`runtime-config`) | 7 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
