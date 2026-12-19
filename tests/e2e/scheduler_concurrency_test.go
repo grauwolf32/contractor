@@ -190,15 +190,8 @@ func runSchedulerConcurrency(t *testing.T, scenario capacityScenario) {
 	uploaded := uploadInput(t, publicClient, publicBaseURL)
 	if mixed {
 		defer gateway.releaseBarrier()
-		var want schedulerSettingsPayload
-		data, err := os.ReadFile(filepath.Join(repositoryRoot, "api/testdata/model-capacity.json"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := json.Unmarshal(data, &want); err != nil {
-			t.Fatal(err)
-		}
-		saved := replaceSchedulerSettings(t, publicClient, publicBaseURL, initialETag, want.ModelLimits)
+		// These capacities belong to this scripted two-model process scenario.
+		saved := replaceSchedulerSettings(t, publicClient, publicBaseURL, initialETag, map[string]int{"fixture-a": 1, "fixture-b": 4})
 		if saved.ModelLimits["fixture-b"] != 4 || saved.ModelLimits["fixture-a"] != 1 {
 			t.Fatalf("unexpected limits: %+v", saved)
 		}

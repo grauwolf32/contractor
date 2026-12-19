@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 )
@@ -72,10 +73,7 @@ func (f nextFixture) run(t *testing.T, reason string) nextDecision {
 	return d
 }
 func TestSharedResearchNextAliasedObservation(t *testing.T) {
-	raw, err := os.ReadFile("../../api/testdata/research-observation-action.json")
-	if err != nil {
-		t.Fatal(err)
-	}
+	raw := contractstest.ReadFile(t, "api", "testdata", "research-observation-action.json")
 	var want nextDecision
 	if err := json.Unmarshal(raw, &want); err != nil {
 		t.Fatal(err)

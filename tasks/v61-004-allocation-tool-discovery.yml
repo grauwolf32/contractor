@@ -18,7 +18,7 @@ deferral:
     MCP Gateway plan.
   branch_commit: "9d74c38b495fae7638c00e4092ac48ddeafb6df2"
 implementation_commit: null
-depends_on: [V61-001]
+depends_on: [V61-001, V61-010]
 languages: [go, python, typescript, json, yaml, markdown]
 goal: >-
   Workflow authors can select exact LiteLLM tool names. Placement can identify a capable Runtime
