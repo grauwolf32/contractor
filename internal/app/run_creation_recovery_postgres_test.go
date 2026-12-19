@@ -159,6 +159,12 @@ FOR EACH ROW EXECUTE FUNCTION abort_after_input_fork_once()`,
 
 type recoveryCredentialGuard struct{}
 
+// These native-only retry fixtures use the real transaction metadata reader.
+// MCP scope is exercised with the encrypted service by the composition regression.
+func (recoveryCredentialGuard) ForRuntimeTransaction(tx pgx.Tx) (runtimeconfig.RuntimeCredentialValidator, error) {
+	return credentials.NewRuntimeCredentialRepository(tx), nil
+}
+
 func (recoveryCredentialGuard) WithRunCreation(_ context.Context, fn func() error) error { return fn() }
 func (recoveryCredentialGuard) WithCredentialReferences(_ context.Context, fn func() error) error {
 	return fn()

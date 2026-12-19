@@ -95,7 +95,7 @@ func NewPostgresTxStore(tx pgx.Tx, storage *artifactpostgres.Storage) *PostgresT
 // label pinning. The concrete transaction-bound lookup prevents a global
 // pool-backed credential provider from being used inside the owning tx, and
 // runtimeCredentials must validate through the same tx; production passes
-// credentials.NewRuntimeCredentialRepository(tx).
+// RuntimeCredentialService.ForRuntimeTransaction(tx), including MCP scope.
 func NewRunCreationPostgresStore(
 	tx pgx.Tx,
 	llmCredentials runtimeconfig.TransactionLLMCredentialLookup,
