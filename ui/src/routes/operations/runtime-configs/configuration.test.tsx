@@ -83,6 +83,7 @@ function setup(
     ? [
         conforming("RuntimeLabelBinding", {
           label: "debug",
+          summary: { mcp: { state: "absent" }, otherSections: [] },
           config: resource.ref,
           revision: "1",
           createdBy: "user_local",

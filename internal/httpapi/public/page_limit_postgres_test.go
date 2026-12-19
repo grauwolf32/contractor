@@ -277,6 +277,6 @@ func (l postgresRuntimeConfigList) ListVersions(
 	return l.repository.ListVersions(ctx, afterName, afterVersion, limit)
 }
 
-func (l postgresRuntimeConfigList) ListBindings(ctx context.Context, after string, limit int) ([]runtimeconfig.Binding, error) {
-	return l.repository.ListBindings(ctx, after, limit)
+func (l postgresRuntimeConfigList) ListBindings(ctx context.Context, after string, limit int) ([]runtimeconfig.BindingView, error) {
+	return l.repository.ListBindingViews(ctx, after, limit)
 }

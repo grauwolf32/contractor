@@ -6010,6 +6010,7 @@ export interface components {
             page: components["schemas"]["PageInfo"];
         };
         RuntimeLabelBinding: {
+            summary: components["schemas"]["RuntimeConfigSummary"];
             label: components["schemas"]["RuntimeInfrastructureId"];
             config: components["schemas"]["RuntimeConfigRef"];
             revision: string;
@@ -6019,6 +6020,17 @@ export interface components {
             updatedBy: components["schemas"]["AuditActor"];
             /** Format: date-time */
             updatedAt: string;
+        };
+        RuntimeConfigSummary: {
+            mcp: {
+                /** @enum {string} */
+                state: "absent" | "clear";
+            } | {
+                /** @enum {string} */
+                state: "configured";
+                valueDigest: components["schemas"]["Digest"];
+            };
+            otherSections: ("planner.telemetry" | "worker.caido" | "worker.httpProxy" | "worker.interactsh" | "worker.llmGateway.credential" | "worker.llmGateway.gateway" | "worker.telemetry")[];
         };
         RuntimeLabelPage: {
             items: components["schemas"]["RuntimeLabelBinding"][];
@@ -7179,8 +7191,25 @@ export interface components {
         PublishWorkflowRequest: {
             manifestYaml: string;
         };
+        WorkflowMCPRequirements: {
+            /** @description Local Workflow requirement; no remote availability claim. */
+            required: boolean;
+            totalConsumers: number;
+            truncated: boolean;
+            consumers: {
+                stage: components["schemas"]["ConfigId"];
+                logicalAgent: components["schemas"]["ConfigId"];
+                tools: components["schemas"]["MCPToolName"][];
+            }[];
+        };
         /**
          * @example {
+         *       "mcpRequirements": {
+         *         "required": false,
+         *         "totalConsumers": 0,
+         *         "consumers": [],
+         *         "truncated": false
+         *       },
          *       "ref": {
          *         "name": "artifact-copy",
          *         "version": "1"
@@ -7294,6 +7323,7 @@ export interface components {
          *     }
          */
         WorkflowResource: {
+            mcpRequirements: components["schemas"]["WorkflowMCPRequirements"];
             /** @description Selection guidance for a calling Workflow. */
             description?: string;
             tokenBudget?: components["schemas"]["WorkflowTokenBudget"];

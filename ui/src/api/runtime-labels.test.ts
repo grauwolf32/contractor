@@ -1,11 +1,14 @@
-import { TEST_SHARED_CONFIG } from "../test/shared-config";
+import { TEST_SHARED_CONFIG, TestPublicAPI } from "../test/shared-config";
 import { describe, expect, it, vi } from "vitest";
 
 import fixture from "../../../api/testdata/v1alpha1/runtime-label-set-cases.json";
 import type { RuntimeConfig } from "../config/runtime-config";
 import { validateRunDraft } from "../run-drafts/validation";
 import { PublicAPI } from "./client";
-import { replaceRuntimeAgentPrincipalLabels } from "./operations";
+import {
+  listAllRuntimeLabels,
+  replaceRuntimeAgentPrincipalLabels,
+} from "./operations";
 import {
   canonicalRunRuntimeConfiguration,
   canonicalRuntimeLabels,
@@ -22,6 +25,12 @@ const runtimeConfig: RuntimeConfig = {
 const workflow: WorkflowResource = {
   ref: { name: "labels", version: "1" },
   entryStage: "only",
+  mcpRequirements: {
+    required: false,
+    totalConsumers: 0,
+    consumers: [],
+    truncated: false,
+  },
   parameters: {},
   inputs: {},
   outputs: {},
@@ -106,4 +115,52 @@ describe("Runtime label sets", () => {
       }),
     ).toBe(stored);
   });
+});
+
+it("collects all 201 safe connection summaries without fetching documents", async () => {
+  const requests: string[] = [];
+  const api = new TestPublicAPI(
+    runtimeConfig,
+    vi.fn(async (input) => {
+      const request = input instanceof Request ? input : new Request(input);
+      const url = new URL(request.url);
+      requests.push(url.pathname);
+      expect(url.pathname).toBe("/v1/operations/runtime-labels");
+      const offset = Number(url.searchParams.get("cursor") ?? "0");
+      const next = Math.min(offset + 50, 201);
+      const items = Array.from({ length: next - offset }, (_, i) => ({
+        label: `docs-${String(offset + i).padStart(3, "0")}`,
+        config: { name: "docs", version: "1", digest },
+        revision: "1",
+        createdBy: "user-1",
+        updatedBy: "user-1",
+        createdAt: "2026-12-19T00:00:00Z",
+        updatedAt: "2026-12-19T00:00:00Z",
+        summary: {
+          mcp: { state: "configured", valueDigest: digest },
+          otherSections: [],
+        },
+      }));
+      return new Response(
+        JSON.stringify({
+          items,
+          page:
+            next < 201
+              ? { hasMore: true, nextCursor: String(next) }
+              : { hasMore: false },
+        }),
+        {
+          status: 200,
+          headers: {
+            "content-type": "application/json",
+            "X-Contractor-API-Version": "contractor.public.v1",
+          },
+        },
+      );
+    }),
+  );
+  const page = await listAllRuntimeLabels(api);
+  expect(page.items).toHaveLength(201);
+  expect(page.items[200]?.label).toBe("docs-200");
+  expect(requests).toHaveLength(5);
 });

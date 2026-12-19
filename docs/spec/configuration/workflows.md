@@ -1471,6 +1471,19 @@ spec:
     description: Build and validate an OpenAPI document from a source archive.
 ```
 
+### MCP requirement read projection
+
+**WFL-R117.** Public Workflow detail includes `mcpRequirements` derived from
+every resolved Stage and logical Agent, including inlined calls and later
+Stages. Use the same eligible MCP selection rule as Run admission. Native-only
+Workflows explicitly report no requirement. Count each Stage/Agent pair once,
+independently of equal template identities. Preserve exact selected function
+names in a deterministic Stage/Agent ordered preview under LIM-MCP-10. Always
+return the total consumer count, required flag and explicit truncation flag;
+truncation cannot remove the Run's connection requirement. This is a local,
+reference-only projection and performs no MCP I/O. Run admission remains
+authoritative for the pinned selection and connection.
+
 ## Non-goals
 
 - Ordered transition rules, error-code predicates, an expression language or

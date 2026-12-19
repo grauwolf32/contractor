@@ -77,7 +77,21 @@ type workflowSummaryResponse struct {
 
 type workflowResourceResponse struct {
 	workflowSummaryResponse
-	Stages map[string]workflowStageResponse `json:"stages"`
+	Stages          map[string]workflowStageResponse `json:"stages"`
+	MCPRequirements workflowMCPRequirementsResponse  `json:"mcpRequirements"`
+}
+
+type workflowMCPRequirementsResponse struct {
+	Required       bool                          `json:"required"`
+	TotalConsumers int                           `json:"totalConsumers"`
+	Consumers      []workflowMCPConsumerResponse `json:"consumers"`
+	Truncated      bool                          `json:"truncated"`
+}
+
+type workflowMCPConsumerResponse struct {
+	Stage        string   `json:"stage"`
+	LogicalAgent string   `json:"logicalAgent"`
+	Tools        []string `json:"tools"`
 }
 
 type instructionsRefResponse struct {

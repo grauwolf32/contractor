@@ -9,6 +9,12 @@ import { artifactOptionKey, validateRunDraft } from "./validation";
 const workflow: WorkflowResource = {
   ref: { name: "openapi-from-workspace", version: "fixture-1" },
   entryStage: "dependencies",
+  mcpRequirements: {
+    required: false,
+    totalConsumers: 0,
+    consumers: [],
+    truncated: false,
+  },
   parameters: { objective: { required: true }, note: { required: false } },
   inputs: {
     source: { required: true, mediaTypes: ["application/zip"] },

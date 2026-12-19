@@ -72,12 +72,16 @@ func (s *ManagementService) GetVersion(ctx context.Context, name, version string
 
 func (s *ManagementService) ListBindings(
 	ctx context.Context, afterLabel string, limit int,
-) ([]Binding, error) {
-	return s.repository.ListBindings(ctx, afterLabel, limit)
+) ([]BindingView, error) {
+	return s.repository.ListBindingViews(ctx, afterLabel, limit)
 }
 
 func (s *ManagementService) GetBinding(ctx context.Context, label string) (Binding, error) {
 	return s.repository.GetBinding(ctx, label)
+}
+
+func (s *ManagementService) GetBindingView(ctx context.Context, label string) (BindingView, error) {
+	return s.repository.GetBindingView(ctx, label)
 }
 
 func (s *ManagementService) CreateBinding(

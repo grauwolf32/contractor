@@ -15,6 +15,7 @@ import (
 )
 
 const workflowPageCursorKind = "workflows"
+const maximumMCPConsumerPreview = 32
 
 // CatalogReader is the atomically swappable read view of published
 // configuration. Both a bootstrap Snapshot and the managed configuration
@@ -122,6 +123,7 @@ func workflowResourceReadModel(workflow resolved.ResolvedWorkflow) workflowResou
 	result := workflowResourceResponse{
 		workflowSummaryResponse: workflowSummaryReadModel(workflow),
 		Stages:                  make(map[string]workflowStageResponse, len(workflow.Stages)),
+		MCPRequirements:         workflowMCPRequirementsResponse{Consumers: []workflowMCPConsumerResponse{}},
 	}
 	stageNames := make([]string, 0, len(workflow.Stages))
 	for name := range workflow.Stages {
@@ -131,7 +133,28 @@ func workflowResourceReadModel(workflow resolved.ResolvedWorkflow) workflowResou
 	for _, name := range stageNames {
 		stage := workflow.Stages[name]
 		agents := make(map[string]workflowAgentBindingResponse, len(stage.Agents))
-		for logicalName, binding := range stage.Agents {
+		agentNames := make([]string, 0, len(stage.Agents))
+		for agent := range stage.Agents {
+			agentNames = append(agentNames, agent)
+		}
+		sort.Strings(agentNames)
+		for _, logicalName := range agentNames {
+			binding := stage.Agents[logicalName]
+			if resolved.TemplateUsesMCP(binding.Template) {
+				result.MCPRequirements.Required = true
+				result.MCPRequirements.TotalConsumers++
+				if len(result.MCPRequirements.Consumers) < maximumMCPConsumerPreview {
+					for _, selection := range binding.Template.Toolsets {
+						if selection.Ref.ToolsetID == "mcp" && selection.Ref.Version == "1" {
+							tools := append([]string{}, selection.Tools...)
+							result.MCPRequirements.Consumers = append(result.MCPRequirements.Consumers,
+								workflowMCPConsumerResponse{Stage: name, LogicalAgent: logicalName, Tools: tools})
+						}
+					}
+				} else {
+					result.MCPRequirements.Truncated = true
+				}
+			}
 			agents[logicalName] = workflowAgentBindingResponse{
 				Template: binding.Template.Ref, Namespace: binding.Namespace,
 				Skills: append(

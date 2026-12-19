@@ -50,6 +50,12 @@ const workflow: WorkflowResource = conforming("WorkflowResource", {
     description: workflowDescription,
   },
   entryStage: "build",
+  mcpRequirements: {
+    required: false,
+    totalConsumers: 0,
+    consumers: [],
+    truncated: false,
+  },
   parameters: {
     objective: { required: true },
     audience: { required: false },
@@ -110,6 +116,7 @@ const CREATE_RUN = "POST /v1/runs";
 const nextWorkflow = conforming("WorkflowResource", {
   ref: { name: "likec4-from-workspace", version: "fixture-1" },
   entryStage: workflow.entryStage,
+  mcpRequirements: workflow.mcpRequirements,
   parameters: workflow.parameters,
   inputs: workflow.inputs,
   outputs: workflow.outputs,
@@ -183,6 +190,7 @@ const runtimeLabelBinding = (
   by: string,
 ) =>
   conforming("RuntimeLabelBinding", {
+    summary: { mcp: { state: "absent" }, otherSections: [] },
     label,
     config,
     revision,

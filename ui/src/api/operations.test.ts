@@ -713,6 +713,10 @@ describe("Operations API", () => {
       createdAt: "2026-09-01T00:00:00Z",
     };
     const binding = {
+      summary: {
+        mcp: { state: "absent" },
+        otherSections: ["worker.telemetry"],
+      },
       label: "debug",
       config: resource.ref,
       revision: "1",

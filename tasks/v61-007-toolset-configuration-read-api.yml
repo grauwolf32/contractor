@@ -5,7 +5,7 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 deferral:
   date: "2026-10-11"
   previous_status: pending
@@ -18,8 +18,8 @@ deferral:
     MCP Gateway plan.
   branch_commit: "1f931dfdcdecdaf6284191892fce5a1bfcf20ebc"
 implementation_commit: null
-depends_on: [V61-003]
-languages: [go, typescript, yaml, markdown]
+depends_on: [V61-003, V61-013]
+languages: [go, typescript, json, yaml, markdown]
 goal: >-
   The Run form can explain which agents need MCP and which Runtime labels configure it without
   fetching a document per label.
@@ -41,6 +41,14 @@ context:
     - docs/spec/api/public-api.md#API-R67
     - docs/spec/execution/runs.md#RUN-R97
     - docs/spec/ui/ui.md#UI-R2
+  boundary_decision: >-
+    Existing Workflow detail owns a bounded consumer preview, complete count and requirement;
+    it reuses Run admission's eligible selection rule. RuntimeConfig owns summary equality from
+    the normalized merge value. Existing Operations label reads fetch exact immutable refs in
+    one batch after reading bindings, so a concurrent rebind cannot mix rows. Mutation replay
+    summarizes its receipt ref. No network probe or stored inventory is added. Client response
+    validation enforces consumer correlation; connection UI/readiness remains V61-008.
+    V61-013 separately repaired nine pre-existing strict OpenAPI annotation violations.
   reuse: >-
     Extend Workflow detail and the existing paginated Operations Runtime-label and provenance
     projections. Use internal/httpapi/public, internal/runtimeconfig and ui/src/api. Share V61-003
@@ -135,3 +143,20 @@ verification_requirements:
     Add focused MCP tests and run the projection race and query-count cases against disposable
     PostgreSQL. Verify the last page, native-only Workflow detail, changed binding summaries and
     credential redaction.
+
+verification:
+  date: "2026-12-19"
+  result: >-
+    Sixteen selected Go roots passed with race detection, including four real PostgreSQL roots
+    and the existing public contract, mutation and Repeat consumers. The two preview/fixture
+    roots passed again after connecting the shared preview bound. 259 distinct selected UI
+    tests passed: 258 initial consumer cases plus the added shared bound case, with 93 parser
+    and bound cases verified on the final helper. Zero failures or skips remain.
+  checks: >-
+    Both generator freshness checks, both TypeScript projects, focused ESLint/Prettier,
+    specification, strict shared-fixture source and task checks passed. The fixture explicitly
+    dropped and verified its database and removed its container and anonymous volume.
+  evidence: tasks/evidence/v61-007-read-models-20261219.json
+  limits: >-
+    Only affected paths were checked. No full component/release suite, live model, Eval,
+    demo mutation or deployment. V61-008 and V61-009 remain pending.

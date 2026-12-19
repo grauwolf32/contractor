@@ -45,6 +45,12 @@ export function workflowResource(
   return conforming("WorkflowResource", {
     ref: { name, version },
     entryStage: "execute",
+    mcpRequirements: {
+      required: false,
+      totalConsumers: 0,
+      consumers: [],
+      truncated: false,
+    },
     parameters: {},
     inputs: {},
     outputs: {},
@@ -115,6 +121,7 @@ export function workflowSummary(
 ): Schemas["WorkflowSummary"] {
   const summary: Partial<Schemas["WorkflowResource"]> = { ...resource };
   delete summary.stages;
+  delete summary.mcpRequirements;
   return conforming("WorkflowSummary", summary as Schemas["WorkflowSummary"]);
 }
 

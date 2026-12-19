@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import mcpSelections from "../../../api/testdata/mcp-gateway/selection-and-capability-cases.json";
 import mcpCases from "../../../api/testdata/mcp-gateway/connection-and-credential-cases.json";
-import { schemaViolation } from "./contract";
+import summaryCases from "../../../api/testdata/mcp-gateway/read-model-summary-cases.json";
+import { schemaLimit, schemaViolation } from "./contract";
 
 import {
   canonicalRunRuntimeConfiguration,
@@ -12,6 +13,21 @@ import {
 const digest = `sha256:${"1".repeat(64)}`;
 
 describe("shared MCP Gateway contracts", () => {
+  it("keeps the consumer preview bound aligned with the shared contract", () => {
+    expect(
+      schemaLimit(
+        "WorkflowMCPRequirements",
+        "maxItems",
+        "properties",
+        "consumers",
+      ),
+    ).toBe(summaryCases.consumerPreviewLimit);
+  });
+  it.each(summaryCases.cases)("validates safe summary $name", (test) => {
+    expect(
+      schemaViolation("RuntimeConfigSummary", test.summary) === undefined,
+    ).toBe(test.valid);
+  });
   for (const test of mcpCases.connections) {
     it(`validates the MCP connection ${test.name}`, () => {
       expect(

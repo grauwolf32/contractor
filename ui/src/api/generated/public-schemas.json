@@ -10475,9 +10475,13 @@
         "createdBy",
         "createdAt",
         "updatedBy",
-        "updatedAt"
+        "updatedAt",
+        "summary"
       ],
       "properties": {
+        "summary": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeConfigSummary"
+        },
         "label": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeInfrastructureId"
         },
@@ -10497,6 +10501,53 @@
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/AuditActor"
         },
         "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "RuntimeConfigSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mcp", "otherSections"],
+      "properties": {
+        "mcp": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["state"],
+              "properties": {
+                "state": { "type": "string", "enum": ["absent", "clear"] }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["state", "valueDigest"],
+              "properties": {
+                "state": { "type": "string", "enum": ["configured"] },
+                "valueDigest": {
+                  "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Digest"
+                }
+              }
+            }
+          ]
+        },
+        "otherSections": {
+          "type": "array",
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "planner.telemetry",
+              "worker.caido",
+              "worker.httpProxy",
+              "worker.interactsh",
+              "worker.llmGateway.credential",
+              "worker.llmGateway.gateway",
+              "worker.telemetry"
+            ]
+          }
+        }
       }
     },
     "RuntimeLabelPage": {
@@ -13619,6 +13670,42 @@
       "required": ["manifestYaml"],
       "properties": { "manifestYaml": { "type": "string", "minLength": 1 } }
     },
+    "WorkflowMCPRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "totalConsumers", "consumers", "truncated"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "totalConsumers": { "type": "integer", "minimum": 0 },
+        "truncated": { "type": "boolean" },
+        "consumers": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["stage", "logicalAgent", "tools"],
+            "properties": {
+              "stage": {
+                "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ConfigId"
+              },
+              "logicalAgent": {
+                "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ConfigId"
+              },
+              "tools": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/MCPToolName"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "WorkflowResource": {
       "type": "object",
       "additionalProperties": false,
@@ -13628,9 +13715,13 @@
         "parameters",
         "inputs",
         "outputs",
-        "stages"
+        "stages",
+        "mcpRequirements"
       ],
       "properties": {
+        "mcpRequirements": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowMCPRequirements"
+        },
         "description": { "type": "string", "maxLength": 2000 },
         "tokenBudget": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowTokenBudget"
