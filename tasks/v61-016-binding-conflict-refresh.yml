@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V61-016
+title: Keep Runtime binding writes blocked across background refresh after a conflict
+milestone: toolset-runtime-configuration
+epic: runtime-config
+kind: defect
+introduced_by: V385-001
+priority: P2
+status: in_progress
+implementation_commit: null
+depends_on: [V61-008]
+languages: [typescript]
+goal: A rejected binding write requires successful explicit reload before any further write.
+context:
+  severity: medium
+  finding: >-
+    ui/src/routes/operations/runtime-configs/bindings.tsx:63 compares the conflict revision to
+    current query data. A background refresh after HTTP 412 removes the warning and restores
+    writes without the required explicit reload. The real V61-009 browser race reproduced
+    the disappearing Reload control. The original code is in
+    de75ff41e45a5469ce01f225388266ae3977315a (V385-001), before the release squash.
+  siblings: >-
+    Rebind and deletion share BindingEditor and the same conflict path. Preserve the fence
+    for both, including an open deletion confirmation, across background reads and failed
+    explicit reload. Successful writes and a successful explicit reload clear it.
+scope:
+  in:
+    - Keep a local conflict fence independent of changing binding revisions.
+    - Await an explicit fresh read and keep writes disabled when that read fails.
+    - Extend the existing shared editor regression with background refresh and read failure.
+    - Verify the real concurrent MCP rebind and reviewed Repeat through the V61 exit.
+  out:
+    - New revisions, server receipts or binding stores.
+acceptance_criteria:
+  - id: A1
+    text: Background query updates cannot clear a rejected-write conflict or re-enable writes.
+  - id: A2
+    text: Only successful explicit reload re-enables actions; a failed reload stays blocked.
+  - id: A3
+    text: The extended regression fails before the fix and passes afterwards for the common editor.
+tests:
+  - command: cd ui && corepack pnpm test --run src/routes/operations/runtime-configs/mcp-setup.test.tsx src/routes/operations/runtime-configs/configuration.test.tsx
+    covers: [A1, A2, A3]
+  - command: make test-toolset-runtime-configuration-release
+    covers: [A1, A2]
