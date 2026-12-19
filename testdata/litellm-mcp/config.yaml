@@ -10,6 +10,9 @@ litellm_settings:
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
 mcp_servers:
+  support:
+    url: http://fixture:8000/support/mcp
+    transport: http
   docs:
     url: http://fixture:8000/mcp
     transport: http

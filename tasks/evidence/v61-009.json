@@ -1,0 +1,735 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "11d5241bdd85117b0402620881478ee86e8a1e1a",
+  "sourceUpdates": {
+    "deploy/litellm/test-mcp-contract.py": "88fc7753c7fc609d2a6f287660bd25896367e4dee99278aeee63de91633b49a5",
+    "docs/deployment.md": "ae9ed4fb3be23f5856bb7f6a91f63eeddcb59b32fb0b0d43e88cf1b6f806513a",
+    "docs/testing/README.md": "3592692c8695689ad4d5d3a14bdad4e2ed3022f9593c8240cd5af9a99ed58567",
+    "internal/runstore/mcp_budget_postgres_test.go": "7e218f9ea1aaf1bf9375ef9274938658fe6927c3fabc7d76ccb4dd4f7738371b",
+    "make/live.mk": "fd7e197ee1b6cfb55732a83fa729eb8ad0ee83ad72e2e744d1d5a9c377593a02",
+    "make/platform.mk": "6bd44aebd2ccea0b52518263364b7e826dae4c4c586e72b45966eb6c1da268b4",
+    "scripts/check_release_verify_graph.py": "3caff39fc7b9ce6a2b544c2cda0676b4c792e758ec54b360ea5d6df2cec32b75",
+    "scripts/test-toolset-runtime-configuration.py": "2f0b20cf91c1876daa330e51289a6208eaec9346625c0d38f819eafb1ce13274",
+    "tasks/evidence/v61-009.json": "305b399c66c0d702b02bf21d45adf6695539521c03e2e5ea465d20557f1cc575",
+    "tasks/v61-009-toolset-configuration-release.yml": "f0279e595642c8c079fb66ad09d0a38b7660a3516415f52c29a87ec8dc00b95e",
+    "testdata/litellm-mcp/config.yaml": "7a8e709164f1e232b82502296c70038117a4183aab7e6e2565fabbea7108aa52",
+    "testdata/litellm-mcp/service.py": "db560773941b9d58be0354295e8e386b62cb44228488509cd5bbbb5b0e8db3f2",
+    "tests/ui-stack/evals_gateway_test.go": "7fe8d21b34607157bdea1e458b2e10110706d4799c4c38f861fac535da23de5f",
+    "tests/ui-stack/mcp_test.go": "53b49da748f51cb3fef9a7195c01bdddfa5ff6f44018a3f107091ad82bcf32ca",
+    "tests/ui-stack/stack_test.go": "9c821f5a6c97efbef6db19da9d3f1755e96cbf4ce34ca5b16164fda9345abe79",
+    "tests/ui-stack/testdata/mcp/agent-templates/docs.yaml": "37e0d8e815f116a00d67f07ad112acca6feccfbd694c603a9b1c0135c3afda0d",
+    "tests/ui-stack/testdata/mcp/agent-templates/native.yaml": "91be5376d3b8f0b1530488365202dc9cb33ffe49e0ec28a1b672e0949049e588",
+    "tests/ui-stack/testdata/mcp/agent-templates/support.yaml": "ef8b2ad39e7874532a4ee9f23efa3ab393b13b5aaffd1da2befe8799f3980677",
+    "tests/ui-stack/testdata/mcp/instructions/mcp.md": "383b00af714150ea8eb9d6a0e423e8e8cdede1f4da030a80d09e25a6c8f511b0",
+    "tests/ui-stack/testdata/mcp/model-policies/mcp.yaml": "1f17398479033ea08669e69529329411b5ea1c5b6bf4586d0fcf650f7fb32dc9",
+    "tests/ui-stack/testdata/mcp/workflows/product.yaml": "3e16e482b7bed715c517b8a662242bb034e38598b4a9fcb1fed792695f687dee",
+    "ui/e2e/mcp-stack.spec.ts": "fa1bd10c27b6c38cdcb6cdb6d50d2d13cc8414c36d501991b0e9429af2205650"
+  },
+  "litellmImage": "ghcr.io/berriai/litellm:main-stable@sha256:2e8517e2bed423c50ab7e40fb1ac0a9cbe62a764e9d65161d871fb6a9bf75a2d",
+  "postgresImage": "docker.io/library/postgres:17-alpine@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+  "proxyPackages": {
+    "litellm": "1.85.0",
+    "mcp": "1.26.0"
+  },
+  "runtimePackages": {
+    "google-adk": "2.16.1",
+    "mcp": "1.30.0"
+  },
+  "tests": 17,
+  "skips": 0,
+  "cases": [
+    "test_effective_key_team_permissions_and_exact_hyphenated_names[dedicated-/docs/mcp]",
+    "test_effective_key_team_permissions_and_exact_hyphenated_names[dedicated-/mcp/]",
+    "test_effective_key_team_permissions_and_exact_hyphenated_names[inherited-/docs/mcp]",
+    "test_effective_key_team_permissions_and_exact_hyphenated_names[inherited-/mcp/]",
+    "test_model_key_cannot_list_or_call_the_pilot_tools",
+    "test_missing_trailing_slash_is_rejected_without_forwarding_key",
+    "test_real_worker_mixed_dispatch_usage_and_settlement[success]",
+    "test_real_worker_mixed_dispatch_usage_and_settlement[business]",
+    "test_real_worker_mixed_dispatch_usage_and_settlement[lost]",
+    "test_real_worker_mixed_dispatch_usage_and_settlement[budget]",
+    "test_production_session_owner_uses_the_pinned_gateway_without_replay[success]",
+    "test_production_session_owner_uses_the_pinned_gateway_without_replay[business]",
+    "test_production_session_owner_uses_the_pinned_gateway_without_replay[lost]",
+    "test_production_preparation_and_adk_worker_mix_native_and_mcp[success]",
+    "test_production_preparation_and_adk_worker_mix_native_and_mcp[business]",
+    "test_production_preparation_and_adk_worker_mix_native_and_mcp[lost]",
+    "test_production_preparation_and_adk_worker_mix_native_and_mcp[budget]"
+  ],
+  "observations": {
+    "permissions": [
+      {
+        "route": "/docs/mcp",
+        "identity": "dedicated",
+        "protocol": "2025-11-25",
+        "upstreamMcp": "1.26.0",
+        "upstream": {
+          "rpc.initialize": 4,
+          "rpc.notifications/initialized": 4,
+          "rpc.tools/list": 4,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 3
+        }
+      },
+      {
+        "route": "/mcp/",
+        "identity": "dedicated",
+        "protocol": "2025-11-25",
+        "upstreamMcp": "1.26.0",
+        "upstream": {
+          "rpc.initialize": 4,
+          "rpc.notifications/initialized": 4,
+          "rpc.tools/list": 4,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 3
+        }
+      },
+      {
+        "route": "/docs/mcp",
+        "identity": "inherited",
+        "protocol": "2025-11-25",
+        "upstreamMcp": "1.26.0",
+        "upstream": {
+          "rpc.initialize": 4,
+          "rpc.notifications/initialized": 4,
+          "rpc.tools/list": 4,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 3
+        }
+      },
+      {
+        "route": "/mcp/",
+        "identity": "inherited",
+        "protocol": "2025-11-25",
+        "upstreamMcp": "1.26.0",
+        "upstream": {
+          "rpc.initialize": 4,
+          "rpc.notifications/initialized": 4,
+          "rpc.tools/list": 4,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 3
+        }
+      }
+    ],
+    "worker": [
+      {
+        "case": "success",
+        "protocol": "2025-11-25",
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 1
+        },
+        "upstream": {
+          "rpc.initialize": 2,
+          "rpc.notifications/initialized": 2,
+          "rpc.tools/list": 2,
+          "model": 2,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "case": "business",
+        "protocol": "2025-11-25",
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 1
+        },
+        "upstream": {
+          "rpc.initialize": 2,
+          "rpc.notifications/initialized": 2,
+          "rpc.tools/list": 1,
+          "model": 2,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "case": "lost",
+        "protocol": "2025-11-25",
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 1
+        },
+        "upstream": {
+          "rpc.initialize": 2,
+          "rpc.notifications/initialized": 2,
+          "rpc.tools/list": 2,
+          "model": 2,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "case": "budget",
+        "protocol": "2025-11-25",
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1
+        },
+        "upstream": {
+          "rpc.initialize": 1,
+          "rpc.notifications/initialized": 1,
+          "rpc.tools/list": 1,
+          "model": 1
+        },
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 1,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 1,
+          "observedToolCalls": 1,
+          "observedTotalTokens": 8,
+          "tokenUsageUnavailable": 0,
+          "exhausted": "tool_calls"
+        }
+      }
+    ],
+    "redirect": {
+      "paths": [
+        "/mcp"
+      ],
+      "statuses": [
+        307
+      ],
+      "outbound": {
+        "initialize": 1
+      }
+    },
+    "productionOwner": [
+      {
+        "mode": "success",
+        "dispatches": 1,
+        "upstreamLookup": 1
+      },
+      {
+        "mode": "business",
+        "dispatches": 1,
+        "upstreamLookup": 1
+      },
+      {
+        "mode": "lost",
+        "dispatches": 1,
+        "upstreamLookup": 1
+      }
+    ],
+    "productionWorker": [
+      {
+        "mode": "success",
+        "dispatches": 1,
+        "upstreamLookup": 1,
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "mode": "business",
+        "dispatches": 1,
+        "upstreamLookup": 1,
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "mode": "lost",
+        "dispatches": 1,
+        "upstreamLookup": 1,
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "mode": "budget",
+        "dispatches": 0,
+        "upstreamLookup": 0,
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 1,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 1,
+          "observedToolCalls": 1,
+          "observedTotalTokens": 8,
+          "tokenUsageUnavailable": 0,
+          "exhausted": "tool_calls"
+        }
+      }
+    ]
+  },
+  "product": {
+    "runtimeTests": 194,
+    "runtimeCases": [
+      "test_real_sdk_initializes_pages_calls_and_closes_without_sensitive_logs[False-False]",
+      "test_real_sdk_initializes_pages_calls_and_closes_without_sensitive_logs[False-True]",
+      "test_real_sdk_initializes_pages_calls_and_closes_without_sensitive_logs[True-False]",
+      "test_real_sdk_initializes_pages_calls_and_closes_without_sensitive_logs[True-True]",
+      "test_inventory_and_declaration_limits_are_applied_before_worker_creation[pages]",
+      "test_inventory_and_declaration_limits_are_applied_before_worker_creation[tools]",
+      "test_inventory_and_declaration_limits_are_applied_before_worker_creation[discovery_bytes]",
+      "test_inventory_and_declaration_limits_are_applied_before_worker_creation[description]",
+      "test_inventory_and_declaration_limits_are_applied_before_worker_creation[declarations]",
+      "test_independent_sessions_freeze_inventory_and_do_not_share_cookies",
+      "test_actual_tls_verification_and_proxy_route_preserve_borrowed_client",
+      "test_configured_timeout_values_reach_httpx_and_earlier_prepare_deadline_wins",
+      "test_bounded_discovery_failure_closes_all_sdk_contexts[auth]",
+      "test_bounded_discovery_failure_closes_all_sdk_contexts[redirect]",
+      "test_bounded_discovery_failure_closes_all_sdk_contexts[cursor]",
+      "test_bounded_discovery_failure_closes_all_sdk_contexts[missing]",
+      "test_bounded_discovery_failure_closes_all_sdk_contexts[duplicate]",
+      "test_bounded_discovery_failure_closes_all_sdk_contexts[schema]",
+      "test_bounded_discovery_failure_closes_all_sdk_contexts[large]",
+      "test_bounded_discovery_failure_closes_all_sdk_contexts[large_sse]",
+      "test_cancelled_client_does_not_close_a_neighbor_using_the_same_tls_proxy",
+      "test_schema_declaration_and_argument_boundaries[0-schema_bytes]",
+      "test_schema_declaration_and_argument_boundaries[0-schema_depth]",
+      "test_schema_declaration_and_argument_boundaries[0-schema_nodes]",
+      "test_schema_declaration_and_argument_boundaries[0-declarations]",
+      "test_schema_declaration_and_argument_boundaries[0-arguments]",
+      "test_schema_declaration_and_argument_boundaries[1-schema_bytes]",
+      "test_schema_declaration_and_argument_boundaries[1-schema_depth]",
+      "test_schema_declaration_and_argument_boundaries[1-schema_nodes]",
+      "test_schema_declaration_and_argument_boundaries[1-declarations]",
+      "test_schema_declaration_and_argument_boundaries[1-arguments]",
+      "test_unsupported_schema_work_and_remote_references_fail_closed[$ref]",
+      "test_unsupported_schema_work_and_remote_references_fail_closed[$dynamicRef]",
+      "test_unsupported_schema_work_and_remote_references_fail_closed[pattern]",
+      "test_unsupported_schema_work_and_remote_references_fail_closed[anyOf]",
+      "test_unsupported_schema_work_and_remote_references_fail_closed[oneOf]",
+      "test_unsupported_schema_work_and_remote_references_fail_closed[allOf]",
+      "test_unsupported_schema_work_and_remote_references_fail_closed[uniqueItems]",
+      "test_discovery_limits_on_real_chunked_tcp_responses[0-pages]",
+      "test_discovery_limits_on_real_chunked_tcp_responses[0-entries]",
+      "test_discovery_limits_on_real_chunked_tcp_responses[0-cursor]",
+      "test_discovery_limits_on_real_chunked_tcp_responses[0-description]",
+      "test_discovery_limits_on_real_chunked_tcp_responses[1-pages]",
+      "test_discovery_limits_on_real_chunked_tcp_responses[1-entries]",
+      "test_discovery_limits_on_real_chunked_tcp_responses[1-cursor]",
+      "test_discovery_limits_on_real_chunked_tcp_responses[1-description]",
+      "test_wire_message_limit_before_json_or_unterminated_event_buffering[0-False]",
+      "test_wire_message_limit_before_json_or_unterminated_event_buffering[0-True]",
+      "test_wire_message_limit_before_json_or_unterminated_event_buffering[1-False]",
+      "test_wire_message_limit_before_json_or_unterminated_event_buffering[1-True]",
+      "test_total_discovery_budget_spans_responses_and_cannot_reset_per_page",
+      "test_only_the_pinned_endpoint_receives_a_key_and_reconnection_never_leaves_transport",
+      "test_schema_validation_runs_off_loop_and_frozen_arguments_reject_before_dispatch",
+      "test_queued_call_limit_rejects_the_next_call_before_dispatch",
+      "test_http_timeouts_clip_connect_to_rpc_and_the_original_deadline",
+      "test_session_id_admission_rejects_malformed_or_oversized_private_headers[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-True]",
+      "test_session_id_admission_rejects_malformed_or_oversized_private_headers[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-False]",
+      "test_session_id_admission_rejects_malformed_or_oversized_private_headers[-False]",
+      "test_session_id_admission_rejects_malformed_or_oversized_private_headers[private session-False]",
+      "test_session_id_admission_rejects_malformed_or_oversized_private_headers[private\\tvalue-False]",
+      "test_session_id_admission_rejects_malformed_or_oversized_private_headers[private-\\xe9-False]",
+      "test_cancellation_joins_sdk_tasks_in_every_network_phase[initialize]",
+      "test_cancellation_joins_sdk_tasks_in_every_network_phase[tools/list]",
+      "test_cancellation_joins_sdk_tasks_in_every_network_phase[tools/call]",
+      "test_accepted_call_with_lost_response_has_one_unknown_outcome_and_no_reconnect",
+      "test_unconfirmed_local_transport_close_retains_owner_and_original_deadline",
+      "test_allocation_owns_session_before_prepare_and_closes_it_on_every_exit[finalize]",
+      "test_allocation_owns_session_before_prepare_and_closes_it_on_every_exit[lease]",
+      "test_allocation_owns_session_before_prepare_and_closes_it_on_every_exit[cancel_prepare]",
+      "test_allocation_owns_session_before_prepare_and_closes_it_on_every_exit[failed_prepare]",
+      "test_failed_prepare_retains_the_fenced_owner_and_rejects_release_confirmation",
+      "test_known_auth_rejection_stays_distinct_from_lost_reply_and_business_error",
+      "test_close_before_sdk_task_start_settles_the_prepare_waiter",
+      "test_confirmed_close_erases_the_retained_http_headers_and_cookies",
+      "test_session_snapshot_retains_original_and_rotated_cookie_values_until_cleanup",
+      "test_growing_cookie_jar_is_stopped_and_never_resubmits_a_call",
+      "test_changed_session_id_cannot_replace_the_allocation_session",
+      "test_set_cookie_header_bytes_are_bounded_before_sdk_admission[0]",
+      "test_set_cookie_header_bytes_are_bounded_before_sdk_admission[1]",
+      "test_private_value_history_is_bounded_across_cookie_rotation[values]",
+      "test_private_value_history_is_bounded_across_cookie_rotation[bytes]",
+      "test_active_cookie_jar_byte_limit_and_limit_plus_one",
+      "test_shared_mcp_private_settings_and_safe_errors",
+      "test_shared_mcp_allocations_require_exact_selected_consumer",
+      "test_shared_mcp_values_feed_every_shared_redaction_boundary",
+      "test_frozen_selection_and_closed_wrapper_cannot_reach_another_allocation",
+      "test_raw_arguments_reject_without_coercion_or_remote_dispatch[args0]",
+      "test_raw_arguments_reject_without_coercion_or_remote_dispatch[args1]",
+      "test_raw_arguments_reject_without_coercion_or_remote_dispatch[args2]",
+      "test_raw_arguments_reject_without_coercion_or_remote_dispatch[args3]",
+      "test_raw_arguments_reject_without_coercion_or_remote_dispatch[args4]",
+      "test_raw_arguments_reject_without_coercion_or_remote_dispatch[args5]",
+      "test_bounded_results_and_private_content_are_rejected[result0-unsupported_content]",
+      "test_bounded_results_and_private_content_are_rejected[result1-private_content]",
+      "test_bounded_results_and_private_content_are_rejected[result2-result_too_large]",
+      "test_bounded_results_and_private_content_are_rejected[result3-result_too_large]",
+      "test_business_result_preserves_text_structured_json_and_is_error[False]",
+      "test_business_result_preserves_text_structured_json_and_is_error[True]",
+      "test_unsafe_selected_declaration_fails_before_worker_creation",
+      "test_encoded_result_envelope_at_the_byte_limit_and_limit_plus_one[0]",
+      "test_encoded_result_envelope_at_the_byte_limit_and_limit_plus_one[1]",
+      "test_frozen_output_schema_validates_structured_content_without_coercion[False]",
+      "test_frozen_output_schema_validates_structured_content_without_coercion[True]",
+      "test_non_json_numbers_fail_as_invalid_output_without_replay",
+      "test_opaque_http_session_values_never_reach_model_declarations_or_results[declaration]",
+      "test_opaque_http_session_values_never_reach_model_declarations_or_results[result]",
+      "test_opaque_http_session_values_never_reach_model_declarations_or_results[rotated-cookie]",
+      "test_response_privacy_snapshot_survives_transport_close_before_conversion",
+      "test_real_adk_mixed_functions_use_normal_callbacks_and_exact_usage[success]",
+      "test_real_adk_mixed_functions_use_normal_callbacks_and_exact_usage[business]",
+      "test_real_adk_mixed_functions_use_normal_callbacks_and_exact_usage[lost]",
+      "test_real_adk_mixed_functions_use_normal_callbacks_and_exact_usage[arguments]",
+      "test_real_adk_mixed_functions_use_normal_callbacks_and_exact_usage[budget]",
+      "test_terminal_summary_has_no_mcp_tools_or_extra_remote_dispatch",
+      "test_compaction_remains_tool_free_and_reuses_the_frozen_main_selection",
+      "test_shared_toolset_descriptor_parity",
+      "test_code_analysis_static_contract_and_shallow_factory_are_exact",
+      "test_taint_annotation_static_contract_and_factory_are_exact",
+      "test_builtin_discovery_keeps_editing_tools_without_optional_validators",
+      "test_workspace_capability_is_probed_frozen_and_registered[local]",
+      "test_workspace_capability_is_probed_frozen_and_registered[memory]",
+      "test_broken_code_analysis_parser_probe_omits_only_that_toolset",
+      "test_workspace_required_toolset_probe_is_gated_by_provider",
+      "test_builtin_runtime_adapter_subset_is_the_only_probed_capability",
+      "test_builtin_runtime_adapter_subset_rejects_unknown_ref",
+      "test_optional_probe_timeout_and_failure_are_omitted_without_leaking_details",
+      "test_negative_probe_results_are_logged_as_unavailable",
+      "test_missing_core_capability_stops_registration_with_safe_error",
+      "test_unregistrable_toolset_capability_stops_startup[tools0]",
+      "test_unregistrable_toolset_capability_stops_startup[tools1]",
+      "test_unregistrable_toolset_capability_stops_startup[tools2]",
+      "test_runtime_adapter_probe_timeout_is_omitted",
+      "test_completion_contract_follows_worker_runtime_support[completing-audit_tools0-expected0]",
+      "test_completion_contract_follows_worker_runtime_support[tool-audit_tools1-expected1]",
+      "test_completion_contract_follows_worker_runtime_support[stub-adk-audit_tools2-expected2]",
+      "test_completion_contract_follows_worker_runtime_support[unavailable-audit_tools3-expected3]",
+      "test_completion_contract_follows_worker_runtime_support[completing-audit_tools4-expected4]",
+      "test_completion_contract_follows_worker_runtime_support[completing-None-expected5]",
+      "test_snapshot_normalizes_and_rejects_replacement_for_one_instance",
+      "test_discovery_deadline_uses_the_monotonic_clock",
+      "test_mcp_local_discovery_uses_the_production_factory_without_remote_io",
+      "test_shared_tool_worker_report_and_recreated_allocation_replay",
+      "test_shared_tool_additional_artifact_publication_exact_replay_and_binding_conflict",
+      "test_shared_tool_additional_output_ref_validation[undeclared]",
+      "test_shared_tool_additional_output_ref_validation[primary]",
+      "test_shared_tool_additional_output_ref_validation[foreign]",
+      "test_shared_tool_additional_output_ref_validation[wrong_name]",
+      "test_shared_tool_additional_output_ref_validation[mutable]",
+      "test_shared_tool_additional_output_ref_validation[missing]",
+      "test_shared_tool_additional_output_ref_validation[malformed]",
+      "test_shared_tool_additional_binding_rejected_before_launch[foreign]",
+      "test_shared_tool_additional_binding_rejected_before_launch[receipt]",
+      "test_shared_tool_additional_binding_rejected_before_launch[memory]",
+      "test_shared_tool_additional_binding_rejected_before_launch[alias]",
+      "test_shared_tool_additional_binding_rejected_before_launch[duplicate]",
+      "test_shared_tool_additional_binding_rejected_before_launch[limit]",
+      "test_shared_tool_additional_artifact_publication_failures_never_rescan[absent]",
+      "test_shared_tool_additional_artifact_publication_failures_never_rescan[revision]",
+      "test_shared_tool_additional_artifact_publication_failures_never_rescan[read]",
+      "test_shared_tool_additional_artifact_publication_failures_never_rescan[report]",
+      "test_shared_tool_additional_artifact_publication_failures_never_rescan[report_conflict]",
+      "test_shared_tool_additional_receipt_validation_never_rescans[mutable]",
+      "test_shared_tool_additional_receipt_validation_never_rescans[undeclared]",
+      "test_shared_tool_additional_receipt_validation_never_rescans[missing_output]",
+      "test_shared_tool_additional_receipt_validation_never_rescans[missing_artifact]",
+      "test_shared_failed_tool_with_no_additional_outputs_still_publishes_diagnostics",
+      "test_shared_cancel_during_publication_finishes_state_without_rescan[report]",
+      "test_shared_cancel_during_publication_finishes_state_without_rescan[terminal]",
+      "test_shared_failed_state_admission_completes_without_running_tool",
+      "test_shared_artifact_failures_never_rescan[ambiguous_start-tool_outcome_unknown-0]",
+      "test_shared_artifact_failures_never_rescan[fail_report-tool_report_failed-1]",
+      "test_shared_artifact_failures_never_rescan[fail_terminal-tool_outcome_unknown-1]",
+      "test_shared_report_failure_diagnostics_preserve_scanner_success_and_replay",
+      "test_shared_tool_deadline_cancel_abort_and_replay[deadline]",
+      "test_shared_tool_deadline_cancel_abort_and_replay[cancel]",
+      "test_shared_tool_deadline_cancel_abort_and_replay[abort]",
+      "test_shared_input_types_sources_and_output_validation",
+      "test_shared_real_allocation_and_a2a_use_scanner_without_model[completed]",
+      "test_shared_real_allocation_and_a2a_use_scanner_without_model[lease_loss]",
+      "test_shared_tool_contract_digest_and_model_boundary",
+      "test_shared_tool_worker_never_claims_a_completion_contract",
+      "test_shared_sqlmap_prepared_request_allocation_report_and_replay[POST]",
+      "test_shared_sqlmap_prepared_request_allocation_report_and_replay[PATCH]",
+      "test_shared_sqlmap_unreadable_request_never_launches[403]",
+      "test_shared_sqlmap_unreadable_request_never_launches[404]",
+      "test_shared_ffuf_wordlist_allocation_report_and_replay[2]",
+      "test_shared_ffuf_wordlist_allocation_report_and_replay[110]",
+      "test_shared_ffuf_request_failure_publishes_partial_report_without_rescan",
+      "test_shared_tool_parameter_bindings",
+      "test_shared_tool_parameter_binding_defaults_and_typed_receipt",
+      "test_shared_optional_artifact_binding_omits_callable_argument_and_checks_default",
+      "test_shared_optional_parameter_binding_omits_callable_argument[None-10]",
+      "test_shared_optional_parameter_binding_omits_callable_argument[7-7]",
+      "test_shared_tool_worker_selects_owner_trusted_signature_and_preserves_owner"
+    ],
+    "goCases": [
+      {
+        "package": "./internal/app",
+        "name": "TestMCPPostgresComposedRunCreationScopesCredentials"
+      },
+      {
+        "package": "./internal/app",
+        "name": "TestPostgresPublicRunCreationRecoversFreshPinsAndRolledBackResults"
+      },
+      {
+        "package": "./internal/app",
+        "name": "TestPostgresPublicRunCreationRecoversFreshPinsAndRolledBackResults/concurrent-binding-rebind"
+      },
+      {
+        "package": "./internal/app",
+        "name": "TestPostgresPublicRunCreationRecoversFreshPinsAndRolledBackResults/exhausted-deadlock"
+      },
+      {
+        "package": "./internal/app",
+        "name": "TestPostgresPublicRunCreationRecoversFreshPinsAndRolledBackResults/rollback-after-create"
+      },
+      {
+        "package": "./internal/runstore",
+        "name": "TestMCPPostgresBudgetCumulativeUsageAndHeldPartial"
+      },
+      {
+        "package": "./internal/runstore",
+        "name": "TestMCPPostgresRetainedRunAndAllocationPinsSurviveReopenUntilRelease"
+      },
+      {
+        "package": "./internal/runservice",
+        "name": "TestMCPPostgresRunCreationPinsLaterStageReplayAndRepeat"
+      },
+      {
+        "package": "./internal/runtimeconfig",
+        "name": "TestMCPAtomicMergeAndAgentExclusion"
+      },
+      {
+        "package": "./internal/runtimeconfig",
+        "name": "TestMCPPostgresDefaultRunPinsAndConcurrentRebind"
+      },
+      {
+        "package": "./internal/runtimeconfig",
+        "name": "TestMCPPostgresSummaryPagesAndConcurrentRebind"
+      },
+      {
+        "package": "./internal/credentials",
+        "name": "TestMCPPostgresCanonicalTokenSurvivesReopenedReaderAndReplay"
+      },
+      {
+        "package": "./internal/credentials",
+        "name": "TestMCPPostgresRebindAndCredentialDeletionSerialize"
+      },
+      {
+        "package": "./internal/credentials",
+        "name": "TestMCPPostgresScopeReplayBindingRunHoldAndRotation"
+      },
+      {
+        "package": "./internal/controlplane",
+        "name": "TestMCPMixedFleetMatching"
+      },
+      {
+        "package": "./internal/controlplane",
+        "name": "TestMCPMixedFleetMatching/empty"
+      },
+      {
+        "package": "./internal/controlplane",
+        "name": "TestMCPMixedFleetMatching/local-client"
+      },
+      {
+        "package": "./internal/controlplane",
+        "name": "TestMCPMixedFleetMatching/static"
+      },
+      {
+        "package": "./internal/controlplane",
+        "name": "TestMCPMixedFleetMatching/unavailable"
+      },
+      {
+        "package": "./internal/controlplane",
+        "name": "TestMCPPostgresPlacementFiltersBeforeLookupAndKeepsPinnedConnection"
+      },
+      {
+        "package": "./internal/scheduler",
+        "name": "TestMCPPostgresPreparationScopesPrivateMaterialAndRejectsEndpointMismatch"
+      },
+      {
+        "package": "./internal/auditservice",
+        "name": "TestMCPAuditAdmissionRejectsEveryBinding"
+      },
+      {
+        "package": "./tests/ui-stack",
+        "name": "TestBrowserMCPGatewayStack"
+      }
+    ],
+    "browser": {
+      "startTime": "2026-12-19T13:49:20.733Z",
+      "duration": 41770.79,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "skips": 0,
+    "wireSchemaDigests": {
+      "api/v1alpha1/allocation.schema.json": "6cead05d7e2ec471423c7b7332ed519be3988d49d0f7c1c5f1ec1711d32c4efc",
+      "api/openapi/contractor-public-v1.yaml": "009ebea637a784b47accf5cdedfc771d189988f9eea31234c68c93cec324da8d",
+      "api/testdata/mcp-gateway/connection-and-credential-cases.json": "69025fc2658e280c9106396fffaa526ddeb3b14be196e07a7bda2c9e03a23f3d",
+      "api/testdata/mcp-gateway/private-settings-and-redaction-cases.json": "ae03aa444f4639f6610eaeac7d27e5a38efe999ff25d7ff0cfee9c321168d60c",
+      "api/testdata/mcp-gateway/read-model-summary-cases.json": "051290cfdee4eb0b80c26ef7be03c183da86e0ae51eb83f32f778a4c0907bbbb",
+      "api/testdata/mcp-gateway/selection-and-capability-cases.json": "dd5a3e09ee9dca5091502a4a8c9e81ae8463e99bac6645bba3b6b80d2235718b"
+    },
+    "productObservations": {
+      "counts": {
+        "explain": 2,
+        "lookup": 2,
+        "model": 12,
+        "rpc.initialize": 12,
+        "rpc.notifications/initialized": 12,
+        "rpc.tools/call": 4,
+        "rpc.tools/list": 12
+      },
+      "runModelCalls": 6,
+      "runTokens": 69,
+      "schemaDigests": {
+        "docs-lookup,list_artifacts": "sha256:ac8c281f0f7545fe4f8052ccc3c9d37bf0bcdd3b386ef20d2b8f4f7bc84c0d88",
+        "list_artifacts": "sha256:63d8bb69702e5d8e02b6e54f920b7d4d5885ee5d88dafe1a0047689c745f7f1c",
+        "list_artifacts,support-explain": "sha256:1817c2445b32f562a59e56136bb950d718717895a48004bf0fe3930ab0196d99"
+      },
+      "workerModelCalls": 2,
+      "workerTokens": 23,
+      "workers": 6
+    },
+    "observed": {
+      "services": 2,
+      "successfulRuns": 2,
+      "releasedAllocations": 6,
+      "modelCalls": 12,
+      "workerTokens": 23,
+      "runTokens": 69,
+      "forbiddenEffects": 0,
+      "layouts": [
+        390,
+        1440
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "black"
+      ],
+      "restartReauthenticated": true
+    }
+  },
+  "sourceStableDuringTests": true,
+  "databaseDropped": true,
+  "cleanupConfirmed": true,
+  "verification": {
+    "date": "2026-12-19",
+    "command": "CONTAINER_CONNECTION=podman-machine-default-root make test-toolset-runtime-configuration-release",
+    "coverage": {
+      "A1": "Real Server/PostgreSQL/Scheduler/Control Plane/Runtime/ADK/LiteLLM; docs-lookup and support-explain are disjoint selections, native list_artifacts succeeds, exact returned data and declarations verified; 201 labels; Run and Repeat each report 69 tokens and 6 model calls.",
+      "A2": "Real lost mutation and Run replies, unchanged replay, concurrent rebind/412/manual reload, Server restart with same-owner reauthentication, current-binding Repeat. Real PostgreSQL retained allocation/Run pins, scope and deletion/rebind races plus SDK owners cover replacement and release boundaries.",
+      "A3": "Seventeen pinned Gateway cases and selected SDK TCP/TLS/proxy/bounds/lifecycle cases cover permissions/inheritance, ordinary-key denial, schema changes, cancellation/lease/abort, unknown dispatched reply and release fences. The browser denied-key Run fails preparation with no model call. Public diagnostics intentionally use the common safe allocation_preparation_failed message.",
+      "A4": "Mixed-fleet placement and generic Audit exclusion Go cases; native ADK sibling in real Runs and model-free Runtime regressions. All named roots ran without skips; graph registration and strict cleanup checked."
+    },
+    "additionalChecks": {
+      "uiV61_014": 78,
+      "uiV61_016": 36,
+      "mockedBrowser": 6,
+      "harnessConsumerGoRoots": 2,
+      "typeScriptProjects": 2,
+      "generatorFreshness": "passed",
+      "focusedLint": "passed",
+      "releaseGraph": "passed",
+      "ordinaryBrowserEntryPoint": "All 18 canonical roots retained; added guard failed before correcting Make expansion and passed afterwards."
+    },
+    "browserArtifacts": {
+      "states": [
+        "draft",
+        "reviewed_repeat",
+        "preparation_failed"
+      ],
+      "layouts": [
+        390,
+        1440
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "black"
+      ],
+      "screenshots": 18,
+      "visuallyReviewed": 9,
+      "archive": ".local/verification/v61-20261219/reports/v61-009/browser"
+    },
+    "limits": [
+      "Scripted local inference and synthetic documentation only; no model quality or provider billing claim.",
+      "One trusted Gateway endpoint and identity per Run; it may expose multiple MCP services. No independent per-Worker credential isolation.",
+      "No live Eval, demo mutation, deployment or full component/release suite.",
+      "Existing five Assistant CSS and two export findings remain outside changed paths; gates and baselines were not weakened."
+    ],
+    "metadata": "Task closure metadata follows the recorded test source; executable/configuration input hashes are unchanged.",
+    "cleanup": "Server, Runtime and UI exits plus control/proxy shutdowns are mandatory; owned Gateway and Contractor databases were dropped, Podman resources removed."
+  }
+}

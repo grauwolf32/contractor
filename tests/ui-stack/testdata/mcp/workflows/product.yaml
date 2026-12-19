@@ -1,0 +1,54 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: mcp-product, version: "1"}
+spec:
+  parameters:
+    question: {required: true}
+  inputs: {}
+  outputs: {}
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: mcp-fixture@1
+  entryStage: docs
+  stages:
+    docs:
+      objective: Read the selected documentation and summarize it
+      instructions: {ref: instructions/mcp.md}
+      planner: passthrough@1
+      agents:
+        reader:
+          template: mcp-docs@1
+      context: {artifacts: {}}
+      result: {artifacts: {}}
+      on:
+        succeeded: {next: support}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    support:
+      objective: Read the selected documentation and summarize it
+      instructions: {ref: instructions/mcp.md}
+      planner: passthrough@1
+      agents:
+        reader:
+          template: mcp-support@1
+      context: {artifacts: {}}
+      result: {artifacts: {}}
+      on:
+        succeeded: {next: native}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    native:
+      objective: Read the selected documentation and summarize it
+      instructions: {ref: instructions/mcp.md}
+      planner: passthrough@1
+      agents:
+        reader:
+          template: mcp-native@1
+      context: {artifacts: {}}
+      result: {artifacts: {}}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

@@ -534,6 +534,58 @@ the artifact-copy example in the local walkthrough to check the full boundary.
 
 ## Upgrades and operational references
 
+### MCP Gateway connections
+
+Register upstream MCP services and their secrets in LiteLLM. One Contractor
+Run pins one Gateway connection; that Gateway may expose several services.
+Each ordinary ADK AgentTemplate selects its exact function names, for example
+`docs-lookup` and `support-explain`. The selections remain separate even when
+the restricted Gateway key grants both functions. Each consuming allocation
+owns its own MCP client. Native-only allocations receive no MCP settings or key.
+
+Use the exact Streamable HTTP URL: a service route such as
+`https://gateway.example/docs/mcp`, or the unified
+`https://gateway.example/mcp/`. The final slash is significant: `/mcp` can
+redirect and Contractor rejects redirects. HTTPS is required outside isolated
+loopback fixtures. Configure the approved CA and the existing `tool-http`
+proxy route where required; this route is independent of model inference.
+
+In LiteLLM, provision a dedicated restricted virtual key with effective
+`mcp_servers` and `mcp_tool_permissions` grants, including any inherited team
+permissions. Check both list and call denials for excluded tools and services.
+An ordinary model key must have no MCP grant. Import the restricted key in
+**Operations → Configuration → Set up MCP connection**, publish `worker.mcp`
+with that exact endpoint and credential reference, then explicitly bind a
+Runtime label. Select the connection when configuring the Run. Never import
+the LiteLLM master key. `key_type: llm_api` alone does not establish isolation.
+The operator owns upstream policy; a published connection is not a successful
+remote availability check. Runtime verifies discovery before starting a Worker.
+
+Rotate by importing a new credential identity and publishing a new immutable
+RuntimeConfig version, then explicitly rebind for future Runs. Existing Runs
+keep their pinned refs. Repeat displays changed bindings for review. Credential
+deletion obeys binding, Run and unreleased allocation holds; deleting a local
+reference does not revoke the upstream key. Grant or upstream changes can
+invalidate a previously published connection at its next allocation.
+
+Observe safe preparation categories and ordinary tool/Worker metrics. Keep
+tokens, cookies, session IDs and request headers out of logs and tracing. A
+business `isError` differs from a transport failure. A lost dispatched reply is
+an unknown outcome and must not be automatically replayed. The pinned Gateway
+can create a new upstream session for separate operations; no upstream session
+affinity is promised. Discovery is not a model call; normal mixed turns retain
+the ordinary Worker budgets and cumulative provider token accounting.
+
+Upgrade Server, Runtime and the strict UI contract together. Pause admission,
+drain or cancel allocations and confirm releases before rollback. A failed
+release keeps its slot fenced. Draining alone does not make an older binary
+able to decode retained MCP documents or snapshots. Use a compatible revision
+or an explicitly planned recoverable backup restoration; there are no legacy
+readers. The focused offline qualification is
+`make test-toolset-runtime-configuration-release`; it does not deploy services
+or qualify arbitrary MCP services. Generic MCP remains excluded from Audits,
+model-free Workers, Planners and auxiliary model calls.
+
 For a Server/private-contract change, pause new work, drain or cancel active
 allocations and confirm release before replacing Server and Runtime together.
 Check the [baseline change](#postgresql-baseline-change) before applying

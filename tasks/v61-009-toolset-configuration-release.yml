@@ -5,7 +5,7 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 deferral:
   date: "2026-10-11"
   previous_status: pending
@@ -18,7 +18,7 @@ deferral:
     MCP Gateway plan.
   branch_commit: "caaca07543d3ef15db679a44ad250069f2815acf"
 implementation_commit: null
-depends_on: [V61-006, V61-008]
+depends_on: [V61-006, V61-008, V61-014, V61-015, V61-016]
 languages: [go, python, typescript, yaml, markdown]
 goal: >-
   Demonstrate the full operator and user journey with independently verifiable permission,
@@ -161,3 +161,43 @@ verification_requirements:
     test-litellm-mcp-contract, selected process and browser cases. Check 390 px and desktop in
     light, dark and black themes. Require fresh evidence from the exact tested source and no
     mandatory skips.
+
+verification:
+  date: "2026-12-19"
+  result: >-
+    The focused release target passed all 17 pinned Gateway cases, 194 selected Runtime
+    cases, 16 named Go roots (23 root/subcase results), and one real Chromium journey.
+    No mandatory test skipped. Source input hashes stayed stable during the matrix.
+    Two successful Runs each released three allocations and retained 69 reported tokens
+    across six model calls; the two MCP services had two real effects each in total.
+    Selected tool declarations and successful native/remote reply data were checked.
+    The ordinary inference key failed preparation before any new model call.
+  recovery: >-
+    Real import, publication, binding and Run reply loss preserved their existing receipt
+    identities. A concurrent rebind returned HTTP 412; background reads kept writes fenced
+    until successful explicit reload. Server restart required normal same-owner sign-in;
+    original pins survived and reviewed Repeat used the new binding. PostgreSQL pin,
+    replacement/reopen, deletion/rebind, admission and held partial usage checks passed.
+  browser: >-
+    Draft, reviewed Repeat and safe preparation failure were checked at 390/1440 px in
+    light/dark/black, with 18 screenshots and no horizontal overflow. Nine representative
+    snapshots were visually reviewed. The public failure is the existing safe generic
+    allocation_preparation_failed message. No private Runtime diagnostic text is forwarded.
+  checks: >-
+    Release-graph registration, all 18 ordinary browser entry-point roots, generated-client
+    freshness, both TypeScript projects, focused ESLint/Prettier, Ruff and specification/task
+    checks passed. Related UI checks passed 78 and 36 cases and six mocked browser journeys;
+    two existing Go harness consumer roots passed. Global CSS/export findings remain the
+    previously recorded five Assistant CSS and two unrelated exports; no gate was weakened.
+  evidence: tasks/evidence/v61-009.json
+  cleanup: >-
+    Fixture Server, Runtime and UI exits and control/proxy shutdowns were confirmed. Owned
+    Gateway and Contractor databases were explicitly dropped; containers, network and volume
+    were removed. The bounded ignored archive is .local/verification/v61-20261219 in the
+    primary checkout (owner V61; retain for review, then remove when no longer needed).
+    The task worktree and language environments are retained only until the final local main
+    merge, then removed; shared tool/image caches remain untouched.
+  limits: >-
+    Scripted local inference and synthetic documentation only. No live Eval, demo mutation,
+    deployment, paid model or full component/release suite. One trusted Gateway connection per
+    Run may expose several services; independent per-Worker key isolation is outside V61.

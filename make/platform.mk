@@ -1,6 +1,12 @@
 # Platform families: Runtime configuration and labels, project
 # workspaces, lifecycle controls, scheduling and performance.
 
+.PHONY: test-toolset-runtime-configuration-release
+# This opt-in matrix owns its databases, pinned LiteLLM and local scripted model.
+# It is intentionally separate from full component/release verification.
+test-toolset-runtime-configuration-release: runtime-venv ui-install ui-browser-install
+	uv run --project runtime --frozen python3 scripts/test-toolset-runtime-configuration.py
+
 .PHONY: test-runtime-principals test-runtime-label-placement \
 	test-runtime-configuration-matrix test-runtime-configuration-hardening \
 	test-runtime-configuration-e2e test-run-metadata-labels-matrix \

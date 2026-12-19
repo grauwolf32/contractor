@@ -1,0 +1,13 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: mcp-support, version: "1"}
+spec:
+  description: Bounded local documentation fixture
+  runtime: adk@1
+  instructions: {ref: instructions/mcp.md}
+  toolsets:
+    - ref: run-artifacts@1
+      tools: [list_artifacts]
+    - ref: mcp@1
+      tools: [support-explain]
+  sandboxProfile: local-workdir@1

@@ -17,6 +17,7 @@ UI dependencies. Choose a check by the boundary you changed:
 | Controlled ffuf, private credentials, normalized sitemap results and termination | `make test-pentest-scanner-e2e` | Disposable PostgreSQL, locked Runtime, provisioned ffuf 2.3.0 and an active RFC1918 interface; no model calls |
 | Private paired HTTP targets, state oracles and network isolation | `make test-pentest-fixtures` | Local Podman, preinstalled exact image and pinned sibling playground; [fixture contract](../../tests/eval/pentest/README.md); no Gateway or database |
 | Separate Node UI with the real Go/Python stack | `make test-ui-stack` | Test database and Chromium with host libraries |
+| Ordinary ADK Runs through the real MCP Gateway, restricted keys and browser | `make test-toolset-runtime-configuration-release` | Go, locked Runtime/UI, Node 24.20, Chromium and Podman with the pinned LiteLLM/PostgreSQL images; owns its disposable databases, no paid model |
 | Basic scan/sweep widgets through the real API | `make test-web-scan-ui-stack` | Test database and locked Runtime/UI; no Studio or managed Eval scenarios |
 | API-mocked browser journeys | `make ui-browser-mocked` | Node/Corepack and Chromium with host libraries |
 | Native and external managed Evals | `make test-evals`; [evidence and reproduction](evals-release-gate.md) | Disposable test database, locked Runtime/UI and Chromium |

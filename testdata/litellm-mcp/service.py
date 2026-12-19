@@ -19,6 +19,14 @@ model_requests = []
 security = TransportSecuritySettings(enable_dns_rebinding_protection=False)
 docs = FastMCP("docs", stateless_http=True, json_response=True, transport_security=security)
 excluded = FastMCP("excluded", stateless_http=True, json_response=True, transport_security=security)
+support = FastMCP("support", stateless_http=True, json_response=True, transport_security=security)
+
+
+@support.tool()
+def explain(query: str) -> str:
+    """Explain an entry in the second local documentation service."""
+    counts["explain"] += 1
+    return "Second service documentation: " + query
 
 
 @docs.tool()
@@ -69,6 +77,8 @@ async def completion(request: Request) -> JSONResponse:
     mode = next((m["content"] for m in payload["messages"] if m["role"] == "user"), "")
     query = next((name for name in ("business", "lost") if name in mode), "runtime")
     replies = [m for m in payload["messages"] if m["role"] == "tool"]
+    names = {tool["function"]["name"] for tool in payload.get("tools", [])}
+    product = "list_artifacts" in names
     if not replies:
         message = {
             "role": "assistant",
@@ -85,6 +95,21 @@ async def completion(request: Request) -> JSONResponse:
                 },
             ],
         }
+        if product:
+            calls = [("list_artifacts", {})]
+            calls += [
+                (name, {"query": "product"})
+                for name in sorted(names)
+                if name in {"docs-lookup", "support-explain"}
+            ]
+            message["tool_calls"] = [
+                {
+                    "id": "product-" + str(i),
+                    "type": "function",
+                    "function": {"name": name, "arguments": json.dumps(arguments)},
+                }
+                for i, (name, arguments) in enumerate(calls)
+            ]
         finish, tokens = "tool_calls", (5, 3, 8)
     else:
         message = {"role": "assistant", "content": "Completed both lookups"}
@@ -106,11 +131,16 @@ async def completion(request: Request) -> JSONResponse:
 
 
 docs_app, excluded_app = docs.streamable_http_app(), excluded.streamable_http_app()
+support_app = support.streamable_http_app()
 
 
 @asynccontextmanager
 async def lifespan(app):
-    async with docs.session_manager.run(), excluded.session_manager.run():
+    async with (
+        docs.session_manager.run(),
+        excluded.session_manager.run(),
+        support.session_manager.run(),
+    ):
         yield
 
 
@@ -149,6 +179,7 @@ app = CountRPC(
             Route("/reset", reset, methods=["POST"]),
             Route("/v1/chat/completions", completion, methods=["POST"]),
             Mount("/excluded", excluded_app),
+            Mount("/support", support_app),
             Mount("/", docs_app),
         ],
         lifespan=lifespan,

@@ -1,0 +1,10 @@
+apiVersion: contractor/v1alpha1
+kind: ModelPolicy
+metadata: {name: mcp-fixture, version: "1"}
+spec:
+  model: fixture-model
+  maxOutputTokens: 4096
+  maxModelCalls: 2
+  maxToolCalls: 2
+  maxTotalTokens: 100
+  temperature: 0
