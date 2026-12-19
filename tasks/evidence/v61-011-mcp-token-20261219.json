@@ -1,0 +1,38 @@
+{
+  "task": "V61-011",
+  "date": "2026-12-19",
+  "unfixed_regression": {
+    "failed_roots": [
+      "TestMCPGatewayMaterialStrictRoundTripAndRedaction",
+      "TestMCPPostgresCanonicalTokenSurvivesReopenedReaderAndReplay"
+    ],
+    "log_sha256": "95ea3965292a21d4469c610ffbab43231238a5e5677634fa7aa5dac287acc0e5"
+  },
+  "fixed_verification": {
+    "command": "go test -json -count=1 -race ./internal/credentials -run MCP",
+    "real_disposable_postgresql": true,
+    "passed_roots": [
+      "TestMCPPostgresScopeReplayBindingRunHoldAndRotation",
+      "TestMCPPostgresRebindAndCredentialDeletionSerialize",
+      "TestMCPPostgresMissingKeyAndWrongKindFailWithoutPublication",
+      "TestMCPGatewayMaterialStrictRoundTripAndRedaction",
+      "TestMCPGatewayMaterialRejectsUnknownKeysScopeAndInvalidTokens",
+      "TestSharedMCPGatewayCredentialCases",
+      "TestMCPPostgresCanonicalTokenSurvivesReopenedReaderAndReplay"
+    ],
+    "failures": 0,
+    "skips": 0,
+    "log_sha256": "1060aa74e38cd69e8f0b71c6a0f235fdb951a8f91ba58aad6d43a3a058956f45"
+  },
+  "coverage": [
+    "Exact strict-decoded token before and after encryption",
+    "Direct constructor through real PostgreSQL and reopened credential service",
+    "Same key/endpoint with changed token rejects replay",
+    "Default material formatting and JSON remain redacted/refused",
+    "Scope, binding, concurrent deletion and Run/unreleased allocation holds"
+  ],
+  "limits": [
+    "No full test suite, live Gateway call, deployment or compatibility reader.",
+    "Owned PostgreSQL fixture is shared with the V61-003 deterministic lane; cleanup recorded at lane completion."
+  ]
+}
