@@ -32,7 +32,7 @@ execution_policy:
     V61-007 completed safe read projections at 0d9352c513c791dbfa6765763a10d39c85a0939b
     with 16 targeted Go roots, 259 distinct UI cases and strict schema/generator checks passing.
     V61-013 separately corrected nine existing MCP OpenAPI annotations at
-    77145ea0742974b983c90d06147ab63fe01f9f92. The owned PostgreSQL database was explicitly
+    77145ea079a804cc86a53126f0c3187f41545b4b. The owned PostgreSQL database was explicitly
     dropped and its container removed. V61-008 is next;
     the remaining tasks stay pending behind their existing dependencies. This supersedes the earlier V61 scheduling deferral. No production service,
     live-model execution, deployment or full test suite is selected.
