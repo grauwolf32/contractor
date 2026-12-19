@@ -1,6 +1,6 @@
 import { useProjectArtifactInventory } from "../projects/inventory";
 import { useInfiniteQuery, type QueryKey } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 
 import { listArtifacts, type ArtifactMetadata } from "../../api/artifacts";
 import { usePublicAPI } from "../../api/context";
@@ -23,14 +23,17 @@ interface CursorPage<T> {
  */
 function usePickerPages<T>(
   queryKey: QueryKey,
-  list: (request: { cursor?: string }) => Promise<CursorPage<T>>,
+  list: (request: {
+    cursor?: string;
+    signal?: AbortSignal;
+  }) => Promise<CursorPage<T>>,
   enabled = true,
 ) {
   const query = useInfiniteQuery({
     queryKey,
     initialPageParam: null as string | null,
-    queryFn: ({ pageParam }) =>
-      list(pageParam === null ? {} : { cursor: pageParam }),
+    queryFn: ({ pageParam, signal }) =>
+      list(pageParam === null ? { signal } : { cursor: pageParam, signal }),
     getNextPageParam: (page) => nextPageCursor(page.page),
     enabled,
   });
@@ -51,11 +54,13 @@ export function useRunFormInventories({
   inputs,
   knownArtifacts,
   runtimeOptionsOpen,
+  requireMCP,
 }: {
   projectId: string | undefined;
   inputs: WorkflowResource["inputs"];
   knownArtifacts: Readonly<Record<string, readonly ArtifactMetadata[]>>;
   runtimeOptionsOpen: boolean;
+  requireMCP: boolean;
 }) {
   const api = usePublicAPI();
   const hasProjectInputs =
@@ -91,8 +96,18 @@ export function useRunFormInventories({
   const runtimeLabels = usePickerPages(
     queryKeys.operations.runtimeLabels.picker,
     (request) => listRuntimeLabels(api, request),
-    runtimeOptionsOpen,
+    runtimeOptionsOpen || requireMCP,
   );
+  useEffect(() => {
+    if (
+      requireMCP &&
+      runtimeLabels.query.hasNextPage &&
+      !runtimeLabels.query.isFetchingNextPage &&
+      !runtimeLabels.query.isError
+    ) {
+      void runtimeLabels.query.fetchNextPage();
+    }
+  }, [requireMCP, runtimeLabels.query]);
 
   // Retained metadata belongs to the input's scope, even if another scope
   // contains the same exact ref key. A missing loaded page does not drop it.

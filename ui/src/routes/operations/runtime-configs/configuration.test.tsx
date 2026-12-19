@@ -150,6 +150,37 @@ function setupWithCreate(
 }
 
 describe("Runtime configuration hub navigation", () => {
+  it.each([false, true])(
+    "shows the MCP connection and explicit clear %s on its existing Operations detail",
+    async (clear) => {
+      setup("/operations/configuration/debug/1", {
+        worker: {
+          mcp: clear
+            ? null
+            : {
+                endpoint: "https://gateway.example/mcp/",
+                credential: "docs-key",
+                connectTimeoutSeconds: 10,
+                rpcTimeoutSeconds: 60,
+              },
+        },
+      });
+      const block = (
+        await screen.findByRole("heading", { name: "Worker MCP Gateway" })
+      ).closest("article")!;
+      if (clear)
+        expect(block).toHaveTextContent(
+          "Explicitly clears the lower-precedence block.",
+        );
+      else {
+        expect(
+          within(block).getByText("https://gateway.example/mcp/"),
+        ).toBeVisible();
+        expect(within(block).getByText("RPC timeout (seconds)")).toBeVisible();
+        expect(within(block).getByText("docs-key")).toBeVisible();
+      }
+    },
+  );
   it("shows nested RuntimeConfig export settings and explicit clears with labels", async () => {
     setup("/operations/configuration/debug/1", {
       worker: {

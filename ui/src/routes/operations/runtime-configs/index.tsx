@@ -28,6 +28,7 @@ import {
 } from "./credentials";
 import { exactKey } from "./identity";
 import { RuntimeConfigPublishForm } from "./publish-form";
+import { MCPSetupAction } from "./mcp-setup";
 
 export function RuntimeConfigurationRoute() {
   const api = usePublicAPI();
@@ -68,15 +69,21 @@ export function RuntimeConfigurationRoute() {
         description="Published versions, label bindings and Runtime service credentials apply server-wide."
         aside={<ScopeChip>Server-wide</ScopeChip>}
         actions={
-          <Button
-            variant="primary"
-            size="sm"
-            icon={<Icon name="add-config" />}
-            aria-haspopup="dialog"
-            onClick={() => setCreateDialog("config")}
-          >
-            Publish RuntimeConfig
-          </Button>
+          <>
+            <MCPSetupAction
+              configs={loadedConfigs}
+              bindings={labels.data?.items ?? []}
+            />
+            <Button
+              variant="primary"
+              size="sm"
+              icon={<Icon name="add-config" />}
+              aria-haspopup="dialog"
+              onClick={() => setCreateDialog("config")}
+            >
+              Publish RuntimeConfig
+            </Button>
+          </>
         }
       >
         <p className="ops-inventory-note">

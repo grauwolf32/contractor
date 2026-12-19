@@ -5,7 +5,7 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: pending
+status: completed
 deferral:
   date: "2026-10-11"
   previous_status: pending
@@ -17,7 +17,7 @@ deferral:
     User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM
     MCP Gateway plan.
   branch_commit: "2f2e6eca42262a810f3af104cacd39301f75214c"
-implementation_commit: null
+implementation_commit: f8dd12770ca3befff3e3ca7f59cd1f0a817b3a5a
 depends_on: [V61-007, V37-008]
 languages: [typescript, css, markdown]
 goal: >-
@@ -42,6 +42,16 @@ context:
     - docs/spec/ui/journeys.md#UIJ-R57
     - docs/spec/ui/journeys.md#UIJ-R107
     - docs/spec/ui/ui.md#UI-R2
+  boundary_decision: >-
+    Workflow requirements and safe paged summaries drive local coverage only; Server Run
+    pinning and allocation discovery remain authoritative. The Run sends runtimeLabels alone.
+    Existing Operations forms own import, publication and explicit binding. A route-local
+    setup sequence retains only safe references, non-secret draft fields and mutation keys
+    across dialog closure; secrets remain in the credential form and are erased on submit
+    or unmount. Lost secret input requires explicit existing-reference reconciliation or
+    re-entry under the same import identity. Run drafts keep their existing memory owner.
+    An unchanged ambiguous Run submission can replay its original identity despite changed
+    current coverage. Revisit only for a separately requested cross-session setup workflow.
   reuse: >-
     Use ui/src/routes/operations/runtime-configs, routes/workflows/run-form-*.tsx,
     run-form-readiness.ts, run-form-inventories.ts, run-drafts and the existing mutation keyring.
@@ -126,6 +136,10 @@ tests:
     covers: [A1, A2, A3]
   - command: "cd ui && corepack pnpm test --run src/run-drafts/idempotency.test.ts src/run-drafts/repeat.test.ts src/run-drafts/memory.test.ts"
     covers: [A1, A2]
+  - command: "cd ui && corepack pnpm test --run src/routes/operations/runtime-configs/mcp-setup.test.tsx src/routes/operations/runtime-configs/draft.test.ts src/api/operations.test.ts src/api/runtime-config-contract.test.ts src/api/contract.test.ts"
+    covers: [A1, A2, A3]
+  - command: "cd ui && corepack pnpm exec playwright test e2e/mcp-connections.spec.ts"
+    covers: [A1, A2, A3]
   - command: "make ui-typecheck ui-generate-check"
     covers: [A1, A3]
 verification_requirements:
@@ -133,3 +147,27 @@ verification_requirements:
     Add the MCP interaction file and targeted recovery cases. Check 390 px and desktop, all three
     themes, focus and browser storage. Record observed states. The real browser journey belongs to
     V61-009.
+
+verification:
+  date: "2026-12-19"
+  result: >-
+    All 148 selected UI/consumer cases passed. All six mocked Chromium journeys passed
+    without skips: 390/1440 px, light/dark/black, all label pages, focus, draft retention,
+    discarded secret input, safe preparation failure and reviewed Repeat after rebind.
+    Lost import/publication/binding replies retain their original identities across closure;
+    a concurrent rebind requires explicit reload and a fresh reviewed revision.
+  checks: >-
+    Both TypeScript projects, generator freshness, focused ESLint/Prettier, specification
+    and shared-fixture source checks passed. The changed stylesheet has no findings and
+    whole-program export analysis has no new findings against HEAD. The raw global CSS
+    gate still reports five unchanged Assistant violations; the raw export gate still reports
+    unchanged SchedulerLimits and AssistantReply exports. Those gates were not weakened
+    and their unrelated findings are not absorbed into this task.
+  evidence: tasks/evidence/v61-008-connection-ui-20261219.json
+  cleanup: >-
+    The owned Vite process stopped and its listener absence was verified. No database was
+    created. MCP browser cases disable traces; earlier owned traces were removed. The active
+    V61 worktree and tool environments remain for V61-009, then must be cleaned up.
+  limits: >-
+    Real integrated Server/Runtime/Gateway browser acceptance remains V61-009. No full test
+    suite, live model, Eval, demo mutation or deployment. UI version is 1.34.0.

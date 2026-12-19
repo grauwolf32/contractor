@@ -53,16 +53,19 @@ function BlockSwitch({
   checked,
   onChange,
   children,
+  disabled,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
   children: string;
+  disabled?: boolean | undefined;
 }) {
   return (
     <legend>
       <label className="checkbox-label">
         <input
           type="checkbox"
+          disabled={disabled}
           checked={checked}
           onChange={(event) => onChange(event.target.checked)}
         />
@@ -75,9 +78,19 @@ function BlockSwitch({
 export function RuntimeConfigPublishForm({
   configs,
   onClose,
+  initialDraft,
+  onDraftChange,
+  mutationKeys,
+  onPublished,
+  requireMCP,
 }: {
   configs: readonly RuntimeConfigResource[];
   onClose: () => void;
+  initialDraft?: ConfigDraft;
+  onDraftChange?: (draft: ConfigDraft) => void;
+  mutationKeys?: MutationDraftKeyring<RuntimeConfigAuthorDocument>;
+  onPublished?: (resource: RuntimeConfigResource) => void;
+  requireMCP?: boolean;
 }) {
   const heading = useId();
   const initialFocus = useRef<HTMLInputElement>(null);
@@ -98,21 +111,23 @@ export function RuntimeConfigPublishForm({
     () => gatewayInventory.data?.pages.flatMap((page) => page.items) ?? [],
     [gatewayInventory.data],
   );
-  const [draft, setDraft] = useState(emptyConfigDraft);
+  const [draft, setDraft] = useState(() => initialDraft ?? emptyConfigDraft());
   const [errors, setErrors] = useState<string[]>([]);
   const [published, setPublished] = useState<RuntimeConfigResource>();
-  const [keyring] = useState(
+  const [localKeyring] = useState(
     () =>
       new MutationDraftKeyring<RuntimeConfigAuthorDocument>(
         "publish-runtime-config",
       ),
   );
+  const keyring = mutationKeys ?? localKeyring;
   const mutation = useMutation({
     mutationFn: (document: RuntimeConfigAuthorDocument) =>
       publishRuntimeConfig(api, document, keyring.keyFor(document)),
     onSuccess: async (resource) => {
       setPublished(resource);
       setDraft(emptyConfigDraft());
+      onPublished?.(resource);
       await queryClient.invalidateQueries({
         queryKey: queryKeys.operations.runtimeConfigs.all,
       });
@@ -124,12 +139,18 @@ export function RuntimeConfigPublishForm({
     mutation.reset();
     setPublished(undefined);
     const result = buildDocument(draft, gateways);
+    if (requireMCP && (!draft.mcp || draft.mcpClear)) {
+      setErrors(["This setup needs a configured MCP connection."]);
+      return;
+    }
     setErrors(result.errors);
     if (result.document !== undefined) mutation.mutate(result.document);
   }
 
   function update<K extends keyof ConfigDraft>(key: K, value: ConfigDraft[K]) {
-    setDraft((current) => ({ ...current, [key]: value }));
+    const next = { ...draft, [key]: value };
+    setDraft(next);
+    onDraftChange?.(next);
     setErrors([]);
   }
 
@@ -397,6 +418,96 @@ export function RuntimeConfigPublishForm({
           )}
         </fieldset>
 
+        <fieldset className="ops-config-block" disabled={mutation.isPending}>
+          <BlockSwitch
+            checked={draft.mcp}
+            disabled={requireMCP}
+            onChange={(value) => update("mcp", value)}
+          >
+            Worker MCP Gateway connection
+          </BlockSwitch>
+          {draft.mcp && (
+            <>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={draft.mcpClear}
+                  disabled={requireMCP}
+                  onChange={(event) => update("mcpClear", event.target.checked)}
+                />
+                Clear inherited MCP connection
+              </label>
+              {!draft.mcpClear && (
+                <>
+                  <Field label="MCP Gateway endpoint">
+                    {(control) => (
+                      <input
+                        {...control}
+                        value={draft.mcpEndpoint}
+                        onChange={(event) =>
+                          update("mcpEndpoint", event.target.value)
+                        }
+                      />
+                    )}
+                  </Field>
+                  <Field label="MCP credential ID">
+                    {(control) => (
+                      <input
+                        {...control}
+                        value={draft.mcpCredential}
+                        onChange={(event) =>
+                          update("mcpCredential", event.target.value)
+                        }
+                      />
+                    )}
+                  </Field>
+                  <Field label="MCP additional CA bundle PEM" optional>
+                    {(control) => (
+                      <textarea
+                        {...control}
+                        value={draft.mcpCA}
+                        onChange={(event) =>
+                          update("mcpCA", event.target.value)
+                        }
+                      />
+                    )}
+                  </Field>
+                  <div className="ops-form-grid">
+                    <Field label="MCP connect timeout (seconds)" optional>
+                      {(control) => (
+                        <input
+                          {...control}
+                          inputMode="numeric"
+                          value={draft.mcpConnectTimeout}
+                          onChange={(event) =>
+                            update("mcpConnectTimeout", event.target.value)
+                          }
+                        />
+                      )}
+                    </Field>
+                    <Field label="MCP RPC timeout (seconds)" optional>
+                      {(control) => (
+                        <input
+                          {...control}
+                          inputMode="numeric"
+                          value={draft.mcpRPCTimeout}
+                          onChange={(event) =>
+                            update("mcpRPCTimeout", event.target.value)
+                          }
+                        />
+                      )}
+                    </Field>
+                  </div>
+                  <p className="ui-caption">
+                    Use the exact endpoint approved for this restricted key.
+                    Publishing configures future resolution; allocation
+                    preparation checks access and selected functions.
+                  </p>
+                </>
+              )}
+            </>
+          )}
+        </fieldset>
         <details className="optional-settings">
           <summary>Optional settings</summary>
           <div>

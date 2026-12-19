@@ -15,6 +15,7 @@ export function runDraftReadiness({
   valid,
   artifactsPending,
   inputNoun,
+  connectionProblem,
 }: {
   workflow: WorkflowResource;
   draft: RunDraftState;
@@ -23,6 +24,7 @@ export function runDraftReadiness({
   /** Whether the input choices are still loading. */
   artifactsPending: boolean;
   inputNoun: "file" | "material";
+  connectionProblem?: string | undefined;
 }): {
   ready: boolean;
   repeatReviewPending: boolean;
@@ -60,31 +62,41 @@ export function runDraftReadiness({
   }).length;
   const repeatReviewPending =
     draft.repeat !== undefined && !draft.repeat.reviewed;
-  const ready = valid && !artifactsPending && !repeatReviewPending;
+  const ready =
+    valid &&
+    !artifactsPending &&
+    !repeatReviewPending &&
+    connectionProblem === undefined;
   const value = ready
     ? "Ready"
-    : remaining === 0 && reviewRequired > 0
-      ? `Review ${reviewRequired}`
-      : requiredFieldCount === 0
-        ? "Defaults"
-        : `${completedRequiredFieldCount}/${requiredFieldCount}`;
+    : connectionProblem !== undefined
+      ? "Review connection"
+      : remaining === 0 && reviewRequired > 0
+        ? `Review ${reviewRequired}`
+        : requiredFieldCount === 0
+          ? "Defaults"
+          : `${completedRequiredFieldCount}/${requiredFieldCount}`;
   const copy = ready
     ? "Fields complete · inputs reviewed"
-    : repeatReviewPending
-      ? "Review retained values for this new Run"
-      : artifactsPending && requiredArtifactNames.length > 0
-        ? `Loading ${inputNoun} choices…`
-        : remaining > 0
-          ? `${plural(remaining, "required field")} remaining`
-          : reviewRequired > 0
-            ? `Fields complete · ${plural(reviewRequired, "input review")} needed`
-            : "Review highlighted settings";
+    : connectionProblem !== undefined
+      ? connectionProblem
+      : repeatReviewPending
+        ? "Review retained values for this new Run"
+        : artifactsPending && requiredArtifactNames.length > 0
+          ? `Loading ${inputNoun} choices…`
+          : remaining > 0
+            ? `${plural(remaining, "required field")} remaining`
+            : reviewRequired > 0
+              ? `Fields complete · ${plural(reviewRequired, "input review")} needed`
+              : "Review highlighted settings";
   const tone: StatusTone = ready
     ? "success"
-    : remaining === 0 && reviewRequired > 0
+    : connectionProblem !== undefined
       ? "review"
-      : requiredFieldCount === 0
-        ? "neutral"
-        : "idle";
+      : remaining === 0 && reviewRequired > 0
+        ? "review"
+        : requiredFieldCount === 0
+          ? "neutral"
+          : "idle";
   return { ready, repeatReviewPending, value, copy, tone };
 }

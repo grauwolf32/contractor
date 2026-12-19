@@ -816,3 +816,12 @@ result, choose retest, explicitly select the current archive, and compare the
 original claim or accepted baseline with the new source conclusion. Source
 revision does not identify the deployed application and no action changes the
 analyst decision (FND-R252–R255).
+
+**UIJ-R126.** For a Workflow with external tools, review the required functions
+and consumers, choose a published tool connection and review any additional
+profile effects. If setup is missing, visit Operations to import or explicitly
+reuse a restricted key reference, publish the connection and create its label.
+Return to the retained Run draft and select that label. Starting the Run pins
+the reviewed settings; preparation then checks remote access. After a lost
+reply resume the unfinished setup step or replay the unchanged Run request
+before creating another. Repeat requires review of current binding changes.

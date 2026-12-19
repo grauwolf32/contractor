@@ -16,6 +16,69 @@ const telemetry = {
 };
 
 describe("RuntimeConfig draft", () => {
+  it("publishes a scoped MCP connection with contract defaults and keeps clear distinct", () => {
+    const draft = {
+      ...emptyConfigDraft(),
+      name: "docs",
+      mcp: true,
+      mcpEndpoint: "https://gateway.example/docs/mcp",
+      mcpCredential: "docs-key",
+    };
+    const result = buildDocument(draft, []);
+    expect(result.errors).toEqual([]);
+    expect(result.document?.spec.worker?.mcp).toEqual({
+      endpoint: draft.mcpEndpoint,
+      credential: "docs-key",
+      connectTimeoutSeconds: schemaLimit("MCPConnectTimeoutSeconds", "default"),
+      rpcTimeoutSeconds: schemaLimit("MCPRPCTimeoutSeconds", "default"),
+    });
+    expect(
+      buildDocument(
+        { ...draft, mcpClear: true, mcpEndpoint: "", mcpCredential: "" },
+        [],
+      ).document?.spec.worker?.mcp,
+    ).toBeNull();
+    expect(
+      buildDocument({ ...draft, mcp: false }, []).document,
+    ).toBeUndefined();
+  });
+  it.each(["0", "61", "1.5", "NaN", "Infinity"])(
+    "rejects invalid MCP connection timeout %s before publication",
+    (value) => {
+      const result = buildDocument(
+        {
+          ...emptyConfigDraft(),
+          name: "docs",
+          mcp: true,
+          mcpEndpoint: "https://gateway.example/docs/mcp",
+          mcpCredential: "docs-key",
+          mcpConnectTimeout: value,
+        },
+        [],
+      );
+      expect(result.document).toBeUndefined();
+    },
+  );
+  it("retains mixed-profile effects while rejecting invalid endpoint or RPC settings", () => {
+    const draft = {
+      ...telemetry,
+      mcp: true,
+      mcpEndpoint: "https://gateway.example/docs/mcp",
+      mcpCredential: "docs-key",
+    };
+    expect(buildDocument(draft, []).document?.spec.worker).toMatchObject({
+      telemetry: { endpoint: telemetry.workerTelemetryEndpoint },
+      mcp: { credential: "docs-key" },
+    });
+    for (const patch of [
+      { mcpEndpoint: "https://secret@gateway.example/mcp" },
+      { mcpCredential: "" },
+      { mcpRPCTimeout: "601" },
+    ])
+      expect(
+        buildDocument({ ...draft, ...patch }, []).document,
+      ).toBeUndefined();
+  });
   it("reports the name and version rules the contract defines", () => {
     const { errors } = buildDocument(
       { ...telemetry, name: "Debug", version: "-1" },

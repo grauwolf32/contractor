@@ -22,6 +22,8 @@ const FIELD_LABELS: Record<string, string> = {
   maxAttempts: "Maximum attempts",
   initialBackoffMilliseconds: "Initial backoff",
   maxBackoffMilliseconds: "Maximum backoff",
+  connectTimeoutSeconds: "Connect timeout (seconds)",
+  rpcTimeoutSeconds: "RPC timeout (seconds)",
 };
 
 function fieldLabel(key: string): string {
@@ -167,6 +169,10 @@ export function RuntimeConfigDetailRoute() {
               <OptionalBlock
                 title="Worker Interactsh"
                 value={data.document.spec.worker?.interactsh}
+              />
+              <OptionalBlock
+                title="Worker MCP Gateway"
+                value={data.document.spec.worker?.mcp}
               />
               <OptionalBlock
                 title="Planner telemetry"

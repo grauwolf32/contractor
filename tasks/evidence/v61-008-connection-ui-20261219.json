@@ -1,0 +1,93 @@
+{
+  "task": "V61-008",
+  "date": "2026-12-19",
+  "sourceCommit": "e01b7780de634a48e9e829658b7ddd0c9d41b41e",
+  "sourceUpdates": {
+    "docs/spec/ui/journeys.md": "f5c5c6d7c4e2890ee32977a5c8f9181d65f9524cbed1a20e830cc2ca51456a79",
+    "docs/spec/ui/ui.md": "f7923aeec3ade211dd6316f7e1cddf1d46e026c9f132ad9f244ade22338cf826",
+    "ui/package.json": "f8f19f40463eae20436f60b46111a853bb3ba48c66df02a231476ac3ff309408",
+    "ui/src/api/contract.ts": "dcccb5b00dfb0fcc4cb4395b58081182b237c39387554be6712250ef179b140b",
+    "ui/src/api/operations.ts": "1f30abef92946455bffe37c4f703381a4fcd2011d3debdf91300d85d5ef54aaf",
+    "ui/src/routes/operations/runtime-configs/bindings.tsx": "1c9a28812add04e38ecef85444864a9bbb2f797b8eb59ee6a2b887e79e7dfa8b",
+    "ui/src/routes/operations/runtime-configs/configuration.test.tsx": "28f7fa09b04e97e1aa34feecf5bcd771e04841c33133d219c6571228087e350d",
+    "ui/src/routes/operations/runtime-configs/credentials.tsx": "855f7846b00445f22c2a867e5ce23b7495b8318261b9e94d17d320aba94ce202",
+    "ui/src/routes/operations/runtime-configs/detail.tsx": "ee15b9bce20fbe3a044e5a62e93294f316f90ec916aa5a88c51783dba72e8384",
+    "ui/src/routes/operations/runtime-configs/draft.test.ts": "4bf04ef27394ed077cca765791b864969b33c701a753885cce7af68ce3f59bbf",
+    "ui/src/routes/operations/runtime-configs/draft.ts": "600b6a43cad17b4a4fcfae66ac384a44a5d8db2a6cd29db6a6ab08533e01ccdc",
+    "ui/src/routes/operations/runtime-configs/index.tsx": "f613961f9e16a281ad85fd8736d843f9000adeef0fbe36d8539614aa1918f0d0",
+    "ui/src/routes/operations/runtime-configs/publish-form.tsx": "e7d3613c68ea727497e2b2d79d110f7ef0c5b080cb64faa564ffd182268766d8",
+    "ui/src/routes/workflows/run-drafts.css": "fc685a8a2e99e7228a9a70e5004a5807c7ef118f5c84b85c439bade78cd93e63",
+    "ui/src/routes/workflows/run-form-inventories.ts": "79b7fbdc6eb200ced15c9c447e43ecccef24ff7d94b07218f1e2f81d8c7eb3ce",
+    "ui/src/routes/workflows/run-form-readiness.ts": "e1a4d4892d87cb2a360f9e7974cdcf0638bc1d1f14d44c2e1a55199f3de3cc81",
+    "ui/src/routes/workflows/run-form.tsx": "b001377cd9f093c11222dc36797ad69a40665a5fb2d87256041c78933c061bb7",
+    "ui/e2e/mcp-connections.spec.ts": "0b64a9a38a9b199f8fed90779e35ddcfdf660149d41eb65f590c7462c33297c8",
+    "ui/src/routes/operations/runtime-configs/mcp-setup.test.tsx": "f91c0a84a293ab5f6d64d29a75294dfed27e875db1faecb42ff53ed901c1aa90",
+    "ui/src/routes/operations/runtime-configs/mcp-setup.tsx": "e5a634877edb2a63ba351304bf221ec46c8186d3c61e00fbb9126980e129a107",
+    "ui/src/routes/workflows/mcp-connections.test.tsx": "0fe0c2c63a10f8f95d879719033d948b50ed73138d7fc3bb1cbd338889a676e1",
+    "ui/src/routes/workflows/mcp-connections.tsx": "8d4c7e29d0fcfdd47ccbbce89cdd9c88998778f2588da1d67efc81255002af88",
+    "ui/src/routes/workflows/mcp-coverage.ts": "1d9b490c07cf99a1c856e1f5e17510ffb99c916cfdc66056720e4df1c8c67cee"
+  },
+  "uiVersion": "1.34.0",
+  "unitAndConsumerTests": 148,
+  "browser": {
+    "stats": {
+      "startTime": "2026-12-19T12:22:59.450Z",
+      "duration": 7713.793000000001,
+      "expected": 6,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "viewports": [
+      390,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "black"
+    ],
+    "traceRecording": false,
+    "screenshotsVisuallyInspected": true,
+    "coverage": [
+      "All 201 labels across five pages without per-label document or MCP calls",
+      "Inherited, missing, clear, equal, conflicting and unavailable local coverage",
+      "Mixed profile effects and unchanged non-MCP labels",
+      "Existing Run draft survives Operations navigation; key input is absent from browser stores and history",
+      "Each Operations step reuses its receipt identity after a lost reply and dialog closure",
+      "Explicit existing-key reference reconciliation without plaintext reads or another creation",
+      "Stale rebind blocks until explicit reload and reviewed revision",
+      "Safe failed preparation and Repeat after changed binding; confirmation before new Run",
+      "Keyboard focus and no horizontal overflow in both viewports and all themes"
+    ]
+  },
+  "checks": {
+    "typescript": "both projects passed",
+    "generators": "Go and UI freshness checks passed",
+    "eslint": "changed files passed without warnings",
+    "format": "changed files passed",
+    "css": "changed V61 stylesheet has no findings; raw global gate retains five unchanged Assistant findings",
+    "exports": "no new findings relative to HEAD; raw global gate retains SchedulerLimits and AssistantReply findings",
+    "specification": "52 documents consistent",
+    "sharedFixtureSources": "passed"
+  },
+  "commands": [
+    "cd ui && corepack pnpm test --run src/routes/workflows/mcp-connections.test.tsx src/routes/operations/runtime-configs/mcp-setup.test.tsx src/routes/workflows/workflows.test.tsx src/routes/operations/runtime-configs/configuration.test.tsx src/routes/operations/runtime-configs/draft.test.ts src/run-drafts/idempotency.test.ts src/run-drafts/repeat.test.ts src/run-drafts/memory.test.ts src/api/operations.test.ts src/api/runtime-config-contract.test.ts src/api/contract.test.ts",
+    "cd ui && corepack pnpm typecheck",
+    "cd ui && corepack pnpm exec playwright test e2e/mcp-connections.spec.ts --reporter=json",
+    "make generate-public-client-check ui-generate-check",
+    "python3 scripts/check_spec.py",
+    "python3 scripts/shared_fixture_gate.py --sources-only"
+  ],
+  "cleanup": {
+    "uiProcess": "stopped and listener absence verified",
+    "database": "none created",
+    "browserTraces": "disabled; six earlier owned traces removed"
+  },
+  "limits": [
+    "Browser APIs are explicit fixtures. V61-009 owns real Server/Runtime/Gateway/browser release acceptance.",
+    "No full component suite, live model, Eval, demo mutation or deployment.",
+    "Route-local setup retention is bounded by the current Operations route lifetime; durable resources remain in ordinary reads.",
+    "Whole UI CSS/export gates are not claimed clean; unchanged findings are outside this task."
+  ]
+}
