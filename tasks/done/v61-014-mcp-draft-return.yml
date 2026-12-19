@@ -6,8 +6,8 @@ epic: runtime-config
 kind: defect
 introduced_by: V61-008
 priority: P2
-status: in_progress
-implementation_commit: null
+status: completed
+implementation_commit: 19b8e5b7292a921141570ab2a321b379c7a3db29
 depends_on: [V61-008]
 languages: [typescript]
 goal: Return from Operations to the exact Workflow and Project draft with the Run form open.
@@ -41,3 +41,10 @@ tests:
     covers: [A1, A2, A3]
   - command: make test-toolset-runtime-configuration-release
     covers: [A1, A2]
+
+verification:
+  date: "2026-12-19"
+  result: >-
+    Two new route regressions failed before the fix. All 78 selected UI cases and six mocked browser journeys passed. The real interrupted Operations journey returns to the exact retained question and Run form.
+  evidence: tasks/evidence/v61-009.json
+  integrated_gate: All 17 Gateway, 194 Runtime, 16 Go roots and one real browser journey passed without skips.
