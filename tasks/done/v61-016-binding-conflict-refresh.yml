@@ -6,8 +6,8 @@ epic: runtime-config
 kind: defect
 introduced_by: V385-001
 priority: P2
-status: in_progress
-implementation_commit: null
+status: completed
+implementation_commit: 6c054aee15dc821b839716647a20004d6011998f
 depends_on: [V61-008]
 languages: [typescript]
 goal: A rejected binding write requires successful explicit reload before any further write.
@@ -43,3 +43,10 @@ tests:
     covers: [A1, A2, A3]
   - command: make test-toolset-runtime-configuration-release
     covers: [A1, A2]
+
+verification:
+  date: "2026-12-19"
+  result: >-
+    The regression failed when a background read removed the conflict. All 36 selected UI cases pass, including background refresh and failed explicit reload; the real HTTP 412 journey requires successful manual reload before the reviewed write.
+  evidence: tasks/evidence/v61-009.json
+  integrated_gate: All 17 Gateway, 194 Runtime, 16 Go roots and one real browser journey passed without skips.
