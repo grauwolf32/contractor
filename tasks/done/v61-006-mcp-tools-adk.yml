@@ -5,7 +5,7 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 deferral:
   date: "2026-10-11"
   previous_status: pending
@@ -17,7 +17,7 @@ deferral:
     User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM
     MCP Gateway plan.
   branch_commit: "c36af6108bcf76a803c08d77ecb64913574b3a28"
-implementation_commit: null
+implementation_commit: "a44af0c18c09fcc4779844b7c90a9bbbc6451d4e"
 depends_on: [V61-005, V61-012]
 languages: [python, go, json, yaml]
 goal: >-
