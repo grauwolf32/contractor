@@ -5575,6 +5575,51 @@ func (e RuntimeTelemetryConfigAdapter) Valid() bool {
 	}
 }
 
+// Defines values for RuntimeToolsetCapability0AllocationDiscovery.
+const (
+	RuntimeToolsetCapability0AllocationDiscoveryTrue RuntimeToolsetCapability0AllocationDiscovery = true
+)
+
+// Valid indicates whether the value is a known member of the RuntimeToolsetCapability0AllocationDiscovery enum.
+func (e RuntimeToolsetCapability0AllocationDiscovery) Valid() bool {
+	switch e {
+	case RuntimeToolsetCapability0AllocationDiscoveryTrue:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RuntimeToolsetCapability0Ref.
+const (
+	RuntimeToolsetCapability0RefMcp1 RuntimeToolsetCapability0Ref = "mcp@1"
+)
+
+// Valid indicates whether the value is a known member of the RuntimeToolsetCapability0Ref enum.
+func (e RuntimeToolsetCapability0Ref) Valid() bool {
+	switch e {
+	case RuntimeToolsetCapability0RefMcp1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RuntimeToolsetCapability1AllocationDiscovery.
+const (
+	RuntimeToolsetCapability1AllocationDiscoveryFalse RuntimeToolsetCapability1AllocationDiscovery = false
+)
+
+// Valid indicates whether the value is a known member of the RuntimeToolsetCapability1AllocationDiscovery enum.
+func (e RuntimeToolsetCapability1AllocationDiscovery) Valid() bool {
+	switch e {
+	case RuntimeToolsetCapability1AllocationDiscoveryFalse:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ServerOperationConfigArguments0Optional.
 const (
 	ServerOperationConfigArguments0OptionalTrue ServerOperationConfigArguments0Optional = true
@@ -6229,6 +6274,21 @@ func (e ToolDiagnosticPageStatus) Valid() bool {
 	case ToolDiagnosticPageStatusPending:
 		return true
 	case ToolDiagnosticPageStatusUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ToolsetSelection0Ref.
+const (
+	ToolsetSelection0RefMcp1 ToolsetSelection0Ref = "mcp@1"
+)
+
+// Valid indicates whether the value is a known member of the ToolsetSelection0Ref enum.
+func (e ToolsetSelection0Ref) Valid() bool {
+	switch e {
+	case ToolsetSelection0RefMcp1:
 		return true
 	default:
 		return false
@@ -13685,17 +13745,26 @@ type RuntimeToolsetCapability struct {
 
 // RuntimeToolsetCapability0 defines model for RuntimeToolsetCapability.0.
 type RuntimeToolsetCapability0 struct {
-	AllocationDiscovery interface{} `json:"allocationDiscovery"`
-	Ref                 interface{} `json:"ref,omitempty"`
-	Tools               interface{} `json:"tools,omitempty"`
+	AllocationDiscovery RuntimeToolsetCapability0AllocationDiscovery `json:"allocationDiscovery"`
+	Ref                 *RuntimeToolsetCapability0Ref                `json:"ref,omitempty"`
+	Tools               interface{}                                  `json:"tools,omitempty"`
 }
+
+// RuntimeToolsetCapability0AllocationDiscovery defines model for RuntimeToolsetCapability.0.AllocationDiscovery.
+type RuntimeToolsetCapability0AllocationDiscovery bool
+
+// RuntimeToolsetCapability0Ref defines model for RuntimeToolsetCapability.0.Ref.
+type RuntimeToolsetCapability0Ref string
 
 // RuntimeToolsetCapability1 defines model for RuntimeToolsetCapability.1.
 type RuntimeToolsetCapability1 struct {
-	AllocationDiscovery interface{} `json:"allocationDiscovery,omitempty"`
-	Ref                 interface{} `json:"ref,omitempty"`
-	Tools               interface{} `json:"tools,omitempty"`
+	AllocationDiscovery *RuntimeToolsetCapability1AllocationDiscovery `json:"allocationDiscovery,omitempty"`
+	Ref                 interface{}                                   `json:"ref,omitempty"`
+	Tools               interface{}                                   `json:"tools,omitempty"`
 }
+
+// RuntimeToolsetCapability1AllocationDiscovery defines model for RuntimeToolsetCapability.1.AllocationDiscovery.
+type RuntimeToolsetCapability1AllocationDiscovery bool
 
 // RuntimeWorkerAuthorPatch defines model for RuntimeWorkerAuthorPatch.
 type RuntimeWorkerAuthorPatch struct {
@@ -14287,9 +14356,12 @@ type ToolsetSelection struct {
 
 // ToolsetSelection0 defines model for ToolsetSelection.0.
 type ToolsetSelection0 struct {
-	Ref   interface{} `json:"ref,omitempty"`
-	Tools interface{} `json:"tools,omitempty"`
+	Ref   *ToolsetSelection0Ref `json:"ref,omitempty"`
+	Tools interface{}           `json:"tools,omitempty"`
 }
+
+// ToolsetSelection0Ref defines model for ToolsetSelection.0.Ref.
+type ToolsetSelection0Ref string
 
 // ToolsetSelection1 defines model for ToolsetSelection.1.
 type ToolsetSelection1 struct {

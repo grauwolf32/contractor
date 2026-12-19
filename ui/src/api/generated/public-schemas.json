@@ -10211,6 +10211,7 @@
         },
         {
           "type": "object",
+          "additionalProperties": true,
           "required": ["connectTimeoutSeconds", "rpcTimeoutSeconds"],
           "properties": {
             "connectTimeoutSeconds": {
@@ -11022,6 +11023,7 @@
         },
         {
           "type": "object",
+          "additionalProperties": true,
           "properties": {
             "layer": { "type": "string", "enum": ["default", "run_labels"] }
           }
@@ -13822,6 +13824,7 @@
       "maxLength": 64,
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
       "not": {
+        "type": "string",
         "enum": [
           "list_skills",
           "load_skill",
@@ -13851,7 +13854,7 @@
       "oneOf": [
         {
           "properties": {
-            "ref": { "const": "mcp@1" },
+            "ref": { "type": "string", "const": "mcp@1" },
             "tools": {
               "maxItems": 64,
               "items": {
@@ -13944,7 +13947,9 @@
               }
             }
           },
-          "then": { "properties": { "runtime": { "const": "adk@1" } } }
+          "then": {
+            "properties": { "runtime": { "type": "string", "const": "adk@1" } }
+          }
         }
       ]
     },
@@ -14401,15 +14406,15 @@
         {
           "required": ["allocationDiscovery"],
           "properties": {
-            "allocationDiscovery": { "const": true },
-            "ref": { "const": "mcp@1" },
+            "allocationDiscovery": { "type": "boolean", "const": true },
+            "ref": { "type": "string", "const": "mcp@1" },
             "tools": { "maxItems": 0 }
           }
         },
         {
           "properties": {
-            "allocationDiscovery": { "const": false },
-            "ref": { "not": { "const": "mcp@1" } },
+            "allocationDiscovery": { "type": "boolean", "const": false },
+            "ref": { "not": { "type": "string", "const": "mcp@1" } },
             "tools": { "minItems": 1 }
           }
         }

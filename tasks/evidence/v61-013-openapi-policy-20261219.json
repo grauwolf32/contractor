@@ -1,0 +1,13 @@
+{
+  "task": "V61-013",
+  "date": "2026-12-19",
+  "unfixed_policy_violations": 9,
+  "targeted_roots": {
+    "policy": 1,
+    "consumers": 4
+  },
+  "failures": 0,
+  "skips": 0,
+  "generated_checks": "both passed",
+  "scope": "Explicit annotations only; strict policy gate unchanged. V61-007 read-model changes excluded from this commit."
+}

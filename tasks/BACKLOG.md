@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-143 open tasks: 25 in progress, 105 pending, 4 partial, 9 deferred. 2500 finished: 2475 completed, 25 archived.
+143 open tasks: 25 in progress, 105 pending, 4 partial, 9 deferred. 2501 finished: 2476 completed, 25 archived.
 
 ## In progress
 
@@ -263,7 +263,7 @@ tasks in `introduced_by`.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 75 | 114 | 73 | 157 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 150 |
-| Runtime labels, configuration and credentials (`runtime-config`) | 4 | 26 | 18 | 6 | 50 |
+| Runtime labels, configuration and credentials (`runtime-config`) | 4 | 26 | 19 | 6 | 51 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |

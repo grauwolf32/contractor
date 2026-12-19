@@ -1,0 +1,52 @@
+schema_version: "1.0"
+id: V61-013
+title: Declare MCP schema types and composed object policies explicitly
+milestone: toolset-runtime-configuration
+epic: runtime-config
+kind: defect
+introduced_by: V61-004
+priority: P2
+status: completed
+implementation_commit: "77145ea079a804cc86a53126f0c3187f41545b4b"
+depends_on: [V61-002, V61-004]
+languages: [yaml, go, typescript]
+goal: MCP public schemas pass the existing strict OpenAPI policy gate.
+context:
+  finding: >-
+    internal/httpapi/public/openapi_contract_test.go:117 and :125 report nine violations in
+    api/openapi/contractor-public-v1.yaml: NormalizedRuntimeMCPConfig and MCPRuntimeFieldOrigin
+    composed objects omit their unknown-field policy; MCP const/enum constraints omit types.
+    Reproduced by the named strict contract test while executing V61-007. The composed MCP
+    configuration/origin schemas came from V61-002; selections and capability constraints
+    came from V61-004. Existing schema constraints already enforce the intended behavior.
+  siblings: >-
+    Cover both composition overlays, MCPToolName, ToolsetSelection, AgentTemplateBody and
+    RuntimeToolsetCapability. Regenerate both clients and UI response validators. Keep the
+    strict policy checker unchanged.
+scope:
+  in:
+    - Explicit primitive types and unknown-field policy for every reported MCP schema sibling.
+    - Generated consumers and the existing real OpenAPI regression path.
+  out:
+    - No transport, stored schema, permission or compatibility change.
+acceptance_criteria:
+  - id: A1
+    text: The strict policy test passes and still rejects undeclared types and object policies.
+  - id: A2
+    text: Both generated clients match the annotated schema and existing MCP contract cases pass.
+  - id: A3
+    text: Record the nine failures observed before this correction without weakening the gate.
+tests:
+  - command: go test -count=1 ./internal/httpapi/public -run '^TestPublicOpenAPIContractIsValidAndPolicySafe$'
+    covers: [A1, A3]
+  - command: make generate-public-client-check ui-generate-check
+    covers: [A2]
+verification_requirements:
+  - Run the focused public schema and MCP contract consumers; no full suite is required.
+verification:
+  date: "2026-12-19"
+  result: >-
+    The existing policy test failed with all nine reported violations before this fix, then
+    passed. Four selected MCP/public-client and literal-checker regression roots passed with
+    no skips. Both generator checks passed. The strict gate is unchanged.
+  evidence: tasks/evidence/v61-013-openapi-policy-20261219.json

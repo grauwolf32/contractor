@@ -18153,6 +18153,7 @@ components:
       allOf:
         - {$ref: '#/components/schemas/RuntimeMCPConfig'}
         - type: object
+          additionalProperties: true
           required: [connectTimeoutSeconds, rpcTimeoutSeconds]
           properties:
             connectTimeoutSeconds: {$ref: '#/components/schemas/MCPConnectTimeoutSeconds'}
@@ -18661,6 +18662,7 @@ components:
       allOf:
         - {$ref: '#/components/schemas/RuntimeFieldOrigin'}
         - type: object
+          additionalProperties: true
           properties:
             layer: {type: string, enum: [default, run_labels]}
     StageRuntimeOrigins:
@@ -20260,6 +20262,7 @@ components:
       maxLength: 64
       pattern: ^[A-Za-z0-9][A-Za-z0-9_.-]*$
       not:
+        type: string
         enum:
         - list_skills
         - load_skill
@@ -20284,6 +20287,7 @@ components:
       oneOf:
       - properties:
           ref:
+            type: string
             const: mcp@1
           tools:
             maxItems: 64
@@ -20370,6 +20374,7 @@ components:
         then:
           properties:
             runtime:
+              type: string
               const: adk@1
     ToolExecutionConfig:
       type: object
@@ -20611,16 +20616,20 @@ components:
         - allocationDiscovery
         properties:
           allocationDiscovery:
+            type: boolean
             const: true
           ref:
+            type: string
             const: mcp@1
           tools:
             maxItems: 0
       - properties:
           allocationDiscovery:
+            type: boolean
             const: false
           ref:
             not:
+              type: string
               const: mcp@1
           tools:
             minItems: 1
