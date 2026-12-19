@@ -5215,6 +5215,72 @@ func (e RuntimeConfigDocumentKind) Valid() bool {
 	}
 }
 
+// Defines values for RuntimeConfigSummaryMcp0State.
+const (
+	RuntimeConfigSummaryMcp0StateAbsent RuntimeConfigSummaryMcp0State = "absent"
+	RuntimeConfigSummaryMcp0StateClear  RuntimeConfigSummaryMcp0State = "clear"
+)
+
+// Valid indicates whether the value is a known member of the RuntimeConfigSummaryMcp0State enum.
+func (e RuntimeConfigSummaryMcp0State) Valid() bool {
+	switch e {
+	case RuntimeConfigSummaryMcp0StateAbsent:
+		return true
+	case RuntimeConfigSummaryMcp0StateClear:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RuntimeConfigSummaryMcp1State.
+const (
+	Configured RuntimeConfigSummaryMcp1State = "configured"
+)
+
+// Valid indicates whether the value is a known member of the RuntimeConfigSummaryMcp1State enum.
+func (e RuntimeConfigSummaryMcp1State) Valid() bool {
+	switch e {
+	case Configured:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RuntimeConfigSummaryOtherSections.
+const (
+	PlannerTelemetry           RuntimeConfigSummaryOtherSections = "planner.telemetry"
+	WorkerCaido                RuntimeConfigSummaryOtherSections = "worker.caido"
+	WorkerHttpProxy            RuntimeConfigSummaryOtherSections = "worker.httpProxy"
+	WorkerInteractsh           RuntimeConfigSummaryOtherSections = "worker.interactsh"
+	WorkerLlmGatewayCredential RuntimeConfigSummaryOtherSections = "worker.llmGateway.credential"
+	WorkerLlmGatewayGateway    RuntimeConfigSummaryOtherSections = "worker.llmGateway.gateway"
+	WorkerTelemetry            RuntimeConfigSummaryOtherSections = "worker.telemetry"
+)
+
+// Valid indicates whether the value is a known member of the RuntimeConfigSummaryOtherSections enum.
+func (e RuntimeConfigSummaryOtherSections) Valid() bool {
+	switch e {
+	case PlannerTelemetry:
+		return true
+	case WorkerCaido:
+		return true
+	case WorkerHttpProxy:
+		return true
+	case WorkerInteractsh:
+		return true
+	case WorkerLlmGatewayCredential:
+		return true
+	case WorkerLlmGatewayGateway:
+		return true
+	case WorkerTelemetry:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RuntimeCredentialInUseDetailsKind.
 const (
 	RuntimeCredentialInUse RuntimeCredentialInUseDetailsKind = "runtime_credential_in_use"
@@ -13486,6 +13552,37 @@ type RuntimeConfigSpec struct {
 	Worker  *RuntimeWorkerPatch  `json:"worker,omitempty"`
 }
 
+// RuntimeConfigSummary defines model for RuntimeConfigSummary.
+type RuntimeConfigSummary struct {
+	Mcp           RuntimeConfigSummary_Mcp            `json:"mcp"`
+	OtherSections []RuntimeConfigSummaryOtherSections `json:"otherSections"`
+}
+
+// RuntimeConfigSummaryMcp0 defines model for RuntimeConfigSummary.Mcp.0.
+type RuntimeConfigSummaryMcp0 struct {
+	State RuntimeConfigSummaryMcp0State `json:"state"`
+}
+
+// RuntimeConfigSummaryMcp0State defines model for RuntimeConfigSummary.Mcp.0.State.
+type RuntimeConfigSummaryMcp0State string
+
+// RuntimeConfigSummaryMcp1 defines model for RuntimeConfigSummary.Mcp.1.
+type RuntimeConfigSummaryMcp1 struct {
+	State       RuntimeConfigSummaryMcp1State `json:"state"`
+	ValueDigest Digest                        `json:"valueDigest"`
+}
+
+// RuntimeConfigSummaryMcp1State defines model for RuntimeConfigSummary.Mcp.1.State.
+type RuntimeConfigSummaryMcp1State string
+
+// RuntimeConfigSummary_Mcp defines model for RuntimeConfigSummary.Mcp.
+type RuntimeConfigSummary_Mcp struct {
+	union json.RawMessage
+}
+
+// RuntimeConfigSummaryOtherSections defines model for RuntimeConfigSummary.OtherSections.
+type RuntimeConfigSummaryOtherSections string
+
 // RuntimeConfigVersion defines model for RuntimeConfigVersion.
 type RuntimeConfigVersion = string
 
@@ -13623,6 +13720,7 @@ type RuntimeLabelBinding struct {
 	CreatedBy AuditActor              `json:"createdBy"`
 	Label     RuntimeInfrastructureId `json:"label"`
 	Revision  string                  `json:"revision"`
+	Summary   RuntimeConfigSummary    `json:"summary"`
 	UpdatedAt time.Time               `json:"updatedAt"`
 	UpdatedBy AuditActor              `json:"updatedBy"`
 }
@@ -14607,6 +14705,20 @@ type WorkflowFailureTransition struct {
 	union json.RawMessage
 }
 
+// WorkflowMCPRequirements defines model for WorkflowMCPRequirements.
+type WorkflowMCPRequirements struct {
+	Consumers []struct {
+		LogicalAgent ConfigId      `json:"logicalAgent"`
+		Stage        ConfigId      `json:"stage"`
+		Tools        []MCPToolName `json:"tools"`
+	} `json:"consumers"`
+
+	// Required Local Workflow requirement; no remote availability claim.
+	Required       bool `json:"required"`
+	TotalConsumers int  `json:"totalConsumers"`
+	Truncated      bool `json:"truncated"`
+}
+
 // WorkflowMaterialDescriptor defines model for WorkflowMaterialDescriptor.
 type WorkflowMaterialDescriptor struct {
 	Digest    AuditCommonDigest                   `json:"digest"`
@@ -14672,11 +14784,12 @@ type WorkflowResource struct {
 	Inputs      map[string]ArtifactSlot `json:"inputs"`
 
 	// MaxSubtasks Maximum subtasks per modeled Planner invocation in this Workflow, including summary continuation; omission selects 32. Independent call, token and byte budgets still apply.
-	MaxSubtasks  *PlannerSubtaskLimit                  `json:"maxSubtasks,omitempty"`
-	Outputs      map[string]WorkflowOutputArtifactSlot `json:"outputs"`
-	Parameters   map[string]ParameterSlot              `json:"parameters"`
-	Presentation *WorkflowPresentation                 `json:"presentation,omitempty"`
-	Ref          WorkflowRef                           `json:"ref"`
+	MaxSubtasks     *PlannerSubtaskLimit                  `json:"maxSubtasks,omitempty"`
+	McpRequirements WorkflowMCPRequirements               `json:"mcpRequirements"`
+	Outputs         map[string]WorkflowOutputArtifactSlot `json:"outputs"`
+	Parameters      map[string]ParameterSlot              `json:"parameters"`
+	Presentation    *WorkflowPresentation                 `json:"presentation,omitempty"`
+	Ref             WorkflowRef                           `json:"ref"`
 
 	// StageTimeoutSeconds Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
 	StageTimeoutSeconds *WorkflowStageTimeoutSeconds     `json:"stageTimeoutSeconds,omitempty"`
@@ -19721,6 +19834,68 @@ func (t PublishConfigurationRequest) MarshalJSON() ([]byte, error) {
 }
 
 func (t *PublishConfigurationRequest) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsRuntimeConfigSummaryMcp0 returns the union data inside the RuntimeConfigSummary_Mcp as a RuntimeConfigSummaryMcp0
+func (t RuntimeConfigSummary_Mcp) AsRuntimeConfigSummaryMcp0() (RuntimeConfigSummaryMcp0, error) {
+	var body RuntimeConfigSummaryMcp0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuntimeConfigSummaryMcp0 overwrites any union data inside the RuntimeConfigSummary_Mcp as the provided RuntimeConfigSummaryMcp0
+func (t *RuntimeConfigSummary_Mcp) FromRuntimeConfigSummaryMcp0(v RuntimeConfigSummaryMcp0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRuntimeConfigSummaryMcp0 performs a merge with any union data inside the RuntimeConfigSummary_Mcp, using the provided RuntimeConfigSummaryMcp0
+func (t *RuntimeConfigSummary_Mcp) MergeRuntimeConfigSummaryMcp0(v RuntimeConfigSummaryMcp0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsRuntimeConfigSummaryMcp1 returns the union data inside the RuntimeConfigSummary_Mcp as a RuntimeConfigSummaryMcp1
+func (t RuntimeConfigSummary_Mcp) AsRuntimeConfigSummaryMcp1() (RuntimeConfigSummaryMcp1, error) {
+	var body RuntimeConfigSummaryMcp1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuntimeConfigSummaryMcp1 overwrites any union data inside the RuntimeConfigSummary_Mcp as the provided RuntimeConfigSummaryMcp1
+func (t *RuntimeConfigSummary_Mcp) FromRuntimeConfigSummaryMcp1(v RuntimeConfigSummaryMcp1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRuntimeConfigSummaryMcp1 performs a merge with any union data inside the RuntimeConfigSummary_Mcp, using the provided RuntimeConfigSummaryMcp1
+func (t *RuntimeConfigSummary_Mcp) MergeRuntimeConfigSummaryMcp1(v RuntimeConfigSummaryMcp1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RuntimeConfigSummary_Mcp) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RuntimeConfigSummary_Mcp) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

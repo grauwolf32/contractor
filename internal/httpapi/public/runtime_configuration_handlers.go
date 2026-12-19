@@ -24,8 +24,9 @@ type RuntimeConfigManagement interface {
 	Publish(context.Context, []byte, string, string) (runtimeconfig.PublishResult, error)
 	ListVersions(context.Context, string, string, int) ([]runtimeconfig.Version, error)
 	GetVersion(context.Context, string, string) (runtimeconfig.Version, error)
-	ListBindings(context.Context, string, int) ([]runtimeconfig.Binding, error)
+	ListBindings(context.Context, string, int) ([]runtimeconfig.BindingView, error)
 	GetBinding(context.Context, string) (runtimeconfig.Binding, error)
+	GetBindingView(context.Context, string) (runtimeconfig.BindingView, error)
 	CreateBinding(context.Context, string, runtimeconfig.Ref, string, string, time.Time) (runtimeconfig.BindingMutationResult, error)
 	Rebind(context.Context, string, uint64, runtimeconfig.Ref, string, string, time.Time) (runtimeconfig.BindingMutationResult, error)
 	DeleteBinding(context.Context, string, uint64, string, string, time.Time) (runtimeconfig.BindingMutationResult, error)
@@ -189,7 +190,7 @@ func (h *runtimeConfigurationHandlers) listRuntimeLabels(w http.ResponseWriter, 
 	if err != nil {
 		return err
 	}
-	bindings, page, err := paginate(h.cursors, bindings, limit, "runtime-labels", func(last runtimeconfig.Binding) []string {
+	bindings, page, err := paginate(h.cursors, bindings, limit, "runtime-labels", func(last runtimeconfig.BindingView) []string {
 		return []string{last.Label}
 	})
 	if err != nil {
@@ -212,7 +213,7 @@ func (h *runtimeConfigurationHandlers) getRuntimeLabel(w http.ResponseWriter, r 
 	if !validRuntimeInfrastructureID(label) {
 		return errInvalidRequest
 	}
-	binding, err := h.RuntimeConfigs.GetBinding(r.Context(), label)
+	binding, err := h.RuntimeConfigs.GetBindingView(r.Context(), label)
 	if err != nil {
 		return err
 	}
@@ -270,15 +271,25 @@ func (h *runtimeConfigurationHandlers) putRuntimeLabel(w http.ResponseWriter, r 
 		}
 	}
 	h.auditRuntimeMutation(r, "runtime_label.put", label, result.Replayed)
-	w.Header().Set("ETag", strconv.Quote(strconv.FormatUint(result.Binding.Revision, 10)))
-	if result.Replayed {
-		w.Header().Set("Idempotency-Replayed", "true")
-	}
 	status := http.StatusOK
 	if mode == labelMutationCreate {
 		status = http.StatusCreated
 	}
-	writeJSON(w, status, runtimeLabelResource(*result.Binding))
+	// Read the immutable version from the receipt, never the current binding.
+	version, err := h.RuntimeConfigs.GetVersion(r.Context(), result.Binding.Ref.Name, result.Binding.Ref.Version)
+	if err != nil {
+		return err
+	}
+	if version.Ref != result.Binding.Ref {
+		return errors.New("Runtime label receipt version mismatch")
+	}
+	w.Header().Set("ETag", strconv.Quote(strconv.FormatUint(result.Binding.Revision, 10)))
+	if result.Replayed {
+		w.Header().Set("Idempotency-Replayed", "true")
+	}
+	writeJSON(w, status, runtimeLabelResource(runtimeconfig.BindingView{
+		Binding: *result.Binding, Summary: runtimeconfig.Summarize(version.Spec),
+	}))
 	return nil
 }
 
@@ -453,11 +464,12 @@ func runtimeConfigResource(version runtimeconfig.Version) runtimeConfigResourceR
 	}
 }
 
-func runtimeLabelResource(binding runtimeconfig.Binding) runtimeLabelResponse {
+func runtimeLabelResource(binding runtimeconfig.BindingView) runtimeLabelResponse {
 	return runtimeLabelResponse{
 		Label: binding.Label, Config: binding.Ref, Revision: strconv.FormatUint(binding.Revision, 10),
 		CreatedBy: binding.CreatedBy, CreatedAt: binding.CreatedAt,
 		UpdatedBy: binding.UpdatedBy, UpdatedAt: binding.UpdatedAt,
+		Summary: binding.Summary,
 	}
 }
 

@@ -36,6 +36,12 @@ it.each(cases)("checks Project selection $name", (c) => {
     {
       ref: { name: "documents", version: "1" },
       entryStage: "read",
+      mcpRequirements: {
+        required: false,
+        totalConsumers: 0,
+        consumers: [],
+        truncated: false,
+      },
       inputs: {
         materials: {
           required: !c.optional,

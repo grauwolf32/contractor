@@ -91,13 +91,14 @@ type runtimeLabelPageResponse struct {
 }
 
 type runtimeLabelResponse struct {
-	Label     string            `json:"label"`
-	Config    runtimeconfig.Ref `json:"config"`
-	Revision  string            `json:"revision"`
-	CreatedBy string            `json:"createdBy"`
-	CreatedAt time.Time         `json:"createdAt"`
-	UpdatedBy string            `json:"updatedBy"`
-	UpdatedAt time.Time         `json:"updatedAt"`
+	Summary   runtimeconfig.ConfigSummary `json:"summary"`
+	Label     string                      `json:"label"`
+	Config    runtimeconfig.Ref           `json:"config"`
+	Revision  string                      `json:"revision"`
+	CreatedBy string                      `json:"createdBy"`
+	CreatedAt time.Time                   `json:"createdAt"`
+	UpdatedBy string                      `json:"updatedBy"`
+	UpdatedAt time.Time                   `json:"updatedAt"`
 }
 
 type runtimeLabelMutationRequest struct {

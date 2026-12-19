@@ -1,0 +1,102 @@
+{
+  "task": "V61-007",
+  "date": "2026-12-19",
+  "sourceCommit": "43b5ae3eba6f492e398b4189cc1969318d97030e",
+  "sourceUpdates": {
+    "api/openapi/contractor-public-v1.yaml": "009ebea637a784b47accf5cdedfc771d189988f9eea31234c68c93cec324da8d",
+    "api/testdata/readers.json": "c8401a3cadbbe56535f769cd1d8002c5609f3c58b435617240b87a6425d41173",
+    "docs/spec/configuration/runtime-config.md": "5e25692ceb8c3bda7e5eb8ffdfa48c9a692534b8729c0c9cfc619a70b918c26e",
+    "docs/spec/configuration/workflows.md": "e156cb80944cbbc5889560dfd87c9737a862ca397bc85926da986d077e1baca1",
+    "docs/spec/platform/limits.md": "e9937b178998070819df78e95eb1719b8984509ce60c755cb9dd0bfabccaa0f0",
+    "internal/httpapi/public/page_limit_postgres_test.go": "2cca19134f6383ca5ca8c5f65a2a6ada265a1fc1b61e0b0e20ad2cb3476579b2",
+    "internal/httpapi/public/runtime_configuration_fakes_test.go": "c236b675d9da7c1d0b3a6816394e1c53f7d6ecea04ab3c247ce424a415f6dab7",
+    "internal/httpapi/public/runtime_configuration_handlers.go": "fbf0e2a204c2a1f10c5c0302c28c48b7237812239041eb70a3b4effbdd425769",
+    "internal/httpapi/public/types_configuration.go": "4ce5da670b3e326ecaec2498e918f890bdcf44ca18b8bea0aaf5510e15390a5c",
+    "internal/httpapi/public/types_operations.go": "002db0af7547d9ea9dac5d1e8e357cb1bafd2a79a8f35fde9072e1eff57be8e1",
+    "internal/httpapi/public/workflow_handlers.go": "93bcefe63f6442ed79bb05a580448ddf0f2c7cd4c179fb56ff535d0941e1cac8",
+    "internal/publicclient/generated/public.gen.go": "79424e109500dc7ecec3ae00952ad1adcc4d78fcd3cfe813b32136a0f4c78e3b",
+    "internal/runtimeconfig/management.go": "0cf7fd87998fad77b02b5789f668d8a2cd1d10d4a4950eabbfaadba215f48061",
+    "internal/runtimeconfig/mcp_pinning_postgres_test.go": "ba8c6620df261ef2542f8db34ce1d0d1eb99f16ec9e89eab4715f16446c2cfa2",
+    "ui/src/api/generated/public-schemas.json": "1ef0e581df664be89a4de3be63e4c0480d3c84c11539c1ab298e228a79ac2695",
+    "ui/src/api/generated/public.ts": "11028bcc8bfa35c82383730845b100b2fabfe0505ffb00cc755f448953d56f58",
+    "ui/src/api/generated/response-schemas.ts": "56e143a027aa1ffe7821d745d25c3720868508704eeca18acfd01688e7fdb53a",
+    "ui/src/api/operations.test.ts": "58ec9ee66373059a1dabfb0b10a1b8c0c1265d0e7c8465a7e98c0fe0e11ab5fa",
+    "ui/src/api/runtime-configuration.test.ts": "8be698f9f3b04158cf5a9941cf29ef7b6ecac628c1fdb85b7fa44393a74bce5e",
+    "ui/src/api/runtime-labels.test.ts": "1cb085cf5a8bd6dc75a4b01b1b8ec64767717dcf88ffd744afd0121e04dfc22f",
+    "ui/src/api/workflows.test.ts": "5124e836c99730d351a39322f2554ce931301d23874b95e3525be02fd0e066e6",
+    "ui/src/api/workflows.ts": "fbbfc04fb76cc2e5ebf9d8c353b60e7612afed5e4b58c3b9b75cb508e6317191",
+    "ui/src/routes/operations/runtime-configs/configuration.test.tsx": "77294922d63cf2c8f311e8021edf4ad87b62c1a2fe415165017e54085bcb1df3",
+    "ui/src/routes/projects/material-selection.test.tsx": "d8b68746ea2920f889b26b708a69a6d6c718c19268ae0ec977dcf854a3e426dc",
+    "ui/src/routes/runs/output-model.test.ts": "8e6efd7e981349f404d6274002257838a2ed3cbc7ffdf62d0ff319757d28086a",
+    "ui/src/routes/workflows/workflows.test.tsx": "e4b77495cd375ce52b3fa5f1d0e0f030aa8e3ac82438a2181cfa01fcb94d8941",
+    "ui/src/run-drafts/validation.test.ts": "dd00cc672c552390fac8d7d6ab6f1b63e4b1f28bd9caec088f81ca22e9015bf4",
+    "ui/src/test/builders-execution.ts": "0e2df0224633b07189e05e9180329d94e35369ea89d1b7296effd4b11f5980ee",
+    "api/testdata/mcp-gateway/read-model-summary-cases.json": "051290cfdee4eb0b80c26ef7be03c183da86e0ae51eb83f32f778a4c0907bbbb",
+    "internal/httpapi/public/mcp_projection_test.go": "ba038c239e79b51521330815f05e52b48b43142c1282b0796661047580d95d18",
+    "internal/runtimeconfig/summary.go": "f0fa763247d4c1d12340a24e765747dccc3e8a30a205f020944e656cd07b5846",
+    "internal/runtimeconfig/summary_test.go": "f1b38183a7dce7e59b3f86a977fd62369e753cf21094f0e03cc0a9d60132d842"
+  },
+  "checks": {
+    "go_roots": {
+      "go-final": [
+        "TestMCPSummaryUsesNormalizedMergeValue",
+        "TestMCPPostgresSummaryPagesAndConcurrentRebind",
+        "TestMCPPostgresDefaultRunPinsAndConcurrentRebind",
+        "TestPublicConfigurationProjectionContracts",
+        "TestMCPWorkflowProjectionIncludesLaterConsumersAndBoundsPreview",
+        "TestMCPLabelMutationReplayKeepsOriginalSafeSummary",
+        "TestSharedMCPReadModelSummaryCases",
+        "TestPublicOpenAPIContractIsValidAndPolicySafe",
+        "TestPublicListFakesRejectReadsBeyondThePageFetchBound",
+        "TestWorkflowDetailProjectsSafeOpenAPIFields",
+        "TestWorkflowContextManagementProjectionIsReferenceOnly",
+        "TestWorkflowDetailProjectsSafeSkillRequirements",
+        "TestPostgresRunRepeatUsesExactCreationLineageWithoutMutation",
+        "TestPostgresRepeatRefusesChangedInputSourceScope",
+        "TestRuntimeOperationsCreateBindAndKeepCredentialMaterialWriteOnly",
+        "TestRuntimeLabelConcurrentCASAndReplay"
+      ],
+      "preview-limit": [
+        "TestMCPWorkflowProjectionIncludesLaterConsumersAndBoundsPreview",
+        "TestSharedMCPReadModelSummaryCases"
+      ]
+    },
+    "go_failures": 0,
+    "go_skips": 0,
+    "ui_initial_consumer_passes": 258,
+    "ui_final_limit_and_parser_passes": 93,
+    "ui_unique_passes": 259,
+    "typecheck": "both TypeScript projects passed",
+    "generators": "Go and UI freshness checks passed",
+    "lint": "affected UI ESLint and Prettier passed",
+    "specification": "52 documents consistent",
+    "shared_fixture_sources": "passed"
+  },
+  "coverage": [
+    "33 later MCP consumers with a native entry Stage; 32-row preview, complete total and explicit truncation",
+    "Normalized merge-value equality across config identities and default omission; credential and RPC changes conflict",
+    "201 real PostgreSQL label rows across pages; two statements at page sizes 1 and 200",
+    "Deterministic rebind between binding and exact-version reads; eight real concurrent MCP pin/rebind/read races",
+    "Actual label mutation receipt replay after rebind retains original ref, revision and summary",
+    "Five UI pages collect all 201 labels without any config document or MCP request",
+    "Strict generated response schemas, consumer correlation, safe provenance and Repeat consumers"
+  ],
+  "cleanup": {
+    "database": "explicitly dropped and absence verified",
+    "container_and_anonymous_volume": "removed"
+  },
+  "limits": [
+    "V61-008 owns connection selection and Operations interactions; V61-009 owns integrated browser/process release acceptance.",
+    "No full suite, live model, Eval, demo mutation or deployment."
+  ],
+  "commands": [
+    "CONTRACTOR_TEST_DATABASE_URL=<owned fixture> go test -json -count=1 -race ./internal/runtimeconfig ./internal/httpapi/public -run '^(TestMCPSummaryUsesNormalizedMergeValue|TestMCPPostgresSummaryPagesAndConcurrentRebind|TestMCPPostgresDefaultRunPinsAndConcurrentRebind|TestPublicConfigurationProjectionContracts|TestMCPWorkflowProjectionIncludesLaterConsumersAndBoundsPreview|TestMCPLabelMutationReplayKeepsOriginalSafeSummary|TestSharedMCPReadModelSummaryCases|TestPublicOpenAPIContractIsValidAndPolicySafe|TestPublicListFakesRejectReadsBeyondThePageFetchBound|TestWorkflowDetailProjectsSafeOpenAPIFields|TestWorkflowContextManagementProjectionIsReferenceOnly|TestWorkflowDetailProjectsSafeSkillRequirements|TestPostgresRunRepeatUsesExactCreationLineageWithoutMutation|TestPostgresRepeatRefusesChangedInputSourceScope|TestRuntimeOperationsCreateBindAndKeepCredentialMaterialWriteOnly|TestRuntimeLabelConcurrentCASAndReplay)$'",
+    "go test -json -count=1 ./internal/httpapi/public -run '^(TestMCPWorkflowProjectionIncludesLaterConsumersAndBoundsPreview|TestSharedMCPReadModelSummaryCases)$'",
+    "vitest --run src/api/workflows.test.ts src/api/runtime-labels.test.ts src/api/runtime-configuration.test.ts src/api/runs.test.ts src/api/operations.test.ts src/api/runtime-config-contract.test.ts src/routes/operations/runtime-configs/configuration.test.tsx src/routes/projects/material-selection.test.tsx src/routes/runs/output-model.test.ts src/routes/workflows/workflows.test.tsx src/run-drafts/validation.test.ts",
+    "vitest --run src/api/workflows.test.ts src/api/runtime-configuration.test.ts",
+    "make generate-public-client-check ui-generate-check",
+    "cd ui && corepack pnpm typecheck",
+    "python3 scripts/check_spec.py",
+    "python3 scripts/shared_fixture_gate.py --sources-only"
+  ]
+}

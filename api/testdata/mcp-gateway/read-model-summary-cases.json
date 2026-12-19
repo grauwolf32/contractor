@@ -1,0 +1,107 @@
+{
+  "consumerPreviewLimit": 32,
+  "cases": [
+    {
+      "name": "absent",
+      "summary": {
+        "mcp": {
+          "state": "absent"
+        },
+        "otherSections": []
+      },
+      "valid": true
+    },
+    {
+      "name": "clear",
+      "summary": {
+        "mcp": {
+          "state": "clear"
+        },
+        "otherSections": []
+      },
+      "valid": true
+    },
+    {
+      "name": "configured",
+      "summary": {
+        "mcp": {
+          "state": "configured",
+          "valueDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "otherSections": [
+          "worker.telemetry"
+        ]
+      },
+      "valid": true
+    },
+    {
+      "name": "missing-digest",
+      "summary": {
+        "mcp": {
+          "state": "configured"
+        },
+        "otherSections": []
+      },
+      "valid": false
+    },
+    {
+      "name": "unknown-state",
+      "summary": {
+        "mcp": {
+          "state": "ready",
+          "valueDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "otherSections": []
+      },
+      "valid": false
+    },
+    {
+      "name": "digest-on-clear",
+      "summary": {
+        "mcp": {
+          "state": "clear",
+          "valueDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "otherSections": []
+      },
+      "valid": false
+    },
+    {
+      "name": "raw-endpoint",
+      "summary": {
+        "mcp": {
+          "state": "configured",
+          "valueDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "endpoint": "https://example.test/mcp"
+        },
+        "otherSections": []
+      },
+      "valid": false
+    },
+    {
+      "name": "unknown-section",
+      "summary": {
+        "mcp": {
+          "state": "absent"
+        },
+        "otherSections": [
+          "worker.password"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "duplicate-section",
+      "summary": {
+        "mcp": {
+          "state": "absent"
+        },
+        "otherSections": [
+          "worker.telemetry",
+          "worker.telemetry"
+        ]
+      },
+      "valid": false
+    }
+  ]
+}

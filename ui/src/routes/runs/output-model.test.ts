@@ -44,6 +44,12 @@ describe("Run output presentation model", () => {
       const workflow = {
         ref: { name: "check", version: "1" },
         entryStage: "review",
+        mcpRequirements: {
+          required: false,
+          totalConsumers: 0,
+          consumers: [],
+          truncated: false,
+        },
         parameters: {},
         inputs: {},
         stages: {},
@@ -113,6 +119,12 @@ describe("Run output presentation model", () => {
     const workflow = {
       ref: { name: "review-source", version: "2026.09" },
       entryStage: "review",
+      mcpRequirements: {
+        required: false,
+        totalConsumers: 0,
+        consumers: [],
+        truncated: false,
+      },
       parameters: {},
       inputs: {},
       outputs: declarations,

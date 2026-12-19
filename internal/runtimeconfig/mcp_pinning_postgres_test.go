@@ -130,16 +130,22 @@ func TestMCPPostgresDefaultRunPinsAndConcurrentRebind(t *testing.T) {
 			t.Fatal(err)
 		}
 		var observed runtimeconfig.RunSnapshot
-		var pinErr, rebindErr error
+		var view runtimeconfig.BindingView
+		var pinErr, rebindErr, viewErr error
 		var joined sync.WaitGroup
-		joined.Add(2)
+		joined.Add(3)
 		start := make(chan struct{})
 		go func() { defer joined.Done(); <-start; observed, pinErr = pin(nil, true) }()
 		go func() { defer joined.Done(); <-start; rebindErr = rebind(second, fmt.Sprintf("race-%d", iteration)) }()
+		go func() { defer joined.Done(); <-start; view, viewErr = management.GetBindingView(ctx, "default") }()
 		close(start)
 		joined.Wait()
-		if pinErr != nil || rebindErr != nil {
-			t.Fatalf("pin/rebind race failed: %v / %v", pinErr, rebindErr)
+		if pinErr != nil || rebindErr != nil || viewErr != nil {
+			t.Fatalf("pin/rebind/view race failed: %v / %v / %v", pinErr, rebindErr, viewErr)
+		}
+		version, err := repo.GetVersionByRef(ctx, view.Ref)
+		if err != nil || view.Summary.MCP != runtimeconfig.Summarize(version.Spec).MCP || view.Summary.MCP.State != "configured" {
+			t.Fatal("MCP view mixed a binding revision and another connection", err)
 		}
 		expected := "pin-key-a"
 		if observed.Default.Config == second {

@@ -1529,6 +1529,25 @@ owned by [Runs](../execution/runs.md).
 
 ### Operations API
 
+**RCF-R193.** Existing Runtime label list, detail and mutation responses include
+a safe `summary`. Its MCP state is `absent`, `clear` or `configured`. Only
+`configured` carries `valueDigest`: SHA-256 over compact JSON of the normalized
+atomic MCP value used by the Run merge, including credential reference, CA and
+default budgets, excluding document identity. Equal values in different config
+versions have equal value digests. Never expose endpoint, credential material,
+HTTP state or CA contents through this summary. `otherSections` lists the other
+present merge units, in canonical order, including explicit clears.
+
+Read one bounded binding page and then its exact immutable versions in one
+batch; preserve the observed revision and ref under concurrent rebind. A page
+needs at most two statements and reads at most 201 documents under LIM-RCF-7
+(25.125 MiB canonical bytes), independently of the fleet size. Mutation replay
+summarizes the immutable version from its receipt, even after rebind. A failed
+summary read is an error, never empty coverage. This projection describes local
+configuration only; allocation preparation owns remote permission and readiness.
+Reconsider the batch representation if this bounded worst case is insufficient
+for a measured caller; do not introduce a mutable inventory mirror.
+
 These requirements apply to the endpoints listed under [Public Operations
 API](#public-operations-api).
 

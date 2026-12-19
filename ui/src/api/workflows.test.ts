@@ -31,6 +31,58 @@ function response(value: unknown, status = 200): Response {
 
 describe("Workflow API", () => {
   it.each([
+    {
+      required: true,
+      totalConsumers: 1,
+      truncated: false,
+      consumers: [
+        { stage: "execute", logicalAgent: "analyst", tools: ["docs-lookup"] },
+      ],
+      valid: true,
+    },
+    {
+      required: false,
+      totalConsumers: 1,
+      truncated: false,
+      consumers: [
+        { stage: "execute", logicalAgent: "analyst", tools: ["docs-lookup"] },
+      ],
+      valid: false,
+    },
+    {
+      required: true,
+      totalConsumers: 33,
+      truncated: true,
+      consumers: [],
+      valid: false,
+    },
+    {
+      required: true,
+      totalConsumers: 1,
+      truncated: false,
+      consumers: [
+        { stage: "missing", logicalAgent: "analyst", tools: ["docs-lookup"] },
+      ],
+      valid: false,
+    },
+  ])(
+    "checks MCP consumer projection consistency $valid",
+    async ({ valid, ...mcpRequirements }) => {
+      const workflow = workflowResource("mcp-read", "1", { mcpRequirements });
+      const api = new PublicAPI(
+        runtimeConfig,
+        vi.fn(async () => response(workflow)),
+      );
+      const result = getWorkflow(api, "mcp-read", "1");
+      if (valid)
+        await expect(result).resolves.toMatchObject({ mcpRequirements });
+      else
+        await expect(result).rejects.toMatchObject({
+          code: "invalid_api_response",
+        });
+    },
+  );
+  it.each([
     { transition: { kind: "fail" }, valid: true },
     {
       transition: { kind: "retry", maxAttempts: 2, then: { kind: "fail" } },

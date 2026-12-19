@@ -93,7 +93,43 @@ export async function getWorkflow(
       ...(signal === undefined ? {} : { signal }),
     }),
   );
-  return requireData(result);
+  return requireWorkflowMCPProjection(
+    requireData(result),
+    result.response.status,
+  );
+}
+
+function requireWorkflowMCPProjection(
+  workflow: WorkflowResource,
+  status: number,
+): WorkflowResource {
+  const mcp = workflow.mcpRequirements;
+  const previewLimit = schemaLimit(
+    "WorkflowMCPRequirements",
+    "maxItems",
+    "properties",
+    "consumers",
+  );
+  const identities = mcp.consumers.map(
+    (consumer) => `${consumer.stage}/${consumer.logicalAgent}`,
+  );
+  if (
+    mcp.required !== mcp.totalConsumers > 0 ||
+    mcp.truncated !== mcp.totalConsumers > previewLimit ||
+    mcp.consumers.length !== Math.min(mcp.totalConsumers, previewLimit) ||
+    new Set(identities).size !== identities.length ||
+    !mcp.consumers.every(
+      (consumer) =>
+        workflow.stages[consumer.stage]?.agents[consumer.logicalAgent] !==
+        undefined,
+    )
+  ) {
+    throw invalidAPIResponse(
+      status,
+      "Server returned inconsistent MCP requirements",
+    );
+  }
+  return workflow;
 }
 
 export async function listConfigurations(
@@ -290,13 +326,15 @@ export async function publishWorkflow(
     .get("Idempotency-Key");
   if (validatedKey === null)
     throw new TypeError("Publication requires an idempotency key");
-  return requireData(
-    await api.request((client) =>
-      client.POST("/v1/workflows", {
-        body,
-        params: { header: { "Idempotency-Key": validatedKey } },
-        ...(signal === undefined ? {} : { signal }),
-      }),
-    ),
+  const result = await api.request((client) =>
+    client.POST("/v1/workflows", {
+      body,
+      params: { header: { "Idempotency-Key": validatedKey } },
+      ...(signal === undefined ? {} : { signal }),
+    }),
+  );
+  return requireWorkflowMCPProjection(
+    requireData(result),
+    result.response.status,
   );
 }
