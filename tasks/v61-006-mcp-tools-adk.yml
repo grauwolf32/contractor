@@ -18,7 +18,7 @@ deferral:
     MCP Gateway plan.
   branch_commit: "c36af6108bcf76a803c08d77ecb64913574b3a28"
 implementation_commit: null
-depends_on: [V61-005]
+depends_on: [V61-005, V61-012]
 languages: [python, go, json, yaml]
 goal: >-
   An ADK Worker can use native and MCP functions together while Contractor controls every

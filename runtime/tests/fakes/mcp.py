@@ -57,6 +57,9 @@ class MCPFixture:
         self.cursor_length: int | None = None
         self.cursor_pages: dict[str, int] = {}
         self.chunk_size: int | None = None
+        self.cookie_header: str | None = None
+        self.unique_cookies = False
+        self.response_session_id: str | None = None
         self.result: dict[str, Any] = {
             "content": [{"type": "text", "text": "found"}],
             "structuredContent": {"found": True},
@@ -193,6 +196,14 @@ class MCPFixture:
         headers: dict[str, str] | None = None,
     ) -> None:
         fields = {"Connection": "close", **(headers or {})}
+        if self.cookie_header is not None:
+            fields["Set-Cookie"] = self.cookie_header
+        elif self.unique_cookies:
+            fields["Set-Cookie"] = (
+                f"private_cookie_{len(self.requests)}=opaque-{len(self.requests)}; Path=/"
+            )
+        if self.response_session_id is not None:
+            fields["Mcp-Session-Id"] = self.response_session_id
         if self.chunk_size:
             fields["Transfer-Encoding"] = "chunked"
         else:

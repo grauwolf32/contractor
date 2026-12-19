@@ -432,6 +432,19 @@ headers, endpoints or tokens. Existing allocation fencing and report redaction
 remain authoritative.
 
 
+**RTA-R137.** MCP HTTP state follows LIM-MCP-8. Validate Set-Cookie fields
+before returning response headers to the SDK; check the resulting isolated
+cookie jar before admitting the response body. Retain the original session ID
+and reject a different one for the same client. Keep bounded distinct received
+cookie values, including earlier values replaced during rotation, together
+with that session ID. The allocation owner exposes only an in-memory private
+snapshot for declaration/result redaction; it never enters provenance, logs,
+model data or a read API. Confirmed transport closure erases the snapshot.
+Excess or changed setup state fails preparation permanently. A rejected response
+after possible action dispatch retains the unknown-outcome/no-retry rule under
+RTA-R135. A separate allocation owns a separate jar and private-value history.
+
+
 **RTA-R17.** Probes may create only uniquely named, bounded
 resources below a Runtime-owned probe or work root and must remove them before
 reporting success (LIFE-RTA-7).

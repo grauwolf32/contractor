@@ -6,6 +6,7 @@ import asyncio
 import re
 import ssl
 from collections.abc import AsyncIterator, Sequence
+from http.cookies import CookieError, SimpleCookie
 
 import httpx
 
@@ -16,6 +17,10 @@ from contractor_runtime.mcp_client.errors import MCPError
 
 MAX_MESSAGE_BYTES = 2 * 1024 * 1024
 MAX_DISCOVERY_BYTES = 8 * 1024 * 1024
+MAX_COOKIES = 32
+MAX_COOKIE_BYTES = 8 * 1024
+MAX_PRIVATE_VALUES = 64
+MAX_PRIVATE_VALUE_BYTES = 32 * 1024
 
 
 def _origin(url: httpx.URL) -> tuple[str, int]:
@@ -71,11 +76,36 @@ class MCPHTTPTransport(httpx.AsyncBaseTransport):
             _origin(httpx.URL(value)) for value in forbidden_origins
         )
         self._get_started = False
+        self._session_id: str | None = None
+        self._private_values: set[str] = set()
         self.deadline: float | None = None
         self.discovery = True
         self.discovery_bytes = 0
         self.closed = False
         self.failure: MCPError | None = None
+
+    def private_values(self) -> tuple[str, ...]:
+        return tuple(sorted(self._private_values))
+
+    def _remember(self, values: Sequence[str]) -> None:
+        candidate = self._private_values | {value for value in values if value}
+        if (
+            len(candidate) > MAX_PRIVATE_VALUES
+            or sum(len(value.encode()) for value in candidate) > MAX_PRIVATE_VALUE_BYTES
+        ):
+            self.reject("session_state_too_large")
+        self._private_values = candidate
+
+    def validate_cookie_jar(self, cookies: httpx.Cookies) -> None:
+        values = list(cookies.jar)
+        size = sum(
+            len(part.encode())
+            for cookie in values
+            for part in (cookie.name, cookie.value or "", cookie.domain, cookie.path)
+        )
+        if len(values) > MAX_COOKIES or size > MAX_COOKIE_BYTES:
+            self.reject("session_state_too_large")
+        self._remember([cookie.value or "" for cookie in values])
 
     def observe_bytes(self, count: int) -> None:
         if self.discovery:
@@ -129,6 +159,8 @@ class MCPHTTPTransport(httpx.AsyncBaseTransport):
                 if value is not None:
                     timeout[key] = min(value, remaining)
             request.extensions["timeout"] = timeout
+        if len(request.headers.get("cookie", "").encode()) > MAX_COOKIE_BYTES:
+            self.reject("session_state_too_large")
         request.headers["Accept-Encoding"] = "identity"
         response = await self._inner.handle_async_request(request)
         try:
@@ -152,6 +184,24 @@ class MCPHTTPTransport(httpx.AsyncBaseTransport):
                 or any(not 0x21 <= ord(char) <= 0x7E for char in session_ids[0])
             ):
                 raise MCPError("invalid_session")
+            if session_ids:
+                if self._session_id is not None and self._session_id != session_ids[0]:
+                    raise MCPError("invalid_session")
+                self._session_id = session_ids[0]
+                self._remember(session_ids)
+            cookie_fields = response.headers.get_list("set-cookie")
+            if (
+                len(cookie_fields) > MAX_COOKIES
+                or sum(len(value.encode()) for value in cookie_fields) > MAX_COOKIE_BYTES
+            ):
+                self.reject("session_state_too_large")
+            for field in cookie_fields:
+                try:
+                    parsed = SimpleCookie()
+                    parsed.load(field)
+                except CookieError:
+                    self.reject("invalid_session")
+                self._remember([item.value for item in parsed.values()])
             content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
             if (
                 request.method == "POST"
@@ -173,6 +223,8 @@ class MCPHTTPTransport(httpx.AsyncBaseTransport):
 
     async def aclose(self) -> None:
         await self._inner.aclose()
+        self._private_values.clear()
+        self._session_id = None
         self.closed = True
 
     def __repr__(self) -> str:
@@ -203,11 +255,16 @@ def create_mcp_http_client(
         read=request_timeout_seconds,
         write=request_timeout_seconds,
     )
+
+    async def guard_cookie_state(response: httpx.Response) -> None:
+        bounded.validate_cookie_jar(client.cookies)
+
     client = httpx.AsyncClient(
         transport=bounded,
         trust_env=False,
         follow_redirects=False,
         timeout=timeout,
         headers={"x-litellm-api-key": "Bearer " + settings.token.get_secret_value()},
+        event_hooks={"response": [guard_cookie_state]},
     )
     return client, bounded
