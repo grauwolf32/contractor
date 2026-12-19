@@ -5,10 +5,10 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: pending
+status: completed
 deferral:
   date: "2026-10-11"
-  previous_status: pending
+  previous_status: completed
   reason: >-
     The implementation verified on 2026-09-20 stayed on feat/v61-toolset-runtime-configuration. A
     trial merge found 35 conflicts and a migration clash. The later Gateway decision supersedes its
@@ -17,8 +17,8 @@ deferral:
     User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM
     MCP Gateway plan.
   branch_commit: "ba594c9ba7108666f05c1e2530ecf074b32c9655"
-implementation_commit: null
-depends_on: [V61-002, V61-004, V25-005, V37-008]
+implementation_commit: 13ab98c874cffded33ecdba901f37d9b9929ab5c
+depends_on: [V61-002, V61-004, V61-011, V25-005, V37-008]
 languages: [go, python, json, yaml, markdown]
 goal: >-
   Every eligible Stage uses the Gateway connection accepted at Run creation. Unrelated Workers
@@ -40,6 +40,8 @@ context:
     - docs/spec/configuration/runtime-config.md#RCF-R145
     - docs/spec/configuration/runtime-config.md#RCF-R164
     - docs/spec/configuration/runtime-config.md#RCF-R166
+    - docs/spec/configuration/runtime-config.md#RCF-R189
+    - docs/spec/configuration/runtime-config.md#RCF-R192
     - docs/spec/execution/runs.md#RUN-R97
     - docs/spec/execution/control-plane.md#CTL-R59
     - docs/spec/execution/scheduler.md#SCH-R24
@@ -48,6 +50,14 @@ context:
     Use internal/runservice, runstore, runtimeconfig, controlplane, scheduler and
     contracts/runtimesettings, current credential barriers and
     api/testdata/runtime-snapshot-credential-sets.json.
+  boundary_decision: >-
+    Reuse the unchanged persisted RunSnapshot shape, binding locks, credential reference sets
+    and allocation release markers. Derive a typed requirements union over every resolved Stage.
+    Validate ordinary merge conflicts for native Runs but exclude MCP before credential access.
+    Placement and Scheduler both project the eligible template before private materialization.
+    Eval preflight receives the existing transaction-bound credential validator, rather than a
+    second connection or a metadata-only scope check. V61-011 fixes the canonical token defect
+    found by the real materialization regression.
 scope:
   in:
     - >-
@@ -138,3 +148,35 @@ verification_requirements:
     Add matching cases to each selected package and test_mcp_redaction.py. Require real disposable
     PostgreSQL for locking, rebind, restart and hold assertions. Check private wire bytes, lookup
     counts, diagnostics and the no-MCP path.
+verification:
+  date: "2026-12-19"
+  evidence: [tasks/evidence/v61-003-mcp-pinning-20261219.json]
+  results:
+    - command: go test -json -count=1 -race ./internal/runservice ./internal/runstore ./internal/runtimeconfig ./internal/controlplane ./internal/scheduler -run 'MCP|TestPlacementRuntimeCredentialsDoNotBorrowAnotherConnection|TestPreparationSecrets'
+      outcome: Fifteen roots passed on real disposable PostgreSQL, including eight pin/rebind pairs, a one-connection placement pool, reopened stores and private materialization. Zero skips.
+      covers: [A1, A2, A3]
+    - command: go test -json -count=1 ./internal/config/resolved ./internal/contracts ./internal/contracts/runtimesettings ./internal/contracts/control -run 'MCP|TestRuntimeSettingsReveal|TestRuntimeSettingsWire|TestWorkflowLaneClassAndToolWorkers|TestSharedPrivateAllocationSpecComposesValidatedSettingsAndProvenance|TestSharedToolWorkerRejectsNullModelFields'
+      outcome: Twelve contract and requirements roots passed; zero skips.
+      covers: [A1, A2]
+    - command: go test -json -count=1 ./internal/credentials ./internal/evalservice ./internal/httpapi/public ./internal/auditservice -run 'MCP|TestTransactionLookupPinsRuntimeConfigWithoutAnotherPoolConnection|TestRuntimeCredentialDeleteSerializesWithRuntimeConfigBindings|TestSharedPostgresEvalRuntimeCredentialDatabaseFailureRetries|TestSharedPostgresEvalPinnedLLMCredentialFailureClassification|TestSharedPostgresEvalWorkflowCredentialLookupFailureClassification|TestSharedEvalPostgresExternalWorkflowAndAuditSubmission|TestCommonAuditDraftStartAndOriginalReplay|TestAuditStartUsesOwningTransactionWithSaturatedPool|TestRunRepeatDraftDoesNotReportLookupOutageAsUnavailableSelection'
+      outcome: Nineteen affected consumer roots passed on real PostgreSQL, including deletion fences, native Audit/Eval, transaction lookup and Repeat; zero skips.
+      covers: [A1, A2, A3]
+    - command: go test -json -count=1 -race ./internal/runtimeconfig ./internal/runstore -run '^TestPostgresBindingLockSetsTakeOneStatement$|^TestPostgresBatchedBindingLocksKeepModeAndOrder$|^TestPostgresBindingPinsShareLocksAndExcludeWriters$|^TestPostgresRunPinReportsAnUnboundLabelAsUnknown$|^TestPostgresBindingCancelledPinReleasesEarlierLocks$|^TestPostgresRunRuntimeLabelsPinExactBindingsAcrossConcurrentRebind$|^TestPostgresNonTerminalCredentialUsageIncludesRuntimeConfigSnapshot$|^TestPostgresCredentialUsageIncludesLiveAllocationProvenance$'
+      outcome: Eight existing lock, cancellation, rebind and retention roots passed on real PostgreSQL; zero skips.
+      covers: [A1, A3]
+    - command: go test -json -count=1 ./internal/controlplane/engagementadapter -run TestProtectedEngagementDestinations
+      outcome: Three infrastructure protection roots passed.
+      covers: [A2]
+    - command: cd runtime && uv run --frozen pytest -W error tests/test_allocation_contracts.py tests/test_mcp_redaction.py tests/test_tool_worker.py
+      outcome: All 86 tests passed; zero skips. Shared JSON Schema checks distinguish structural validation from two semantic URI parser cases.
+      covers: [A2, A3]
+    - command: cd runtime && uv run --frozen pytest -W error tests/test_target_policy.py -k runtime_endpoints_are_denied_by_name_and_resolved_address
+      outcome: One selected target protection test passed; 63 unrelated cases deselected.
+      covers: [A2]
+  checks: >-
+    Server build, Go layer test, focused Ruff, four Runtime import contracts, strict shared-fixture
+    source gate, spec/task consistency and diff whitespace checks passed.
+  limits: >-
+    No full suite, live Eval, demo mutation or deployment. Production MCP advertisement and client
+    activation remain pending V61-005/006; the process/browser milestone journey remains V61-009.
+    Owned PostgreSQL database, container and private fixture metadata were explicitly removed.

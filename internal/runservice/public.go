@@ -194,7 +194,7 @@ func (s *Service) CreatePublic(ctx context.Context, params PublicCreateParams) (
 				if catalogErr != nil {
 					return catalogErr
 				}
-				runtimeSnapshot, pinErr := runs.PinRuntimeLabels(ctx, normalized.RuntimeLabels, resolved.WorkflowToolWorkersOnly(workflow))
+				runtimeSnapshot, pinErr := runs.PinRuntimeLabels(ctx, normalized.RuntimeLabels, resolved.WorkflowRuntimeRequirements(workflow))
 				if pinErr != nil {
 					return pinErr
 				}

@@ -35,6 +35,9 @@ func resolveProtectedDestinations(ctx context.Context, reservation controlplane.
 	if settings.Interactsh != nil {
 		endpoints = append(endpoints, settings.Interactsh.Endpoint)
 	}
+	if settings.MCP != nil {
+		endpoints = append(endpoints, settings.MCP.Endpoint)
+	}
 	return resolveEngagementDestinations(ctx, endpoints, net.DefaultResolver.LookupNetIP)
 }
 

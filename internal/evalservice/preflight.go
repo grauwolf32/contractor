@@ -27,8 +27,13 @@ type CredentialBarrier interface {
 	WithRunCreation(context.Context, func() error) error
 }
 
+type runtimeCredentialTransactionLookup interface {
+	ForRuntimeTransaction(pgx.Tx) (runtimeconfig.RuntimeCredentialValidator, error)
+}
+
 type Resolver struct {
-	Storage *artifactpostgres.Storage
+	RuntimeCredentials runtimeCredentialTransactionLookup
+	Storage            *artifactpostgres.Storage
 
 	Pool        *pgxpool.Pool
 	Catalog     Catalog
@@ -48,7 +53,7 @@ type BindingSnapshot struct {
 // It creates no executions or artifacts. Dispatch rechecks the retained pins.
 func (r *Resolver) Resolve(ctx context.Context, owner string, v evaldomain.Variant, cases []evaldomain.Case) (Preflight, error) {
 	out := Preflight{Pins: map[string]Pin{}, Cases: map[string]Eligibility{}}
-	if r.Storage == nil || r.Pool == nil || r.Catalog == nil || r.Credentials == nil || r.Barrier == nil {
+	if r.Storage == nil || r.Pool == nil || r.Catalog == nil || r.Credentials == nil || r.RuntimeCredentials == nil || r.Barrier == nil {
 		return out, errors.New("eval preflight dependencies are incomplete")
 	}
 	raw, err := jsonBytes(v)
@@ -70,7 +75,11 @@ func (r *Resolver) Resolve(ctx context.Context, owner string, v evaldomain.Varia
 			if err != nil {
 				return err
 			}
-			if err := binding.pinDependencies(ctx, tx, service, owner, v, lookup); err != nil {
+			runtimeCredentials, err := r.RuntimeCredentials.ForRuntimeTransaction(tx)
+			if err != nil {
+				return err
+			}
+			if err := binding.pinDependencies(ctx, tx, service, owner, v, lookup, runtimeCredentials); err != nil {
 				return err
 			}
 			out.Capabilities = binding.capabilities()

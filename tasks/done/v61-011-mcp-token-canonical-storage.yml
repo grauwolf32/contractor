@@ -1,0 +1,56 @@
+schema_version: "1.0"
+id: V61-011
+title: Preserve the exact MCP token in encrypted canonical material
+milestone: toolset-runtime-configuration
+epic: runtime-config
+kind: defect
+introduced_by: V61-002
+priority: P2
+status: completed
+implementation_commit: f832ffe0dfcb7c10ab5f05e3502a4c2293a9114d
+depends_on: [V61-002]
+languages: [go]
+goal: A selected allocation receives the exact restricted MCP token accepted by credential creation.
+context:
+  severity: high
+  finding: >-
+    internal/credentials/mcp.go:25 passed SecretString to the canonical JSON encoder, which
+    intentionally serializes that wrapper as [REDACTED]. The encrypted row therefore contained
+    a marker instead of the token. Found by the V61-003 real PostgreSQL materialization test.
+  siblings: >-
+    Both direct construction and strict decoding call NewMCPGatewayKeyCredential. Fix that shared
+    constructor. Other credential constructors already pass plain strings into their short-lived
+    canonical object. Private allocation RevealJSON has an explicit reveal encoder and is covered
+    separately by V61-003. Public/default encoders must continue redacting.
+  boundary_decision: >-
+    Follow the existing credential constructors: only canonical material receives a short-lived
+    plain token. Retain the self-redacting wrapper for decoded scope and all public formatting.
+    No compatibility reader or rewrite of existing rows is added; the project is pre-production.
+scope:
+  in:
+    - Correct canonical construction and assert the exact original token before and after encryption.
+    - Add a real PostgreSQL create, changed-token replay and reopened-reader regression.
+  out:
+    - No migration, legacy repair, Runtime client, model credential or public contract change.
+acceptance_criteria:
+  - id: A1
+    text: Direct and strict-decoded MCP materials preserve the original token through encryption.
+  - id: A2
+    text: PostgreSQL creation and a reopened credential reader return the exact endpoint and token; changed-token replay conflicts.
+  - id: A3
+    text: The regression fails on the original code and default formatting and JSON remain redacted.
+tests:
+  - command: go test -race -count=1 ./internal/credentials -run MCP
+    covers: [A1, A2, A3]
+  - command: python3 scripts/check_tasks.py
+    covers: [A3]
+verification:
+  date: "2026-12-19"
+  evidence: [tasks/evidence/v61-011-mcp-token-20261219.json]
+  results:
+    - command: go test -json -count=1 -race ./internal/credentials -run MCP
+      outcome: All seven selected roots passed on disposable PostgreSQL without failures or skips; both regressions failed on the original code.
+      covers: [A1, A2, A3]
+    - command: cd runtime && uv run --frozen python ../scripts/check_tasks.py
+      outcome: Passed.
+      covers: [A3]

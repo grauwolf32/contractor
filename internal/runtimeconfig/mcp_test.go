@@ -126,6 +126,7 @@ func TestMCPAtomicMergeAndAgentExclusion(t *testing.T) {
 
 func TestMCPResolutionRetainsEqualSourcesAndAtomicOverride(t *testing.T) {
 	input := resolverInput()
+	input.MCP = true
 	first := mcpVersion(t, "first", `{"endpoint":"https://gateway.example/mcp","credential":"docs-key"}`)
 	second := mcpVersion(t, "second", `{"endpoint":"https://gateway.example/mcp","credential":"docs-key"}`)
 	input.RunLabels = []PinnedRuntimeConfig{{Label: "first", BindingRevision: 1, Config: first.Ref, Spec: first.Spec}, {Label: "second", BindingRevision: 1, Config: second.Ref, Spec: second.Spec}}
@@ -197,6 +198,7 @@ func TestSharedMCPGatewayConnectionCases(t *testing.T) {
 
 func TestMCPResolutionAtLabelLimitAndWholeBlockReplacement(t *testing.T) {
 	input := resolverInput()
+	input.MCP = true
 	base := mcpVersion(t, "base", `{"endpoint":"https://base.example/mcp","credential":"base-key","connectTimeoutSeconds":1,"rpcTimeoutSeconds":600}`)
 	input.Default.Spec.Worker.MCP = base.Spec.Worker.MCP
 	input.RuntimeCredentials["base-key"] = runtimesettings.RuntimeCredentialMCPGatewayKey

@@ -256,6 +256,19 @@ def test_shared_mcp_selection_and_capability_cases():
     raw["agentTemplate"]["toolsets"] = [
         {"ref": {"toolsetId": "mcp", "version": "1"}, "tools": ["docs-lookup"]}
     ]
+    private = json.loads(
+        (
+            Path(__file__).parents[2]
+            / "api"
+            / "testdata"
+            / "mcp-gateway"
+            / "private-settings-and-redaction-cases.json"
+        ).read_text()
+    )["private"]
+    raw["runtimeSettings"]["mcp"] = private
+    raw["resolvedRuntimeConfigProvenance"]["runtimeCredentialRefs"] = [
+        {"credentialId": "docs-key", "kind": "mcp-gateway-key@1"}
+    ]
     AllocationSpec.model_validate(raw)
     for runtime in ["tool", "planner"]:
         raw["agentTemplate"]["runtime"] = {"runtimeId": runtime, "version": "1"}

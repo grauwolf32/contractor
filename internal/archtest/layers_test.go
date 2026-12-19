@@ -193,6 +193,8 @@ var layers = []layerSpec{
 			"internal/auditimport",
 			"internal/auditscan",
 			"internal/auditservice",
+			// Encrypted credential fixtures use actual Project and Audit reference readers.
+			"internal/credentials/credentialstest",
 			// Audit preparation implements a Control Plane port at the product layer.
 			"internal/controlplane/engagementadapter",
 			// The Audit store vocabulary, its PostgreSQL implementation and

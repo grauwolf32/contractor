@@ -1559,7 +1559,7 @@ func TestPostgresRunRuntimeLabelsPinExactBindingsAcrossConcurrentRebind(t *testi
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 	txStore := newRunCreationTestStore(t, tx, pinTestLLMCredentials{})
-	pinned, err := txStore.PinRuntimeLabels(ctx, []string{"debug"})
+	pinned, err := txStore.PinRuntimeLabels(ctx, []string{"debug"}, resolved.RuntimeRequirements{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1613,7 +1613,7 @@ WHERE run_id = 'run-runtime-label-old'`); persistencepostgres.SQLState(err) != p
 	if err != nil {
 		t.Fatal(err)
 	}
-	newPinned, err := newRunCreationTestStore(t, newTx, pinTestLLMCredentials{}).PinRuntimeLabels(ctx, []string{"debug"})
+	newPinned, err := newRunCreationTestStore(t, newTx, pinTestLLMCredentials{}).PinRuntimeLabels(ctx, []string{"debug"}, resolved.RuntimeRequirements{})
 	_ = newTx.Rollback(ctx)
 	if err != nil || newPinned.Default.Config != defaultB || newPinned.Labels[0].Config != debugB ||
 		newPinned.Default.BindingRevision != 3 || newPinned.Labels[0].BindingRevision != 2 {

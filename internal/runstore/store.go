@@ -109,13 +109,13 @@ func NewRunCreationPostgresStore(
 }
 
 func (s *PostgresTxStore) PinRuntimeLabels(
-	ctx context.Context, labels []string, modelFree ...bool,
+	ctx context.Context, labels []string, requirements resolved.RuntimeRequirements,
 ) (runtimeconfig.RunSnapshot, error) {
 	if s == nil || s.tx == nil || s.runRuntimeCredentials == nil {
 		return runtimeconfig.RunSnapshot{}, errors.New("Runtime label pinning requires a Run-creation transaction store")
 	}
 	return runtimeconfig.PinRunSnapshot(
-		ctx, s.tx, labels, s.runRuntimeCredentials, s.runLLMCredentials, modelFree...,
+		ctx, s.tx, labels, s.runRuntimeCredentials, s.runLLMCredentials, requirements,
 	)
 }
 

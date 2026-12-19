@@ -405,7 +405,7 @@ func TestRuntimeCredentialDeleteSerializesWithRuntimeConfigBindings(t *testing.T
 			return providerErr
 		}
 		store := runstore.NewRunCreationPostgresStore(tx, lookup, NewRuntimeCredentialRepository(tx), artifactpgtest.NewStorage())
-		pinned, pinErr := store.PinRuntimeLabels(ctx, []string{"run-debug"})
+		pinned, pinErr := store.PinRuntimeLabels(ctx, []string{"run-debug"}, resolved.RuntimeRequirements{})
 		if pinErr != nil {
 			return pinErr
 		}

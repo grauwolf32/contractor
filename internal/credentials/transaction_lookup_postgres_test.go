@@ -162,7 +162,7 @@ func TestTransactionLookupPinsRuntimeConfigWithoutAnotherPoolConnection(t *testi
 		t.Fatal(err)
 	}
 	store := runstore.NewRunCreationPostgresStore(tx, bound, NewRuntimeCredentialRepository(tx), artifactpgtest.NewStorage())
-	pinned, err := store.PinRuntimeLabels(ctx, []string{"valid"})
+	pinned, err := store.PinRuntimeLabels(ctx, []string{"valid"}, resolved.RuntimeRequirements{})
 	if err != nil {
 		_ = tx.Rollback(ctx)
 		t.Fatal(err)
@@ -200,7 +200,7 @@ func TestTransactionLookupPinsRuntimeConfigWithoutAnotherPoolConnection(t *testi
 		t.Fatal(err)
 	}
 	_, err = runstore.NewRunCreationPostgresStore(missingTx, missingLookup, NewRuntimeCredentialRepository(missingTx), artifactpgtest.NewStorage()).
-		PinRuntimeLabels(missingCtx, []string{"missing"})
+		PinRuntimeLabels(missingCtx, []string{"missing"}, resolved.RuntimeRequirements{})
 	if !errors.Is(err, runtimeconfig.ErrInvalid) || errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("missing transaction credential error = %v", err)
 	}

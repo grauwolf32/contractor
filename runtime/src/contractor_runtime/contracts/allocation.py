@@ -383,6 +383,23 @@ class AllocationSpec(VersionedWireModel):
 
     @model_validator(mode="after")
     def validate_spec(self) -> Self:
+        uses_mcp = (
+            self.agent_template.runtime.runtime_id == "adk"
+            and self.agent_template.runtime.version == "1"
+            and any(
+                s.ref.toolset_id == "mcp" and s.ref.version == "1"
+                for s in self.agent_template.toolsets
+            )
+        )
+        mcp_refs = [
+            ref
+            for ref in self.resolved_runtime_config_provenance.runtime_credential_refs
+            if ref.kind == "mcp-gateway-key@1"
+        ]
+        if uses_mcp != (self.runtime_settings.mcp is not None) or len(mcp_refs) != int(uses_mcp):
+            raise ValueError(
+                "MCP private settings and provenance require an eligible selected Worker"
+            )
         profile = self.agent_template.sandbox_profile
         if self.sandbox_image is not None and (
             profile.sandbox_profile_id not in {"podman", "podman-network"} or profile.version != "1"

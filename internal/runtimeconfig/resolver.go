@@ -149,6 +149,7 @@ type LLMCredentialAuthorization struct {
 }
 
 type ResolveRuntimeConfigInput struct {
+	MCP                   bool
 	ModelFree             bool
 	ModelPolicy           contracts.ResolvedModelPolicy
 	SummarizerModelPolicy *contracts.ResolvedModelPolicy
@@ -214,6 +215,19 @@ func (r ResolvedRuntimeConfig) Validate() error {
 			return err
 		}
 	}
+	mcpRefs := 0
+	for _, ref := range r.Provenance.RuntimeCredentialRefs {
+		if ref.Kind == runtimesettings.RuntimeCredentialMCPGatewayKey {
+			mcpRefs++
+			if r.MCP == nil || ref.CredentialID != r.MCP.Credential {
+				return resolutionError(ResolutionInvalid, "worker.mcp.credential", ErrInvalid)
+			}
+		}
+	}
+	if r.MCP != nil && (r.ModelFree || mcpRefs != 1 || r.Origins.MCP == nil) {
+		return resolutionError(ResolutionInvalid, "worker.mcp", ErrInvalid)
+	}
+
 	if err := r.Origins.Validate(); err != nil {
 		return err
 	}
@@ -248,6 +262,15 @@ type layerOrigins struct {
 // Input maps are immutable catalogs owned by the caller for the duration of
 // the call; the result owns every returned slice and pointer.
 func ResolveRuntimeConfig(input ResolveRuntimeConfigInput) (ResolvedRuntimeConfig, error) {
+	if input.ModelFree && input.MCP {
+		return ResolvedRuntimeConfig{}, resolutionError(ResolutionInvalid, "worker.mcp", ErrInvalid)
+	}
+	input.Default = ForMCPConsumer(input.Default, input.MCP)
+	input.RunLabels = append([]PinnedRuntimeConfig(nil), input.RunLabels...)
+	for i, value := range input.RunLabels {
+		input.RunLabels[i] = ForMCPConsumer(value, input.MCP)
+	}
+
 	if input.ModelFree {
 		if !input.ModelPolicy.IsZero() || input.SummarizerModelPolicy != nil || input.CompactorModelPolicy != nil || input.Workflow != (WorkerRoutePatch{}) || input.Escalation != (WorkerRoutePatch{}) {
 			return ResolvedRuntimeConfig{}, resolutionError(ResolutionInvalid, "modelFree", ErrInvalid)
@@ -327,6 +350,9 @@ func ResolveRuntimeConfig(input ResolveRuntimeConfigInput) (ResolvedRuntimeConfi
 			return ResolvedRuntimeConfig{}, err
 		}
 		gatewayRef = &gateway.Ref
+	}
+	if input.MCP && effective.mcp == nil {
+		return ResolvedRuntimeConfig{}, resolutionError(ResolutionIncomplete, "worker.mcp", ErrInvalid)
 	}
 	workerCredentials, plannerCredential, adapters, err := validateAdapterSettings(input, effective)
 	if err != nil {
@@ -1007,4 +1033,27 @@ func (r ResolvedRuntimeConfig) String() string {
 		"ResolvedRuntimeConfig(gateway=%s@%s, adapters=%d)",
 		r.LLMGateway.Ref.GatewayID, r.LLMGateway.Ref.Version, len(r.RequiredRuntimeAdapters),
 	)
+}
+
+// ForMCPConsumer excludes the connection before credential catalog lookup for
+// a consumer that selected no eligible MCP tools. Immutable refs stay exact.
+func ForMCPConsumer(value PinnedRuntimeConfig, enabled bool) PinnedRuntimeConfig {
+	if !enabled {
+		value.Spec.Worker.MCP = AtomicPatch[MCPConfig]{}
+	}
+	return value
+}
+
+// WithoutMCP is the last safe projection before secret materialization.
+func (r ResolvedRuntimeConfig) WithoutMCP() ResolvedRuntimeConfig {
+	result := r.Clone()
+	result.MCP = nil
+	result.Origins.MCP = nil
+	result.Provenance.RuntimeCredentialRefs = make([]runtimesettings.RuntimeCredentialRef, 0, len(r.Provenance.RuntimeCredentialRefs))
+	for _, ref := range r.Provenance.RuntimeCredentialRefs {
+		if ref.Kind != runtimesettings.RuntimeCredentialMCPGatewayKey {
+			result.Provenance.RuntimeCredentialRefs = append(result.Provenance.RuntimeCredentialRefs, ref)
+		}
+	}
+	return result
 }

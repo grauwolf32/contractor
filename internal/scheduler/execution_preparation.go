@@ -32,6 +32,11 @@ func (s *Scheduler) workerExecutionSettingsForRun(
 	for _, reservation := range reservations {
 		logicalName := reservation.Grant.LogicalAgentName
 		runtimeConfig := reservation.ResolvedRuntimeConfig.Clone()
+		if !resolved.TemplateUsesMCP(reservation.AgentTemplate) {
+			runtimeConfig = runtimeConfig.WithoutMCP()
+		} else if runtimeConfig.MCP == nil {
+			return nil, runtimeconfig.ErrInvalid
+		}
 		runtimeSettings, err := s.materializeRuntimeSettings(ctx, runtimeConfig)
 		if err != nil {
 			return nil, err
@@ -305,6 +310,28 @@ func (s *Scheduler) materializeRuntimeSettings(
 		}
 		result.Interactsh = interactsh
 	}
+	if runtimeConfig.MCP != nil {
+		connection := runtimeConfig.MCP
+		mcp := &runtimesettings.MCPSettings{Endpoint: connection.Endpoint, ConnectTimeoutSeconds: connection.ConnectTimeoutSeconds, RPCTimeoutSeconds: connection.RPCTimeoutSeconds}
+		if connection.CABundlePEM != "" {
+			bundle := connection.CABundlePEM
+			mcp.CABundlePEM = &bundle
+		}
+		if err := s.useRuntimeCredential(ctx, connection.Credential, []runtimesettings.RuntimeCredentialKind{runtimesettings.RuntimeCredentialMCPGatewayKey}, func(kind runtimesettings.RuntimeCredentialKind, plaintext []byte) error {
+			var material struct {
+				Endpoint string `json:"endpoint"`
+				Token    string `json:"token"`
+			}
+			if kind != runtimesettings.RuntimeCredentialMCPGatewayKey || strictjson.Decode(plaintext, &material) != nil || material.Endpoint != connection.Endpoint {
+				return errors.New("invalid MCP Gateway credential material or endpoint scope")
+			}
+			mcp.Token = contracts.NewSecretString(material.Token)
+			return nil
+		}); err != nil {
+			return runtimesettings.RuntimeSettings{}, persistencepostgres.WrapError("Worker MCP credential is unavailable", err)
+		}
+		result.MCP = mcp
+	}
 	if err := result.Validate(); err != nil {
 		return runtimesettings.RuntimeSettings{}, fmt.Errorf("materialized Runtime settings are invalid")
 	}
@@ -340,6 +367,10 @@ func clearWorkerExecutionSettings(settings map[string]runtimesettings.WorkerExec
 		}
 		if value.RuntimeSettings.Interactsh != nil {
 			value.RuntimeSettings.Interactsh.Token = nil
+		}
+		if value.RuntimeSettings.MCP != nil {
+			value.RuntimeSettings.MCP.Token = contracts.SecretString{}
+			value.RuntimeSettings.MCP = nil
 		}
 		if value.RuntimeSettings.HTTPOriginTarget != nil {
 			value.RuntimeSettings.HTTPOriginTarget.BasicAuth = nil

@@ -74,7 +74,7 @@ func TestSharedPostgresEvalRuntimeCredentialDatabaseFailureRetries(t *testing.T)
 		if err != nil {
 			return err
 		}
-		_, err = runtimeconfig.PinRunSnapshot(ctx, tx, nil, credentials.NewRuntimeCredentialRepository(tx), lookup)
+		_, err = runtimeconfig.PinRunSnapshot(ctx, tx, nil, credentials.NewRuntimeCredentialRepository(tx), lookup, resolved.RuntimeRequirements{})
 		return err
 	})
 	if err != nil {

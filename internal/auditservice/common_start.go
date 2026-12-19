@@ -113,11 +113,13 @@ func (s *Service) Start(ctx context.Context, p StartParams) (StartedAudit, error
 				return err
 			}
 			runtimeCredentials := credentials.NewRuntimeCredentialRepository(tx)
-			modelFree := true
+			requirements := resolved.RuntimeRequirements{ModelFree: true}
 			for _, workflow := range profile.Workflows {
-				modelFree = modelFree && resolved.WorkflowToolWorkersOnly(workflow)
+				next := resolved.WorkflowRuntimeRequirements(workflow)
+				requirements.ModelFree = requirements.ModelFree && next.ModelFree
+				requirements.MCP = requirements.MCP || next.MCP
 			}
-			runtimeSnapshot, err := runstore.NewRunCreationPostgresStore(tx, lookup, runtimeCredentials, s.storage).PinRuntimeLabels(ctx, selection.RuntimeLabels, modelFree)
+			runtimeSnapshot, err := runstore.NewRunCreationPostgresStore(tx, lookup, runtimeCredentials, s.storage).PinRuntimeLabels(ctx, selection.RuntimeLabels, requirements)
 			if err != nil {
 				return err
 			}

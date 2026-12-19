@@ -43,6 +43,20 @@ func TestMCPGatewayMaterialStrictRoundTripAndRedaction(t *testing.T) {
 	if !bytes.Equal(material.canonical, opened.canonical) {
 		t.Fatal("MCP material did not round-trip")
 	}
+	for _, value := range []*RuntimeCredentialMaterial{&material, &opened} {
+		if err := value.WithPlaintext(func(_ RuntimeCredentialKind, raw []byte) error {
+			var decoded mcpGatewayKeyMaterial
+			if err := json.Unmarshal(raw, &decoded); err != nil {
+				return err
+			}
+			if decoded.Endpoint != endpoint || decoded.Token.Reveal() != secret {
+				t.Fatal("canonical MCP material changed the accepted endpoint or token")
+			}
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if bytes.Contains(envelope.Ciphertext, []byte(secret)) {
 		t.Fatal("plaintext was stored")
 	}

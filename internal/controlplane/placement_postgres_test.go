@@ -611,7 +611,7 @@ func newPlacementFixture(
 	if err != nil {
 		t.Fatal(err)
 	}
-	pinned, err := runtimeconfig.PinRunSnapshot(ctx, tx, runLabels, catalog, txLookup)
+	pinned, err := runtimeconfig.PinRunSnapshot(ctx, tx, runLabels, catalog, txLookup, resolved.RuntimeRequirements{})
 	if err != nil {
 		t.Fatal(err)
 	}

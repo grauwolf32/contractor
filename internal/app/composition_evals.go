@@ -17,7 +17,7 @@ type evalServices struct {
 }
 
 func configureEvals(pool *pgxpool.Pool, catalog *workflowconfig.Manager, credentials credentialServices, audits auditServices, workflows workflowServices, logger *slog.Logger, storage *artifactpostgres.Storage) (evalServices, error) {
-	resolver := &evalservice.Resolver{Storage: storage, Pool: pool, Catalog: catalog, Credentials: credentials.transactionLookup, Barrier: credentials.lifecycle}
+	resolver := &evalservice.Resolver{Storage: storage, Pool: pool, Catalog: catalog, Credentials: credentials.transactionLookup, RuntimeCredentials: credentials.runtime, Barrier: credentials.lifecycle}
 	driver := &evalservice.Driver{Storage: storage, Pool: pool, Runs: audits.runs, Audits: audits.service, Notifier: workflows.scheduler}
 	service, err := evalservice.New(evalservice.Options{Storage: storage, Pool: pool, Resolver: resolver, Driver: driver, Logger: logger})
 	if err != nil {

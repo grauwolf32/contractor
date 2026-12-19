@@ -22,9 +22,12 @@ func NewMCPGatewayKeyCredential(endpoint, token string) (RuntimeCredentialMateri
 	if err != nil || !validFieldValue(token, MaximumRuntimeSecretBytes) {
 		return RuntimeCredentialMaterial{}, runtimeInvalid("MCP Gateway credential is invalid")
 	}
-	return newRuntimeCredentialMaterial(RuntimeCredentialMCPGatewayKey, mcpGatewayKeyMaterial{
-		Endpoint: parsed.String(), Token: contracts.NewSecretString(token),
-	})
+	// Canonical encrypted material requires the original bytes. SecretString's
+	// default JSON encoder deliberately emits a redaction marker.
+	return newRuntimeCredentialMaterial(RuntimeCredentialMCPGatewayKey, struct {
+		Endpoint string `json:"endpoint"`
+		Token    string `json:"token"`
+	}{Endpoint: parsed.String(), Token: token})
 }
 
 // ValidateMCPGatewayCredential checks scope without disclosing or delivering the

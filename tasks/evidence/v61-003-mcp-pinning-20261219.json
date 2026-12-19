@@ -1,0 +1,154 @@
+{
+  "task": "V61-003",
+  "date": "2026-12-19",
+  "checks": [
+    {
+      "selection": "go",
+      "passed_roots": [
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestMCPNormalizeDefaultsClearAndExactEndpoint",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestMCPStrictWriteAndReadRejectMalformedConfiguration",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestMCPAtomicMergeAndAgentExclusion",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestMCPResolutionRetainsEqualSourcesAndAtomicOverride",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestSharedMCPGatewayConnectionCases",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestMCPResolutionAtLabelLimitAndWholeBlockReplacement",
+        "github.com/grauwolf32/contractor/internal/runstore::TestMCPPostgresRetainedRunAndAllocationPinsSurviveReopenUntilRelease",
+        "github.com/grauwolf32/contractor/internal/controlplane::TestMCPPostgresPlacementFiltersBeforeLookupAndKeepsPinnedConnection",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestMCPPostgresDefaultRunPinsAndConcurrentRebind",
+        "github.com/grauwolf32/contractor/internal/controlplane::TestMCPMixedFleetMatching",
+        "github.com/grauwolf32/contractor/internal/controlplane::TestMCPOperationsProjectsOnlyLocalDiscovery",
+        "github.com/grauwolf32/contractor/internal/runservice::TestMCPPostgresRunCreationPinsLaterStageReplayAndRepeat",
+        "github.com/grauwolf32/contractor/internal/controlplane::TestPlacementRuntimeCredentialsDoNotBorrowAnotherConnection",
+        "github.com/grauwolf32/contractor/internal/scheduler::TestMCPPostgresPreparationScopesPrivateMaterialAndRejectsEndpointMismatch",
+        "github.com/grauwolf32/contractor/internal/scheduler::TestPreparationSecretsRedactReportsAfterCredentialLoss"
+      ],
+      "package_count": 5,
+      "skips": 0,
+      "failures": 0,
+      "log_sha256": "89484c16b898cf609742648617d0a2040d3f073ad176b8a7c34fd878d073a4a8"
+    },
+    {
+      "selection": "contracts",
+      "passed_roots": [
+        "github.com/grauwolf32/contractor/internal/config/resolved::TestMCPRequirementsIncludeLaterAndInlinedStages",
+        "github.com/grauwolf32/contractor/internal/config/resolved::TestMCPDiscoveryDescriptorAndInfrastructureBoundary",
+        "github.com/grauwolf32/contractor/internal/config/resolved::TestWorkflowLaneClassAndToolWorkers",
+        "github.com/grauwolf32/contractor/internal/contracts/runtimesettings::TestSharedMCPPrivateSettingsAndRedaction",
+        "github.com/grauwolf32/contractor/internal/contracts/runtimesettings::TestRuntimeSettingsWireEncodingKeepsAbsentSecretsAbsent",
+        "github.com/grauwolf32/contractor/internal/contracts/runtimesettings::TestRuntimeSettingsRevealSecretsOnlyThroughTheAllocationWireEncoder",
+        "github.com/grauwolf32/contractor/internal/contracts/control::TestSharedToolWorkerRejectsNullModelFields",
+        "github.com/grauwolf32/contractor/internal/contracts/control::TestSharedMCPRegistrationKeepsExplicitDiscovery",
+        "github.com/grauwolf32/contractor/internal/contracts/control::TestSharedMCPAllocationScopes",
+        "github.com/grauwolf32/contractor/internal/contracts/control::TestSharedPrivateAllocationSpecComposesValidatedSettingsAndProvenance",
+        "github.com/grauwolf32/contractor/internal/contracts::TestSharedMCPToolSelectionAndCapabilityCases",
+        "github.com/grauwolf32/contractor/internal/contracts::TestSharedMCPTemplateRejectsNonADKConsumersAndNativeCollisions"
+      ],
+      "package_count": 4,
+      "skips": 0,
+      "failures": 0,
+      "log_sha256": "1800012ffaa755427f50163c8b33063ec47e116085f66aedeee7524cf73fad6b"
+    },
+    {
+      "selection": "consumers",
+      "passed_roots": [
+        "github.com/grauwolf32/contractor/internal/credentials::TestMCPPostgresScopeReplayBindingRunHoldAndRotation",
+        "github.com/grauwolf32/contractor/internal/credentials::TestMCPPostgresRebindAndCredentialDeletionSerialize",
+        "github.com/grauwolf32/contractor/internal/evalservice::TestSharedPostgresEvalRuntimeCredentialDatabaseFailureRetries",
+        "github.com/grauwolf32/contractor/internal/credentials::TestMCPPostgresMissingKeyAndWrongKindFailWithoutPublication",
+        "github.com/grauwolf32/contractor/internal/credentials::TestMCPGatewayMaterialStrictRoundTripAndRedaction",
+        "github.com/grauwolf32/contractor/internal/credentials::TestMCPGatewayMaterialRejectsUnknownKeysScopeAndInvalidTokens",
+        "github.com/grauwolf32/contractor/internal/credentials::TestSharedMCPGatewayCredentialCases",
+        "github.com/grauwolf32/contractor/internal/credentials::TestMCPPostgresCanonicalTokenSurvivesReopenedReaderAndReplay",
+        "github.com/grauwolf32/contractor/internal/auditservice::TestMCPAuditAdmissionRejectsEveryBinding",
+        "github.com/grauwolf32/contractor/internal/credentials::TestRuntimeCredentialDeleteSerializesWithRuntimeConfigBindings",
+        "github.com/grauwolf32/contractor/internal/auditservice::TestCommonAuditDraftStartAndOriginalReplay",
+        "github.com/grauwolf32/contractor/internal/evalservice::TestSharedPostgresEvalPinnedLLMCredentialFailureClassification",
+        "github.com/grauwolf32/contractor/internal/credentials::TestTransactionLookupPinsRuntimeConfigWithoutAnotherPoolConnection",
+        "github.com/grauwolf32/contractor/internal/auditservice::TestAuditStartUsesOwningTransactionWithSaturatedPool",
+        "github.com/grauwolf32/contractor/internal/httpapi/public::TestSharedEvalPostgresExternalWorkflowAndAuditSubmission",
+        "github.com/grauwolf32/contractor/internal/httpapi/public::TestSharedMCPGatewayPublicSchemasAndCredentialCreation",
+        "github.com/grauwolf32/contractor/internal/httpapi/public::TestSharedMCPPublicSelectionAndCapabilitySchemas",
+        "github.com/grauwolf32/contractor/internal/httpapi/public::TestRunRepeatDraftDoesNotReportLookupOutageAsUnavailableSelection",
+        "github.com/grauwolf32/contractor/internal/evalservice::TestSharedPostgresEvalWorkflowCredentialLookupFailureClassification"
+      ],
+      "package_count": 4,
+      "skips": 0,
+      "failures": 0,
+      "log_sha256": "f0e4c65672a1b7ad7bfc9f10fb9a7ba325e2ec9741abdfdfb3324f9f95bae8c6"
+    },
+    {
+      "selection": "pin-consumers",
+      "passed_roots": [
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestPostgresBindingLockSetsTakeOneStatement",
+        "github.com/grauwolf32/contractor/internal/runstore::TestPostgresRunRuntimeLabelsPinExactBindingsAcrossConcurrentRebind",
+        "github.com/grauwolf32/contractor/internal/runstore::TestPostgresNonTerminalCredentialUsageIncludesRuntimeConfigSnapshot",
+        "github.com/grauwolf32/contractor/internal/runstore::TestPostgresCredentialUsageIncludesLiveAllocationProvenance",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestPostgresBatchedBindingLocksKeepModeAndOrder",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestPostgresBindingPinsShareLocksAndExcludeWriters",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestPostgresRunPinReportsAnUnboundLabelAsUnknown",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig::TestPostgresBindingCancelledPinReleasesEarlierLocks"
+      ],
+      "package_count": 2,
+      "skips": 0,
+      "failures": 0,
+      "log_sha256": "da56fc08291dc99279566a9fc22bc8b545e46b79ff52528a074b9f67528b2bed"
+    },
+    {
+      "selection": "protected",
+      "passed_roots": [
+        "github.com/grauwolf32/contractor/internal/controlplane/engagementadapter::TestProtectedEngagementDestinationsDenyAliasesWithoutSecrets",
+        "github.com/grauwolf32/contractor/internal/controlplane/engagementadapter::TestProtectedEngagementDestinationsFailClosed",
+        "github.com/grauwolf32/contractor/internal/controlplane/engagementadapter::TestProtectedEngagementDestinationsIncludeEveryInfrastructureSurface"
+      ],
+      "package_count": 1,
+      "skips": 0,
+      "failures": 0,
+      "log_sha256": "5684515e83600915c331c906dcd9510e82da47b1a237939cbd2d2c485eca8e0d"
+    }
+  ],
+  "go_total_roots": 57,
+  "python": {
+    "allocation_mcp_redaction_tool_worker": 86,
+    "target_policy_selected": 1,
+    "skips": 0,
+    "failures": 0
+  },
+  "shared_fixture": {
+    "settings_cases": 32,
+    "allocation_cases": 7,
+    "semantic_uri_cases": [
+      "invalid-percent",
+      "zero-port"
+    ],
+    "note": "JSON Schema validates structure and carries a URI annotation. Exact percent and zero-port rejection is enforced by both actual endpoint parsers."
+  },
+  "other_checks": [
+    "Server build ./cmd/contractor",
+    "Go layer test",
+    "Focused Ruff",
+    "All four Runtime import contracts",
+    "Strict shared fixture source gate",
+    "Specification and task consistency",
+    "git diff --check"
+  ],
+  "demonstration": [
+    "Later Stage missing connection and Run-label conflicts reject without a partial Run",
+    "Replay precedes catalog/binding/scope reads; reviewed Repeat selects the new version",
+    "Eight real PostgreSQL pin/rebind pairs keep consistent refs and credential IDs; definite aborted transactions use existing bounded retry",
+    "One-connection placement uses retained pins and transaction-scoped lookup",
+    "Two selected consumers receive exact independent MCP material; native sibling requests none",
+    "Reopened Run/allocation stores retain safe pins and unreleased allocation holds",
+    "Existing credential lifecycle regression denies deletion through Run and unreleased allocation boundaries",
+    "Go/Python private wire, exact consumer/provenance correlation and shared secret redaction",
+    "Both peers protect the Gateway as infrastructure; terminal cleanup clears the retained token"
+  ],
+  "cleanup": {
+    "owned_database": "dropped",
+    "owned_container": "removed",
+    "private_metadata": "removed"
+  },
+  "limits": [
+    "No full test suite, live Eval, demo mutation or deployment.",
+    "Production MCP advertisement and client/ADK activation remain pending V61-005 and V61-006.",
+    "Full process/browser journey remains the V61-009 milestone gate."
+  ]
+}

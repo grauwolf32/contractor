@@ -35,7 +35,7 @@ type RunReader interface {
 
 type PublicRunWriter interface {
 	CheckModelSelection(context.Context, string, *string, settingsstore.ModelSelectionPin) error
-	PinRuntimeLabels(context.Context, []string, ...bool) (runtimeconfig.RunSnapshot, error)
+	PinRuntimeLabels(context.Context, []string, resolved.RuntimeRequirements) (runtimeconfig.RunSnapshot, error)
 	CreateRunIdempotent(context.Context, runstore.CreateRunIdempotentParams) (runstore.WorkflowRun, bool, error)
 	SetRunSkillSelections(context.Context, string, []agentskills.RunSkillSnapshot) error
 	TransitionRun(context.Context, string, runstore.WorkflowRunState, runstore.WorkflowRunState, runstore.Reason) (runstore.WorkflowRun, error)
