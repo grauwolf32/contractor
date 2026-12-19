@@ -1,0 +1,18 @@
+model_list:
+  - model_name: fixture-model
+    litellm_params:
+      model: openai/fixture-model
+      api_base: http://fixture:8000/v1
+      api_key: fixture-provider-key
+      max_retries: 0
+litellm_settings:
+  num_retries: 0
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+mcp_servers:
+  docs:
+    url: http://fixture:8000/mcp
+    transport: http
+  excluded:
+    url: http://fixture:8000/excluded/mcp
+    transport: http

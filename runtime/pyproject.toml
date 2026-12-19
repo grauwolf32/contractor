@@ -11,6 +11,7 @@ dependencies = [
   "httpx>=0.28,<1",
   "idna>=3,<4",
   "jcs>=0.2,<1",
+  "mcp==1.30.0",
   "mitmproxy==12.3.1",
   "opentelemetry-proto==1.42.1",
   "pillow==13.0.0",

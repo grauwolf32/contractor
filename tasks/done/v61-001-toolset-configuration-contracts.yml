@@ -5,7 +5,7 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: deferred
+status: completed
 deferral:
   date: "2026-10-11"
   previous_status: pending
@@ -17,7 +17,7 @@ deferral:
     User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM
     MCP Gateway plan.
   branch_commit: "323b54eb2768dbbe1486e907ee50fe8fdafc05a8"
-implementation_commit: null
+implementation_commit: a780db7fac29b6c999c7b0a527e5e27d792a2d5a
 depends_on: [V8-016, V50-001, V55-003]
 languages: [go, python, shell, json, yaml, markdown]
 goal: >-
@@ -30,12 +30,14 @@ demonstration: >-
 context:
   authority: >-
     User decision 2026-12-15 updates V61 to use LiteLLM as MCP Gateway and a standard MCP client in
-    Runtime. The 2026-12-03 deferral at P2 stands. September retained Streamable HTTP and exact
-    selection. The example consumer and technical bounds are proposals.
-  decision_needed: >-
-    User to name the first Workflow, service and functions before resuming. Recommend independent
-    read-only lookup. A service requiring state across calls needs separate qualification because
-    upstream sessions can change.
+    Runtime. User decision 2026-12-19 resumes all nine V61 tasks with a test-only Workflow using a
+    local function and read-only docs-lookup through LiteLLM MCP Gateway. Priority remains P2.
+    September retained Streamable HTTP and exact selection. The technical bounds remain proposals
+    for qualification.
+  selected_scenario: >-
+    User decision 2026-12-19 selects the proposed test-only Workflow with one local function and
+    read-only docs-lookup. Use isolated fixtures and the pinned LiteLLM Gateway, then proceed
+    through the remaining V61 tasks. No production service or live-model execution is selected.
   design: docs/plans/2026-09-19-toolset-runtime-configuration.md
   specification:
     - docs/spec/configuration/runtime-config.md#RCF-R10
@@ -136,3 +138,28 @@ verification_requirements:
     Add the target in make/core.mk. Require the exact image digest, actual ADK Runner, virtual keys
     and all scenarios. Missing prerequisites or skipped cases fail. The December proxy experiment
     alone cannot pass this task.
+
+verification:
+  date: "2026-12-19"
+  evidence:
+    - tasks/evidence/v61-001-litellm-mcp.json
+    - tasks/evidence/v61-001-litellm-mcp.md
+  results:
+    - command: make test-litellm-mcp-contract
+      outcome: "Passed all 10 mandatory real Gateway/ADK cases, zero skips; cleanup confirmed."
+      covers: [A1, A2, A3]
+    - command: python3 scripts/check_spec.py
+      outcome: "52 specification documents are consistent."
+      covers: [A3]
+    - command: cd runtime && uv lock --check
+      outcome: "Resolved 125 packages; lock agrees with the exact SDK and ADK pins."
+      covers: [A1, A2]
+    - command: cd runtime && uv run --frozen ruff check tests/contract_litellm_mcp.py ../testdata/litellm-mcp/service.py ../deploy/litellm/test-mcp-contract.py
+      outcome: "Passed."
+    - command: cd runtime && uv run --frozen lint-imports
+      outcome: "All four import contracts kept."
+  limits: >-
+    Qualification covers the selected read-only fixture and one required-string object schema.
+    Production configuration, capability advertisement, TLS/routing, paginated discovery/schema
+    ceilings, production adapter and the multi-agent Run/browser journey remain assigned to
+    V61-002 through V61-009. No deployment, live model or full suite was run.

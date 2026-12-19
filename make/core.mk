@@ -4,7 +4,7 @@
 .PHONY: test-go test-runtime test-runtime-hardening test-hardening-matrices \
 	test-wire-cross-language \
 	test-config test-postgres test-runtime-config-postgres \
-	test-runtime-credentials test-litellm-contract test-mtls \
+	test-runtime-credentials test-litellm-contract test-litellm-mcp-contract test-mtls \
 	test-control-integration test-artifact-integration test-backup-restore \
 	test-lease-integration test-streamline test-faults test-e2e \
 	test-capability-e2e
@@ -69,6 +69,10 @@ test-runtime-credentials: require-database
 
 test-litellm-contract:
 	deploy/litellm/test-contract.sh
+
+# Isolated pinned Gateway and real ADK Worker; deliberately outside the unit suite.
+test-litellm-mcp-contract: runtime-venv
+	cd runtime && uv run --frozen python ../deploy/litellm/test-mcp-contract.py
 
 test-mtls:
 	go test -count=1 ./internal/mtls/... ./cmd/contractor-pki/...

@@ -9,6 +9,12 @@ project:
 
 execution_policy:
   current_delivery_focus: >-
+    User decision 2026-12-19 resumes V61-001 through V61-009 at P2. First prove a test-only
+    Workflow mixing one local function and read-only docs-lookup through the pinned LiteLLM
+    MCP Gateway. V61-001 completed with ten mandatory real Gateway/ADK cases and confirmed
+    fixture cleanup. V61-002 and V61-004 are now eligible; the remaining tasks are pending behind
+    their existing dependencies. This supersedes the earlier V61 scheduling deferral. No production service,
+    live-model execution, deployment or full test suite is selected.
     User decision 2026-12-12 for sitemap: the bridge is the primary proxy. Caido is optional and
     V410-008 is deferred until explicitly reactivated. V554-001 through V554-004 group saved map
     fixes and the standalone saved-document Workflows. V410-006 retains the remaining composition
