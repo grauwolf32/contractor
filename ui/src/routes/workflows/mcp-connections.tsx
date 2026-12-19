@@ -1,9 +1,11 @@
-import { Link, useLocation } from "react-router";
+import { Link } from "react-router";
 
 import type { RuntimeLabelBinding } from "../../api/operations";
 import type { WorkflowResource } from "../../api/workflows";
 import type { mcpConnectionCoverage } from "./mcp-coverage";
 import { Button, Field, TechnicalDetails } from "../../ui";
+import { runDraftDestination } from "../../run-drafts/destination";
+import type { RunDraftIdentity } from "../../run-drafts/memory";
 
 const EFFECT_LABELS = {
   "planner.telemetry": "planning telemetry",
@@ -17,6 +19,7 @@ const EFFECT_LABELS = {
 
 export function MCPConnections({
   requirements,
+  draftIdentity,
   selected,
   bindings,
   coverage,
@@ -24,13 +27,13 @@ export function MCPConnections({
   onRetry,
 }: {
   requirements: WorkflowResource["mcpRequirements"];
+  draftIdentity: RunDraftIdentity;
   selected: readonly string[];
   bindings: readonly RuntimeLabelBinding[];
   coverage: ReturnType<typeof mcpConnectionCoverage>;
   onChange: (update: (current: string[]) => string[]) => void;
   onRetry: () => void;
 }) {
-  const location = useLocation();
   if (!requirements.required) return null;
   const choices = bindings.filter(
     (binding) =>
@@ -105,7 +108,7 @@ export function MCPConnections({
       )}
       <Link
         to="/operations/configuration?setup=mcp"
-        state={{ returnTo: location.pathname + location.search }}
+        state={{ returnTo: runDraftDestination(draftIdentity) }}
       >
         Set up a connection in Operations
       </Link>

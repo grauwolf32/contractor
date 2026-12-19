@@ -192,6 +192,13 @@ func TestManagedEvalGatewayHasIndependentHistories(t *testing.T) {
 
 func TestUIStackConfigurationClosure(t *testing.T) {
 	root := repoRoot(t)
+	t.Run("mcp", func(t *testing.T) {
+		target := stageUIStackConfiguration(t, root, filepath.Join(t.TempDir(), "configs"), "http://127.0.0.1:9999/v1", "http://127.0.0.1:9998")
+		stageMCPProductConfiguration(t, root, target)
+		if _, _, err := configload.LoadUnionReadOnly(target, filepath.Join(t.TempDir(), "managed")); err != nil {
+			t.Fatal(err)
+		}
+	})
 	fixture, _, err := configload.LoadUnionReadOnly(filepath.Join(root, "configs", "e2e"), filepath.Join(t.TempDir(), "fixture-managed"))
 	if err != nil {
 		t.Fatal(err)

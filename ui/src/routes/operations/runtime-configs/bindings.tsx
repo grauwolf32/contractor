@@ -59,9 +59,10 @@ function BindingEditor({
     );
     return current === undefined ? "" : exactKey(current.ref);
   });
-  const [conflictRevision, setConflictRevision] = useState<string>();
+  const [stale, setStale] = useState(false);
+  const [reloadingConflict, setReloadingConflict] = useState(false);
+  const [reloadError, setReloadError] = useState<unknown>();
   const [confirmRemoval, setConfirmRemoval] = useState(false);
-  const stale = conflictRevision === binding.revision;
   const [keyring] = useState(
     () =>
       new MutationDraftKeyring<{
@@ -74,11 +75,11 @@ function BindingEditor({
     queryClient.invalidateQueries({
       queryKey: queryKeys.operations.runtimeLabels.all,
     });
-  // A 412 keeps the reviewed revision until the user reloads it on purpose;
-  // any other failure reads the bindings again.
+  // Background reads may update the displayed version, but a rejected write
+  // stays fenced until the user explicitly reloads successfully.
   const settleFailure = async (error: Error) => {
     const outdated = writeConflict(error) === "stale";
-    setConflictRevision(outdated ? binding.revision : undefined);
+    setStale(outdated);
     if (!outdated) await reloadBindings();
   };
   const mutation = useMutation({
@@ -95,7 +96,7 @@ function BindingEditor({
         binding.revision,
       ),
     onSuccess: async () => {
-      setConflictRevision(undefined);
+      setStale(false);
       await reloadBindings();
     },
     onError: settleFailure,
@@ -117,6 +118,23 @@ function BindingEditor({
   const selectedResource = configs.find(
     (resource) => exactKey(resource.ref) === selected,
   );
+  async function reloadConflict() {
+    setReloadingConflict(true);
+    setReloadError(undefined);
+    try {
+      await queryClient.invalidateQueries(
+        { queryKey: queryKeys.operations.runtimeLabels.all },
+        { throwOnError: true },
+      );
+      mutation.reset();
+      deletion.reset();
+      setStale(false);
+    } catch (error) {
+      setReloadError(error);
+    } finally {
+      setReloadingConflict(false);
+    }
+  }
   const failure = mutation.error ?? deletion.error;
   return (
     <article className="ops-binding-card runtime-binding-card">
@@ -199,14 +217,15 @@ function BindingEditor({
           <p>Reload the saved revision and review it before retrying.</p>
           <Button
             size="sm"
-            onClick={() => {
-              mutation.reset();
-              deletion.reset();
-              void reloadBindings();
-            }}
+            pending={reloadingConflict}
+            pendingLabel="Reloading…"
+            onClick={() => void reloadConflict()}
           >
             Reload binding
           </Button>
+          {reloadError === undefined ? null : (
+            <ErrorNotice error={reloadError} />
+          )}
         </div>
       ) : failure === null ? null : (
         <>

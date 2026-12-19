@@ -158,6 +158,10 @@ EXPECTED_CONFIG_TESTS = {
 # opt-in target that selects it and why release-verify cannot run it; every
 # other e2e-tagged test must be selected by release-verify.
 OPT_IN_E2E_TESTS = {
+    "TestBrowserMCPGatewayStack": (
+        "test-toolset-runtime-configuration-release",
+        "requires Podman with the digest-pinned LiteLLM MCP Gateway and its owned database",
+    ),
     "TestWorkflowRepeatAcrossProductionProcesses": (
         "test-research-turn-e2e",
         "executes bounded domain adapters inside real Linux Podman with a digest-pinned image",
@@ -545,6 +549,20 @@ def check_family_entry_points() -> None:
     ):
         if not any(marker in command for command in dry_run(target)):
             raise SystemExit(f"{target} lost its focused Go suite")
+    # The ordinary stack excludes container-backed opt-ins, but must retain
+    # the complete canonical union. Catch early Make expansion to an empty
+    # shard variable, which otherwise silently selects only the final root.
+    stack = [command for command in dry_run("test-ui-stack") if "go test" in command]
+    if len(stack) != 1:
+        raise SystemExit("test-ui-stack must select the complete ordinary browser union")
+    tokens = shlex.split(stack[0])
+    selected = (
+        set(re.findall(r"Test[A-Za-z0-9_]+", tokens[tokens.index("-run") + 1]))
+        if "-run" in tokens else set()
+    )
+    if selected != EXPECTED_BROWSER_STACK_TESTS:
+        missing = sorted(EXPECTED_BROWSER_STACK_TESTS - selected)
+        raise SystemExit("test-ui-stack lost ordinary browser roots: " + str(missing))
 
 
 @dataclass(frozen=True)
@@ -594,6 +612,10 @@ def load_script(relative: str):
 def script_go_tests(relative: str, command: str = "") -> list[GoTest]:
     """The Go selections a gate script runs, read from the script's own constants."""
     module = load_script(relative)
+    if relative == "scripts/test-toolset-runtime-configuration.py":
+        return [GoTest(relative, frozenset({"e2e"}) if package == "./tests/ui-stack" else frozenset(),
+                       (package,), module.pattern(names), race=package != "./tests/ui-stack")
+                for package, names in module.GO_CASES.items()]
     if relative == "scripts/test-audit-basic-e2e.py":
         if "--verify-report" in command:
             return []

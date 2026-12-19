@@ -16,7 +16,9 @@ test-live-routing: runtime-venv
 	cd runtime && uv run pytest -q tests/test_live_gateway.py -k live_router_uses_runtime_loop_and_named_workers
 
 UI_STACK_TEST_FLAGS := go test -json -tags=e2e -count=1 -timeout=26m
-UI_STACK_TEST := $(UI_STACK_TEST_FLAGS) ./tests/ui-stack
+# Container-backed MCP has its own opt-in target. Select every ordinary stack
+# root through the same declared union as the canonical browser shards.
+UI_STACK_TEST = $(UI_STACK_TEST_FLAGS) ./tests/ui-stack -run '^($(RELEASE_UI_STACK_TESTS_A)|TestManagedEvalsExternalStack)$$'
 
 test-ui-stack: ui-install ui-browser-install require-database runtime-venv
 	$(call run-family-test,$(UI_STACK_TEST))

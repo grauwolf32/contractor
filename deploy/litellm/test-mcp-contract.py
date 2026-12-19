@@ -30,14 +30,10 @@ ADMIN = "sk-contractor-mcp-fixture-admin"
 
 
 def podman(*args: str, timeout: int = 120) -> str:
-    result = subprocess.run(
-        ["podman", *args], capture_output=True, text=True, timeout=timeout
-    )
+    result = subprocess.run(["podman", *args], capture_output=True, text=True, timeout=timeout)
     if result.returncode:
         # Container output can contain generated credentials. Retain no raw diagnostics.
-        raise RuntimeError(
-            f"fixture container operation {args[0]} failed ({result.returncode})"
-        )
+        raise RuntimeError(f"fixture container operation {args[0]} failed ({result.returncode})")
     return result.stdout.strip()
 
 
@@ -54,17 +50,36 @@ def ready(url: str, seconds: int) -> None:
     raise RuntimeError("fixture service readiness deadline expired")
 
 
-def main() -> int:
+def source_state():
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    paths = subprocess.check_output(
+        ["git", "ls-files", "-m", "-o", "--exclude-standard"], cwd=ROOT, text=True
+    ).splitlines()
+    return commit, {
+        path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
+        if (ROOT / path).is_file()
+        else None
+        for path in sorted(set(paths))
+    }
+
+
+def main(release=None) -> int:
+    output = ROOT / "reports/litellm-mcp-contract.json"
+    output.unlink(missing_ok=True)
+    tested_source = source_state()
+    # Never turn an absent pin into an unbounded pull during qualification.
+    # Provision images on the selected engine before starting this gate.
+    for pinned_image in (IMAGE, POSTGRES):
+        podman("image", "exists", pinned_image, timeout=10)
     prefix = "contractor-mcp-contract-" + uuid.uuid4().hex[:12]
     names = {role: prefix + "-" + role for role in ("db", "proxy", "fixture")}
     network, volume = prefix + "-net", prefix + "-data"
     failure = None
     evidence = None
-    output = ROOT / "reports/litellm-mcp-contract.json"
-    output.unlink(missing_ok=True)
     created = []
     database_ready = False
     database_dropped = False
+    owned_databases = ["litellm"]
 
     def interrupted(signum, frame):
         raise KeyboardInterrupt("MCP qualification interrupted")
@@ -86,6 +101,8 @@ def main() -> int:
             network,
             "--network-alias",
             "database",
+            "-p",
+            "127.0.0.1::5432",
             "-e",
             "POSTGRES_PASSWORD=fixture-password",
             "-e",
@@ -190,16 +207,12 @@ def main() -> int:
                 timeout=180,
             )
             if result.returncode:
-                raise RuntimeError(
-                    f"MCP qualification failed (pytest exit {result.returncode})"
-                )
+                raise RuntimeError(f"MCP qualification failed (pytest exit {result.returncode})")
             suites = list(ET.parse(report).getroot().iter("testsuite"))
             tests = sum(int(s.get("tests", "0")) for s in suites)
             skips = sum(int(s.get("skipped", "0")) for s in suites)
             if tests != 17 or skips:
-                raise RuntimeError(
-                    "MCP qualification requires all seventeen unskipped cases"
-                )
+                raise RuntimeError("MCP qualification requires all seventeen unskipped cases")
             versions = json.loads(
                 podman(
                     "exec",
@@ -212,19 +225,7 @@ def main() -> int:
             )
             if versions != {"litellm": "1.85.0", "mcp": "1.26.0"}:
                 raise RuntimeError("pinned Gateway package versions changed")
-            source_commit = subprocess.check_output(
-                ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
-            ).strip()
-            changed_paths = subprocess.check_output(
-                ["git", "ls-files", "-m", "-o", "--exclude-standard"],
-                cwd=ROOT,
-                text=True,
-            )
-            source_updates = {
-                path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
-                for path in sorted(set(changed_paths.splitlines()))
-                if (ROOT / path).is_file()
-            }
+            source_commit, source_updates = tested_source
             evidence = {
                 "schemaVersion": 1,
                 "sourceCommit": source_commit,
@@ -232,17 +233,24 @@ def main() -> int:
                 "litellmImage": IMAGE,
                 "postgresImage": POSTGRES,
                 "proxyPackages": versions,
-                "runtimePackages": {
-                    name: version(name) for name in ("google-adk", "mcp")
-                },
+                "runtimePackages": {name: version(name) for name in ("google-adk", "mcp")},
                 "tests": tests,
                 "skips": skips,
-                "cases": [
-                    case.get("name")
-                    for case in ET.parse(report).getroot().iter("testcase")
-                ],
+                "cases": [case.get("name") for case in ET.parse(report).getroot().iter("testcase")],
                 "observations": json.loads(observations.read_text()),
             }
+            if release is not None:
+                owned_databases.append("contractor_v61")
+                podman("exec", names["db"], "createdb", "-U", "postgres", "contractor_v61")
+                database_url = (
+                    "postgresql://postgres:fixture-password@"
+                    + podman("port", names["db"], "5432/tcp")
+                    + "/contractor_v61?sslmode=disable"
+                )
+                evidence["product"] = release(proxy_url, fixture_url, database_url)
+            if source_state() != tested_source:
+                raise RuntimeError("qualification source changed while tests were running")
+            evidence["sourceStableDuringTests"] = True
     except Exception as error:
         failure = error
     finally:
@@ -254,19 +262,20 @@ def main() -> int:
                 cleanup_errors.append("container")
         if database_ready:
             try:
-                podman(
-                    "exec",
-                    names["db"],
-                    "psql",
-                    "-U",
-                    "postgres",
-                    "-d",
-                    "postgres",
-                    "-v",
-                    "ON_ERROR_STOP=1",
-                    "-c",
-                    "DROP DATABASE IF EXISTS litellm WITH (FORCE)",
-                )
+                for database in owned_databases:
+                    podman(
+                        "exec",
+                        names["db"],
+                        "psql",
+                        "-U",
+                        "postgres",
+                        "-d",
+                        "postgres",
+                        "-v",
+                        "ON_ERROR_STOP=1",
+                        "-c",
+                        f"DROP DATABASE IF EXISTS {database} WITH (FORCE)",
+                    )
                 remaining = podman(
                     "exec",
                     names["db"],
@@ -276,12 +285,11 @@ def main() -> int:
                     "-d",
                     "postgres",
                     "-tAc",
-                    "SELECT count(*) FROM pg_database WHERE datname = 'litellm'",
+                    "SELECT count(*) FROM pg_database "
+                    "WHERE datname IN ('litellm', 'contractor_v61')",
                 )
                 if remaining != "0":
-                    raise RuntimeError(
-                        "owned fixture database removal was not confirmed"
-                    )
+                    raise RuntimeError("owned fixture database removal was not confirmed")
                 database_dropped = True
             except Exception:
                 cleanup_errors.append("database")
@@ -303,9 +311,7 @@ def main() -> int:
         for sig, previous in previous_handlers.items():
             signal.signal(sig, previous)
         if cleanup_errors:
-            raise RuntimeError(
-                "fixture cleanup unconfirmed: " + ", ".join(cleanup_errors)
-            )
+            raise RuntimeError("fixture cleanup unconfirmed: " + ", ".join(cleanup_errors))
     if failure is not None:
         raise failure
     if evidence is None:
@@ -316,9 +322,7 @@ def main() -> int:
     evidence["cleanupConfirmed"] = True
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(evidence, indent=2) + "\n")
-    print(
-        json.dumps({"tests": evidence["tests"], "skips": 0, "cleanupConfirmed": True})
-    )
+    print(json.dumps({"tests": evidence["tests"], "skips": 0, "cleanupConfirmed": True}))
     return 0
 
 

@@ -1,0 +1,53 @@
+schema_version: "1.0"
+id: V61-015
+title: Bind the scoped MCP credential validator in production Run creation
+milestone: toolset-runtime-configuration
+epic: runtime-config
+kind: defect
+introduced_by: V61-003
+priority: P2
+status: completed
+implementation_commit: 21729d984e35b926f707e474c113f6d0d525f227
+depends_on: [V61-003]
+languages: [go]
+goal: A real Server accepts ordinary Runs using a valid pinned MCP connection.
+context:
+  severity: high
+  finding: >-
+    internal/app/composition_audit.go:164 gives NewRunCreationPostgresStore a bare Runtime
+    credential repository. V61-003 added mandatory endpoint scope validation, but this
+    production composition lacks ValidateMCPGatewayCredential. Real browser Run creation
+    therefore returns runtime_config_invalid despite valid publication and binding.
+  siblings: >-
+    Public standalone and Project Runs share postgresPublicUnitOfWork. Repeated transaction
+    attempts must bind both LLM and Runtime validators afresh to the same pgx transaction.
+    Publication, placement and Eval already use RuntimeCredentialService.ForRuntimeTransaction;
+    preserve their owners. Audit MCP exclusion stays strict. Keep metadata use authorization
+    through the existing transaction repository.
+scope:
+  in:
+    - Inject the existing transaction Runtime credential catalog into production Run creation.
+    - Require the factory at composition time without a metadata-only production fallback.
+    - Add a real PostgreSQL regression through configureRunCreation with MaxConns=1.
+    - Run existing native transaction replay and rollback consumers and the real MCP browser gate.
+  out:
+    - New credential stores, protocols, permissions, locks or public fields.
+acceptance_criteria:
+  - id: A1
+    text: Composed Run creation pins a valid encrypted MCP connection without an extra pool borrow.
+  - id: A2
+    text: Native creation, definite transaction retry, replay and rollback retain their guarantees.
+  - id: A3
+    text: The new composition regression fails on the original code and passes with the fix.
+tests:
+  - command: go test -race -count=1 ./internal/app -run '^(TestMCPPostgresComposedRunCreationScopesCredentials|TestPostgresPublicRunCreationRecoversFreshPinsAndRolledBackResults)$'
+    covers: [A1, A2, A3]
+  - command: make test-toolset-runtime-configuration-release
+    covers: [A1, A2]
+
+verification:
+  date: "2026-12-19"
+  result: >-
+    The composed PostgreSQL regression failed with unavailable MCP scope validation before the fix. It now passes with MaxConns=1, alongside all native transaction retry, replay and rollback cases. Both full-stack Runs succeeded.
+  evidence: tasks/evidence/v61-009.json
+  integrated_gate: All 17 Gateway, 194 Runtime, 16 Go roots and one real browser journey passed without skips.

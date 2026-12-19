@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V61-014
+title: Return from MCP setup to the exact retained Run draft
+milestone: toolset-runtime-configuration
+epic: runtime-config
+kind: defect
+introduced_by: V61-008
+priority: P2
+status: completed
+implementation_commit: 19b8e5b7292a921141570ab2a321b379c7a3db29
+depends_on: [V61-008]
+languages: [typescript]
+goal: Return from Operations to the exact Workflow and Project draft with the Run form open.
+context:
+  severity: medium
+  finding: >-
+    ui/src/routes/workflows/mcp-connections.tsx:108 derives returnTo from the ambient location
+    and drops the Run setup hash. The real V61-009 browser journey returns to the Workflow
+    list after successful publication instead of the retained question. Introduced by
+    f8dd12770ca3befff3e3ca7f59cd1f0a817b3a5a.
+  siblings: >-
+    Standalone drawer, Project drawer/page and Repeat use the same draft identity. Derive
+    their canonical destination from that identity and reuse the existing Repeat route rule.
+    Operations validates internal return destinations and retains no secrets; that rule stays.
+scope:
+  in:
+    - Reuse the canonical draft destination for MCP setup and Repeat.
+    - Add failing regressions for standalone and Project launchers with an ambient list route.
+    - Verify the real interrupted publication journey through the V61-009 process gate.
+  out:
+    - Cross-session draft storage or changes to Operations mutation ownership.
+acceptance_criteria:
+  - id: A1
+    text: Operations returns to the exact standalone Workflow with its setup hash and retained draft.
+  - id: A2
+    text: Project and Repeat destinations preserve the same draft identity and review state.
+  - id: A3
+    text: The new route regressions fail on the original code and pass after the fix.
+tests:
+  - command: cd ui && corepack pnpm test --run src/routes/workflows/mcp-return.test.tsx src/run-drafts/repeat.test.ts src/routes/workflows/mcp-connections.test.tsx
+    covers: [A1, A2, A3]
+  - command: make test-toolset-runtime-configuration-release
+    covers: [A1, A2]
+
+verification:
+  date: "2026-12-19"
+  result: >-
+    Two new route regressions failed before the fix. All 78 selected UI cases and six mocked browser journeys passed. The real interrupted Operations journey returns to the exact retained question and Run form.
+  evidence: tasks/evidence/v61-009.json
+  integrated_gate: All 17 Gateway, 194 Runtime, 16 Go roots and one real browser journey passed without skips.

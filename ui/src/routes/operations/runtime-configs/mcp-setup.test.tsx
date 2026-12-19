@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { useQuery } from "@tanstack/react-query";
 
@@ -260,12 +260,14 @@ it("requires an explicit reload and reviewed revision after a concurrent MCP reb
     ref: { ...resource.ref, version: "3", digest: `sha256:${"c".repeat(64)}` },
   };
   let saved = binding;
+  let rejectReload = false;
   const writes: Request[] = [];
   function Bindings() {
     const api = usePublicAPI();
     const labels = useQuery({
       queryKey: queryKeys.operations.runtimeLabels.list(),
       queryFn: () => listAllRuntimeLabels(api),
+      retry: false,
     });
     return labels.data === undefined ? null : (
       <RuntimeBindingsDialog
@@ -278,7 +280,10 @@ it("requires an explicit reload and reviewed revision after a concurrent MCP reb
   }
   const view = renderWithAPI(<Bindings />, {
     server: fakeServer({
-      "GET /v1/operations/runtime-labels": () => json(page([saved])),
+      "GET /v1/operations/runtime-labels": () =>
+        rejectReload
+          ? failure(503, "storage_transaction_conflict", "Refresh failed")
+          : json(page([saved])),
       "PUT /v1/operations/runtime-labels/{label}": ({ request }) => {
         writes.push(request.clone());
         if (writes.length === 1) {
@@ -308,6 +313,28 @@ it("requires an explicit reload and reviewed revision after a concurrent MCP reb
   expect(
     screen.getByRole("button", { name: "Rebind with current revision" }),
   ).toBeDisabled();
+  await act(async () => {
+    view.queryClient.setQueryData(
+      queryKeys.operations.runtimeLabels.list(),
+      page([saved]),
+    );
+  });
+  await screen.findByText("Current binding revision 2");
+  expect(screen.getByText("Binding changed in another view.")).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: "Rebind with current revision" }),
+  ).toBeDisabled();
+  expect(
+    screen.getByRole("button", { name: "Remove binding docs-read" }),
+  ).toBeDisabled();
+  rejectReload = true;
+  await view.user.click(screen.getByRole("button", { name: "Reload binding" }));
+  await screen.findByText("Refresh failed");
+  expect(
+    screen.getByRole("button", { name: "Rebind with current revision" }),
+  ).toBeDisabled();
+  rejectReload = false;
+
   await view.user.click(screen.getByRole("button", { name: "Reload binding" }));
   await waitFor(() =>
     expect(

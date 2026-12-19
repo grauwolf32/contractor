@@ -96,6 +96,7 @@ type uiStack struct {
 	eventConnectionsMu    sync.Mutex
 	eventConnections      map[net.Conn]struct{}
 	eventReconnectBlocked bool
+	mcp                   *mcpProductFixture
 	secrets               []string
 }
 
@@ -131,6 +132,11 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	managedEvals := evalMode == "native" || evalMode == "external"
 	widgets := evalMode == "widgets"
 	materials := evalMode == "materials"
+	mcpMode := evalMode == "mcp"
+	var mcp *mcpProductFixture
+	if mcpMode {
+		mcp = loadMCPProductFixture(t)
+	}
 	if testing.Short() {
 		t.Skip("browser end-to-end process test")
 	}
@@ -141,6 +147,9 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	repositoryRoot := repoRoot(t)
 	temporaryRoot := t.TempDir()
 	timeout := 5 * time.Minute
+	if mcpMode {
+		timeout = 9 * time.Minute
+	}
 	if managedEvals {
 		// Each serial mode exercises eight Workflow Runs and eight Audit-owned
 		// child Runs with the current two-assertion batch and production timing.
@@ -164,10 +173,18 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	t.Cleanup(modelGateway.close)
 	t.Cleanup(credentialManager.close)
 
+	modelURL := modelGateway.URL()
+	modelToken := modelGatewayCanary
+	if mcpMode {
+		modelURL, modelToken = mcp.proxy+"/v1", mcp.modelKey
+	}
 	configRoot := stageUIStackConfiguration(
 		t, repositoryRoot, filepath.Join(temporaryRoot, "configs"),
-		modelGateway.URL(), credentialManager.URL(),
+		modelURL, credentialManager.URL(),
 	)
+	if mcpMode {
+		stageMCPProductConfiguration(t, repositoryRoot, configRoot)
+	}
 	if questionAuthor {
 		stageQuestionAuthor(t, repositoryRoot, configRoot)
 	}
@@ -266,7 +283,7 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		"CONTRACTOR_CA_FILE":                 caPaths.Certificate,
 		"CONTRACTOR_CONTROL_PLANE_CERT_FILE": controlPlanePaths.Certificate,
 		"CONTRACTOR_CONTROL_PLANE_KEY_FILE":  controlPlanePaths.PrivateKey,
-		"CONTRACTOR_LLM_GATEWAY_TOKEN":       modelGatewayCanary,
+		"CONTRACTOR_LLM_GATEWAY_TOKEN":       modelToken,
 		"CONTRACTOR_PUBLIC_BEARER_TOKEN":     publicBearerCanary,
 		"CONTRACTOR_LOCAL_AUTH_FILE":         localAuthFile,
 		"CONTRACTOR_BROWSER_ORIGINS":         uiURL,
@@ -289,7 +306,10 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		"CONTRACTOR_UI_PORT":         uiPort,
 		"CONTRACTOR_UI_DIST_DIR":     uiDist,
 	}, "PATH", "LANG", "LC_ALL", "TZ")
-	secrets := []string{publicBearerCanary, modelGatewayCanary, managerAdminCanary, generatedKeyCanary}
+	secrets := []string{publicBearerCanary, modelToken, modelGatewayCanary, managerAdminCanary, generatedKeyCanary}
+	if mcpMode {
+		secrets = append(secrets, mcp.key)
+	}
 	assertEnvironmentHasNoSecrets(t, uiEnvironment, secrets)
 
 	pool, err := pgxpool.New(ctx, isolateURL)
@@ -303,7 +323,7 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		serverEnv: serverEnvironment, uiEnv: uiEnvironment,
 		serverInternalURL: serverInternalURL, uiInternalURL: uiInternalURL,
 		modelGateway: modelGateway, credentialManager: credentialManager,
-		controlToken: randomHex(t, 24), secrets: secrets,
+		controlToken: randomHex(t, 24), secrets: secrets, mcp: mcp,
 	}
 	t.Cleanup(stack.close)
 	stack.startTLSProxies(proxyPaths, apiProxyAddress, uiProxyAddress)
@@ -400,7 +420,9 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		"e2e/performance.spec.ts",
 		"e2e/studio-catalog.spec.ts",
 	}
-	if questionAuthor {
+	if mcpMode {
+		requiredBrowserSpecs = []string{"e2e/mcp-stack.spec.ts"}
+	} else if questionAuthor {
 		requiredBrowserSpecs = []string{"e2e/ask-human-stack.spec.ts"}
 	} else if evalMode == "human-input" {
 		requiredBrowserSpecs = []string{"e2e/human-input-stack.spec.ts"}
@@ -427,6 +449,9 @@ func runBrowserStack(t *testing.T, evalMode string) {
 			t.Fatal(err)
 		}
 		browserReport = filepath.Join(invocationDirectory, "browser-report.json")
+		if mcpMode {
+			playwrightOutput = filepath.Join(invocationDirectory, "output")
+		}
 	}
 	playwrightEnvironment := cleanEnvironment(map[string]string{
 		"CONTRACTOR_UI_STACK":                     "1",
@@ -459,6 +484,10 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	runChecked(t, filepath.Join(repositoryRoot, "ui"), playwrightEnvironment, "corepack", browserArgs...)
 	assertBrowserReport(t, browserReport, requiredBrowserSpecs)
 	t.Logf("Playwright execution report: %s", browserReport)
+	if mcpMode {
+		stack.verifyMCPProduct(browserReport)
+		return
+	}
 	if materials {
 		// Browser filtering must never be the reason an internal output is absent.
 		var bindings []string
@@ -747,6 +776,20 @@ func (s *uiStack) startControlServer() {
 		}
 		var actionErr error
 		switch r.PathValue("action") {
+		case "mcp-denied":
+			if s.mcp == nil {
+				http.NotFound(w, r)
+				return
+			}
+			actionErr = s.stageDeniedMCPConnection()
+		case "mcp-key":
+			if s.mcp == nil {
+				http.NotFound(w, r)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]string{"endpoint": s.mcp.proxy + "/mcp/", "key": s.mcp.key})
+			return
 		case "finding-target":
 			w.Header().Set("Content-Type", "application/json")
 			_ = json.NewEncoder(w).Encode(map[string]string{"url": s.modelGateway.findingServer.URL})
@@ -916,7 +959,9 @@ ORDER BY r.created_at, e.created_at`)
 	_ = s.interruptEvents()
 	if s.controlServer != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-		_ = s.controlServer.Shutdown(ctx)
+		if err := s.controlServer.Shutdown(ctx); err != nil && s.mcp != nil {
+			s.t.Error("MCP fixture control server cleanup unconfirmed")
+		}
 		cancel()
 	}
 	for _, proxy := range []*http.Server{s.uiProxy, s.apiProxy} {
@@ -924,7 +969,9 @@ ORDER BY r.created_at, e.created_at`)
 			continue
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-		_ = proxy.Shutdown(ctx)
+		if err := proxy.Shutdown(ctx); err != nil && s.mcp != nil {
+			s.t.Error("MCP fixture browser proxy cleanup unconfirmed")
+		}
 		cancel()
 	}
 	s.processMu.Lock()
@@ -932,6 +979,9 @@ ORDER BY r.created_at, e.created_at`)
 	s.processMu.Unlock()
 	for index := len(processes) - 1; index >= 0; index-- {
 		processes[index].stop(s.t)
+		if exited, _ := processes[index].exited(); s.mcp != nil && !exited {
+			s.t.Errorf("MCP fixture %s process exit unconfirmed", processes[index].name)
+		}
 	}
 }
 

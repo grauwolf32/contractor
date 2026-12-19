@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-141 open tasks: 25 in progress, 103 pending, 4 partial, 9 deferred. 2503 finished: 2478 completed, 25 archived.
+140 open tasks: 25 in progress, 102 pending, 4 partial, 9 deferred. 2507 finished: 2482 completed, 25 archived.
 
 ## In progress
 
@@ -68,7 +68,6 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V61-009](v61-009-toolset-configuration-release.yml) | feature | P2 | — | Verify an ordinary Run through the LiteLLM MCP Gateway, Runtime, ADK and browser |
 | [V564-032](v564-032-reproduce-offline-worker-admission.yml) | chore | P2 | — | Isolate the pre-admission rejection of the 65536-token math profile |
 
 ### Run workspaces and project filesystem (`workspaces`)
@@ -261,7 +260,7 @@ tasks in `introduced_by`.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 75 | 114 | 73 | 157 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 150 |
-| Runtime labels, configuration and credentials (`runtime-config`) | 2 | 26 | 19 | 6 | 51 |
+| Runtime labels, configuration and credentials (`runtime-config`) | 1 | 26 | 22 | 6 | 53 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
@@ -274,7 +273,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 67 | 74 | 150 | 103 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
-| Web UI (`ui`) | 2 | 98 | 108 | 58 | 118 |
+| Web UI (`ui`) | 2 | 98 | 108 | 58 | 119 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 58 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |

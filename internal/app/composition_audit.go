@@ -92,11 +92,16 @@ func configureAudits(
 	return auditServices{service: auditService, runs: runCreationService, controller: auditController}, nil
 }
 
+type runCreationRuntimeCredentials interface {
+	runservice.RuntimeCredentialValidator
+	runtimeconfig.TransactionRuntimeCredentialCatalog
+}
+
 type runCreationCredentials struct {
 	workerQuestions   bool
 	provider          resolved.CredentialLookup
 	guard             runservice.CredentialGuard
-	runtime           runservice.RuntimeCredentialValidator
+	runtime           runCreationRuntimeCredentials
 	transactionLookup runtimeconfig.TransactionLLMCredentialLookupFactory
 }
 
@@ -109,6 +114,7 @@ func configureRunCreation(pool *pgxpool.Pool, configurationManager *workflowconf
 		WorkerQuestionsAvailable:     credentialSet.workerQuestions,
 		PublicTransaction: postgresPublicUnitOfWork{storage: storage,
 			pool: pool, transactionLLMCredentials: credentialSet.transactionLookup,
+			transactionRuntimeCredentials: credentialSet.runtime,
 		}.Do,
 		AuditTransaction: func(
 			transactionContext context.Context,
@@ -135,8 +141,9 @@ func configureRunCreation(pool *pgxpool.Pool, configurationManager *workflowconf
 type postgresPublicUnitOfWork struct {
 	storage *artifactpostgres.Storage
 
-	pool                      *pgxpool.Pool
-	transactionLLMCredentials runtimeconfig.TransactionLLMCredentialLookupFactory
+	pool                          *pgxpool.Pool
+	transactionLLMCredentials     runtimeconfig.TransactionLLMCredentialLookupFactory
+	transactionRuntimeCredentials runtimeconfig.TransactionRuntimeCredentialCatalog
 }
 
 func (u postgresPublicUnitOfWork) Do(
@@ -156,8 +163,12 @@ func (u postgresPublicUnitOfWork) do(ctx context.Context, fn func(pgx.Tx, runser
 		if err != nil {
 			return err
 		}
+		runtimeValidator, err := u.transactionRuntimeCredentials.ForRuntimeTransaction(tx)
+		if err != nil {
+			return err
+		}
 		return fn(tx,
-			findingRunWriter{PostgresTxStore: runstore.NewRunCreationPostgresStore(tx, txLookup, credentials.NewRuntimeCredentialRepository(tx), u.storage), tx: tx, storage: u.storage},
+			findingRunWriter{PostgresTxStore: runstore.NewRunCreationPostgresStore(tx, txLookup, runtimeValidator, u.storage), tx: tx, storage: u.storage},
 			artifacts.NewService(u.storage.Repository(tx)),
 		)
 	})

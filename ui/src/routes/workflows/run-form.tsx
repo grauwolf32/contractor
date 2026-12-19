@@ -650,6 +650,7 @@ function WorkflowRunFormBody({
       ) : null}
 
       <MCPConnections
+        draftIdentity={draftEntry.identity}
         requirements={workflow.mcpRequirements}
         selected={draft.runtimeLabels}
         bindings={mcpBindings}
