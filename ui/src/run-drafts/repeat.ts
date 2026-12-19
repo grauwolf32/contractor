@@ -7,6 +7,7 @@ import {
   type RunDraftState,
 } from "./memory";
 import { artifactOptionKey } from "./validation";
+import { runDraftDestination } from "./destination";
 
 interface PreparedRepeatDraft {
   identity: RunDraftIdentity;
@@ -24,14 +25,6 @@ function metadataLabels(
       key,
       value,
     }));
-}
-
-function destination(response: RunRepeatDraftResponse): string {
-  const workflowPath = `${encodeURIComponent(response.workflow.name)}/${encodeURIComponent(response.workflow.version)}`;
-  if (response.projectId === undefined) {
-    return `/catalog/workflows/${workflowPath}#workflow-run-setup`;
-  }
-  return `/projects/${encodeURIComponent(response.projectId)}/workflows/${workflowPath}/run`;
 }
 
 export function auditDestination(
@@ -94,6 +87,12 @@ export function prepareRepeatDraft(
         : { projectId: response.projectId }),
     },
     state,
-    destination: destination(response),
+    destination: runDraftDestination({
+      workflowName: response.workflow.name,
+      workflowVersion: response.workflow.version,
+      ...(response.projectId === undefined
+        ? {}
+        : { projectId: response.projectId }),
+    }),
   };
 }
