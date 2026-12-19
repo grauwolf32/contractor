@@ -29,7 +29,11 @@ execution_policy:
     V61-006 completed ordinary ADK dispatch at a44af0c18c09fcc4779844b7c90a9bbbc6451d4e
     with 141 focused MCP, 334 existing consumer tests and all 17 pinned Gateway cases passing
     without skips. Production MCP capability is now enabled after the local SDK probe.
-    V61-007 is next;
+    V61-007 completed safe read projections at 0d9352c513c791dbfa6765763a10d39c85a0939b
+    with 16 targeted Go roots, 259 distinct UI cases and strict schema/generator checks passing.
+    V61-013 separately corrected nine existing MCP OpenAPI annotations at
+    77145ea0742974b983c90d06147ab63fe01f9f92. The owned PostgreSQL database was explicitly
+    dropped and its container removed. V61-008 is next;
     the remaining tasks stay pending behind their existing dependencies. This supersedes the earlier V61 scheduling deferral. No production service,
     live-model execution, deployment or full test suite is selected.
     User decision 2026-12-12 for sitemap: the bridge is the primary proxy. Caido is optional and
