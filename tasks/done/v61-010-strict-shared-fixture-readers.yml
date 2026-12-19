@@ -6,8 +6,8 @@ epic: quality
 kind: chore
 introduced_by: V564-147
 priority: P2
-status: in_progress
-implementation_commit: null
+status: completed
+implementation_commit: 53014f9b37a4fccc22127217e14ca15749cb67b7
 depends_on: []
 languages:
 - go
