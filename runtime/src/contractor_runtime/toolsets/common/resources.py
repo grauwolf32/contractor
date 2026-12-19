@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.mcp_client.session import MCPSessionOwner
 from contractor_runtime.telemetry.metrics import MetricsState
 from contractor_runtime.toolsets.common.artifact_images import ImageInputBudget
 from contractor_runtime.toolsets.common.artifact_read_cache import ExactArtifactReadCache
@@ -41,6 +42,7 @@ class ProposalCollector(Protocol):
 
 @dataclass(slots=True)
 class ToolResources:
+    mcp: MCPSessionOwner | None = field(default=None, repr=False)
     assistant_trace: AssistantTrace = field(default_factory=AssistantTrace)
     source_evidence: Callable[[str, int, int], Awaitable[dict]] | None = None
     operation_sources: OperationSources = field(default_factory=OperationSources)

@@ -30,10 +30,14 @@ ADMIN = "sk-contractor-mcp-fixture-admin"
 
 
 def podman(*args: str, timeout: int = 120) -> str:
-    result = subprocess.run(["podman", *args], capture_output=True, text=True, timeout=timeout)
+    result = subprocess.run(
+        ["podman", *args], capture_output=True, text=True, timeout=timeout
+    )
     if result.returncode:
         # Container output can contain generated credentials. Retain no raw diagnostics.
-        raise RuntimeError(f"fixture container operation {args[0]} failed ({result.returncode})")
+        raise RuntimeError(
+            f"fixture container operation {args[0]} failed ({result.returncode})"
+        )
     return result.stdout.strip()
 
 
@@ -59,6 +63,8 @@ def main() -> int:
     output = ROOT / "reports/litellm-mcp-contract.json"
     output.unlink(missing_ok=True)
     created = []
+    database_ready = False
+    database_dropped = False
 
     def interrupted(signum, frame):
         raise KeyboardInterrupt("MCP qualification interrupted")
@@ -90,11 +96,21 @@ def main() -> int:
         )
         for _attempt in range(60):
             result = subprocess.run(
-                ["podman", "exec", names["db"], "pg_isready", "-U", "postgres", "-d", "litellm"],
+                [
+                    "podman",
+                    "exec",
+                    names["db"],
+                    "pg_isready",
+                    "-U",
+                    "postgres",
+                    "-d",
+                    "litellm",
+                ],
                 capture_output=True,
                 timeout=5,
             )
             if result.returncode == 0:
+                database_ready = True
                 break
             time.sleep(0.5)
         else:
@@ -174,12 +190,16 @@ def main() -> int:
                 timeout=180,
             )
             if result.returncode:
-                raise RuntimeError(f"MCP qualification failed (pytest exit {result.returncode})")
+                raise RuntimeError(
+                    f"MCP qualification failed (pytest exit {result.returncode})"
+                )
             suites = list(ET.parse(report).getroot().iter("testsuite"))
             tests = sum(int(s.get("tests", "0")) for s in suites)
             skips = sum(int(s.get("skipped", "0")) for s in suites)
-            if tests != 10 or skips:
-                raise RuntimeError("MCP qualification requires all ten unskipped cases")
+            if tests != 13 or skips:
+                raise RuntimeError(
+                    "MCP qualification requires all thirteen unskipped cases"
+                )
             versions = json.loads(
                 podman(
                     "exec",
@@ -196,7 +216,9 @@ def main() -> int:
                 ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
             ).strip()
             changed_paths = subprocess.check_output(
-                ["git", "ls-files", "-m", "-o", "--exclude-standard"], cwd=ROOT, text=True
+                ["git", "ls-files", "-m", "-o", "--exclude-standard"],
+                cwd=ROOT,
+                text=True,
             )
             source_updates = {
                 path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
@@ -210,21 +232,63 @@ def main() -> int:
                 "litellmImage": IMAGE,
                 "postgresImage": POSTGRES,
                 "proxyPackages": versions,
-                "runtimePackages": {name: version(name) for name in ("google-adk", "mcp")},
+                "runtimePackages": {
+                    name: version(name) for name in ("google-adk", "mcp")
+                },
                 "tests": tests,
                 "skips": skips,
-                "cases": [case.get("name") for case in ET.parse(report).getroot().iter("testcase")],
+                "cases": [
+                    case.get("name")
+                    for case in ET.parse(report).getroot().iter("testcase")
+                ],
                 "observations": json.loads(observations.read_text()),
             }
     except Exception as error:
         failure = error
     finally:
         cleanup_errors = []
-        for name in (names["proxy"], names["fixture"], names["db"]):
+        for name in (names["proxy"], names["fixture"]):
             try:
                 podman("rm", "-f", "--time", "5", "--ignore", name, timeout=20)
             except Exception:
                 cleanup_errors.append("container")
+        if database_ready:
+            try:
+                podman(
+                    "exec",
+                    names["db"],
+                    "psql",
+                    "-U",
+                    "postgres",
+                    "-d",
+                    "postgres",
+                    "-v",
+                    "ON_ERROR_STOP=1",
+                    "-c",
+                    "DROP DATABASE IF EXISTS litellm WITH (FORCE)",
+                )
+                remaining = podman(
+                    "exec",
+                    names["db"],
+                    "psql",
+                    "-U",
+                    "postgres",
+                    "-d",
+                    "postgres",
+                    "-tAc",
+                    "SELECT count(*) FROM pg_database WHERE datname = 'litellm'",
+                )
+                if remaining != "0":
+                    raise RuntimeError(
+                        "owned fixture database removal was not confirmed"
+                    )
+                database_dropped = True
+            except Exception:
+                cleanup_errors.append("database")
+        try:
+            podman("rm", "-f", "--time", "5", "--ignore", names["db"], timeout=20)
+        except Exception:
+            cleanup_errors.append("database container")
         for kind, name in reversed(created):
             try:
                 exists = subprocess.run(
@@ -239,15 +303,22 @@ def main() -> int:
         for sig, previous in previous_handlers.items():
             signal.signal(sig, previous)
         if cleanup_errors:
-            raise RuntimeError("fixture cleanup unconfirmed: " + ", ".join(cleanup_errors))
+            raise RuntimeError(
+                "fixture cleanup unconfirmed: " + ", ".join(cleanup_errors)
+            )
     if failure is not None:
         raise failure
     if evidence is None:
         raise RuntimeError("MCP qualification produced no evidence")
+    if not database_dropped:
+        raise RuntimeError("owned fixture database removal was not confirmed")
+    evidence["databaseDropped"] = True
     evidence["cleanupConfirmed"] = True
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(evidence, indent=2) + "\n")
-    print(json.dumps({"tests": evidence["tests"], "skips": 0, "cleanupConfirmed": True}))
+    print(
+        json.dumps({"tests": evidence["tests"], "skips": 0, "cleanupConfirmed": True})
+    )
     return 0
 
 

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-145 open tasks: 25 in progress, 107 pending, 4 partial, 9 deferred. 2497 finished: 2472 completed, 25 archived.
+144 open tasks: 25 in progress, 106 pending, 4 partial, 9 deferred. 2498 finished: 2473 completed, 25 archived.
 
 ## In progress
 
@@ -68,8 +68,7 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V61-005](v61-005-mcp-session-lifecycle.yml) | feature | P2 | — | Own a bounded standard MCP SDK session to LiteLLM for each consuming allocation |
-| [V61-006](v61-006-mcp-tools-adk.yml) | feature | P2 | V61-005 | Dispatch selected Gateway functions through ADK with normal Worker accounting |
+| [V61-006](v61-006-mcp-tools-adk.yml) | feature | P2 | — | Dispatch selected Gateway functions through ADK with normal Worker accounting |
 | [V61-007](v61-007-toolset-configuration-read-api.yml) | feature | P2 | — | Show Workflow MCP requirements and safe LiteLLM connection coverage in existing reads |
 | [V61-008](v61-008-toolset-connections-ui.yml) | feature | P2 | V61-007 | Select a LiteLLM MCP connection at launch and recover interrupted Operations setup |
 | [V61-009](v61-009-toolset-configuration-release.yml) | feature | P2 | V61-006, V61-008 | Verify an ordinary Run through the LiteLLM MCP Gateway, Runtime, ADK and browser |
@@ -265,7 +264,7 @@ tasks in `introduced_by`.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 75 | 114 | 73 | 157 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 150 |
-| Runtime labels, configuration and credentials (`runtime-config`) | 6 | 26 | 17 | 6 | 49 |
+| Runtime labels, configuration and credentials (`runtime-config`) | 5 | 26 | 17 | 6 | 49 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |

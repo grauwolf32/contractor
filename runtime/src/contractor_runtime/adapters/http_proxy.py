@@ -128,7 +128,9 @@ class ProxyHTTPClient:
         client: httpx.AsyncClient,
         *,
         metrics: RuntimeAdapterMetricsState | None = None,
+        isolated_transport: Callable[[str | None], httpx.AsyncBaseTransport] | None = None,
     ) -> None:
+        self._isolated_transport = isolated_transport
         self._client: httpx.AsyncClient | None = client
         self._metrics = metrics
 
@@ -187,6 +189,16 @@ class ProxyHTTPClient:
             # which the model Gateway shares, every failure is a route failure.
             raise ProxyRequestError(timed_out=isinstance(error, httpx.TimeoutException)) from None
 
+    def new_isolated_transport(self, ca_bundle_pem: str | None) -> httpx.AsyncBaseTransport:
+        """Create an owned route for the allocation's isolated MCP client.
+
+        The caller owns its returned transport and cookies; this shared handle
+        remains borrowed and its ordinary tool target checks remain unchanged.
+        """
+        if self._client is None or self._isolated_transport is None:
+            raise ProxyRequestError
+        return self._isolated_transport(ca_bundle_pem)
+
     def clear_cookies(self) -> None:
         """Erase allocation-session cookies retained by httpx."""
 
@@ -195,6 +207,7 @@ class ProxyHTTPClient:
     def detach(self) -> None:
         self._client = None
         self._metrics = None
+        self._isolated_transport = None
 
     def __repr__(self) -> str:
         return f"ProxyHTTPClient(active={self._client is not None!r})"
@@ -482,6 +495,7 @@ class HTTPProxyAdapter:
         timeout = httpx.Timeout(float(context.request_timeout_seconds))
         limits = httpx.Limits(max_connections=4, max_keepalive_connections=2)
 
+        self._proxy_ca_bundle = settings.ca_bundle_pem
         self._clients: list[ProxyHTTPClient] = []
         model_http = (
             self._new_http_client(proxy, tls_context, timeout, limits)
@@ -535,6 +549,20 @@ class HTTPProxyAdapter:
             retries=0,
         )
         observed = _ObservedProxyTransport(transport, self.metrics)
+
+        def isolated_transport(extra_ca: str | None) -> httpx.AsyncBaseTransport:
+            tls = ssl.create_default_context()
+            if self._proxy_ca_bundle is not None:
+                tls.load_verify_locations(cadata=self._proxy_ca_bundle)
+            if extra_ca is not None:
+                tls.load_verify_locations(cadata=extra_ca)
+            return _ObservedProxyTransport(
+                httpx.AsyncHTTPTransport(
+                    verify=tls, trust_env=False, limits=limits, proxy=proxy, retries=0
+                ),
+                self.metrics,
+            )
+
         handle = ProxyHTTPClient(
             httpx.AsyncClient(
                 headers={"Accept-Encoding": BOUNDED_ACCEPT_ENCODING},
@@ -545,6 +573,7 @@ class HTTPProxyAdapter:
                 limits=limits,
             ),
             metrics=self.metrics,
+            isolated_transport=isolated_transport,
         )
         self._clients.append(handle)
         return handle
@@ -576,6 +605,7 @@ class HTTPProxyAdapter:
                 except Exception:
                     failed = True
             self._launcher = None
+            self._proxy_ca_bundle = None
             self.handles = AdapterHandles()
             self._closed = True
         if failed:

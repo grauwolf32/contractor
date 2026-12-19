@@ -430,3 +430,52 @@ def test_real_worker_mixed_dispatch_usage_and_settlement(stand, tmp_path, case):
         ]
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", ["success", "business", "lost"])
+def test_production_session_owner_uses_the_pinned_gateway_without_replay(stand, mode):
+    from contractor_runtime.contracts.settings import MCPSettings
+    from contractor_runtime.mcp_client.errors import MCPError
+    from contractor_runtime.mcp_client.session import MCPSessionOwner
+
+    async def scenario():
+        await reset(stand)
+        wire = WireTransport(drop=mode == "lost")
+        owner = MCPSessionOwner(
+            MCPSettings(
+                endpoint=stand["proxy"] + "/docs/mcp",
+                token=stand["dedicated"],
+                connectTimeoutSeconds=5,
+                rpcTimeoutSeconds=10,
+            ),
+            ["docs-lookup"],
+            runtime_timeout_seconds=10,
+            transport=wire,
+        )
+        loop = asyncio.get_running_loop()
+        try:
+            await owner.prepare(deadline=loop.time() + 20)
+            assert owner.definition("docs-lookup").input_schema["required"] == ["query"]
+            if mode == "lost":
+                with pytest.raises(MCPError, match="outcome_unknown"):
+                    await owner.call("docs-lookup", {"query": "lost"}, deadline=loop.time() + 10)
+            else:
+                result = await owner.call("docs-lookup", {"query": mode}, deadline=loop.time() + 10)
+                assert result.isError == (mode == "business")
+                if mode == "success":
+                    assert result.structuredContent["source"] == "local-fixture"
+            observed = await state(stand)
+            assert wire.methods["tools/call"] == 1
+            assert observed["counts"]["lookup"] == 1
+            stand.evidence.setdefault("productionOwner", []).append(
+                {
+                    "mode": mode,
+                    "dispatches": wire.methods["tools/call"],
+                    "upstreamLookup": observed["counts"]["lookup"],
+                }
+            )
+        finally:
+            await owner.close(deadline=loop.time() + 5)
+        assert owner.closed
+
+    asyncio.run(scenario())

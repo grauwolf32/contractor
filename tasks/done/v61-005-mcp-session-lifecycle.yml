@@ -5,7 +5,7 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: pending
+status: completed
 deferral:
   date: "2026-10-11"
   previous_status: pending
@@ -17,7 +17,7 @@ deferral:
     User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM
     MCP Gateway plan.
   branch_commit: "e073479a2b59b93bcb630e0e0936af307b15240a"
-implementation_commit: null
+implementation_commit: 1d7c569eb1658ebfd02b04522e07e5bff3b6136b
 depends_on: [V61-003, V14-003, V49-001]
 languages: [python, yaml, markdown]
 goal: >-
@@ -42,10 +42,21 @@ context:
     - docs/spec/execution/scheduler.md#SCH-R69
     - docs/spec/tools/toolsets.md#TLS-R9
     - docs/spec/platform/security.md#SEC-R27
+    - docs/spec/execution/runtime-agent.md#RTA-R131
+    - docs/spec/execution/runtime-agent.md#RTA-R136
   reuse: >-
     Review archived session.py, transport.py and lifecycle fixtures. Integrate with current
     runtime/src/contractor_runtime/allocation, adapters/http_proxy.py, toolsets.common and the
     Runtime import layers.
+  boundary_decision: >-
+    The existing allocation preparation/context/cleanup owns a platform-layer mcp_client session.
+    Concrete tool wrappers will borrow it in V61-006. SDK imports remain lazy. A proxy supplies a
+    fresh owned transport without sharing cookies or closing the borrowed adapter. Private Artifact
+    and A2A origins are denied by host and port, rather than blocking a separate Gateway port on
+    the same host. The primitive object-schema subset rejects references, regex, combinators and
+    uniqueness scans; bounded graph work runs off loop. Reopen the subset only for a concrete
+    selected caller with bounded validation and compatible ADK conversion. No new store or
+    allocation lifecycle state is introduced.
 scope:
   in:
     - >-
@@ -133,7 +144,7 @@ acceptance_criteria:
       one upstream execution is observed. No local work outlives confirmed release and incomplete
       cleanup stays fenced.
 tests:
-  - command: "cd runtime && uv run --frozen pytest -W error tests/test_mcp_session.py tests/test_mcp_lifecycle.py tests/test_mcp_redaction.py tests/test_http_proxy_adapter.py tests/test_adapter_host.py"
+  - command: "cd runtime && uv run --frozen pytest -W error tests/test_mcp_session.py tests/test_mcp_lifecycle.py tests/test_mcp_bounds.py tests/test_mcp_redaction.py tests/test_http_proxy_adapter.py tests/test_adapter_host.py"
     covers: [A1, A2, A3]
   - command: "cd runtime && uv run --frozen pytest -W error tests/test_allocation.py tests/test_abort.py tests/test_lease_watchdog.py"
     covers: [A2, A3]
@@ -144,3 +155,30 @@ verification_requirements:
     Add the SDK session and lifecycle cases. Extend the pinned fixture to exercise the production
     transport. Count actual service requests, tasks and client closes with deterministic
     synchronization. Run focused Ruff and import-linter checks.
+verification:
+  date: "2026-12-19"
+  evidence:
+    - tasks/evidence/v61-005-session-ownership-20261219.json
+    - tasks/evidence/v61-005-litellm-mcp-20261219.json
+  results:
+    - command: cd runtime && uv run --frozen pytest -W error tests/test_mcp_session.py tests/test_mcp_lifecycle.py tests/test_mcp_bounds.py tests/test_mcp_redaction.py
+      outcome: All 77 tests passed without skips, including actual TCP/TLS, limit-plus-one, off-loop validation, shared proxy cancellation, unknown outcomes and fenced cleanup.
+      covers: [A1, A2, A3]
+    - command: cd runtime && uv run --frozen pytest -W error tests/test_http_proxy_adapter.py tests/test_adapter_host.py tests/test_abort.py tests/test_lease_watchdog.py
+      outcome: All 62 directly affected consumer tests passed without skips.
+      covers: [A2, A3]
+    - command: cd runtime && uv run --frozen pytest -W error tests/test_allocation.py
+      outcome: All 64 allocation consumer tests passed without skips.
+      covers: [A2, A3]
+    - command: cd runtime && uv run --frozen pytest -W error tests/test_capabilities.py -k test_mcp_local_discovery_is_explicit_and_never_advertised_by_production
+      outcome: One selected capability test passed; 25 unrelated cases deselected. Production MCP remains unadvertised.
+      covers: [A2]
+    - command: make test-litellm-mcp-contract
+      outcome: All 13 mandatory real pinned Gateway/ADK cases passed without skips. The production owner passed success, business-error and lost-reply cases with one upstream execution each. Owned database explicitly dropped; containers, network and volume removed.
+      covers: [A1, A2, A3]
+  checks: >-
+    Focused Ruff, all four import contracts, uv lock check, strict shared-fixture source gate,
+    specification/task consistency and diff whitespace checks passed.
+  limits: >-
+    No full suite, live Eval, demo mutation or deployment. Production MCP advertisement and
+    ordinary ADK wrappers remain V61-006; the complete Run/browser journey remains V61-009.

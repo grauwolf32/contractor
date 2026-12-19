@@ -52,6 +52,7 @@ from contractor_runtime.factories import (
     WorkerRuntime,
     WorkerRuntimeFactory,
 )
+from contractor_runtime.mcp_client.session import MCPSessionOwner
 from contractor_runtime.projectfs import (
     DirectWorkspaceSession,
     WorkspacePreparationError,
@@ -184,6 +185,7 @@ class Allocation:
         self._resource_collector_factory = resource_collector_factory
         self._lock = asyncio.Lock()
         self._context: _AllocationContext | None = None
+        self._preparation: AllocationPreparation | None = None
         self._fingerprint_key = os.urandom(32)
 
     def _force_exit(self, code: int) -> Any:
@@ -446,6 +448,7 @@ class Allocation:
                 private_bypass_hosts=self._private_bypass_hosts,
                 confirmed_control_deadline=self._confirmed_control_deadline,
             )
+            self._preparation = prepared
             # The slot lock and validation have accepted this owner. Include
             # adapter/workspace/Worker preparation in the requested interval.
             resource_metrics = self._start_resources(spec)
@@ -485,6 +488,7 @@ class Allocation:
                     prepared.execution,
                     collector=prepared.collector,
                     http_transport=prepared.http_transport,
+                    mcp=prepared.mcp,
                 )
                 if isinstance(error, (AllocationError, asyncio.CancelledError)):
                     raise
@@ -496,6 +500,8 @@ class Allocation:
                     self._force_exit(70)
                 raise _preparation_error(error) from None
             finally:
+                if not self.exit_requested:
+                    self._preparation = None
                 if resource_metrics is not None and (
                     self._context is None or self._context.resource_metrics is not resource_metrics
                 ):
@@ -524,6 +530,8 @@ class Allocation:
     async def release(self, request: ReleaseAllocationRequest) -> None:
         async with self._lock:
             if self._context is None:
+                if self._preparation is not None:
+                    raise _stop_error("tool", RuntimeError())
                 # Release is an idempotent cleanup command.  A restarted
                 # process cannot distinguish an allocation it already cleaned
                 # from one that belonged to its predecessor, but in either
@@ -553,6 +561,8 @@ class Allocation:
         async with self._lock:
             context = self._context
             if context is None:
+                if self._preparation is not None:
+                    raise _stop_error("tool", RuntimeError())
                 return
             if allocation_id != context.allocation_id:
                 raise _conflict("release action identifies another allocation")
@@ -971,6 +981,7 @@ class Allocation:
         execution: PreparedExecution | None = None,
         collector: SitemapCollector | None = None,
         http_transport: HTTPTransport | None = None,
+        mcp: MCPSessionOwner | None = None,
     ) -> None:
         if execution is not None:
             # Keep a full owner even when readiness was never committed. A
@@ -996,6 +1007,7 @@ class Allocation:
                 worker=worker,
                 execution=execution,
                 http_transport=http_transport,
+                mcp=mcp,
                 collector=collector,
             )
             self._context = context
@@ -1035,6 +1047,13 @@ class Allocation:
         if worker is not None:
             await attempt(lambda: worker.abort(deadline))
         await attempt(lambda: _close_tools(tools))
+        if mcp is not None:
+            await attempt(
+                lambda: mcp.close(
+                    deadline=asyncio.get_running_loop().time()
+                    + max(0.0, (deadline - self._now()).total_seconds())
+                )
+            )
         if collector is not None:
             await attempt(collector.close)
         # A Worker built before the failure already registered the tools in

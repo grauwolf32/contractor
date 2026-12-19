@@ -18,6 +18,7 @@ from contractor_runtime.factories import (
     ToolInstance,
     WorkerRuntime,
 )
+from contractor_runtime.mcp_client.session import MCPSessionOwner
 from contractor_runtime.projectfs import (
     DirectWorkspaceSession,
 )
@@ -47,6 +48,7 @@ class _AllocationContext:
     worker_state: WorkerStateStore | None
     runtime_settings: RuntimeSettings | None = field(repr=False)
     worker: WorkerRuntime | None = field(repr=False)
+    mcp: MCPSessionOwner | None = field(default=None, repr=False)
     execution: PreparedExecution | None = field(default=None, repr=False)
     http_transport: HTTPTransport | None = field(default=None, repr=False)
     collector: SitemapCollector | None = field(default=None, repr=False)

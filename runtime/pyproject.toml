@@ -105,7 +105,7 @@ layers = [
   # platform: infrastructure clients, workspace, sandbox, settings and protocol
   # bindings, plus the workspace observations that tools report (the Worker
   # keeps only their reducer)
-  "a2a_server : adapters : agent_skills : archive_cache : archive_cache_files : artifacts : audit_evidence : audit_judgments : finding_proposals : sitemap_collection : sitemap : llm : observations : projectfs : sandbox : settings : telemetry : work_root_lock : workspace",
+  "a2a_server : adapters : agent_skills : archive_cache : archive_cache_files : artifacts : audit_evidence : audit_judgments : finding_proposals : mcp_client : sitemap_collection : sitemap : llm : observations : projectfs : sandbox : settings : telemetry : work_root_lock : workspace",
   # infrastructure: native RPC clients and owners, HTTP bodies, TLS and VPN
   "_allocation_errors : _allocation_rpc : _bulk_rpc : _grpc_client : _grpc_metadata : _grpc_tls : _rpc_connections : http_body : mtls : vpn",
   # kernel: wire contracts and common helpers shared across layers

@@ -66,6 +66,11 @@ class AllocationResourceCleanup:
 
             await _await_before_deadline(reads_drained, deadline=deadline, now=self._now)
         await _close_tools(context.tools)
+        if context.mcp is not None:
+            await context.mcp.close(
+                deadline=time.monotonic() + max(0.0, (deadline - self._now()).total_seconds())
+            )
+            context.mcp = None
         if context.collector is not None:
             await context.collector.close()
         if context.execution is not None:
@@ -105,5 +110,7 @@ class AllocationResourceCleanup:
     @staticmethod
     async def close_producers(context: _AllocationContext) -> None:
         await _close_tools(context.tools)
+        if context.mcp is not None:
+            await context.mcp.close()
         if context.collector is not None:
             await context.collector.close()

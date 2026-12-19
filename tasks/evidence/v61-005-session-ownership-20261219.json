@@ -1,0 +1,53 @@
+{
+  "task": "V61-005",
+  "date": "2026-12-19",
+  "runtime_tests": {
+    "mcp_session_lifecycle_bounds_redaction": 77,
+    "proxy_host_abort_lease_consumers": 62,
+    "allocation_consumers": 64,
+    "native_capability_and_missing_sdk": 1,
+    "total": 204,
+    "failures": 0,
+    "skips": 0
+  },
+  "real_gateway": {
+    "evidence": "tasks/evidence/v61-005-litellm-mcp-20261219.json",
+    "cases": 13,
+    "skips": 0,
+    "new_production_owner_cases": [
+      "success",
+      "business",
+      "lost"
+    ],
+    "upstream_executions_per_case": 1,
+    "database_dropped": true,
+    "owned_containers_network_volume_removed": true
+  },
+  "checks": [
+    "Focused Ruff from runtime directory",
+    "Four import contracts",
+    "uv lock --check",
+    "Strict shared fixture source gate",
+    "Specification/task consistency",
+    "git diff --check"
+  ],
+  "bounds": [
+    "At and over page, item, cursor, description, schema byte/depth/node, combined declaration, argument, message and private session-ID limits",
+    "Discovery aggregate at 8 MiB and limit plus one through separate responses",
+    "Chunked TCP and unterminated SSE wire reads",
+    "64 queued calls plus one active; the next call rejects before dispatch",
+    "HTTP connect clipped by RPC/Runtime and original operation deadline"
+  ],
+  "lifecycle": [
+    "One task enters and exits official SDK contexts",
+    "Two clients retain separate cookies and frozen views",
+    "Cancellation of a client through a shared authenticated TLS proxy leaves its neighbor usable",
+    "Setup, call, lease expiry, failed prepare, repeated close, original cleanup deadline and release fencing",
+    "Early close settles prepare; confirmed close clears retained headers/cookies; missing SDK leaves native capability available"
+  ],
+  "limits": [
+    "No full test suite, live Eval, demo mutation or deployment.",
+    "Production MCP advertisement and ordinary ADK wrappers remain V61-006.",
+    "Full multi-agent Run/browser journey remains V61-009."
+  ]
+}
