@@ -51,7 +51,8 @@ def test_real_sdk_initializes_pages_calls_and_closes_without_sensitive_logs(
             assert owner.schema_digest.startswith("sha256:")
             assert len([r for r in server.requests if r["rpc"] == "tools/list"]) == 2
             result = await owner.call("search", {"query": "test"}, deadline=deadline())
-            assert result.structuredContent == {"found": True} and not result.isError
+            assert result.response.structuredContent == {"found": True}
+            assert not result.response.isError
             await owner.close(deadline=deadline())
             await owner.close(deadline=deadline())
             assert owner.closed and owner._task.done()
@@ -307,7 +308,8 @@ def test_cancelled_client_does_not_close_a_neighbor_using_the_same_tls_proxy(tmp
                     await calling
                 await first.close(deadline=deadline())
                 result = await second.call("fetch", {"query": "finish-other"}, deadline=deadline())
-                assert not result.isError and result.structuredContent == {"found": True}
+                assert not result.response.isError
+                assert result.response.structuredContent == {"found": True}
                 assert len(proxy.calls) == 2
                 assert not borrowed.async_client.is_closed and not borrowed.async_client.cookies
             finally:

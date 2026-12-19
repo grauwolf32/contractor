@@ -45,7 +45,7 @@ SCHEMA_KEYWORDS = frozenset(
 )
 
 
-def bounded_json(value: Any, limit: int, *, code: str) -> bytes:
+def bounded_json(value: Any, limit: int, *, code: str, invalid_code: str | None = None) -> bytes:
     # Reject large graphs before encoding; cap each incremental output before
     # retaining it. Schema and instance processing share a finite work bound.
     pending = [(value, 0)]
@@ -76,7 +76,7 @@ def bounded_json(value: Any, limit: int, *, code: str) -> bytes:
                 raise MCPError(code)
             encoded.extend(block)
     except (TypeError, ValueError, RecursionError, UnicodeError):
-        raise MCPError(code) from None
+        raise MCPError(invalid_code or code) from None
     return bytes(encoded)
 
 

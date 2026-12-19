@@ -9,24 +9,55 @@ from types import UnionType
 from typing import Annotated, Any, Union, get_args, get_origin, get_type_hints
 
 from google.adk.tools import FunctionTool
+from google.adk.tools.base_tool import BaseTool
 from google.genai import types
 
 from contractor_runtime.core.input_errors import ToolInputError
 
 
 class _LogicalToolContext:
-    __slots__ = ("_context", "_logical_id")
+    __slots__ = ("_context", "_deadline", "_logical_id")
 
-    def __init__(self, context: Any, logical_id: str) -> None:
+    def __init__(self, context: Any, logical_id: str, deadline: float | None = None) -> None:
         self._context = context
         self._logical_id = logical_id
+        self._deadline = deadline
 
     @property
     def invocation_id(self) -> str:
         return self._logical_id
 
+    @property
+    def contractor_deadline(self) -> float | None:
+        return self._deadline
+
     def __getattr__(self, name: str) -> Any:
         return getattr(self._context, name)
+
+
+class ContractorBaseTool(BaseTool):
+    """Keep a prepared BaseTool's raw arguments and normal Contractor identity."""
+
+    def __init__(
+        self,
+        tool: BaseTool,
+        *,
+        logical_invocation_id: Callable[[Any], str],
+        deadline: Callable[[], float],
+    ):
+        super().__init__(name=tool.name, description=tool.description)
+        self.func = tool
+        self._logical_invocation_id = logical_invocation_id
+        self._deadline = deadline
+
+    def _get_declaration(self) -> types.FunctionDeclaration | None:
+        return self.func._get_declaration()
+
+    async def run_async(self, *, args: dict[str, Any], tool_context: Any) -> Any:
+        context = _LogicalToolContext(
+            tool_context, self._logical_invocation_id(tool_context), self._deadline()
+        )
+        return await self.func.run_async(args=args, tool_context=context)
 
 
 class ContractorFunctionTool(FunctionTool):

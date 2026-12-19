@@ -25,7 +25,11 @@ execution_policy:
     V61-006. V61-005 completed allocation SDK ownership at
     1d7c569eb1658ebfd02b04522e07e5bff3b6136b with 204 selected Python tests and all 13 mandatory real Gateway/ADK cases
     passing without skips. The owned proxy fixture explicitly dropped its database and removed
-    containers, network and volume. V61-006 is next;
+    containers, network and volume. V61-012 bounded private HTTP state at c633ef0dc46d43d9d2995efe64c04c38e2a17941.
+    V61-006 completed ordinary ADK dispatch at a44af0c18c09fcc4779844b7c90a9bbbc6451d4e
+    with 141 focused MCP, 334 existing consumer tests and all 17 pinned Gateway cases passing
+    without skips. Production MCP capability is now enabled after the local SDK probe.
+    V61-007 is next;
     the remaining tasks stay pending behind their existing dependencies. This supersedes the earlier V61 scheduling deferral. No production service,
     live-model execution, deployment or full test suite is selected.
     User decision 2026-12-12 for sitemap: the bridge is the primary proxy. Caido is optional and

@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "6a801d0b5fccf06b49123b0a4f63f93405a4911a",
+  "sourceUpdates": {
+    "deploy/litellm/test-mcp-contract.py": "909d1ba598a67fb59fa67ea8eda4392f2509bd9111a246b6434687b10545812d",
+    "runtime/pyproject.toml": "6ea63e1b60b6cb6b6823c8209b1595893777b4b1a3969d170cdee1847fe0bffe",
+    "runtime/src/contractor_runtime/allocation/cleanup.py": "476fef6a9c6d66b2f630821baf0db3cdc545200323fdc21479800c42fb99bcbb",
+    "runtime/src/contractor_runtime/factories.py": "62f8afc14ac730c8d177a9cdfe812cfbc2ddbd298767701f5eb9b583eeaaf9f1",
+    "runtime/src/contractor_runtime/mcp_client/schema.py": "fb569985326aeb627d7a4fe94b3025e22cfe511acb07b4a722d870c20ece3431",
+    "runtime/src/contractor_runtime/mcp_client/session.py": "a8f5656dc7665a5bb5d37bf22c6d67f8d7d56b4bb32e862947132dda66a07141",
+    "runtime/src/contractor_runtime/toolsets/mcp/__init__.py": "8caba9de7184ad63422c469cbbc1481ecefb3dc94c4b25bb629aa99c7463562d",
+    "runtime/src/contractor_runtime/toolsets/mcp/factory.py": "5cdaeaba13fc2a71b8378c0603c6b89f9cd9bb795b2c51d7823d648b1bc896ba",
+    "runtime/src/contractor_runtime/toolsets/mcp/tools.py": "e44918d1f0b28b85ee6ef97447f39920196f45e4791a4c823c8a9d6dea100c3e",
+    "runtime/src/contractor_runtime/worker/function_tools.py": "2c73f5a36e187a72ef3a22075969ca7d87aab1b2aad83ebfc2e4bef816b2f110",
+    "runtime/src/contractor_runtime/worker/runtime.py": "f402d429626b29ed97a5cd1c90e8832ecbef0a69067b9572dac4dae43270234c",
+    "runtime/tests/contract_litellm_mcp.py": "d171e58b4a13675bc7f131595bc99000a960a2c511e4cbe94ad75c075cc2dd67",
+    "runtime/tests/test_capabilities.py": "d5584daa653221a4d3c48414772cc1c8e1650fde6275b439fb20a4967148913e",
+    "runtime/tests/test_mcp_adk.py": "15a90e3de86c3d5deafeab680e9c058139ef64be077573da5f90ef938a60f943",
+    "runtime/tests/test_mcp_lifecycle.py": "e3debd73115cd6ad98bd0a3a93185445ba5be56980125ffc01301e580046f2e0",
+    "runtime/tests/test_mcp_session.py": "da247977306c2e5fc20f56512b924d892b35fe5b39e8f0a5838632358eb1e3ac",
+    "runtime/tests/test_mcp_toolset.py": "d176038e4ba003c2f522e66bff6ce9a5b2cbb592a5e3b8053d64825406886483",
+    "tasks/BACKLOG.md": "836cb6607ceea9a484e4a3f7aee5b40112e9134a1d787dfdf186a669505f9597",
+    "tasks/v61-006-mcp-tools-adk.yml": "4b4e2afa13bf31ffa498694ee06bcbc1ad46904f5b7ec50ed689a57bbc900a2b"
+  },
+  "litellmImage": "ghcr.io/berriai/litellm:main-stable@sha256:2e8517e2bed423c50ab7e40fb1ac0a9cbe62a764e9d65161d871fb6a9bf75a2d",
+  "postgresImage": "docker.io/library/postgres:17-alpine@sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+  "proxyPackages": {
+    "litellm": "1.85.0",
+    "mcp": "1.26.0"
+  },
+  "runtimePackages": {
+    "google-adk": "2.16.1",
+    "mcp": "1.30.0"
+  },
+  "tests": 17,
+  "skips": 0,
+  "cases": [
+    "test_effective_key_team_permissions_and_exact_hyphenated_names[dedicated-/docs/mcp]",
+    "test_effective_key_team_permissions_and_exact_hyphenated_names[dedicated-/mcp/]",
+    "test_effective_key_team_permissions_and_exact_hyphenated_names[inherited-/docs/mcp]",
+    "test_effective_key_team_permissions_and_exact_hyphenated_names[inherited-/mcp/]",
+    "test_model_key_cannot_list_or_call_the_pilot_tools",
+    "test_missing_trailing_slash_is_rejected_without_forwarding_key",
+    "test_real_worker_mixed_dispatch_usage_and_settlement[success]",
+    "test_real_worker_mixed_dispatch_usage_and_settlement[business]",
+    "test_real_worker_mixed_dispatch_usage_and_settlement[lost]",
+    "test_real_worker_mixed_dispatch_usage_and_settlement[budget]",
+    "test_production_session_owner_uses_the_pinned_gateway_without_replay[success]",
+    "test_production_session_owner_uses_the_pinned_gateway_without_replay[business]",
+    "test_production_session_owner_uses_the_pinned_gateway_without_replay[lost]",
+    "test_production_preparation_and_adk_worker_mix_native_and_mcp[success]",
+    "test_production_preparation_and_adk_worker_mix_native_and_mcp[business]",
+    "test_production_preparation_and_adk_worker_mix_native_and_mcp[lost]",
+    "test_production_preparation_and_adk_worker_mix_native_and_mcp[budget]"
+  ],
+  "observations": {
+    "permissions": [
+      {
+        "route": "/docs/mcp",
+        "identity": "dedicated",
+        "protocol": "2025-11-25",
+        "upstreamMcp": "1.26.0",
+        "upstream": {
+          "rpc.initialize": 4,
+          "rpc.notifications/initialized": 4,
+          "rpc.tools/list": 4,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 3
+        }
+      },
+      {
+        "route": "/mcp/",
+        "identity": "dedicated",
+        "protocol": "2025-11-25",
+        "upstreamMcp": "1.26.0",
+        "upstream": {
+          "rpc.initialize": 4,
+          "rpc.notifications/initialized": 4,
+          "rpc.tools/list": 4,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 3
+        }
+      },
+      {
+        "route": "/docs/mcp",
+        "identity": "inherited",
+        "protocol": "2025-11-25",
+        "upstreamMcp": "1.26.0",
+        "upstream": {
+          "rpc.initialize": 4,
+          "rpc.notifications/initialized": 4,
+          "rpc.tools/list": 4,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 3
+        }
+      },
+      {
+        "route": "/mcp/",
+        "identity": "inherited",
+        "protocol": "2025-11-25",
+        "upstreamMcp": "1.26.0",
+        "upstream": {
+          "rpc.initialize": 4,
+          "rpc.notifications/initialized": 4,
+          "rpc.tools/list": 4,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 3
+        }
+      }
+    ],
+    "worker": [
+      {
+        "case": "success",
+        "protocol": "2025-11-25",
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 1
+        },
+        "upstream": {
+          "rpc.initialize": 2,
+          "rpc.notifications/initialized": 2,
+          "rpc.tools/list": 2,
+          "model": 2,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "case": "business",
+        "protocol": "2025-11-25",
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 1
+        },
+        "upstream": {
+          "rpc.initialize": 2,
+          "rpc.notifications/initialized": 2,
+          "rpc.tools/list": 1,
+          "model": 2,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "case": "lost",
+        "protocol": "2025-11-25",
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1,
+          "tools/call": 1
+        },
+        "upstream": {
+          "rpc.initialize": 2,
+          "rpc.notifications/initialized": 2,
+          "rpc.tools/list": 2,
+          "model": 2,
+          "rpc.tools/call": 1,
+          "lookup": 1
+        },
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "case": "budget",
+        "protocol": "2025-11-25",
+        "outbound": {
+          "initialize": 1,
+          "notifications/initialized": 1,
+          "tools/list": 1
+        },
+        "upstream": {
+          "rpc.initialize": 1,
+          "rpc.notifications/initialized": 1,
+          "rpc.tools/list": 1,
+          "model": 1
+        },
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 1,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 1,
+          "observedToolCalls": 1,
+          "observedTotalTokens": 8,
+          "tokenUsageUnavailable": 0,
+          "exhausted": "tool_calls"
+        }
+      }
+    ],
+    "redirect": {
+      "paths": [
+        "/mcp"
+      ],
+      "statuses": [
+        307
+      ],
+      "outbound": {
+        "initialize": 1
+      }
+    },
+    "productionOwner": [
+      {
+        "mode": "success",
+        "dispatches": 1,
+        "upstreamLookup": 1
+      },
+      {
+        "mode": "business",
+        "dispatches": 1,
+        "upstreamLookup": 1
+      },
+      {
+        "mode": "lost",
+        "dispatches": 1,
+        "upstreamLookup": 1
+      }
+    ],
+    "productionWorker": [
+      {
+        "mode": "success",
+        "dispatches": 1,
+        "upstreamLookup": 1,
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "mode": "business",
+        "dispatches": 1,
+        "upstreamLookup": 1,
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "mode": "lost",
+        "dispatches": 1,
+        "upstreamLookup": 1,
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 2,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 2,
+          "observedToolCalls": 2,
+          "observedTotalTokens": 23,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      {
+        "mode": "budget",
+        "dispatches": 0,
+        "upstreamLookup": 0,
+        "budget": {
+          "maxModelCalls": 8,
+          "maxToolCalls": 1,
+          "maxTotalTokens": 32768,
+          "observedModelCalls": 1,
+          "observedToolCalls": 1,
+          "observedTotalTokens": 8,
+          "tokenUsageUnavailable": 0,
+          "exhausted": "tool_calls"
+        }
+      }
+    ]
+  },
+  "databaseDropped": true,
+  "cleanupConfirmed": true
+}

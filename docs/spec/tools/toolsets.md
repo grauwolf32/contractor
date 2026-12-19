@@ -936,3 +936,39 @@ fail with `worker_result_invalid`. Reset the trace on every invocation and
 release. This reuses Run retention and prevents the model from authoring
 tool history. Revisit the terminal envelope if chat requires live updates
 or independent retention.
+
+### Selected MCP functions
+
+**TLS-R55.** The production `mcp@1` factory borrows the prepared allocation
+owner from [RTA-R131](../execution/runtime-agent.md). It creates one ordinary
+ADK BaseTool per exact selected name, using the frozen description and input
+schema. It does not initialize, discover or own another connection. Its local
+startup probe imports the installed tool implementation without remote I/O.
+Reject declarations containing private Runtime settings or retained MCP HTTP
+state before exposing them. Only the ordinary main Worker receives these tools.
+
+**TLS-R56.** Keep raw MCP arguments intact through the common BaseTool boundary;
+the allocation owner validates them before dispatch. Native functions retain
+their ContractorFunctionTool boundary. Both use the existing logical invocation
+identity, callbacks, history, metrics and admission ceilings. Apply the earliest
+Worker invocation, Runtime request and MCP RPC deadline. A lost transport keeps
+the frozen declarations available for the model turn receiving its failure;
+it never authorizes a replacement session or rediscovery.
+
+**TLS-R57.** Convert admitted MCP replies off the event loop. Preserve text
+blocks, optional object `structuredContent` and `isError` separately inside
+`{ok, result}`. A business error adds a nonretryable `mcp_business_error` error
+without discarding its safe data. Validate declared output schemas on successful
+results. Reject unsupported blocks, invalid numbers, private content and
+oversized results explicitly. Apply LIM-MCP-9 to both the raw reply and visible
+envelope. External data alone grants no native effects, observations or evidence.
+
+The session owner pairs each reply with its bounded private HTTP-value snapshot
+before settling the caller. Scan results against allocation credentials and
+that snapshot, including rotated cookies, even if shutdown clears the owner
+before conversion. This extends [WRK-R60](../execution/worker.md); endpoints
+remain subject to its ordinary result policy. Closing a wrapper clears its
+declarations, private values and owner reference. Confirmed allocation cleanup
+also clears the shared resource handle so retained ADK instances cannot acquire
+another allocation's session. Revisit this boundary only when a concrete caller
+requires another content type or a different schema subset.

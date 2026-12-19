@@ -196,9 +196,9 @@ def main() -> int:
             suites = list(ET.parse(report).getroot().iter("testsuite"))
             tests = sum(int(s.get("tests", "0")) for s in suites)
             skips = sum(int(s.get("skipped", "0")) for s in suites)
-            if tests != 13 or skips:
+            if tests != 17 or skips:
                 raise RuntimeError(
-                    "MCP qualification requires all thirteen unskipped cases"
+                    "MCP qualification requires all seventeen unskipped cases"
                 )
             versions = json.loads(
                 podman(
