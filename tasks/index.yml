@@ -36,9 +36,21 @@ execution_policy:
     dropped and its container removed. V61-008 completed connection selection and recoverable Operations setup at
     f8dd12770ca3befff3e3ca7f59cd1f0a817b3a5a with 148 targeted UI cases and six mocked browser journeys
     passing without skips. The existing five Assistant CSS and two export findings were unchanged.
-    V61-009 is next;
-    the remaining tasks stay pending behind their existing dependencies. This supersedes the earlier V61 scheduling deferral. No production service,
-    live-model execution, deployment or full test suite is selected.
+    V61-009 completed the integrated release qualification at
+    02840e93d4f78b8e1e867f7702c9cab98071f109: all 17 pinned Gateway cases, 194 Runtime
+    cases, 16 named Go roots and one real Chromium journey passed without skips.
+    Two services, two successful Runs, six released allocations and exact usage were observed;
+    draft, reviewed Repeat and failed preparation passed 390/1440 px in all three themes.
+    Real integration separately repaired exact draft return (V61-014,
+    19b8e5b7292a921141570ab2a321b379c7a3db29), transaction-scoped MCP credential
+    validation (V61-015, 21729d984e35b926f707e474c113f6d0d525f227) and the binding
+    conflict fence (V61-016, 6c054aee15dc821b839716647a20004d6011998f).
+    All nine assigned V61 tasks and their seven recorded repairs are completed. This supersedes
+    the earlier V61 scheduling deferral. Fixture databases and Podman resources were removed;
+    the task worktree and language environments are removed after the final local main merge.
+    Sanitized review evidence remains in .local/verification/v61-20261219 (owner V61;
+    remove when review no longer needs it). Shared tool/image caches remain untouched.
+    No live-model execution, deployment or full component/release suite was selected.
     User decision 2026-12-12 for sitemap: the bridge is the primary proxy. Caido is optional and
     V410-008 is deferred until explicitly reactivated. V554-001 through V554-004 group saved map
     fixes and the standalone saved-document Workflows. V410-006 retains the remaining composition
