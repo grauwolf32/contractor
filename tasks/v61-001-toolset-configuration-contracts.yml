@@ -138,3 +138,28 @@ verification_requirements:
     Add the target in make/core.mk. Require the exact image digest, actual ADK Runner, virtual keys
     and all scenarios. Missing prerequisites or skipped cases fail. The December proxy experiment
     alone cannot pass this task.
+
+verification:
+  date: "2026-12-19"
+  evidence:
+    - tasks/evidence/v61-001-litellm-mcp.json
+    - tasks/evidence/v61-001-litellm-mcp.md
+  results:
+    - command: make test-litellm-mcp-contract
+      outcome: "Passed all 10 mandatory real Gateway/ADK cases, zero skips; cleanup confirmed."
+      covers: [A1, A2, A3]
+    - command: python3 scripts/check_spec.py
+      outcome: "52 specification documents are consistent."
+      covers: [A3]
+    - command: cd runtime && uv lock --check
+      outcome: "Resolved 125 packages; lock agrees with the exact SDK and ADK pins."
+      covers: [A1, A2]
+    - command: cd runtime && uv run --frozen ruff check tests/contract_litellm_mcp.py ../testdata/litellm-mcp/service.py ../deploy/litellm/test-mcp-contract.py
+      outcome: "Passed."
+    - command: cd runtime && uv run --frozen lint-imports
+      outcome: "All four import contracts kept."
+  limits: >-
+    Qualification covers the selected read-only fixture and one required-string object schema.
+    Production configuration, capability advertisement, TLS/routing, paginated discovery/schema
+    ceilings, production adapter and the multi-agent Run/browser journey remain assigned to
+    V61-002 through V61-009. No deployment, live model or full suite was run.
