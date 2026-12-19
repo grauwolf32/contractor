@@ -45,6 +45,10 @@ func MergeSameLayer(entries []LayerEntry) (Spec, error) {
 			func(s Spec) (AtomicPatch[InteractshConfig], bool) {
 				return s.Worker.Interactsh, s.Worker.Interactsh.Present
 			}),
+		mergeField(ordered, "worker.mcp", &result.Worker.MCP,
+			func(s Spec) (AtomicPatch[MCPConfig], bool) {
+				return s.Worker.MCP, s.Worker.MCP.Present
+			}),
 		mergeField(ordered, "planner.telemetry", &result.Planner.Telemetry,
 			func(s Spec) (AtomicPatch[TelemetryConfig], bool) {
 				return s.Planner.Telemetry, s.Planner.Telemetry.Present

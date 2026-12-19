@@ -35,6 +35,9 @@ func PinProgram(selector resolved.Selector, data []byte, lookup func(string) (re
 		return PinnedProgram{}, err
 	}
 	for alias, workflow := range workflows {
+		if err := ValidateWorkflowMCPPolicy(workflow); err != nil {
+			return PinnedProgram{}, err
+		}
 		if err := resolved.ValidateWorkflowGraph(workflow); err != nil {
 			return PinnedProgram{}, err
 		}
@@ -157,3 +160,19 @@ func (p PinnedProgram) Clone() PinnedProgram {
 }
 
 func invalidPinnedProgram() error { return fmt.Errorf("pinned Audit program is invalid") }
+
+// ValidateWorkflowMCPPolicy rejects the generic remote client from every Audit
+// binding, including the callee stages already expanded into a Workflow closure.
+// Remote descriptions and read-only hints are not an Audit effect classification.
+func ValidateWorkflowMCPPolicy(workflow resolved.ResolvedWorkflow) error {
+	for _, stage := range workflow.Stages {
+		for _, agent := range stage.Agents {
+			for _, selection := range agent.Template.Toolsets {
+				if selection.Ref.ToolsetID == "mcp" {
+					return fmt.Errorf("generic MCP tools are unavailable to Audits")
+				}
+			}
+		}
+	}
+	return nil
+}

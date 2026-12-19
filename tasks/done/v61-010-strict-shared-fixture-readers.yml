@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: V61-010
+title: Restore strict shared-fixture readers before the MCP capability gate
+milestone: toolset-runtime-configuration
+epic: quality
+kind: chore
+introduced_by: V564-147
+priority: P2
+status: completed
+implementation_commit: 53014f9b37a4fccc22127217e14ca15749cb67b7
+depends_on: []
+languages:
+- go
+- json
+- yaml
+goal: The required fixture source gate passes without weakening shared-reader coverage or changing production
+  behavior.
+context:
+  authority: User decision 2026-12-19 explicitly authorizes a separate repair of all five existing fixture-source
+    violations while preserving the strict gate.
+  finding: Source-only gate fails at internal/artifactops/research_next_test.go:75, internal/config/model_selection_test.go:471,
+    internal/runservice/material_sets_postgres_test.go:414, tests/e2e/research_review_process_test.go:124
+    and tests/e2e/scheduler_concurrency_test.go:194. Reproduced on main 2b12844feb8337a35a21b7f2684c29e0cd6dbc98.
+  origin_tasks:
+  - V564-147
+  - V577-001
+  - V583-001
+  - V564-150
+  - V577-002
+  boundary_decision: Shared contracts remain owned by untagged TestShared readers using contractstest.
+    Process tests use scenario-owned inputs and expectations; they cannot become tagged TestShared readers
+    or bypass the reader guard. No gate exceptions are added.
+scope:
+  in:
+  - Use contractstest in the three untagged contract readers and rename the two nonconforming roots; update
+    actual test selectors if any.
+  - Give the two process scenarios their own inputs and expectations while retaining ordinary shared contract
+    coverage.
+  - Link V61-004 to this explicit verification prerequisite.
+  out:
+  - No production behavior, schema, shared golden values, gate exemption or full suite change.
+acceptance_criteria:
+- id: A1
+  text: The strict source-only shared-fixture gate passes with no exclusions and all three deterministic
+    readers use contractstest under TestShared roots.
+- id: A2
+  text: The three selected deterministic readers pass, including the Project material selection against
+    disposable real PostgreSQL, without skips or zero matches.
+- id: A3
+  text: The research evidence and mixed scheduler process scenarios pass with their own scenario inputs;
+    other process selectors remain unchanged.
+tests:
+- command: python3 scripts/shared_fixture_gate.py --sources-only
+  covers:
+  - A1
+- command: go test -count=1 ./internal/artifactops ./internal/config ./internal/runservice -run 'TestSharedResearchNextAliasedObservation|TestSharedModelCapacityCatalog|TestSharedPostgresProjectMaterialSelection'
+  covers:
+  - A1
+  - A2
+- command: go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^(TestResearchPairAcrossProductionProcesses|TestModelCapacityMixedStages)$/^evidence$'
+  covers:
+  - A3
+verification:
+  date: '2026-12-19'
+  evidence:
+  - tasks/evidence/v61-010-strict-readers-20261219.json
+  results:
+  - command: python3 scripts/shared_fixture_gate.py --sources-only
+    outcome: Passed with no exemptions.
+    covers:
+    - A1
+  - command: go test -json -count=1 ./internal/artifactops ./internal/config ./internal/runservice -run
+      'TestSharedResearchNextAliasedObservation|TestSharedResearchReviewEvidence|TestSharedModelCapacityCatalog|TestSharedPostgresProjectMaterialSelection'
+    outcome: Four deterministic roots passed across three packages, real PostgreSQL included. Five actual
+      shared reads recorded; zero skips.
+    covers:
+    - A1
+    - A2
+  - command: go test -json -tags=e2e -count=1 -timeout=10m ./tests/e2e -run 'TestResearchPairAcrossProductionProcesses/evidence|TestModelCapacityMixedStages'
+    outcome: Research evidence subtest and mixed scheduler process root both passed without skips. The
+      scheduler root also passed its explicit separate selection.
+    covers:
+    - A3
+  limits: Production behavior and shared goldens unchanged. No full suite or live experiment. Owned disposable
+    PostgreSQL fixture removed.

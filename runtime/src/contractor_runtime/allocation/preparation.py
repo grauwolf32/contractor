@@ -24,7 +24,7 @@ from contractor_runtime.contracts.allocation import (
     PrepareAllocationResponse,
     WorkerHandle,
 )
-from contractor_runtime.contracts.base import API_VERSION
+from contractor_runtime.contracts.base import API_VERSION, MCP_TOOLSET
 from contractor_runtime.contracts.settings import (
     CompactWorkerContextManagement,
     WorkerSummarizerConfig,
@@ -36,6 +36,7 @@ from contractor_runtime.factories import (
     WorkerBuildContext,
     WorkerRuntime,
     WorkerRuntimeFactory,
+    tool_infrastructure_channels,
 )
 from contractor_runtime.projectfs import (
     DirectWorkspaceSession,
@@ -322,7 +323,7 @@ class AllocationPreparation:
                     retryable=False,
                     status_code=422,
                 )
-            if not set(selection.tools) <= factory.exported_tools:
+            if ref != MCP_TOOLSET and not set(selection.tools) <= factory.exported_tools:
                 raise AllocationError(
                     "unsupported_tool",
                     "AgentTemplate selects a tool not exported by its Toolset",
@@ -332,7 +333,7 @@ class AllocationPreparation:
             channels = frozenset(
                 channel
                 for name in selection.tools
-                for channel in factory.infrastructure_channels.get(name, frozenset())
+                for channel in tool_infrastructure_channels(factory, name)
             )
             created = await factory.create_selected(
                 **(

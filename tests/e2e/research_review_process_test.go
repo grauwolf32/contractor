@@ -121,7 +121,7 @@ func testResearchReviewViews(t *testing.T) {
 // must not bypass the scripted Reviewer's explicit insufficient judgement.
 func testResearchEvidence(t *testing.T) {
 	fixture := func(name string) []byte {
-		b, err := os.ReadFile(filepath.Join(repoRoot(t), "api/testdata/research-cycle", name))
+		b, err := os.ReadFile(filepath.Join("testdata", "research-review", name))
 		if err != nil {
 			t.Fatal(err)
 		}

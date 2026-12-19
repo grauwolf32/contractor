@@ -43,6 +43,7 @@ from contractor_runtime.workspace import LocalWorkdirFactory
 SHARED_DESCRIPTOR_FIELDS = frozenset(
     {
         "tools",
+        "allocationDiscovery",
         "infrastructureChannels",
         "requiresWorkspace",
         "workspaceObservationTools",
@@ -71,6 +72,9 @@ def test_shared_toolset_descriptor_parity(tmp_path: Path) -> None:
     # advertised only after its probe; its class carries the contract.
     assert EXECUTION_TOOLSET not in factories
     factories[EXECUTION_TOOLSET] = CodeExecutionToolsetFactory()
+    # Only the contract fixture factory participates before production MCP integration.
+    assert "mcp@1" not in factories
+    factories["mcp@1"] = MCPFixtureFactory()
     assert "audit-results@2" in factories
     assert "audit-results@1" not in factories
     assert sorted(factories) == sorted(fixture["toolsets"])
@@ -79,6 +83,7 @@ def test_shared_toolset_descriptor_parity(tmp_path: Path) -> None:
         assert set(shared) == SHARED_DESCRIPTOR_FIELDS, ref
         actual = {
             "tools": sorted(factory.exported_tools),
+            "allocationDiscovery": ref == "mcp@1",
             "infrastructureChannels": {
                 tool: sorted(channels) for tool, channels in factory.infrastructure_channels.items()
             },
@@ -757,3 +762,73 @@ def make_settings(tmp_path: Path) -> Settings:
         certificate_file=placeholder,
         private_key_file=placeholder,
     )
+
+
+class MCPFixtureFactory:
+    ref = "mcp@1"
+    exported_tools = frozenset()
+    infrastructure_channels = MappingProxyType({})
+
+    def __init__(self):
+        self.probes = 0
+        self.created = 0
+
+    async def probe(self):
+        self.probes += 1
+        return "allocation"
+
+    async def create_selected(self, **kwargs):
+        self.created += 1
+        return {name: object() for name in kwargs["selected"]}
+
+
+def test_mcp_local_discovery_is_explicit_and_never_advertised_by_production(tmp_path, monkeypatch):
+    import threading
+
+    import contractor_runtime.capabilities as module
+    from contractor_runtime.factories import tool_infrastructure_channels
+
+    main_thread = threading.get_ident()
+    sdk_threads = []
+    sdk_probe = module._mcp_sdk_available
+
+    def local_sdk_probe():
+        sdk_threads.append(threading.get_ident())
+        return sdk_probe()
+
+    monkeypatch.setattr(module, "_mcp_sdk_available", local_sdk_probe)
+
+    async def scenario():
+        original = built_in_factories(tmp_path)
+        assert "mcp@1" not in original.toolsets
+        fixture = MCPFixtureFactory()
+        factories = FactoryRegistry(
+            worker_runtimes=original.worker_runtimes,
+            toolsets={**original.toolsets, "mcp@1": fixture},
+            sandbox_profiles=original.sandbox_profiles,
+        )
+        snapshot = await discover_capabilities(factories)
+        assert snapshot.supports_tools("mcp@1", ["docs-lookup"])
+        assert fixture.probes == 1 and fixture.created == 0
+        assert sdk_threads and all(thread != main_thread for thread in sdk_threads)
+        assert not snapshot.supports_tools("mcp@1", ["docs-lookup", "docs-lookup"])
+        assert not snapshot.supports_tools("mcp@1", ["*"])
+        capability = next(c for c in snapshot.wire_toolsets() if c.ref == "mcp@1")
+        assert capability.model_dump(by_alias=True) == {
+            "ref": "mcp@1",
+            "tools": [],
+            "allocationDiscovery": True,
+        }
+        assert tool_infrastructure_channels(MCPFixtureFactory(), "docs-lookup") == frozenset(
+            {"runtime-http-client"}
+        )
+        assert not CapabilitySnapshot.create(
+            runtimes=["adk@1"], toolsets={"mcp@1": []}, sandbox_profiles=["local-workdir@1"]
+        ).has_toolset("mcp@1")
+        monkeypatch.setattr(module, "_mcp_sdk_available", lambda: False)
+        absent = await discover_capabilities(factories)
+        assert not absent.has_toolset("mcp@1")
+        assert fixture.probes == 1 and fixture.created == 0
+        assert absent.supports_tools("run-artifacts@1", ["read_artifact"])
+
+    asyncio.run(scenario())

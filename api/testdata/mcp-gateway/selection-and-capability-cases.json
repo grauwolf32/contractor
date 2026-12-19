@@ -1,0 +1,406 @@
+{
+  "selections": [
+    {
+      "name": "hyphen",
+      "ref": "mcp@1",
+      "tools": [
+        "docs-lookup"
+      ],
+      "valid": true
+    },
+    {
+      "name": "exact-case",
+      "ref": "mcp@1",
+      "tools": [
+        "Docs-lookup"
+      ],
+      "valid": true
+    },
+    {
+      "name": "gateway-prefix",
+      "ref": "mcp@1",
+      "tools": [
+        "docs__lookup"
+      ],
+      "valid": true
+    },
+    {
+      "name": "name-max",
+      "ref": "mcp@1",
+      "tools": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "valid": true
+    },
+    {
+      "name": "selection-max",
+      "ref": "mcp@1",
+      "tools": [
+        "lookup-0",
+        "lookup-1",
+        "lookup-2",
+        "lookup-3",
+        "lookup-4",
+        "lookup-5",
+        "lookup-6",
+        "lookup-7",
+        "lookup-8",
+        "lookup-9",
+        "lookup-10",
+        "lookup-11",
+        "lookup-12",
+        "lookup-13",
+        "lookup-14",
+        "lookup-15",
+        "lookup-16",
+        "lookup-17",
+        "lookup-18",
+        "lookup-19",
+        "lookup-20",
+        "lookup-21",
+        "lookup-22",
+        "lookup-23",
+        "lookup-24",
+        "lookup-25",
+        "lookup-26",
+        "lookup-27",
+        "lookup-28",
+        "lookup-29",
+        "lookup-30",
+        "lookup-31",
+        "lookup-32",
+        "lookup-33",
+        "lookup-34",
+        "lookup-35",
+        "lookup-36",
+        "lookup-37",
+        "lookup-38",
+        "lookup-39",
+        "lookup-40",
+        "lookup-41",
+        "lookup-42",
+        "lookup-43",
+        "lookup-44",
+        "lookup-45",
+        "lookup-46",
+        "lookup-47",
+        "lookup-48",
+        "lookup-49",
+        "lookup-50",
+        "lookup-51",
+        "lookup-52",
+        "lookup-53",
+        "lookup-54",
+        "lookup-55",
+        "lookup-56",
+        "lookup-57",
+        "lookup-58",
+        "lookup-59",
+        "lookup-60",
+        "lookup-61",
+        "lookup-62",
+        "lookup-63"
+      ],
+      "valid": true
+    },
+    {
+      "name": "too-many",
+      "ref": "mcp@1",
+      "tools": [
+        "lookup-0",
+        "lookup-1",
+        "lookup-2",
+        "lookup-3",
+        "lookup-4",
+        "lookup-5",
+        "lookup-6",
+        "lookup-7",
+        "lookup-8",
+        "lookup-9",
+        "lookup-10",
+        "lookup-11",
+        "lookup-12",
+        "lookup-13",
+        "lookup-14",
+        "lookup-15",
+        "lookup-16",
+        "lookup-17",
+        "lookup-18",
+        "lookup-19",
+        "lookup-20",
+        "lookup-21",
+        "lookup-22",
+        "lookup-23",
+        "lookup-24",
+        "lookup-25",
+        "lookup-26",
+        "lookup-27",
+        "lookup-28",
+        "lookup-29",
+        "lookup-30",
+        "lookup-31",
+        "lookup-32",
+        "lookup-33",
+        "lookup-34",
+        "lookup-35",
+        "lookup-36",
+        "lookup-37",
+        "lookup-38",
+        "lookup-39",
+        "lookup-40",
+        "lookup-41",
+        "lookup-42",
+        "lookup-43",
+        "lookup-44",
+        "lookup-45",
+        "lookup-46",
+        "lookup-47",
+        "lookup-48",
+        "lookup-49",
+        "lookup-50",
+        "lookup-51",
+        "lookup-52",
+        "lookup-53",
+        "lookup-54",
+        "lookup-55",
+        "lookup-56",
+        "lookup-57",
+        "lookup-58",
+        "lookup-59",
+        "lookup-60",
+        "lookup-61",
+        "lookup-62",
+        "lookup-63",
+        "lookup-64"
+      ],
+      "valid": false
+    },
+    {
+      "name": "name-over",
+      "ref": "mcp@1",
+      "tools": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "valid": false
+    },
+    {
+      "name": "empty",
+      "ref": "mcp@1",
+      "tools": [],
+      "valid": false
+    },
+    {
+      "name": "duplicate",
+      "ref": "mcp@1",
+      "tools": [
+        "docs-lookup",
+        "docs-lookup"
+      ],
+      "valid": false
+    },
+    {
+      "name": "wildcard",
+      "ref": "mcp@1",
+      "tools": [
+        "docs-*"
+      ],
+      "valid": false
+    },
+    {
+      "name": "leading-dash",
+      "ref": "mcp@1",
+      "tools": [
+        "-lookup"
+      ],
+      "valid": false
+    },
+    {
+      "name": "leading-underscore",
+      "ref": "mcp@1",
+      "tools": [
+        "_lookup"
+      ],
+      "valid": false
+    },
+    {
+      "name": "colon",
+      "ref": "mcp@1",
+      "tools": [
+        "docs:lookup"
+      ],
+      "valid": false
+    },
+    {
+      "name": "space",
+      "ref": "mcp@1",
+      "tools": [
+        "docs lookup"
+      ],
+      "valid": false
+    },
+    {
+      "name": "unicode",
+      "ref": "mcp@1",
+      "tools": [
+        "\u0434\u043e\u043a\u0443\u043c\u0435\u043d\u0442\u044b"
+      ],
+      "valid": false
+    },
+    {
+      "name": "skill-list",
+      "ref": "mcp@1",
+      "tools": [
+        "list_skills"
+      ],
+      "valid": false
+    },
+    {
+      "name": "skill-load",
+      "ref": "mcp@1",
+      "tools": [
+        "load_skill"
+      ],
+      "valid": false
+    },
+    {
+      "name": "skill-resource",
+      "ref": "mcp@1",
+      "tools": [
+        "load_skill_resource"
+      ],
+      "valid": false
+    },
+    {
+      "name": "history",
+      "ref": "mcp@1",
+      "tools": [
+        "read_context_history"
+      ],
+      "valid": false
+    },
+    {
+      "name": "unsupported-version",
+      "ref": "mcp@2",
+      "tools": [
+        "docs-lookup"
+      ],
+      "valid": false
+    }
+  ],
+  "capabilities": [
+    {
+      "name": "mcp-local",
+      "valid": true,
+      "value": {
+        "ref": "mcp@1",
+        "tools": [],
+        "allocationDiscovery": true
+      }
+    },
+    {
+      "name": "static-native",
+      "valid": true,
+      "value": {
+        "ref": "run-artifacts@1",
+        "tools": [
+          "read_artifact"
+        ]
+      }
+    },
+    {
+      "name": "explicit-static",
+      "valid": true,
+      "value": {
+        "ref": "run-artifacts@1",
+        "tools": [
+          "read_artifact"
+        ],
+        "allocationDiscovery": false
+      }
+    },
+    {
+      "name": "empty-not-discovery",
+      "valid": false,
+      "value": {
+        "ref": "mcp@1",
+        "tools": []
+      }
+    },
+    {
+      "name": "static-not-mcp",
+      "valid": false,
+      "value": {
+        "ref": "mcp@1",
+        "tools": [
+          "docs-lookup"
+        ]
+      }
+    },
+    {
+      "name": "invented-version",
+      "valid": false,
+      "value": {
+        "ref": "mcp@2",
+        "tools": [],
+        "allocationDiscovery": true
+      }
+    },
+    {
+      "name": "other-ref",
+      "valid": false,
+      "value": {
+        "ref": "run-artifacts@1",
+        "tools": [],
+        "allocationDiscovery": true
+      }
+    },
+    {
+      "name": "remote-inventory",
+      "valid": false,
+      "value": {
+        "ref": "mcp@1",
+        "tools": [
+          "docs-lookup"
+        ],
+        "allocationDiscovery": true
+      }
+    },
+    {
+      "name": "null-inventory",
+      "valid": false,
+      "value": {
+        "ref": "mcp@1",
+        "tools": null,
+        "allocationDiscovery": true
+      }
+    },
+    {
+      "name": "null-mode",
+      "valid": false,
+      "value": {
+        "ref": "mcp@1",
+        "tools": [],
+        "allocationDiscovery": null
+      }
+    },
+    {
+      "name": "string-mode",
+      "valid": false,
+      "value": {
+        "ref": "mcp@1",
+        "tools": [],
+        "allocationDiscovery": "allocation"
+      }
+    },
+    {
+      "name": "unknown-field",
+      "valid": false,
+      "value": {
+        "ref": "mcp@1",
+        "tools": [],
+        "allocationDiscovery": true,
+        "connected": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "schema": "contractor.research.evidence-table.v1",
+  "state": {
+    "ref": {
+      "namespace": "inputs",
+      "name": "state",
+      "revision": "revision-1"
+    },
+    "digest": "sha256:477038e8d8c88f709b21d956d1a4972a9a1d32066a815e073249240a2b7266ee"
+  },
+  "versions": [
+    "a@2",
+    "b@2"
+  ],
+  "rows": [
+    {
+      "id": "q0",
+      "originGroup": "meter",
+      "measured": true,
+      "readingRef": null,
+      "cells": [
+        "match",
+        "conflict"
+      ]
+    },
+    {
+      "id": "q1",
+      "originGroup": "meter",
+      "measured": true,
+      "readingRef": null,
+      "cells": [
+        "match",
+        "conflict"
+      ]
+    },
+    {
+      "id": "q2",
+      "originGroup": "relay",
+      "measured": true,
+      "readingRef": null,
+      "cells": [
+        "match",
+        "unknown"
+      ]
+    },
+    {
+      "id": "q3",
+      "originGroup": "relay",
+      "measured": true,
+      "readingRef": null,
+      "cells": [
+        "match",
+        "outside"
+      ]
+    },
+    {
+      "id": "q4",
+      "originGroup": "relay",
+      "measured": false,
+      "readingRef": null,
+      "cells": [
+        "unmeasured",
+        "unmeasured"
+      ]
+    }
+  ]
+}

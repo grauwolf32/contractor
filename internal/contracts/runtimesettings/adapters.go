@@ -16,6 +16,7 @@ const (
 	RuntimeCredentialProxyBearer     RuntimeCredentialKind = "http-proxy-bearer@1"
 	RuntimeCredentialCaidoBearer     RuntimeCredentialKind = "caido-bearer@1"
 	RuntimeCredentialInteractshToken RuntimeCredentialKind = "interactsh-token@1"
+	RuntimeCredentialMCPGatewayKey   RuntimeCredentialKind = "mcp-gateway-key@1"
 	RuntimeCredentialOriginBasic     RuntimeCredentialKind = "http-origin-basic@1"
 	RuntimeCredentialOriginBearer    RuntimeCredentialKind = "http-origin-bearer@1"
 	// The engagement target identity kinds (RCF-R184).
@@ -44,7 +45,7 @@ type RuntimeCredentialKind string
 func (k RuntimeCredentialKind) Validate() error {
 	switch k {
 	case RuntimeCredentialOTLPHeaders, RuntimeCredentialProxyBasic, RuntimeCredentialProxyBearer,
-		RuntimeCredentialCaidoBearer, RuntimeCredentialInteractshToken, RuntimeCredentialOriginBasic, RuntimeCredentialOriginBearer,
+		RuntimeCredentialCaidoBearer, RuntimeCredentialInteractshToken, RuntimeCredentialMCPGatewayKey, RuntimeCredentialOriginBasic, RuntimeCredentialOriginBearer,
 		RuntimeCredentialTargetBasic, RuntimeCredentialTargetBearer, RuntimeCredentialTargetCookies, RuntimeCredentialTargetAPIKeys:
 		return nil
 	default:

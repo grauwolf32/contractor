@@ -13,6 +13,7 @@ from contractor_runtime.contracts.base import (
     MAX_RUNTIME_CAPABILITY_REFS,
     MAX_TOOLSET_CAPABILITY_TOOLS,
     MAX_UINT64,
+    MCP_TOOLSET,
     NAME_PATTERN,
     VERSION_PATTERN,
     AgentObservedState,
@@ -33,10 +34,17 @@ from contractor_runtime.contracts.workspace import WorkspaceCapabilities
 class ToolsetCapability(WireModel):
     ref: str
     tools: list[str]
+    allocation_discovery: bool = Field(default=False, exclude_if=lambda value: value is False)
 
     @model_validator(mode="after")
     def validate_capability(self) -> Self:
         _require_capability_ref("ref", self.ref)
+        if self.allocation_discovery:
+            if self.ref != MCP_TOOLSET or self.tools:
+                raise ValueError("allocation discovery requires mcp@1 and an empty tool inventory")
+            return self
+        if self.ref == MCP_TOOLSET:
+            raise ValueError("mcp@1 requires explicit allocation discovery")
         if (
             not self.tools
             or len(self.tools) > MAX_TOOLSET_CAPABILITY_TOOLS

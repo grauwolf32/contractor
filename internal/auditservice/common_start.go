@@ -216,6 +216,11 @@ func (s *Service) Start(ctx context.Context, p StartParams) (StartedAudit, error
 }
 
 func commonActiveCheckPolicy(profile auditprofile.PinnedProgram, policy contracts.ActiveChecksPolicy) (contracts.ActiveChecksPolicy, error) {
+	for _, workflow := range profile.Workflows {
+		if err := auditprofile.ValidateWorkflowMCPPolicy(workflow); err != nil {
+			return "", fmt.Errorf("%w: generic MCP tools are unavailable to Audits", ErrInvalid)
+		}
+	}
 	if !policy.Valid() {
 		return "", ErrInvalid
 	}

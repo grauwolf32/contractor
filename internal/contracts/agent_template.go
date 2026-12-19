@@ -262,6 +262,12 @@ func validateResolvedAgentTemplate(template ResolvedAgentTemplate) error {
 		}
 	}
 	for _, selection := range template.Toolsets {
+		if err := ValidateMCPToolSelection(selection); err != nil {
+			return err
+		}
+		if selection.Ref.ToolsetID == "mcp" && (template.Runtime.RuntimeID != "adk" || template.Runtime.Version != "1") {
+			return Invalidf("mcp@1 requires an adk@1 Worker")
+		}
 		if selection.Ref.ToolsetID == "sitemap" && (selection.Ref.Version != "1" || template.Sitemap == nil) {
 			return Invalidf("sitemap@1 selection requires a pinned sitemap policy")
 		}

@@ -444,6 +444,15 @@ defines that bounded expansion.
 **AUD-R29.** A repository profile may only reference Workflows that actually
 resolve in the same configuration snapshot.
 
+
+**AUD-R250.** Generic `mcp@1` selection is unavailable to Audit profiles and
+Audit launch. Validate every selected Workflow and every Agent binding in its
+complete resolved stage closure, including inlined call targets. Apply the
+same rule while decoding retained profile pins and at launch admission,
+regardless of active-operation policy. Remote descriptions and read-only hints
+are not trusted Server effect classifications. Supporting an Audit service
+requires an approved typed tool contract and authority decision.
+
 **AUD-R30.** Each production profile must pin versioned evidence contracts,
 finite schema bounds and source licenses before publication.
 

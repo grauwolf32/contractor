@@ -100,12 +100,21 @@ type InteractshConfig struct {
 	RequestTimeoutSeconds int    `json:"requestTimeoutSeconds,omitempty"`
 }
 
+type MCPConfig struct {
+	Endpoint              string `json:"endpoint"`
+	Credential            string `json:"credential"`
+	CABundlePEM           string `json:"caBundlePem,omitempty"`
+	ConnectTimeoutSeconds int    `json:"connectTimeoutSeconds"`
+	RPCTimeoutSeconds     int    `json:"rpcTimeoutSeconds"`
+}
+
 type WorkerPatch struct {
 	LLMGateway LLMGatewayPatch
 	Telemetry  AtomicPatch[TelemetryConfig]
 	HTTPProxy  AtomicPatch[HTTPProxyConfig]
 	Caido      AtomicPatch[CaidoConfig]
 	Interactsh AtomicPatch[InteractshConfig]
+	MCP        AtomicPatch[MCPConfig]
 }
 
 type PlannerPatch struct {

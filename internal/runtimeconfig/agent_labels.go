@@ -88,6 +88,9 @@ func validateAgentLayer(bindings []Binding, versions map[Ref]Version) error {
 	entries := make([]LayerEntry, 0, len(bindings))
 	for _, binding := range bindings {
 		worker := versions[binding.Ref].Spec.Worker
+		if worker.MCP.Present {
+			return ErrAgentLabelNotApplicable
+		}
 		if !worker.LLMGateway.Present && !worker.Telemetry.Present && !worker.HTTPProxy.Present && !worker.Caido.Present && !worker.Interactsh.Present {
 			return ErrAgentLabelNotApplicable
 		}

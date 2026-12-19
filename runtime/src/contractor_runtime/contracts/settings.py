@@ -42,6 +42,7 @@ from contractor_runtime.contracts.base import (
     _require_text,
     parse_private_rpc_origin,
     trim_whitespace,
+    validate_mcp_tool_selection,
 )
 from contractor_runtime.contracts.fields import (
     is_credential_field_value,
@@ -407,6 +408,7 @@ class ToolsetSelection(WireModel):
 
     @model_validator(mode="after")
     def validate_selection(self) -> Self:
+        validate_mcp_tool_selection(self.ref.toolset_id, self.ref.version, self.tools)
         if not self.tools or len(self.tools) != len(set(self.tools)):
             raise ValueError("selected tools must be non-empty and unique")
         for tool in self.tools:
@@ -912,6 +914,10 @@ class ResolvedAgentTemplate(WireModel):
     def validate_template(self) -> Self:
         _require_text("description", self.description)
         for selection in self.toolsets:
+            if selection.ref.toolset_id == "mcp" and (
+                self.runtime.runtime_id != "adk" or self.runtime.version != "1"
+            ):
+                raise ValueError("mcp@1 requires an adk@1 Worker")
             if selection.ref.toolset_id == "sitemap" and (
                 selection.ref.version != "1" or self.sitemap is None
             ):

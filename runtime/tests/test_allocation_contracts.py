@@ -9,6 +9,7 @@ from fakes.spec import allocation_spec
 from pydantic import ValidationError
 
 from contractor_runtime.contracts.allocation import AllocationSpec
+from contractor_runtime.contracts.settings import RuntimeCredentialRef
 from contractor_runtime.digests import (
     TemplateDigestMismatch,
     verify_model_policy_digest,
@@ -16,6 +17,22 @@ from contractor_runtime.digests import (
 )
 
 FIXTURES = Path(__file__).parents[2] / "api" / "testdata" / "v1alpha1" / "valid"
+
+
+def test_mcp_credential_kind_matches_both_private_schemas() -> None:
+    from jsonschema import Draft202012Validator
+
+    for name in ("allocation", "engagement"):
+        source = Path(__file__).parents[2] / "api" / "v1alpha1" / f"{name}.schema.json"
+        schema = json.loads(source.read_text())["$defs"]["RuntimeCredentialRef"]
+        validator = Draft202012Validator(schema)
+        valid = {"credentialId": "docs-key", "kind": "mcp-gateway-key@1"}
+        assert validator.is_valid(valid)
+        assert RuntimeCredentialRef.model_validate(valid).kind == "mcp-gateway-key@1"
+        invalid = dict(valid, kind="mcp-gateway-key@2")
+        assert not validator.is_valid(invalid)
+        with pytest.raises(ValidationError):
+            RuntimeCredentialRef.model_validate(invalid)
 
 
 def test_shared_optional_summarizer_round_trips_on_both_allocation_contracts() -> None:
@@ -187,3 +204,60 @@ def test_shared_action_reader_contract():
         else:
             with pytest.raises(ValidationError):
                 AllocationSpec.model_validate(spec)
+
+
+def test_shared_mcp_selection_and_capability_cases():
+    from contractor_runtime.contracts.grpc_wire import codec, runtime_pb2
+    from contractor_runtime.contracts.registration import ToolsetCapability
+    from contractor_runtime.contracts.settings import ToolsetSelection
+
+    cases = json.loads(
+        (
+            Path(__file__).parents[2]
+            / "api"
+            / "testdata"
+            / "mcp-gateway"
+            / "selection-and-capability-cases.json"
+        ).read_text()
+    )
+    from jsonschema import Draft202012Validator
+
+    schema_root = Path(__file__).parents[2] / "api" / "v1alpha1"
+    common = json.loads((schema_root / "common.schema.json").read_text())
+    template = common["$defs"]["resolvedAgentTemplate"]
+    selection_schema = template["properties"]["toolsets"]["items"]
+    selection_validator = Draft202012Validator({"$defs": common["$defs"], **selection_schema})
+    registration = json.loads((schema_root / "agent-registration.schema.json").read_text())
+    capability_schema = registration["properties"]["supportedToolsets"]["items"]
+    capability_schema = json.loads(
+        json.dumps(capability_schema).replace("common.schema.json#", "#")
+    )
+    capability_validator = Draft202012Validator({"$defs": common["$defs"], **capability_schema})
+    for case in cases["selections"]:
+        identifier, version = case["ref"].split("@")
+        value = {"ref": {"toolsetId": identifier, "version": version}, "tools": case["tools"]}
+        assert selection_validator.is_valid(value) == case["valid"], case["name"]
+        if case["valid"]:
+            assert ToolsetSelection.model_validate(value).tools == case["tools"]
+        else:
+            with pytest.raises(ValueError):
+                ToolsetSelection.model_validate(value)
+    for case in cases["capabilities"]:
+        assert capability_validator.is_valid(case["value"]) == case["valid"], case["name"]
+        if case["valid"]:
+            ToolsetCapability.model_validate(case["value"])
+            encoded = codec.encode(case["value"], runtime_pb2.ToolsetCapability())
+            parsed = runtime_pb2.ToolsetCapability.FromString(encoded.SerializeToString())
+            assert codec.decode(parsed) == case["value"]
+        else:
+            with pytest.raises(ValueError):
+                ToolsetCapability.model_validate(case["value"])
+    raw = allocation_spec().model_dump(by_alias=True, exclude_none=True)
+    raw["agentTemplate"]["toolsets"] = [
+        {"ref": {"toolsetId": "mcp", "version": "1"}, "tools": ["docs-lookup"]}
+    ]
+    AllocationSpec.model_validate(raw)
+    for runtime in ["tool", "planner"]:
+        raw["agentTemplate"]["runtime"] = {"runtimeId": runtime, "version": "1"}
+        with pytest.raises(ValueError):
+            AllocationSpec.model_validate(raw)

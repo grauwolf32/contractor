@@ -98,6 +98,9 @@ func (l *loader) resolveAgentTemplate(
 		result.Sitemap = &policy
 	}
 	for _, selection := range toolsets {
+		if selection.Ref.ToolsetID == "mcp" && runtime.String() != "adk@1" {
+			return contracts.ResolvedAgentTemplate{}, fmt.Errorf("mcp@1 requires an adk@1 Worker")
+		}
 		if selection.Ref.ToolsetID == "sitemap" && result.Sitemap == nil {
 			return contracts.ResolvedAgentTemplate{}, fmt.Errorf("sitemap@1 selection requires spec.sitemap")
 		}
@@ -194,6 +197,9 @@ func (l *loader) resolveToolsets(source *[]toolsetSelectionSource) ([]contracts.
 		if err != nil {
 			return nil, fmt.Errorf("spec.toolsets[%d].ref: %w", index, err)
 		}
+		if err := contracts.ValidateMCPToolSelection(contracts.ToolsetSelection{Ref: contracts.ToolsetRef{ToolsetID: selector.ID, Version: selector.Version}, Tools: item.Tools}); err != nil {
+			return nil, err
+		}
 		if _, duplicate := seenRefs[selector.String()]; duplicate {
 			return nil, fmt.Errorf("spec.toolsets contains duplicate ref %q", selector)
 		}
@@ -220,7 +226,7 @@ func (l *loader) resolveToolsets(source *[]toolsetSelectionSource) ([]contracts.
 				return nil, fmt.Errorf("spec.toolsets[%d].tools contains duplicate %q", index, tool)
 			}
 			seenSelected[tool] = struct{}{}
-			if _, exists := exported[tool]; !exists {
+			if _, exists := exported[tool]; !exists && !resolved.ToolsetDiscoversAtAllocation(selector.String()) {
 				return nil, fmt.Errorf("Toolset %q does not export selected tool %q", selector, tool)
 			}
 			if previous, collision := visibleNames[tool]; collision {

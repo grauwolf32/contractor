@@ -706,6 +706,20 @@ public `RuntimeAgentObservation` schema read these rules from one set of shared
 cases, and the Server's Toolset descriptor registry exports only tool names in
 the same grammar.
 
+
+**CTL-R186.** `supportedToolsets` may report
+`{ref: "mcp@1", tools: [], allocationDiscovery: true}` to state local ability
+to discover the explicitly selected functions during allocation preparation.
+Require the explicit empty array and true flag together, only for this exact
+ref and `adk@1` consumption. An omitted or false flag describes static
+inventory, whose 1–256-name limit remains unchanged; it cannot report `mcp@1`.
+Empty inventory alone grants no discovery support. Reject remote tool names
+in the discovery capability and reject this flag on another ref. Operations
+projects the same flag as local capability, without claiming a connected
+service. Placement uses the flag and exact version; remote availability and
+permissions remain preparation facts. Existing capability collection and ref
+bounds remain unchanged.
+
 **CTL-R34.** The computed snapshot is frozen for the lifetime of
 `instance_id` and reused byte-for-byte across registration retries and Control
 Plane reconnects. Control Plane rejects a registration retry that reuses the

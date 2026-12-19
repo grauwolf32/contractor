@@ -1052,11 +1052,12 @@ func (x *AgentRegistrationResponse) GetConfirmedLeaseSeconds() int64 {
 }
 
 type ToolsetCapability struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Ref           *string                `protobuf:"bytes,1,opt,name=ref,proto3,oneof" json:"ref,omitempty"`
-	Tools         *ListOfString          `protobuf:"bytes,2,opt,name=tools,proto3" json:"tools,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	Ref                 *string                `protobuf:"bytes,1,opt,name=ref,proto3,oneof" json:"ref,omitempty"`
+	Tools               *ListOfString          `protobuf:"bytes,2,opt,name=tools,proto3" json:"tools,omitempty"`
+	AllocationDiscovery *bool                  `protobuf:"varint,3,opt,name=allocation_discovery,json=allocationDiscovery,proto3,oneof" json:"allocation_discovery,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *ToolsetCapability) Reset() {
@@ -1101,6 +1102,13 @@ func (x *ToolsetCapability) GetTools() *ListOfString {
 		return x.Tools
 	}
 	return nil
+}
+
+func (x *ToolsetCapability) GetAllocationDiscovery() bool {
+	if x != nil && x.AllocationDiscovery != nil {
+		return *x.AllocationDiscovery
+	}
+	return false
 }
 
 type ObservedAllocation struct {
@@ -10869,11 +10877,13 @@ const file_runtime_proto_rawDesc = "" +
 	"\x17confirmed_lease_seconds\x18\x03 \x01(\x03H\x02R\x15confirmedLeaseSeconds\x88\x01\x01B\x0e\n" +
 	"\f_api_versionB\x1d\n" +
 	"\x1b_heartbeat_interval_secondsB\x1a\n" +
-	"\x18_confirmed_lease_seconds\"s\n" +
+	"\x18_confirmed_lease_seconds\"\xc4\x01\n" +
 	"\x11ToolsetCapability\x12\x15\n" +
 	"\x03ref\x18\x01 \x01(\tH\x00R\x03ref\x88\x01\x01\x12?\n" +
-	"\x05tools\x18\x02 \x01(\v2).contractor.runtime.v1alpha1.ListOfStringR\x05toolsB\x06\n" +
-	"\x04_ref\"\x8f\x01\n" +
+	"\x05tools\x18\x02 \x01(\v2).contractor.runtime.v1alpha1.ListOfStringR\x05tools\x126\n" +
+	"\x14allocation_discovery\x18\x03 \x01(\bH\x01R\x13allocationDiscovery\x88\x01\x01B\x06\n" +
+	"\x04_refB\x17\n" +
+	"\x15_allocation_discovery\"\x8f\x01\n" +
 	"\x12ObservedAllocation\x12(\n" +
 	"\rallocation_id\x18\x01 \x01(\tH\x00R\fallocationId\x88\x01\x01\x12*\n" +
 	"\x0eobserved_state\x18\x02 \x01(\tH\x01R\robservedState\x88\x01\x01B\x10\n" +

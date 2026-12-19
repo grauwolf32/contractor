@@ -198,12 +198,14 @@ class AgentRegistrationResponse(_message.Message):
     def __init__(self, api_version: _Optional[str] = ..., heartbeat_interval_seconds: _Optional[int] = ..., confirmed_lease_seconds: _Optional[int] = ...) -> None: ...
 
 class ToolsetCapability(_message.Message):
-    __slots__ = ("ref", "tools")
+    __slots__ = ("ref", "tools", "allocation_discovery")
     REF_FIELD_NUMBER: _ClassVar[int]
     TOOLS_FIELD_NUMBER: _ClassVar[int]
+    ALLOCATION_DISCOVERY_FIELD_NUMBER: _ClassVar[int]
     ref: str
     tools: ListOfString
-    def __init__(self, ref: _Optional[str] = ..., tools: _Optional[_Union[ListOfString, _Mapping]] = ...) -> None: ...
+    allocation_discovery: bool
+    def __init__(self, ref: _Optional[str] = ..., tools: _Optional[_Union[ListOfString, _Mapping]] = ..., allocation_discovery: _Optional[bool] = ...) -> None: ...
 
 class ObservedAllocation(_message.Message):
     __slots__ = ("allocation_id", "observed_state")

@@ -5,7 +5,7 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: pending
+status: completed
 deferral:
   date: "2026-10-11"
   previous_status: pending
@@ -17,7 +17,7 @@ deferral:
     User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM
     MCP Gateway plan.
   branch_commit: "761068d111291c092d1106aabd81d44ec09cb351"
-implementation_commit: null
+implementation_commit: 7be2d4f8c290248bb8d16a8d1dfab477a4d3c73e
 depends_on: [V61-001]
 languages: [go, sql, typescript, json, yaml, markdown]
 goal: >-
@@ -40,6 +40,9 @@ context:
     - docs/spec/configuration/runtime-config.md#RCF-R130
     - docs/spec/configuration/runtime-config.md#RCF-R150
     - docs/spec/configuration/runtime-config.md#RCF-R177
+    - docs/spec/configuration/runtime-config.md#RCF-R186
+    - docs/spec/configuration/runtime-config.md#RCF-R187
+    - docs/spec/configuration/runtime-config.md#RCF-R188
     - docs/spec/platform/persistence.md#PER-R24
     - docs/spec/platform/persistence.md#PER-R30
     - docs/spec/platform/security.md#SEC-R26
@@ -136,3 +139,47 @@ verification_requirements:
     Add matching MCP cases to each named Go package. Require a disposable
     CONTRACTOR_TEST_DATABASE_URL, including current-ledger verification. Reject skips or zero
     matches. Verify the secret is absent from reads, errors and logs.
+
+verification:
+  date: '2026-12-19'
+  evidence:
+  - tasks/evidence/v61-002-mcp-config-20261219.json
+  results:
+  - command: go test -json -count=1 -race ./internal/runtimeconfig ./internal/credentials
+      ./internal/agentprincipal ./internal/persistence/postgres -run 'MCP|TestRuntimeCredentialPostgresLifecycleReplayAndSecretBoundary|TestRuntimeCredentialDeleteSerializesWithRuntimeConfigBindings|TestPostgresVerifyMigrationsRejectsMissingBehindAndDriftedLedgers'
+    outcome: Passed 17 top-level tests across all four packages, including real PostgreSQL
+      and races; zero failures or skips.
+    covers:
+    - A1
+    - A2
+    - A3
+  - command: go test -json -count=1 ./internal/contracts ./internal/contracts/runtimesettings
+      ./internal/persistence ./internal/publicclient ./internal/httpapi/public -run
+      'MCP|TestSharedCredentialFieldValueCases|TestEngagementPrivateMaterialPreservesCredentialKindGrammar|TestSQLReadsTheJSONMembersItsGoTypesEncode|TestTypedRuntimeConfigRequestsPreservePatchStates|TestPublicRuntimeConfigAuthorAndReadContracts|TestPublicRuntimeConfigPublicationResolvesGatewayAndPreservesClears'
+    outcome: Passed eight top-level affected consumer tests; zero failures or skips.
+    covers:
+    - A1
+    - A2
+  - command: cd ui && corepack pnpm test --run src/api/runtime-configuration.test.ts
+      src/config/runtime-config.test.ts src/routes/operations/runtime-configs/configuration.test.tsx
+      --reporter=json --outputFile=../reports/v61-002-ui.json
+    outcome: 76 tests passed, zero failures or pending tests.
+    covers:
+    - A1
+    - A2
+  - command: make generate-public-client-check ui-generate-check
+    outcome: Passed; clients generated only through the owning generators.
+    covers:
+    - A1
+  - command: cd runtime && uv run --frozen pytest -W error tests/test_allocation_contracts.py
+      -k 'mcp_credential_kind'
+    outcome: One selected test passed; zero skips. Both private schemas and Python accept
+      only the new versioned kind.
+    covers:
+    - A1
+  - command: python3 scripts/shared_fixture_gate.py --sources-only
+    outcome: Five existing fixture path-helper violations also reproduced on main; outside
+      this task. New shared MCP fixture has real Go and UI readers.
+  limits: Production allocation delivery, discovery, client sessions, ADK dispatch and
+    connection setup UI remain in downstream V61 tasks. No full suite or live execution
+    was run. Owned disposable PostgreSQL database and container were removed.

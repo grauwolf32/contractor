@@ -1,0 +1,91 @@
+{
+  "task": "V61-010",
+  "date": "2026-12-19",
+  "base_commit": "ed04249cb55924a2e7a15cf88efc174d7da7fd3a",
+  "authority": "User selected a separate repair of all five fixture violations with the strict check preserved.",
+  "source_gate": {
+    "command": "python3 scripts/shared_fixture_gate.py --sources-only",
+    "outcome": "passed; zero violations and no rule or exemption changes"
+  },
+  "targeted_checks": [
+    {
+      "command": "go test -json -count=1 ./internal/artifactops ./internal/config ./internal/runservice -run 'TestSharedResearchNextAliasedObservation|TestSharedResearchReviewEvidence|TestSharedModelCapacityCatalog|TestSharedPostgresProjectMaterialSelection'",
+      "outcome": "passed",
+      "packages": [
+        "github.com/grauwolf32/contractor/internal/artifactops",
+        "github.com/grauwolf32/contractor/internal/config",
+        "github.com/grauwolf32/contractor/internal/runservice"
+      ],
+      "tests": [
+        "github.com/grauwolf32/contractor/internal/artifactops:TestSharedResearchNextAliasedObservation",
+        "github.com/grauwolf32/contractor/internal/artifactops:TestSharedResearchReviewEvidence",
+        "github.com/grauwolf32/contractor/internal/config:TestSharedModelCapacityCatalog/missing",
+        "github.com/grauwolf32/contractor/internal/config:TestSharedModelCapacityCatalog/wrong_profile",
+        "github.com/grauwolf32/contractor/internal/config:TestSharedModelCapacityCatalog/duplicate",
+        "github.com/grauwolf32/contractor/internal/config:TestSharedModelCapacityCatalog/unknown_policy",
+        "github.com/grauwolf32/contractor/internal/config:TestSharedModelCapacityCatalog/missing_compactor",
+        "github.com/grauwolf32/contractor/internal/config:TestSharedModelCapacityCatalog",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection/optional-empty",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection/required-empty",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection/deduplicate",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection/exact-repeat",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection/versionless",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection/wrong-slot",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection/unknown-slot",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection/dual",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection/at-limit",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection/raw-overflow",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection/singleton-overflow",
+        "github.com/grauwolf32/contractor/internal/runservice:TestSharedPostgresProjectMaterialSelection"
+      ],
+      "skips": 0,
+      "failures": 0
+    },
+    {
+      "command": "go test -json -tags=e2e -count=1 -timeout=10m ./tests/e2e -run 'TestResearchPairAcrossProductionProcesses/evidence|TestModelCapacityMixedStages'",
+      "outcome": "passed",
+      "packages": [
+        "github.com/grauwolf32/contractor/tests/e2e"
+      ],
+      "tests": [
+        "github.com/grauwolf32/contractor/tests/e2e:TestResearchPairAcrossProductionProcesses/evidence",
+        "github.com/grauwolf32/contractor/tests/e2e:TestResearchPairAcrossProductionProcesses",
+        "github.com/grauwolf32/contractor/tests/e2e:TestModelCapacityMixedStages"
+      ],
+      "skips": 0,
+      "failures": 0
+    },
+    {
+      "command": "go test -json -tags=e2e -count=1 -timeout=8m ./tests/e2e -run '^TestModelCapacityMixedStages$'",
+      "outcome": "passed",
+      "packages": [
+        "github.com/grauwolf32/contractor/tests/e2e"
+      ],
+      "tests": [
+        "github.com/grauwolf32/contractor/tests/e2e:TestModelCapacityMixedStages"
+      ],
+      "skips": 0,
+      "failures": 0
+    }
+  ],
+  "observed_reader_log": [
+    "go\tinternal/artifactops\tTestSharedResearchNextAliasedObservation\tapi/testdata/research-observation-action.json",
+    "go\tinternal/artifactops\tTestSharedResearchReviewEvidence\tapi/testdata/research-cycle/review-state.json",
+    "go\tinternal/artifactops\tTestSharedResearchReviewEvidence\tapi/testdata/research-cycle/review-comparison.json",
+    "go\tinternal/config\tTestSharedModelCapacityCatalog\tapi/testdata/model-capacity.json",
+    "go\tinternal/runservice\tTestSharedPostgresProjectMaterialSelection\tapi/testdata/project-material-selection.json"
+  ],
+  "process_inputs": "Research process snapshots and scripted scheduler capacities are scenario data, independent of the shared contract goldens. The original shared comparison remains covered by TestSharedResearchReviewEvidence.",
+  "cleanup": "Owned PostgreSQL 17 database dropped, container removed, private metadata and connection file removed. Process harnesses joined their children and passed.",
+  "limits": "Only targeted deterministic and process selections ran. No full suite, live model, Eval or demo deployment.",
+  "sha256": {
+    "internal/artifactops/research_next_test.go": "3171dae8d62f193d34a96d1968a2a01c76381b4a98a23b58c5a25ad726daa148",
+    "internal/config/model_selection_test.go": "dbcaa6378c08917a3501dffb08fe65f1de24efcf7bcd1cf385c542581578f8f7",
+    "internal/runservice/material_sets_postgres_test.go": "0ec474f3ae974b53f9bdb493faf972264750230072f96df22902243c03cbd259",
+    "tests/e2e/research_review_process_test.go": "85b816b8f898b64e41cce6acfc6e2992bd96696da7a76f72df8913c1768c3773",
+    "tests/e2e/scheduler_concurrency_test.go": "0e5102d97d7e52ec712f11c8bc9a9b073404e3bd9c4cd5dc81e6fcc8598655d4",
+    "tests/e2e/testdata/research-review/review-state.json": "477038e8d8c88f709b21d956d1a4972a9a1d32066a815e073249240a2b7266ee",
+    "tests/e2e/testdata/research-review/review-comparison.json": "0cd13fe357caf9d3a9d71d01c407e5b175b0adb0ac3ee3e7566df33aafce8867",
+    "tests/e2e/testdata/research-review/README.md": "34f2451f304e03149f263108978bacbb17996da42eba8f1edb628703783443e0"
+  }
+}

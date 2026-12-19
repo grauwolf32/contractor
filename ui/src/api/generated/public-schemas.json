@@ -10157,6 +10157,72 @@
         }
       }
     },
+    "MCPGatewayEndpoint": {
+      "type": "string",
+      "format": "uri",
+      "minLength": 8,
+      "maxLength": 2048,
+      "pattern": "^(https://[^/?#@\\s]+(?:/[^?#\\s]*)?|http://(?:127\\.0\\.0\\.1|\\[::1\\])(?::[0-9]+)?(?:/[^?#\\s]*)?)$"
+    },
+    "MCPConnectTimeoutSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60,
+      "default": 10
+    },
+    "MCPRPCTimeoutSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 600,
+      "default": 60
+    },
+    "RuntimeMCPConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["endpoint", "credential"],
+      "properties": {
+        "endpoint": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/MCPGatewayEndpoint"
+        },
+        "credential": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeCredentialId"
+        },
+        "caBundlePem": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CABundlePEM"
+        },
+        "connectTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60,
+          "default": 10
+        },
+        "rpcTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600,
+          "default": 60
+        }
+      }
+    },
+    "NormalizedRuntimeMCPConfig": {
+      "allOf": [
+        {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeMCPConfig"
+        },
+        {
+          "type": "object",
+          "required": ["connectTimeoutSeconds", "rpcTimeoutSeconds"],
+          "properties": {
+            "connectTimeoutSeconds": {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/MCPConnectTimeoutSeconds"
+            },
+            "rpcTimeoutSeconds": {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/MCPRPCTimeoutSeconds"
+            }
+          }
+        }
+      ]
+    },
     "RuntimeLLMGatewayAuthorPatch": {
       "type": "object",
       "additionalProperties": false,
@@ -10211,6 +10277,14 @@
           "oneOf": [
             {
               "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeInteractshConfig"
+            },
+            { "type": "null" }
+          ]
+        },
+        "mcp": {
+          "oneOf": [
+            {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeMCPConfig"
             },
             { "type": "null" }
           ]
@@ -10299,6 +10373,14 @@
           "oneOf": [
             {
               "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeInteractshConfig"
+            },
+            { "type": "null" }
+          ]
+        },
+        "mcp": {
+          "oneOf": [
+            {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NormalizedRuntimeMCPConfig"
             },
             { "type": "null" }
           ]
@@ -10451,6 +10533,7 @@
         "http-proxy-bearer@1",
         "caido-bearer@1",
         "interactsh-token@1",
+        "mcp-gateway-key@1",
         "http-origin-basic@1",
         "http-origin-bearer@1",
         "target-basic@1",
@@ -10530,17 +10613,20 @@
         }
       }
     },
+    "RuntimeCredentialToken": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "pattern": "^[!-~]+(?:[ \\t]+[!-~]+)*$",
+      "writeOnly": true
+    },
     "HTTPProxyBearerMaterial": {
       "type": "object",
       "additionalProperties": false,
       "required": ["token"],
       "properties": {
         "token": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 8192,
-          "pattern": "^[!-~]+(?:[ \\t]+[!-~]+)*$",
-          "writeOnly": true
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeCredentialToken"
         }
       }
     },
@@ -10550,11 +10636,7 @@
       "required": ["token"],
       "properties": {
         "token": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 8192,
-          "pattern": "^[!-~]+(?:[ \\t]+[!-~]+)*$",
-          "writeOnly": true
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeCredentialToken"
         }
       }
     },
@@ -10564,11 +10646,20 @@
       "required": ["token"],
       "properties": {
         "token": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 8192,
-          "pattern": "^[!-~]+(?:[ \\t]+[!-~]+)*$",
-          "writeOnly": true
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeCredentialToken"
+        }
+      }
+    },
+    "MCPGatewayKeyMaterial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["endpoint", "token"],
+      "properties": {
+        "endpoint": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/MCPGatewayEndpoint"
+        },
+        "token": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeCredentialToken"
         }
       }
     },
@@ -10606,11 +10697,7 @@
       "required": ["token"],
       "properties": {
         "token": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 8192,
-          "pattern": "^[!-~]+(?:[ \\t]+[!-~]+)*$",
-          "writeOnly": true
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeCredentialToken"
         }
       }
     },
@@ -10633,11 +10720,7 @@
       "required": ["token"],
       "properties": {
         "token": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 8192,
-          "pattern": "^[!-~]+(?:[ \\t]+[!-~]+)*$",
-          "writeOnly": true
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeCredentialToken"
         }
       }
     },
@@ -10762,6 +10845,21 @@
             "kind": { "type": "string", "const": "interactsh-token@1" },
             "material": {
               "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/InteractshTokenMaterial",
+              "writeOnly": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["credentialId", "kind", "material"],
+          "properties": {
+            "credentialId": {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeCredentialId"
+            },
+            "kind": { "type": "string", "const": "mcp-gateway-key@1" },
+            "material": {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/MCPGatewayKeyMaterial",
               "writeOnly": true
             }
           }
@@ -10917,6 +11015,19 @@
         }
       }
     },
+    "MCPRuntimeFieldOrigin": {
+      "allOf": [
+        {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeFieldOrigin"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "layer": { "type": "string", "enum": ["default", "run_labels"] }
+          }
+        }
+      ]
+    },
     "StageRuntimeOrigins": {
       "type": "object",
       "additionalProperties": false,
@@ -10937,6 +11048,9 @@
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeFieldOrigin"
         },
         "caido": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeFieldOrigin"
+        },
+        "mcp": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RuntimeFieldOrigin"
         },
         "plannerTelemetry": {
@@ -13703,6 +13817,19 @@
         }
       }
     },
+    "MCPToolName": {
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+      "not": {
+        "enum": [
+          "list_skills",
+          "load_skill",
+          "load_skill_resource",
+          "read_context_history"
+        ]
+      }
+    },
     "ToolsetSelection": {
       "type": "object",
       "additionalProperties": false,
@@ -13720,7 +13847,21 @@
             "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ConfigId"
           }
         }
-      }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "ref": { "const": "mcp@1" },
+            "tools": {
+              "maxItems": 64,
+              "items": {
+                "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/MCPToolName"
+              }
+            }
+          }
+        },
+        { "properties": { "ref": { "not": { "pattern": "^mcp@" } } } }
+      ]
     },
     "WorkerSummarizerConfigBody": {
       "type": "object",
@@ -13793,7 +13934,19 @@
         "sandboxProfile": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Selector"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "toolsets": {
+                "contains": { "properties": { "ref": { "pattern": "^mcp@" } } }
+              }
+            }
+          },
+          "then": { "properties": { "runtime": { "const": "adk@1" } } }
+        }
+      ]
     },
     "ToolExecutionConfig": {
       "type": "object",
@@ -14235,14 +14388,32 @@
         },
         "tools": {
           "type": "array",
-          "minItems": 1,
+          "minItems": 0,
           "maxItems": 256,
           "uniqueItems": true,
           "items": {
             "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ConfigId"
           }
+        },
+        "allocationDiscovery": { "type": "boolean" }
+      },
+      "oneOf": [
+        {
+          "required": ["allocationDiscovery"],
+          "properties": {
+            "allocationDiscovery": { "const": true },
+            "ref": { "const": "mcp@1" },
+            "tools": { "maxItems": 0 }
+          }
+        },
+        {
+          "properties": {
+            "allocationDiscovery": { "const": false },
+            "ref": { "not": { "const": "mcp@1" } },
+            "tools": { "minItems": 1 }
+          }
         }
-      }
+      ]
     },
     "WorkspaceLimits": {
       "type": "object",

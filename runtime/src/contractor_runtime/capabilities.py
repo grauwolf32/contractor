@@ -8,12 +8,17 @@ import math
 import time
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from contractor_runtime.contracts.allocation import AUDIT_COMPLETION_TOOLS
-from contractor_runtime.contracts.base import RUNTIME_ADAPTER_REFS
+from contractor_runtime.contracts.base import (
+    MCP_TOOLSET,
+    RUNTIME_ADAPTER_REFS,
+    validate_mcp_tool_selection,
+)
 from contractor_runtime.contracts.registration import ToolsetCapability
 from contractor_runtime.factories import FactoryRegistry
 from contractor_runtime.projectfs import WorkspaceCapabilitySnapshot
@@ -26,6 +31,7 @@ from contractor_runtime.sandbox.contracts import (
 )
 from contractor_runtime.sandbox.podman.probe import PROBE_CLEANUP_SECONDS, PROBE_TIMEOUT_SECONDS
 from contractor_runtime.telemetry.resources import SUPPORTED_PERFORMANCE_METRICS_VERSIONS
+from contractor_runtime.threads import to_thread_until_done
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +48,7 @@ class CapabilityDiscoveryError(RuntimeError):
 class ToolsetCapabilitySnapshot:
     ref: str
     tools: tuple[str, ...]
+    allocation_discovery: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +69,7 @@ class CapabilitySnapshot:
         *,
         runtimes: Iterable[str],
         toolsets: Mapping[str, Iterable[str]],
+        allocation_toolsets: Iterable[str] = (),
         sandbox_profiles: Iterable[str],
         runtime_adapters: Iterable[str] = (),
         workspace: WorkspaceCapabilitySnapshot | None = None,
@@ -79,7 +87,13 @@ class CapabilitySnapshot:
             raise CapabilityDiscoveryError("no usable WorkerRuntime capability")
         if not normalized_sandboxes:
             raise CapabilityDiscoveryError("no usable SandboxProfile capability")
-        normalized_toolsets: list[ToolsetCapabilitySnapshot] = []
+        discovered = tuple(sorted(set(allocation_toolsets)))
+        if any(ref != MCP_TOOLSET or ref in toolsets for ref in discovered):
+            raise CapabilityDiscoveryError("invalid allocation discovery capability")
+        normalized_toolsets: list[ToolsetCapabilitySnapshot] = [
+            ToolsetCapabilitySnapshot(ref=ref, tools=(), allocation_discovery=True)
+            for ref in discovered
+        ]
         for ref in sorted(toolsets):
             tools = tuple(sorted(set(toolsets[ref])))
             if tools:
@@ -89,12 +103,16 @@ class CapabilitySnapshot:
         # startup instead of retrying registration.
         try:
             for capability in normalized_toolsets:
-                ToolsetCapability(ref=capability.ref, tools=list(capability.tools))
+                ToolsetCapability(
+                    ref=capability.ref,
+                    tools=list(capability.tools),
+                    allocation_discovery=capability.allocation_discovery,
+                )
         except ValidationError:
             raise CapabilityDiscoveryError("invalid Toolset capability snapshot") from None
         return cls(
             runtimes=normalized_runtimes,
-            toolsets=tuple(normalized_toolsets),
+            toolsets=tuple(sorted(normalized_toolsets, key=lambda value: value.ref)),
             sandbox_profiles=normalized_sandboxes,
             runtime_adapters=normalized_adapters,
             workspace=workspace,
@@ -103,7 +121,11 @@ class CapabilitySnapshot:
 
     def wire_toolsets(self) -> list[ToolsetCapability]:
         return [
-            ToolsetCapability(ref=capability.ref, tools=list(capability.tools))
+            ToolsetCapability(
+                ref=capability.ref,
+                tools=list(capability.tools),
+                allocation_discovery=capability.allocation_discovery,
+            )
             for capability in self.toolsets
         ]
 
@@ -117,10 +139,17 @@ class CapabilitySnapshot:
         return any(capability.ref == ref for capability in self.toolsets)
 
     def supports_tools(self, ref: str, tools: Iterable[str]) -> bool:
-        selected = set(tools)
+        exact = list(tools)
+        selected = set(exact)
         for capability in self.toolsets:
             if capability.ref == ref:
-                return selected <= set(capability.tools)
+                if capability.allocation_discovery:
+                    try:
+                        validate_mcp_tool_selection("mcp", "1", exact)
+                    except ValueError:
+                        return False
+                    return ref == MCP_TOOLSET
+                return ref != MCP_TOOLSET and selected <= set(capability.tools)
         return False
 
     def supports_runtime_adapters(self, refs: Iterable[str]) -> bool:
@@ -153,6 +182,7 @@ async def discover_capabilities(
 
     runtimes: list[str] = []
     toolsets: dict[str, frozenset[str]] = {}
+    allocation_toolsets: list[str] = []
     sandboxes: list[str] = []
     runtime_adapters: list[str] = []
     workspace: WorkspaceCapabilitySnapshot | None = None
@@ -225,8 +255,16 @@ async def discover_capabilities(
         if getattr(factory, "requires_workspace", False) and workspace is None:
             continue
         result = await _probe_one(
-            "toolset", ref, factory.probe, deadline, per_factory_timeout_seconds
+            "toolset",
+            ref,
+            partial(_probe_mcp_factory, factory) if ref == MCP_TOOLSET else factory.probe,
+            deadline,
+            per_factory_timeout_seconds,
         )
+        if ref == MCP_TOOLSET:
+            if result == "allocation" and not factory.exported_tools:
+                allocation_toolsets.append(ref)
+            continue
         if not isinstance(result, (set, frozenset)):
             continue
         available = frozenset(result)
@@ -275,6 +313,7 @@ async def discover_capabilities(
     return CapabilitySnapshot.create(
         runtimes=runtimes,
         toolsets=toolsets,
+        allocation_toolsets=allocation_toolsets,
         sandbox_profiles=sandboxes,
         runtime_adapters=runtime_adapters,
         workspace=workspace,
@@ -350,17 +389,17 @@ async def _probe_one(
     _log_probe(
         ref,
         kind,
-        "available" if _probe_positive(kind, result) else "unavailable",
+        "available" if _probe_positive(kind, result, ref) else "unavailable",
         _duration_ms(started, time.monotonic()),
     )
     return result
 
 
-def _probe_positive(kind: str, result: object) -> bool:
+def _probe_positive(kind: str, result: object, ref: str) -> bool:
     # Mirrors what discover_capabilities accepts: toolsets advertise a non-empty
     # tool set, every other factory kind exactly True.
     if kind == "toolset":
-        return isinstance(result, (set, frozenset)) and bool(result)
+        return result == "allocation" or (isinstance(result, (set, frozenset)) and bool(result))
     return result is True
 
 
@@ -379,3 +418,27 @@ def _log_probe(ref: str, kind: str, outcome: str, duration_ms: int) -> None:
             "durationMs": duration_ms,
         },
     )
+
+
+def _mcp_sdk_available() -> bool:
+    try:
+        from importlib.metadata import version
+
+        from mcp import ClientSession
+        from mcp.client.streamable_http import streamable_http_client
+
+        return (
+            version("mcp") == "1.30.0"
+            and callable(ClientSession)
+            and callable(streamable_http_client)
+        )
+    except (ImportError, OSError):
+        return False
+
+
+async def _probe_mcp_factory(factory):
+    if not callable(getattr(factory, "create_selected", None)):
+        return frozenset()
+    if not await to_thread_until_done(_mcp_sdk_available, name="mcp-local-sdk-probe"):
+        return frozenset()
+    return await factory.probe()

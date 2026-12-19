@@ -232,6 +232,23 @@ without `context.workspace` ([WSP-R10](workspace.md)).
 
 ### Toolset capabilities
 
+
+**TLS-R54.** The exact `mcp@1` descriptor has `allocationDiscovery: true`
+and no static exported tools. Its selected functions use the allocation-owned
+`runtime-http-client` infrastructure channel. This channel does not grant
+engagement target authority or install the target HTTP adapter. A generic MCP
+selection is uncontrolled network work for engagement admission; remote
+read-only hints and descriptions cannot authorize its effects. The descriptor
+exception is not a generic plugin mechanism. Every other Toolset retains
+static selection and exact capability matching. Reopen this exception only
+with an explicitly approved additional discovery contract.
+
+The shared descriptor fixture records the discovery flag on both sides. A
+contract fixture factory represents MCP until its complete production Worker
+path is installed; descriptor presence alone must never advertise capability.
+Remote inventory membership and declaration validation belong to allocation
+preparation, before model execution.
+
 **TLS-R16.** A Toolset capability contains the exact ref and the subset of its
 exported tools whose prerequisites passed. It deliberately has the same
 granularity as `ToolsetSelection`. Placement against advertised tools is
@@ -254,7 +271,7 @@ a separate capability type ([Code analysis](code-analysis.md)).
 
 ### Validation and construction
 
-**TLS-R19.** AgentTemplateCatalog rejects unknown Toolset refs, unknown selected
+**TLS-R19.** AgentTemplateCatalog rejects unknown Toolset refs, unknown static selected
 tool names and cross-Toolset collisions in final model-visible tool names,
 independently of the currently connected Runtime fleet.
 

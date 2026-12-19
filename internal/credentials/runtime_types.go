@@ -45,6 +45,7 @@ const (
 	RuntimeCredentialProxyBearer     = RuntimeCredentialKind(runtimesettings.RuntimeCredentialProxyBearer)
 	RuntimeCredentialCaidoBearer     = RuntimeCredentialKind(runtimesettings.RuntimeCredentialCaidoBearer)
 	RuntimeCredentialInteractshToken = RuntimeCredentialKind(runtimesettings.RuntimeCredentialInteractshToken)
+	RuntimeCredentialMCPGatewayKey   = RuntimeCredentialKind(runtimesettings.RuntimeCredentialMCPGatewayKey)
 	RuntimeCredentialOriginBasic     = RuntimeCredentialKind(runtimesettings.RuntimeCredentialOriginBasic)
 	RuntimeCredentialOriginBearer    = RuntimeCredentialKind(runtimesettings.RuntimeCredentialOriginBearer)
 	RuntimeCredentialTargetBasic     = RuntimeCredentialKind(runtimesettings.RuntimeCredentialTargetBasic)
@@ -412,6 +413,12 @@ func DecodeRuntimeCredentialMaterial(kind RuntimeCredentialKind, data []byte) (R
 
 func decodeRuntimeCredentialMaterial(kind RuntimeCredentialKind, data []byte) (RuntimeCredentialMaterial, error) {
 	switch kind {
+	case RuntimeCredentialMCPGatewayKey:
+		var source mcpGatewayKeyMaterial
+		if err := strictjson.Decode(data, &source); err != nil {
+			return RuntimeCredentialMaterial{}, err
+		}
+		return NewMCPGatewayKeyCredential(source.Endpoint, source.Token.Reveal())
 	case RuntimeCredentialOTLPHeaders:
 		var source struct {
 			Headers map[string]string `json:"headers"`

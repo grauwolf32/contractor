@@ -60,6 +60,7 @@ type workerSource struct {
 	HTTPProxy  optional[httpProxySource]  `json:"httpProxy"`
 	Caido      optional[caidoSource]      `json:"caido"`
 	Interactsh optional[interactshSource] `json:"interactsh"`
+	MCP        optional[mcpSource]        `json:"mcp"`
 }
 
 type plannerSource struct {
@@ -116,6 +117,14 @@ type interactshSource struct {
 	RequestTimeoutSeconds optional[int]    `json:"requestTimeoutSeconds"`
 }
 
+type mcpSource struct {
+	Endpoint              string           `json:"endpoint"`
+	Credential            string           `json:"credential"`
+	CABundlePEM           optional[string] `json:"caBundlePem"`
+	ConnectTimeoutSeconds optional[int]    `json:"connectTimeoutSeconds"`
+	RPCTimeoutSeconds     optional[int]    `json:"rpcTimeoutSeconds"`
+}
+
 // Credential members of a canonical RuntimeConfig document, as PostgreSQL
 // text-array paths. Credential deletion checks read them from stored
 // versions, so renaming a member must change its path; internal/persistence
@@ -126,6 +135,7 @@ const (
 	WorkerHTTPProxyCredentialPath  = "{spec,worker,httpProxy,credential}"
 	WorkerCaidoCredentialPath      = "{spec,worker,caido,credential}"
 	WorkerInteractshCredentialPath = "{spec,worker,interactsh,credential}"
+	WorkerMCPCredentialPath        = "{spec,worker,mcp,credential}"
 	PlannerTelemetryCredentialPath = "{spec,planner,telemetry,credential}"
 )
 
@@ -432,7 +442,66 @@ func materializeWorker(source workerSource, author bool, gatewayRefs map[string]
 		canonical["interactsh"] = value
 		operations++
 	}
+	if source.MCP.present {
+		patch, value, err := materializeMCP(source.MCP)
+		if err != nil {
+			return WorkerPatch{}, nil, 0, err
+		}
+		result.MCP = patch
+		canonical["mcp"] = value
+		operations++
+	}
 	return result, canonical, operations, nil
+}
+
+func materializeMCP(source optional[mcpSource]) (AtomicPatch[MCPConfig], any, error) {
+	patch := AtomicPatch[MCPConfig]{Present: true}
+	if source.null {
+		patch.Clear = true
+		return patch, nil, nil
+	}
+	value := source.value
+	endpoint, err := contracts.ParseMCPGatewayEndpoint(value.Endpoint)
+	if err != nil || validateID("spec.worker.mcp.credential", value.Credential, 128) != nil {
+		return AtomicPatch[MCPConfig]{}, nil, invalid("spec.worker.mcp endpoint or credential is invalid")
+	}
+	if value.CABundlePEM.present && (value.CABundlePEM.null ||
+		validateCABundle("spec.worker.mcp.caBundlePem", value.CABundlePEM.value) != nil) {
+		return AtomicPatch[MCPConfig]{}, nil, invalid("spec.worker.mcp.caBundlePem is invalid")
+	}
+	connect, rpc := runtimesettings.DefaultMCPConnectTimeoutSeconds, runtimesettings.DefaultMCPRPCTimeoutSeconds
+	if value.ConnectTimeoutSeconds.present {
+		if value.ConnectTimeoutSeconds.null || value.ConnectTimeoutSeconds.value < 1 ||
+			value.ConnectTimeoutSeconds.value > runtimesettings.MaxMCPConnectTimeoutSeconds {
+			return AtomicPatch[MCPConfig]{}, nil, invalid("spec.worker.mcp.connectTimeoutSeconds is invalid")
+		}
+		connect = value.ConnectTimeoutSeconds.value
+	}
+	if value.RPCTimeoutSeconds.present {
+		if value.RPCTimeoutSeconds.null || value.RPCTimeoutSeconds.value < 1 ||
+			value.RPCTimeoutSeconds.value > runtimesettings.MaxMCPRPCTimeoutSeconds {
+			return AtomicPatch[MCPConfig]{}, nil, invalid("spec.worker.mcp.rpcTimeoutSeconds is invalid")
+		}
+		rpc = value.RPCTimeoutSeconds.value
+	}
+	patch.Value = MCPConfig{
+		Endpoint: endpoint.String(), Credential: value.Credential, CABundlePEM: value.CABundlePEM.value,
+		ConnectTimeoutSeconds: connect, RPCTimeoutSeconds: rpc,
+	}
+	return patch, patch.Value, nil
+}
+
+func validateMCPConfig(value MCPConfig) error {
+	patch, _, err := materializeMCP(optional[mcpSource]{present: true, value: mcpSource{
+		Endpoint: value.Endpoint, Credential: value.Credential,
+		CABundlePEM:           optional[string]{present: value.CABundlePEM != "", value: value.CABundlePEM},
+		ConnectTimeoutSeconds: optional[int]{present: true, value: value.ConnectTimeoutSeconds},
+		RPCTimeoutSeconds:     optional[int]{present: true, value: value.RPCTimeoutSeconds},
+	}})
+	if err != nil || patch.Value != value {
+		return resolutionError(ResolutionInvalid, "worker.mcp", ErrInvalid)
+	}
+	return nil
 }
 
 func materializeTelemetry(path string, source optional[telemetrySource]) (AtomicPatch[TelemetryConfig], any, error) {

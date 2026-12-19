@@ -9,7 +9,7 @@ from contractor_runtime.allocation.errors import AllocationError
 from contractor_runtime.capabilities import CapabilitySnapshot
 from contractor_runtime.contracts.allocation import AllocationSpec
 from contractor_runtime.contracts.artifacts import PURPOSE_RESERVED_NAMESPACES
-from contractor_runtime.contracts.base import normalize_run_metadata_labels
+from contractor_runtime.contracts.base import MCP_TOOLSET, normalize_run_metadata_labels
 from contractor_runtime.contracts.settings import CompactWorkerContextManagement
 from contractor_runtime.digests import (
     TemplateDigestMismatch,
@@ -20,6 +20,7 @@ from contractor_runtime.digests import (
 from contractor_runtime.factories import (
     FactoryRegistry,
     WorkerRuntimeFactory,
+    tool_infrastructure_channels,
 )
 from contractor_runtime.sandbox.contracts import (
     PODMAN_PROFILES,
@@ -191,13 +192,14 @@ def validate_spec(
             channels = {
                 channel
                 for tool in selection.tools
-                for channel in factory.infrastructure_channels.get(tool, frozenset())
+                for channel in tool_infrastructure_channels(factory, tool)
             }
             required_infrastructure_channels.update(channels)
             for tool in selection.tools:
-                tool_channels = factory.infrastructure_channels.get(tool, frozenset())
+                tool_channels = tool_infrastructure_channels(factory, tool)
                 if (
-                    spec.engagement is not None
+                    toolset_ref != MCP_TOOLSET
+                    and spec.engagement is not None
                     and spec.engagement.http is not None
                     and "runtime-http-client" in tool_channels
                 ):

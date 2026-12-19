@@ -281,40 +281,175 @@
     "resolvedAgentTemplate": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["ref", "description", "runtime", "toolsets", "sandboxProfile"],
-      "if": {"properties": {"runtime": {"properties": {"runtimeId": {"const": "tool"}, "version": {"const": "1"}}}}},
-      "then": {
-        "required": ["execution"],
-        "properties": {"instructions": false, "summarizer": false, "skills": {"maxItems": 0}, "toolsets": {"minItems": 1, "maxItems": 1, "items": {"properties": {"tools": {"maxItems": 1}}}}, "sandboxProfile": {"properties": {"sandboxProfileId": {"const": "local-workdir"}, "version": {"const": "1"}}}}
+      "required": [
+        "ref",
+        "description",
+        "runtime",
+        "toolsets",
+        "sandboxProfile"
+      ],
+      "if": {
+        "properties": {
+          "runtime": {
+            "properties": {
+              "runtimeId": {
+                "const": "tool"
+              },
+              "version": {
+                "const": "1"
+              }
+            }
+          }
+        }
       },
-      "else": {"required": ["instructions"], "properties": {"execution": false}},
+      "then": {
+        "required": [
+          "execution"
+        ],
+        "properties": {
+          "instructions": false,
+          "summarizer": false,
+          "skills": {
+            "maxItems": 0
+          },
+          "toolsets": {
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "properties": {
+                "tools": {
+                  "maxItems": 1
+                }
+              }
+            }
+          },
+          "sandboxProfile": {
+            "properties": {
+              "sandboxProfileId": {
+                "const": "local-workdir"
+              },
+              "version": {
+                "const": "1"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "instructions"
+        ],
+        "properties": {
+          "execution": false
+        }
+      },
       "properties": {
-        "execution": {"$ref": "#/$defs/toolExecution"},
-        "ref": {"$ref": "#/$defs/agentTemplateRef"},
-        "description": {"type": "string", "minLength": 1},
-        "runtime": {"$ref": "#/$defs/workerRuntimeRef"},
+        "execution": {
+          "$ref": "#/$defs/toolExecution"
+        },
+        "ref": {
+          "$ref": "#/$defs/agentTemplateRef"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtime": {
+          "$ref": "#/$defs/workerRuntimeRef"
+        },
         "instructions": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["ref", "digest", "text"],
+          "required": [
+            "ref",
+            "digest",
+            "text"
+          ],
           "properties": {
-            "ref": {"type": "string", "minLength": 1},
-            "digest": {"$ref": "#/$defs/digest"},
-            "text": {"type": "string", "minLength": 1}
+            "ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         },
-        "summarizer": {"$ref": "#/$defs/workerSummarizerConfig"},
-        "sitemap": {"$ref": "#/$defs/projectSitemapPolicy"},
+        "summarizer": {
+          "$ref": "#/$defs/workerSummarizerConfig"
+        },
+        "sitemap": {
+          "$ref": "#/$defs/projectSitemapPolicy"
+        },
         "toolsets": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["ref", "tools"],
+            "required": [
+              "ref",
+              "tools"
+            ],
             "properties": {
-              "ref": {"$ref": "#/$defs/toolsetRef"},
-              "tools": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
-            }
+              "ref": {
+                "$ref": "#/$defs/toolsetRef"
+              },
+              "tools": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "ref": {
+                      "properties": {
+                        "toolsetId": {
+                          "const": "mcp"
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "ref": {
+                      "properties": {
+                        "version": {
+                          "const": "1"
+                        }
+                      }
+                    },
+                    "tools": {
+                      "maxItems": 64,
+                      "items": {
+                        "type": "string",
+                        "maxLength": 64,
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                        "not": {
+                          "enum": [
+                            "list_skills",
+                            "load_skill",
+                            "load_skill_resource",
+                            "read_context_history"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "skills": {
@@ -324,9 +459,14 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["namespace", "name"],
+            "required": [
+              "namespace",
+              "name"
+            ],
             "properties": {
-              "namespace": {"const": "skills"},
+              "namespace": {
+                "const": "skills"
+              },
               "name": {
                 "type": "string",
                 "minLength": 1,
@@ -336,8 +476,45 @@
             }
           }
         },
-        "sandboxProfile": {"$ref": "#/$defs/sandboxProfileRef"}
-      }
+        "sandboxProfile": {
+          "$ref": "#/$defs/sandboxProfileRef"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "toolsets": {
+                "contains": {
+                  "properties": {
+                    "ref": {
+                      "properties": {
+                        "toolsetId": {
+                          "const": "mcp"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "runtime": {
+                "properties": {
+                  "runtimeId": {
+                    "const": "adk"
+                  },
+                  "version": {
+                    "const": "1"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

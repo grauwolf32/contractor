@@ -63,10 +63,14 @@ type ResolvedRuntimeConfigOrigins struct {
 	HTTPProxy        *RuntimeFieldOrigin `json:"httpProxy,omitempty"`
 	Caido            *RuntimeFieldOrigin `json:"caido,omitempty"`
 	Interactsh       *RuntimeFieldOrigin `json:"interactsh,omitempty"`
+	MCP              *RuntimeFieldOrigin `json:"mcp,omitempty"`
 	PlannerTelemetry *RuntimeFieldOrigin `json:"plannerTelemetry,omitempty"`
 }
 
 func (o ResolvedRuntimeConfigOrigins) Validate() error {
+	if o.MCP != nil && o.MCP.Layer != LayerDefault && o.MCP.Layer != LayerRunLabels {
+		return resolutionError(ResolutionInvalid, "worker.mcp", ErrInvalid)
+	}
 	fields := []struct {
 		path   string
 		origin *RuntimeFieldOrigin
@@ -77,6 +81,7 @@ func (o ResolvedRuntimeConfigOrigins) Validate() error {
 		{path: "worker.httpProxy", origin: o.HTTPProxy},
 		{path: "worker.caido", origin: o.Caido},
 		{path: "worker.interactsh", origin: o.Interactsh},
+		{path: "worker.mcp", origin: o.MCP},
 		{path: "planner.telemetry", origin: o.PlannerTelemetry},
 	}
 	for _, field := range fields {
@@ -173,6 +178,7 @@ type ResolvedRuntimeConfig struct {
 	HTTPProxy                *HTTPProxyConfig                                `json:"httpProxy,omitempty"`
 	Caido                    *CaidoConfig                                    `json:"caido,omitempty"`
 	Interactsh               *InteractshConfig                               `json:"interactsh,omitempty"`
+	MCP                      *MCPConfig                                      `json:"mcp,omitempty"`
 	PlannerTelemetry         *TelemetryConfig                                `json:"plannerTelemetry,omitempty"`
 	PlannerRuntimeCredential *runtimesettings.RuntimeCredentialRef           `json:"plannerRuntimeCredential,omitempty"`
 	RequiredRuntimeAdapters  []runtimesettings.RuntimeAdapterRef             `json:"requiredRuntimeAdapters"`
@@ -203,6 +209,11 @@ func (r ResolvedRuntimeConfig) Validate() error {
 			return resolutionError(ResolutionInvalid, "compactorModelPolicy", ErrInvalid)
 		}
 	}
+	if r.MCP != nil {
+		if err := validateMCPConfig(*r.MCP); err != nil {
+			return err
+		}
+	}
 	if err := r.Origins.Validate(); err != nil {
 		return err
 	}
@@ -224,12 +235,13 @@ type effectiveRuntimeConfig struct {
 	httpProxy        *HTTPProxyConfig
 	caido            *CaidoConfig
 	interactsh       *InteractshConfig
+	mcp              *MCPConfig
 	plannerTelemetry *TelemetryConfig
 	origins          ResolvedRuntimeConfigOrigins
 }
 
 type layerOrigins struct {
-	gateway, credential, workerTelemetry, httpProxy, caido, interactsh, plannerTelemetry *RuntimeFieldOrigin
+	gateway, credential, workerTelemetry, httpProxy, caido, interactsh, mcp, plannerTelemetry *RuntimeFieldOrigin
 }
 
 // ResolveRuntimeConfig applies the normative precedence order without I/O.
@@ -341,6 +353,7 @@ func ResolveRuntimeConfig(input ResolveRuntimeConfigInput) (ResolvedRuntimeConfi
 		HTTPProxy:                cloneHTTPProxy(effective.httpProxy),
 		Caido:                    clone.Pointer(effective.caido),
 		Interactsh:               clone.Pointer(effective.interactsh),
+		MCP:                      clone.Pointer(effective.mcp),
 		PlannerTelemetry:         cloneTelemetry(effective.plannerTelemetry),
 		PlannerRuntimeCredential: plannerCredential,
 		RequiredRuntimeAdapters:  append([]runtimesettings.RuntimeAdapterRef{}, adapters...),
@@ -380,6 +393,9 @@ func mergePinnedLayer(
 		}
 		spec := value.Spec
 		if agent {
+			if spec.Worker.MCP.Present {
+				return Spec{}, layerOrigins{}, nil, resolutionError(ResolutionInvalid, "agent_labels.worker.mcp", ErrAgentLabelNotApplicable)
+			}
 			if !modelFree && !workerApplicable(spec.Worker) {
 				return Spec{}, layerOrigins{}, nil, resolutionError(
 					ResolutionInvalid, "agent_labels.worker", ErrInvalid,
@@ -531,6 +547,15 @@ func applyWorkerSpec(target *effectiveRuntimeConfig, patch WorkerPatch, origins 
 		}
 		target.origins.Interactsh = cloneOrigin(origins.interactsh)
 	}
+	if patch.MCP.Present {
+		if patch.MCP.Clear {
+			target.mcp = nil
+		} else {
+			value := patch.MCP.Value
+			target.mcp = &value
+		}
+		target.origins.MCP = cloneOrigin(origins.mcp)
+	}
 }
 
 func applyPlannerSpec(target *effectiveRuntimeConfig, patch PlannerPatch, origins layerOrigins) {
@@ -656,6 +681,17 @@ func validateAdapterSettings(
 			}
 			workerCredentials = append(workerCredentials, ref)
 		}
+	}
+	if effective.mcp != nil {
+		if err := validateMCPConfig(*effective.mcp); err != nil {
+			return nil, nil, nil, err
+		}
+		ref, err := requireRuntimeCredential(input.RuntimeCredentials, effective.mcp.Credential,
+			"worker.mcp.credential", runtimesettings.RuntimeCredentialMCPGatewayKey)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		workerCredentials = append(workerCredentials, ref)
 	}
 	var plannerCredential *runtimesettings.RuntimeCredentialRef
 	if effective.plannerTelemetry != nil {
@@ -817,6 +853,9 @@ func originsForPinned(layer RuntimeLayer, entries []PinnedRuntimeConfig) layerOr
 		interactsh: selectOrigin(func(spec Spec) bool {
 			return spec.Worker.Interactsh.Present
 		}),
+		mcp: selectOrigin(func(spec Spec) bool {
+			return spec.Worker.MCP.Present
+		}),
 		plannerTelemetry: selectOrigin(func(spec Spec) bool {
 			return spec.Planner.Telemetry.Present
 		}),
@@ -916,6 +955,7 @@ func cloneOrigins(value ResolvedRuntimeConfigOrigins) ResolvedRuntimeConfigOrigi
 		HTTPProxy:        cloneOrigin(value.HTTPProxy),
 		Caido:            cloneOrigin(value.Caido),
 		Interactsh:       cloneOrigin(value.Interactsh),
+		MCP:              cloneOrigin(value.MCP),
 		PlannerTelemetry: cloneOrigin(value.PlannerTelemetry),
 	}
 }
@@ -940,6 +980,7 @@ func (r ResolvedRuntimeConfig) Clone() ResolvedRuntimeConfig {
 	result.HTTPProxy = cloneHTTPProxy(r.HTTPProxy)
 	result.Caido = clone.Pointer(r.Caido)
 	result.Interactsh = clone.Pointer(r.Interactsh)
+	result.MCP = clone.Pointer(r.MCP)
 	result.PlannerTelemetry = cloneTelemetry(r.PlannerTelemetry)
 	result.PlannerRuntimeCredential = clone.Pointer(r.PlannerRuntimeCredential)
 	result.RequiredRuntimeAdapters = append([]runtimesettings.RuntimeAdapterRef{}, r.RequiredRuntimeAdapters...)

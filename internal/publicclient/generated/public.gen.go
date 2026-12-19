@@ -1509,13 +1509,13 @@ func (e CreateRuntimeCredentialRequest4Kind) Valid() bool {
 
 // Defines values for CreateRuntimeCredentialRequest5Kind.
 const (
-	CreateRuntimeCredentialRequest5KindHttpOriginBasic1 CreateRuntimeCredentialRequest5Kind = "http-origin-basic@1"
+	CreateRuntimeCredentialRequest5KindMcpGatewayKey1 CreateRuntimeCredentialRequest5Kind = "mcp-gateway-key@1"
 )
 
 // Valid indicates whether the value is a known member of the CreateRuntimeCredentialRequest5Kind enum.
 func (e CreateRuntimeCredentialRequest5Kind) Valid() bool {
 	switch e {
-	case CreateRuntimeCredentialRequest5KindHttpOriginBasic1:
+	case CreateRuntimeCredentialRequest5KindMcpGatewayKey1:
 		return true
 	default:
 		return false
@@ -1524,13 +1524,13 @@ func (e CreateRuntimeCredentialRequest5Kind) Valid() bool {
 
 // Defines values for CreateRuntimeCredentialRequest6Kind.
 const (
-	CreateRuntimeCredentialRequest6KindHttpOriginBearer1 CreateRuntimeCredentialRequest6Kind = "http-origin-bearer@1"
+	CreateRuntimeCredentialRequest6KindHttpOriginBasic1 CreateRuntimeCredentialRequest6Kind = "http-origin-basic@1"
 )
 
 // Valid indicates whether the value is a known member of the CreateRuntimeCredentialRequest6Kind enum.
 func (e CreateRuntimeCredentialRequest6Kind) Valid() bool {
 	switch e {
-	case CreateRuntimeCredentialRequest6KindHttpOriginBearer1:
+	case CreateRuntimeCredentialRequest6KindHttpOriginBasic1:
 		return true
 	default:
 		return false
@@ -1539,13 +1539,13 @@ func (e CreateRuntimeCredentialRequest6Kind) Valid() bool {
 
 // Defines values for CreateRuntimeCredentialRequest7Kind.
 const (
-	CreateRuntimeCredentialRequest7KindTargetBasic1 CreateRuntimeCredentialRequest7Kind = "target-basic@1"
+	CreateRuntimeCredentialRequest7KindHttpOriginBearer1 CreateRuntimeCredentialRequest7Kind = "http-origin-bearer@1"
 )
 
 // Valid indicates whether the value is a known member of the CreateRuntimeCredentialRequest7Kind enum.
 func (e CreateRuntimeCredentialRequest7Kind) Valid() bool {
 	switch e {
-	case CreateRuntimeCredentialRequest7KindTargetBasic1:
+	case CreateRuntimeCredentialRequest7KindHttpOriginBearer1:
 		return true
 	default:
 		return false
@@ -1554,13 +1554,13 @@ func (e CreateRuntimeCredentialRequest7Kind) Valid() bool {
 
 // Defines values for CreateRuntimeCredentialRequest8Kind.
 const (
-	CreateRuntimeCredentialRequest8KindTargetBearer1 CreateRuntimeCredentialRequest8Kind = "target-bearer@1"
+	CreateRuntimeCredentialRequest8KindTargetBasic1 CreateRuntimeCredentialRequest8Kind = "target-basic@1"
 )
 
 // Valid indicates whether the value is a known member of the CreateRuntimeCredentialRequest8Kind enum.
 func (e CreateRuntimeCredentialRequest8Kind) Valid() bool {
 	switch e {
-	case CreateRuntimeCredentialRequest8KindTargetBearer1:
+	case CreateRuntimeCredentialRequest8KindTargetBasic1:
 		return true
 	default:
 		return false
@@ -1569,13 +1569,13 @@ func (e CreateRuntimeCredentialRequest8Kind) Valid() bool {
 
 // Defines values for CreateRuntimeCredentialRequest9Kind.
 const (
-	CreateRuntimeCredentialRequest9KindTargetCookies1 CreateRuntimeCredentialRequest9Kind = "target-cookies@1"
+	CreateRuntimeCredentialRequest9KindTargetBearer1 CreateRuntimeCredentialRequest9Kind = "target-bearer@1"
 )
 
 // Valid indicates whether the value is a known member of the CreateRuntimeCredentialRequest9Kind enum.
 func (e CreateRuntimeCredentialRequest9Kind) Valid() bool {
 	switch e {
-	case CreateRuntimeCredentialRequest9KindTargetCookies1:
+	case CreateRuntimeCredentialRequest9KindTargetBearer1:
 		return true
 	default:
 		return false
@@ -1584,13 +1584,28 @@ func (e CreateRuntimeCredentialRequest9Kind) Valid() bool {
 
 // Defines values for CreateRuntimeCredentialRequest10Kind.
 const (
-	CreateRuntimeCredentialRequest10KindTargetApiKeys1 CreateRuntimeCredentialRequest10Kind = "target-api-keys@1"
+	CreateRuntimeCredentialRequest10KindTargetCookies1 CreateRuntimeCredentialRequest10Kind = "target-cookies@1"
 )
 
 // Valid indicates whether the value is a known member of the CreateRuntimeCredentialRequest10Kind enum.
 func (e CreateRuntimeCredentialRequest10Kind) Valid() bool {
 	switch e {
-	case CreateRuntimeCredentialRequest10KindTargetApiKeys1:
+	case CreateRuntimeCredentialRequest10KindTargetCookies1:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateRuntimeCredentialRequest11Kind.
+const (
+	CreateRuntimeCredentialRequest11KindTargetApiKeys1 CreateRuntimeCredentialRequest11Kind = "target-api-keys@1"
+)
+
+// Valid indicates whether the value is a known member of the CreateRuntimeCredentialRequest11Kind enum.
+func (e CreateRuntimeCredentialRequest11Kind) Valid() bool {
+	switch e {
+	case CreateRuntimeCredentialRequest11KindTargetApiKeys1:
 		return true
 	default:
 		return false
@@ -5223,6 +5238,7 @@ const (
 	RuntimeCredentialKindHttpProxyBasic1   RuntimeCredentialKind = "http-proxy-basic@1"
 	RuntimeCredentialKindHttpProxyBearer1  RuntimeCredentialKind = "http-proxy-bearer@1"
 	RuntimeCredentialKindInteractshToken1  RuntimeCredentialKind = "interactsh-token@1"
+	RuntimeCredentialKindMcpGatewayKey1    RuntimeCredentialKind = "mcp-gateway-key@1"
 	RuntimeCredentialKindOtlpHeaders1      RuntimeCredentialKind = "otlp-headers@1"
 	RuntimeCredentialKindTargetApiKeys1    RuntimeCredentialKind = "target-api-keys@1"
 	RuntimeCredentialKindTargetBasic1      RuntimeCredentialKind = "target-basic@1"
@@ -5244,6 +5260,8 @@ func (e RuntimeCredentialKind) Valid() bool {
 	case RuntimeCredentialKindHttpProxyBearer1:
 		return true
 	case RuntimeCredentialKindInteractshToken1:
+		return true
+	case RuntimeCredentialKindMcpGatewayKey1:
 		return true
 	case RuntimeCredentialKindOtlpHeaders1:
 		return true
@@ -9050,7 +9068,7 @@ type CABundlePEM = string
 // CaidoBearerMaterial defines model for CaidoBearerMaterial.
 type CaidoBearerMaterial struct {
 	// Token An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
-	Token *string `json:"token,omitempty"`
+	Token *RuntimeCredentialToken `json:"token,omitempty"`
 }
 
 // CancelRunRequest defines model for CancelRunRequest.
@@ -9350,7 +9368,7 @@ type CreateRuntimeCredentialRequest4Kind string
 type CreateRuntimeCredentialRequest5 struct {
 	CredentialId RuntimeCredentialId                 `json:"credentialId"`
 	Kind         CreateRuntimeCredentialRequest5Kind `json:"kind"`
-	Material     *HTTPOriginBasicMaterial            `json:"material,omitempty"`
+	Material     *MCPGatewayKeyMaterial              `json:"material,omitempty"`
 }
 
 // CreateRuntimeCredentialRequest5Kind defines model for CreateRuntimeCredentialRequest.5.Kind.
@@ -9360,7 +9378,7 @@ type CreateRuntimeCredentialRequest5Kind string
 type CreateRuntimeCredentialRequest6 struct {
 	CredentialId RuntimeCredentialId                 `json:"credentialId"`
 	Kind         CreateRuntimeCredentialRequest6Kind `json:"kind"`
-	Material     *HTTPOriginBearerMaterial           `json:"material,omitempty"`
+	Material     *HTTPOriginBasicMaterial            `json:"material,omitempty"`
 }
 
 // CreateRuntimeCredentialRequest6Kind defines model for CreateRuntimeCredentialRequest.6.Kind.
@@ -9370,7 +9388,7 @@ type CreateRuntimeCredentialRequest6Kind string
 type CreateRuntimeCredentialRequest7 struct {
 	CredentialId RuntimeCredentialId                 `json:"credentialId"`
 	Kind         CreateRuntimeCredentialRequest7Kind `json:"kind"`
-	Material     *TargetBasicMaterial                `json:"material,omitempty"`
+	Material     *HTTPOriginBearerMaterial           `json:"material,omitempty"`
 }
 
 // CreateRuntimeCredentialRequest7Kind defines model for CreateRuntimeCredentialRequest.7.Kind.
@@ -9380,7 +9398,7 @@ type CreateRuntimeCredentialRequest7Kind string
 type CreateRuntimeCredentialRequest8 struct {
 	CredentialId RuntimeCredentialId                 `json:"credentialId"`
 	Kind         CreateRuntimeCredentialRequest8Kind `json:"kind"`
-	Material     *TargetBearerMaterial               `json:"material,omitempty"`
+	Material     *TargetBasicMaterial                `json:"material,omitempty"`
 }
 
 // CreateRuntimeCredentialRequest8Kind defines model for CreateRuntimeCredentialRequest.8.Kind.
@@ -9390,7 +9408,7 @@ type CreateRuntimeCredentialRequest8Kind string
 type CreateRuntimeCredentialRequest9 struct {
 	CredentialId RuntimeCredentialId                 `json:"credentialId"`
 	Kind         CreateRuntimeCredentialRequest9Kind `json:"kind"`
-	Material     *TargetCookiesMaterial              `json:"material,omitempty"`
+	Material     *TargetBearerMaterial               `json:"material,omitempty"`
 }
 
 // CreateRuntimeCredentialRequest9Kind defines model for CreateRuntimeCredentialRequest.9.Kind.
@@ -9400,11 +9418,21 @@ type CreateRuntimeCredentialRequest9Kind string
 type CreateRuntimeCredentialRequest10 struct {
 	CredentialId RuntimeCredentialId                  `json:"credentialId"`
 	Kind         CreateRuntimeCredentialRequest10Kind `json:"kind"`
-	Material     *TargetAPIKeysMaterial               `json:"material,omitempty"`
+	Material     *TargetCookiesMaterial               `json:"material,omitempty"`
 }
 
 // CreateRuntimeCredentialRequest10Kind defines model for CreateRuntimeCredentialRequest.10.Kind.
 type CreateRuntimeCredentialRequest10Kind string
+
+// CreateRuntimeCredentialRequest11 defines model for CreateRuntimeCredentialRequest.11.
+type CreateRuntimeCredentialRequest11 struct {
+	CredentialId RuntimeCredentialId                  `json:"credentialId"`
+	Kind         CreateRuntimeCredentialRequest11Kind `json:"kind"`
+	Material     *TargetAPIKeysMaterial               `json:"material,omitempty"`
+}
+
+// CreateRuntimeCredentialRequest11Kind defines model for CreateRuntimeCredentialRequest.11.Kind.
+type CreateRuntimeCredentialRequest11Kind string
 
 // CredentialConsumption defines model for CredentialConsumption.
 type CredentialConsumption struct {
@@ -11472,7 +11500,7 @@ type HTTPOriginBasicMaterial struct {
 // HTTPOriginBearerMaterial defines model for HTTPOriginBearerMaterial.
 type HTTPOriginBearerMaterial struct {
 	// Token An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
-	Token *string `json:"token,omitempty"`
+	Token *RuntimeCredentialToken `json:"token,omitempty"`
 }
 
 // HTTPOriginCredentialRef defines model for HTTPOriginCredentialRef.
@@ -11496,7 +11524,7 @@ type HTTPProxyBasicMaterial struct {
 // HTTPProxyBearerMaterial defines model for HTTPProxyBearerMaterial.
 type HTTPProxyBearerMaterial struct {
 	// Token An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
-	Token *string `json:"token,omitempty"`
+	Token *RuntimeCredentialToken `json:"token,omitempty"`
 }
 
 // HumanInput defines model for HumanInput.
@@ -11548,7 +11576,7 @@ type InstructionsRef struct {
 // InteractshTokenMaterial defines model for InteractshTokenMaterial.
 type InteractshTokenMaterial struct {
 	// Token An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
-	Token *string `json:"token,omitempty"`
+	Token *RuntimeCredentialToken `json:"token,omitempty"`
 }
 
 // LLMCostExecution defines model for LLMCostExecution.
@@ -11643,6 +11671,27 @@ type LoginRequest struct {
 	Username string  `json:"username"`
 }
 
+// MCPConnectTimeoutSeconds defines model for MCPConnectTimeoutSeconds.
+type MCPConnectTimeoutSeconds = int
+
+// MCPGatewayEndpoint Exact HTTPS MCP endpoint without userinfo, query or fragment. HTTP is allowed only for isolated 127.0.0.1 and [::1] fixtures. Path and trailing slash remain significant; Runtime never follows redirects. The Server additionally validates authority and port syntax.
+type MCPGatewayEndpoint = string
+
+// MCPGatewayKeyMaterial defines model for MCPGatewayKeyMaterial.
+type MCPGatewayKeyMaterial struct {
+	// Endpoint Exact HTTPS MCP endpoint without userinfo, query or fragment. HTTP is allowed only for isolated 127.0.0.1 and [::1] fixtures. Path and trailing slash remain significant; Runtime never follows redirects. The Server additionally validates authority and port syntax.
+	Endpoint MCPGatewayEndpoint `json:"endpoint"`
+
+	// Token An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
+	Token *RuntimeCredentialToken `json:"token,omitempty"`
+}
+
+// MCPRPCTimeoutSeconds defines model for MCPRPCTimeoutSeconds.
+type MCPRPCTimeoutSeconds = int
+
+// MCPToolName defines model for MCPToolName.
+type MCPToolName = string
+
 // MediaType defines model for MediaType.
 type MediaType struct {
 	union json.RawMessage
@@ -11723,6 +11772,18 @@ type ModelSelectionValue struct {
 
 // NonTerminalWorkflowRunState defines model for NonTerminalWorkflowRunState.
 type NonTerminalWorkflowRunState string
+
+// NormalizedRuntimeMCPConfig defines model for NormalizedRuntimeMCPConfig.
+type NormalizedRuntimeMCPConfig struct {
+	// CaBundlePem One to eight PEM CERTIFICATE blocks (RCF-R86, LIM-RCF-11). The grammar is ASCII, so maxLength counts bytes.
+	CaBundlePem           *CABundlePEM             `json:"caBundlePem,omitempty"`
+	ConnectTimeoutSeconds MCPConnectTimeoutSeconds `json:"connectTimeoutSeconds"`
+	Credential            RuntimeCredentialId      `json:"credential"`
+
+	// Endpoint Exact HTTPS MCP endpoint without userinfo, query or fragment. HTTP is allowed only for isolated 127.0.0.1 and [::1] fixtures. Path and trailing slash remain significant; Runtime never follows redirects. The Server additionally validates authority and port syntax.
+	Endpoint          MCPGatewayEndpoint   `json:"endpoint"`
+	RpcTimeoutSeconds MCPRPCTimeoutSeconds `json:"rpcTimeoutSeconds"`
+}
 
 // NullableUSDAmount defines model for NullableUSDAmount.
 type NullableUSDAmount = USDAmount
@@ -13401,6 +13462,9 @@ type RuntimeCredentialPage struct {
 	Page  PageInfo                    `json:"page"`
 }
 
+// RuntimeCredentialToken An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
+type RuntimeCredentialToken = string
+
 // RuntimeDiagnostic defines model for RuntimeDiagnostic.
 type RuntimeDiagnostic struct {
 	Adapters   []RuntimeAdapterDiagnostic `json:"adapters"`
@@ -13523,6 +13587,18 @@ type RuntimeLabelPage struct {
 	Page  PageInfo              `json:"page"`
 }
 
+// RuntimeMCPConfig defines model for RuntimeMCPConfig.
+type RuntimeMCPConfig struct {
+	// CaBundlePem One to eight PEM CERTIFICATE blocks (RCF-R86, LIM-RCF-11). The grammar is ASCII, so maxLength counts bytes.
+	CaBundlePem           *CABundlePEM        `json:"caBundlePem,omitempty"`
+	ConnectTimeoutSeconds *int                `json:"connectTimeoutSeconds,omitempty"`
+	Credential            RuntimeCredentialId `json:"credential"`
+
+	// Endpoint Exact HTTPS MCP endpoint without userinfo, query or fragment. HTTP is allowed only for isolated 127.0.0.1 and [::1] fixtures. Path and trailing slash remain significant; Runtime never follows redirects. The Server additionally validates authority and port syntax.
+	Endpoint          MCPGatewayEndpoint `json:"endpoint"`
+	RpcTimeoutSeconds *int               `json:"rpcTimeoutSeconds,omitempty"`
+}
+
 // RuntimePlannerPatch defines model for RuntimePlannerPatch.
 type RuntimePlannerPatch struct {
 	Telemetry nullable.Nullable[RuntimeTelemetryConfig] `json:"telemetry,omitempty"`
@@ -13600,8 +13676,25 @@ type RuntimeTelemetryConfigAdapter string
 
 // RuntimeToolsetCapability defines model for RuntimeToolsetCapability.
 type RuntimeToolsetCapability struct {
-	Ref   RuntimeCapabilityRef `json:"ref"`
-	Tools []ConfigId           `json:"tools"`
+	// AllocationDiscovery Local allocation discovery only; does not report a connected service.
+	AllocationDiscovery *bool                `json:"allocationDiscovery,omitempty"`
+	Ref                 RuntimeCapabilityRef `json:"ref"`
+	Tools               []ConfigId           `json:"tools"`
+	union               json.RawMessage
+}
+
+// RuntimeToolsetCapability0 defines model for RuntimeToolsetCapability.0.
+type RuntimeToolsetCapability0 struct {
+	AllocationDiscovery interface{} `json:"allocationDiscovery"`
+	Ref                 interface{} `json:"ref,omitempty"`
+	Tools               interface{} `json:"tools,omitempty"`
+}
+
+// RuntimeToolsetCapability1 defines model for RuntimeToolsetCapability.1.
+type RuntimeToolsetCapability1 struct {
+	AllocationDiscovery interface{} `json:"allocationDiscovery,omitempty"`
+	Ref                 interface{} `json:"ref,omitempty"`
+	Tools               interface{} `json:"tools,omitempty"`
 }
 
 // RuntimeWorkerAuthorPatch defines model for RuntimeWorkerAuthorPatch.
@@ -13610,16 +13703,18 @@ type RuntimeWorkerAuthorPatch struct {
 	HttpProxy  nullable.Nullable[RuntimeHTTPProxyConfig]  `json:"httpProxy,omitempty"`
 	Interactsh nullable.Nullable[RuntimeInteractshConfig] `json:"interactsh,omitempty"`
 	LlmGateway *RuntimeLLMGatewayAuthorPatch              `json:"llmGateway,omitempty"`
+	Mcp        nullable.Nullable[RuntimeMCPConfig]        `json:"mcp,omitempty"`
 	Telemetry  nullable.Nullable[RuntimeTelemetryConfig]  `json:"telemetry,omitempty"`
 }
 
 // RuntimeWorkerPatch defines model for RuntimeWorkerPatch.
 type RuntimeWorkerPatch struct {
-	Caido      nullable.Nullable[RuntimeCaidoConfig]      `json:"caido,omitempty"`
-	HttpProxy  nullable.Nullable[RuntimeHTTPProxyConfig]  `json:"httpProxy,omitempty"`
-	Interactsh nullable.Nullable[RuntimeInteractshConfig] `json:"interactsh,omitempty"`
-	LlmGateway *RuntimeLLMGatewayPatch                    `json:"llmGateway,omitempty"`
-	Telemetry  nullable.Nullable[RuntimeTelemetryConfig]  `json:"telemetry,omitempty"`
+	Caido      nullable.Nullable[RuntimeCaidoConfig]         `json:"caido,omitempty"`
+	HttpProxy  nullable.Nullable[RuntimeHTTPProxyConfig]     `json:"httpProxy,omitempty"`
+	Interactsh nullable.Nullable[RuntimeInteractshConfig]    `json:"interactsh,omitempty"`
+	LlmGateway *RuntimeLLMGatewayPatch                       `json:"llmGateway,omitempty"`
+	Mcp        nullable.Nullable[NormalizedRuntimeMCPConfig] `json:"mcp,omitempty"`
+	Telemetry  nullable.Nullable[RuntimeTelemetryConfig]     `json:"telemetry,omitempty"`
 }
 
 // SafeReason defines model for SafeReason.
@@ -14054,6 +14149,7 @@ type StageRuntimeOrigins struct {
 	Interactsh       *RuntimeFieldOrigin `json:"interactsh,omitempty"`
 	LlmCredential    *RuntimeFieldOrigin `json:"llmCredential,omitempty"`
 	LlmGateway       *RuntimeFieldOrigin `json:"llmGateway,omitempty"`
+	Mcp              *RuntimeFieldOrigin `json:"mcp,omitempty"`
 	PlannerTelemetry *RuntimeFieldOrigin `json:"plannerTelemetry,omitempty"`
 	WorkerTelemetry  *RuntimeFieldOrigin `json:"workerTelemetry,omitempty"`
 }
@@ -14106,7 +14202,7 @@ type TargetBasicMaterial struct {
 // TargetBearerMaterial defines model for TargetBearerMaterial.
 type TargetBearerMaterial struct {
 	// Token An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
-	Token *string `json:"token,omitempty"`
+	Token *RuntimeCredentialToken `json:"token,omitempty"`
 }
 
 // TargetCookiesMaterial defines model for TargetCookiesMaterial.
@@ -14186,6 +14282,18 @@ type ToolExecutionConfig struct {
 type ToolsetSelection struct {
 	Ref   Selector   `json:"ref"`
 	Tools []ConfigId `json:"tools"`
+	union json.RawMessage
+}
+
+// ToolsetSelection0 defines model for ToolsetSelection.0.
+type ToolsetSelection0 struct {
+	Ref   interface{} `json:"ref,omitempty"`
+	Tools interface{} `json:"tools,omitempty"`
+}
+
+// ToolsetSelection1 defines model for ToolsetSelection.1.
+type ToolsetSelection1 struct {
+	Ref interface{} `json:"ref,omitempty"`
 }
 
 // USDAmount Exact canonical USD decimal; no binary floating-point accounting.
@@ -17639,6 +17747,32 @@ func (t *CreateRuntimeCredentialRequest) MergeCreateRuntimeCredentialRequest10(v
 	return err
 }
 
+// AsCreateRuntimeCredentialRequest11 returns the union data inside the CreateRuntimeCredentialRequest as a CreateRuntimeCredentialRequest11
+func (t CreateRuntimeCredentialRequest) AsCreateRuntimeCredentialRequest11() (CreateRuntimeCredentialRequest11, error) {
+	var body CreateRuntimeCredentialRequest11
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateRuntimeCredentialRequest11 overwrites any union data inside the CreateRuntimeCredentialRequest as the provided CreateRuntimeCredentialRequest11
+func (t *CreateRuntimeCredentialRequest) FromCreateRuntimeCredentialRequest11(v CreateRuntimeCredentialRequest11) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateRuntimeCredentialRequest11 performs a merge with any union data inside the CreateRuntimeCredentialRequest, using the provided CreateRuntimeCredentialRequest11
+func (t *CreateRuntimeCredentialRequest) MergeCreateRuntimeCredentialRequest11(v CreateRuntimeCredentialRequest11) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t CreateRuntimeCredentialRequest) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -19764,6 +19898,128 @@ func (t *RuntimeResourceSummary) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsRuntimeToolsetCapability0 returns the union data inside the RuntimeToolsetCapability as a RuntimeToolsetCapability0
+func (t RuntimeToolsetCapability) AsRuntimeToolsetCapability0() (RuntimeToolsetCapability0, error) {
+	var body RuntimeToolsetCapability0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuntimeToolsetCapability0 overwrites any union data inside the RuntimeToolsetCapability as the provided RuntimeToolsetCapability0
+func (t *RuntimeToolsetCapability) FromRuntimeToolsetCapability0(v RuntimeToolsetCapability0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRuntimeToolsetCapability0 performs a merge with any union data inside the RuntimeToolsetCapability, using the provided RuntimeToolsetCapability0
+func (t *RuntimeToolsetCapability) MergeRuntimeToolsetCapability0(v RuntimeToolsetCapability0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsRuntimeToolsetCapability1 returns the union data inside the RuntimeToolsetCapability as a RuntimeToolsetCapability1
+func (t RuntimeToolsetCapability) AsRuntimeToolsetCapability1() (RuntimeToolsetCapability1, error) {
+	var body RuntimeToolsetCapability1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRuntimeToolsetCapability1 overwrites any union data inside the RuntimeToolsetCapability as the provided RuntimeToolsetCapability1
+func (t *RuntimeToolsetCapability) FromRuntimeToolsetCapability1(v RuntimeToolsetCapability1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRuntimeToolsetCapability1 performs a merge with any union data inside the RuntimeToolsetCapability, using the provided RuntimeToolsetCapability1
+func (t *RuntimeToolsetCapability) MergeRuntimeToolsetCapability1(v RuntimeToolsetCapability1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RuntimeToolsetCapability) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	object := make(map[string]json.RawMessage)
+	if t.union != nil {
+		err = json.Unmarshal(b, &object)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	if t.AllocationDiscovery != nil {
+		object["allocationDiscovery"], err = json.Marshal(t.AllocationDiscovery)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'allocationDiscovery': %w", err)
+		}
+	}
+
+	object["ref"], err = json.Marshal(t.Ref)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ref': %w", err)
+	}
+
+	if t.Tools != nil {
+		object["tools"], err = json.Marshal(t.Tools)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'tools': %w", err)
+		}
+	}
+	b, err = json.Marshal(object)
+	return b, err
+}
+
+func (t *RuntimeToolsetCapability) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	if err != nil {
+		return err
+	}
+	object := make(map[string]json.RawMessage)
+	err = json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["allocationDiscovery"]; found {
+		err = json.Unmarshal(raw, &t.AllocationDiscovery)
+		if err != nil {
+			return fmt.Errorf("error reading 'allocationDiscovery': %w", err)
+		}
+	}
+
+	if raw, found := object["ref"]; found {
+		err = json.Unmarshal(raw, &t.Ref)
+		if err != nil {
+			return fmt.Errorf("error reading 'ref': %w", err)
+		}
+	}
+
+	if raw, found := object["tools"]; found {
+		err = json.Unmarshal(raw, &t.Tools)
+		if err != nil {
+			return fmt.Errorf("error reading 'tools': %w", err)
+		}
+	}
+
+	return err
+}
+
 // AsServerOperationConfigArguments3Value0 returns the union data inside the ServerOperationConfig_Arguments_3_Value as a ServerOperationConfigArguments3Value0
 func (t ServerOperationConfig_Arguments_3_Value) AsServerOperationConfigArguments3Value0() (ServerOperationConfigArguments3Value0, error) {
 	var body ServerOperationConfigArguments3Value0
@@ -20160,6 +20416,114 @@ func (t *StageContentResult) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.SummaryArtifact)
 		if err != nil {
 			return fmt.Errorf("error reading 'summaryArtifact': %w", err)
+		}
+	}
+
+	return err
+}
+
+// AsToolsetSelection0 returns the union data inside the ToolsetSelection as a ToolsetSelection0
+func (t ToolsetSelection) AsToolsetSelection0() (ToolsetSelection0, error) {
+	var body ToolsetSelection0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromToolsetSelection0 overwrites any union data inside the ToolsetSelection as the provided ToolsetSelection0
+func (t *ToolsetSelection) FromToolsetSelection0(v ToolsetSelection0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeToolsetSelection0 performs a merge with any union data inside the ToolsetSelection, using the provided ToolsetSelection0
+func (t *ToolsetSelection) MergeToolsetSelection0(v ToolsetSelection0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsToolsetSelection1 returns the union data inside the ToolsetSelection as a ToolsetSelection1
+func (t ToolsetSelection) AsToolsetSelection1() (ToolsetSelection1, error) {
+	var body ToolsetSelection1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromToolsetSelection1 overwrites any union data inside the ToolsetSelection as the provided ToolsetSelection1
+func (t *ToolsetSelection) FromToolsetSelection1(v ToolsetSelection1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeToolsetSelection1 performs a merge with any union data inside the ToolsetSelection, using the provided ToolsetSelection1
+func (t *ToolsetSelection) MergeToolsetSelection1(v ToolsetSelection1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ToolsetSelection) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	if err != nil {
+		return nil, err
+	}
+	object := make(map[string]json.RawMessage)
+	if t.union != nil {
+		err = json.Unmarshal(b, &object)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	object["ref"], err = json.Marshal(t.Ref)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'ref': %w", err)
+	}
+
+	if t.Tools != nil {
+		object["tools"], err = json.Marshal(t.Tools)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'tools': %w", err)
+		}
+	}
+	b, err = json.Marshal(object)
+	return b, err
+}
+
+func (t *ToolsetSelection) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	if err != nil {
+		return err
+	}
+	object := make(map[string]json.RawMessage)
+	err = json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["ref"]; found {
+		err = json.Unmarshal(raw, &t.Ref)
+		if err != nil {
+			return fmt.Errorf("error reading 'ref': %w", err)
+		}
+	}
+
+	if raw, found := object["tools"]; found {
+		err = json.Unmarshal(raw, &t.Tools)
+		if err != nil {
+			return fmt.Errorf("error reading 'tools': %w", err)
 		}
 	}
 
@@ -54763,7 +55127,7 @@ type PublishRuntimeConfigResponse struct {
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *StorageTransactionConflict
+	JSON503 *RuntimeCredentialMutationUnavailable
 	// Headers201 the parsed response headers for an HTTP 201 response
 	Headers201 *PublishRuntimeConfigResponse201Headers
 	// Headers400 the parsed response headers for an HTTP 400 response
@@ -54818,7 +55182,7 @@ func (r PublishRuntimeConfigResponse) GetJSON500() *InternalError {
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r PublishRuntimeConfigResponse) GetJSON503() *StorageTransactionConflict {
+func (r PublishRuntimeConfigResponse) GetJSON503() *RuntimeCredentialMutationUnavailable {
 	return r.JSON503
 }
 
@@ -55963,7 +56327,7 @@ type PutRuntimeLabelResponse struct {
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *InternalError
 	// JSON503 the response for an HTTP 503 `application/json` response
-	JSON503 *StorageTransactionConflict
+	JSON503 *RuntimeCredentialMutationUnavailable
 	// Headers200 the parsed response headers for an HTTP 200 response
 	Headers200 *PutRuntimeLabelResponse200Headers
 	// Headers201 the parsed response headers for an HTTP 201 response
@@ -56039,7 +56403,7 @@ func (r PutRuntimeLabelResponse) GetJSON500() *InternalError {
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r PutRuntimeLabelResponse) GetJSON503() *StorageTransactionConflict {
+func (r PutRuntimeLabelResponse) GetJSON503() *RuntimeCredentialMutationUnavailable {
 	return r.JSON503
 }
 
@@ -86440,7 +86804,7 @@ func ParsePublishRuntimeConfigResponse(rsp *http.Response) (*PublishRuntimeConfi
 		response.JSON500 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest StorageTransactionConflict
+		var dest RuntimeCredentialMutationUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -87898,7 +88262,7 @@ func ParsePutRuntimeLabelResponse(rsp *http.Response) (*PutRuntimeLabelResponse,
 		response.JSON500 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest StorageTransactionConflict
+		var dest RuntimeCredentialMutationUnavailable
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

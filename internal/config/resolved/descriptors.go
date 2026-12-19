@@ -66,6 +66,7 @@ type plannerDescriptor struct {
 // api/testdata/toolset-descriptors.json pins both sides and the Server-only
 // classifications.
 type toolsetDescriptor struct {
+	AllocationDiscovery       bool
 	RequiredSandboxProfiles   []string
 	RequiresWorkspace         bool
 	Tools                     []string
@@ -134,6 +135,7 @@ func builtInDescriptors() descriptorTable {
 			"tool@1": {},
 		},
 		Toolsets: map[string]toolsetDescriptor{
+			contracts.MCPToolsetSelector: {AllocationDiscovery: true},
 			"code-execution@1": {
 				Tools:                   []string{"exec_command"},
 				RequiredSandboxProfiles: []string{"podman-network@1", "podman@1"},
@@ -397,6 +399,11 @@ func ToolsetTools(selector string) ([]string, bool) {
 	return append([]string(nil), descriptor.Tools...), true
 }
 
+// ToolsetDiscoversAtAllocation is the exact exception to static inventory matching.
+func ToolsetDiscoversAtAllocation(selector string) bool {
+	return selector == contracts.MCPToolsetSelector && registeredDescriptors().Toolsets[selector].AllocationDiscovery
+}
+
 // SelectsActiveCheckTool reports whether selection selects a tool that its
 // registered Toolset classifies as an active check.
 func SelectsActiveCheckTool(selection contracts.ToolsetSelection, profile contracts.SandboxProfileRef) bool {
@@ -505,6 +512,10 @@ func templateRequiresNetwork(template contracts.ResolvedAgentTemplate, controlle
 		if !ok {
 			return true
 		}
+		if descriptor.AllocationDiscovery {
+			// The Gateway is infrastructure, outside the engagement target transport.
+			return true
+		}
 		for _, tool := range selection.Tools {
 			channels := descriptor.InfrastructureChannels[tool]
 			usesHTTPTransport := controlledHTTP && slices.Contains(channels, channelRuntimeHTTPClient)
@@ -605,6 +616,9 @@ func normalizeSandboxProfileDescriptor(raw string, descriptor sandboxProfileDesc
 }
 
 func normalizeToolsetDescriptor(raw string, descriptor toolsetDescriptor, sandboxProfiles map[string]sandboxProfileDescriptor) (toolsetDescriptor, error) {
+	if descriptor.AllocationDiscovery != (raw == contracts.MCPToolsetSelector) || (descriptor.AllocationDiscovery && (len(descriptor.Tools) != 0 || len(descriptor.InfrastructureChannels) != 0 || descriptor.RequiresWorkspace || len(descriptor.RequiredSandboxProfiles) != 0 || len(descriptor.ActiveCheckTools) != 0 || len(descriptor.FindingProposalTools) != 0 || len(descriptor.RequiredWorkflowInputs) != 0 || len(descriptor.WorkspaceObservationTools) != 0 || len(descriptor.SandboxActiveCheckTools) != 0)) {
+		return toolsetDescriptor{}, fmt.Errorf("allocation discovery is reserved to the exact mcp@1 descriptor")
+	}
 	if raw == "code-execution@1" && !validExecutionDescriptor(descriptor) {
 		return toolsetDescriptor{}, fmt.Errorf("sandbox execution requires its exact isolated Toolset channel")
 	}
@@ -698,6 +712,7 @@ func normalizeToolsetDescriptor(raw string, descriptor toolsetDescriptor, sandbo
 		return toolsetDescriptor{}, err
 	}
 	return toolsetDescriptor{
+		AllocationDiscovery:     descriptor.AllocationDiscovery,
 		RequiredSandboxProfiles: append([]string(nil), descriptor.RequiredSandboxProfiles...),
 		RequiresWorkspace:       descriptor.RequiresWorkspace,
 		Tools:                   tools, WorkspaceObservationTools: observing, InfrastructureChannels: channels,

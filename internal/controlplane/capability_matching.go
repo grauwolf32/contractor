@@ -11,7 +11,12 @@ import (
 // toolCapabilityIndex is detached from registration and never modified after
 // construction. Registry entries keep it for their immutable process lifetime;
 // optimistic placement builds one per candidate outside the Registry mutex.
-type toolCapabilityIndex map[string]map[string]struct{}
+type toolCapabilityIndex map[string]toolCapability
+
+type toolCapability struct {
+	tools               map[string]struct{}
+	allocationDiscovery bool
+}
 
 func indexToolCapabilities(toolsets []control.ToolsetCapability) toolCapabilityIndex {
 	result := make(toolCapabilityIndex, len(toolsets))
@@ -20,7 +25,7 @@ func indexToolCapabilities(toolsets []control.ToolsetCapability) toolCapabilityI
 		for _, tool := range capability.Tools {
 			tools[tool] = struct{}{}
 		}
-		result[capability.Ref] = tools
+		result[capability.Ref] = toolCapability{tools: tools, allocationDiscovery: capability.AllocationDiscovery}
 	}
 	return result
 }
@@ -189,8 +194,17 @@ func (capabilities toolCapabilityIndex) supports(
 		if !ok {
 			return false
 		}
+		if ref == contracts.MCPToolsetSelector {
+			if !tools.allocationDiscovery || runtime != "adk@1" || contracts.ValidateMCPToolSelection(selection) != nil {
+				return false
+			}
+			continue
+		}
+		if tools.allocationDiscovery {
+			return false
+		}
 		for _, selected := range selection.Tools {
-			if _, ok := tools[selected]; !ok {
+			if _, ok := tools.tools[selected]; !ok {
 				return false
 			}
 		}

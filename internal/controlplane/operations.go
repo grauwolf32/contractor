@@ -159,8 +159,9 @@ type RuntimeAgentObservation struct {
 }
 
 type RuntimeToolsetCapability struct {
-	Ref   string   `json:"ref"`
-	Tools []string `json:"tools"`
+	AllocationDiscovery bool     `json:"allocationDiscovery,omitempty"`
+	Ref                 string   `json:"ref"`
+	Tools               []string `json:"tools"`
 }
 
 type AllocationObservation struct {
@@ -286,7 +287,7 @@ func validateRuntimeCapabilities(observation RuntimeAgentObservation) error {
 	}
 	seenToolsets := make(map[string]struct{}, len(observation.SupportedToolsets))
 	for _, capability := range observation.SupportedToolsets {
-		if control.ValidateToolsetCapability(capability.Ref, capability.Tools) != nil {
+		if control.ValidateToolsetCapability(capability.Ref, capability.Tools, capability.AllocationDiscovery) != nil {
 			return fmt.Errorf("invalid Runtime Agent Toolset capability")
 		}
 		if _, duplicate := seenToolsets[capability.Ref]; duplicate {
@@ -662,7 +663,7 @@ func (r *InMemoryRegistry) runtimeObservation(entry *agentEntry) RuntimeAgentObs
 	slices.Sort(result.PendingReleaseAllocationIDs)
 	for index, capability := range entry.registration.SupportedToolsets {
 		result.SupportedToolsets[index] = RuntimeToolsetCapability{
-			Ref: capability.Ref, Tools: append([]string{}, capability.Tools...),
+			Ref: capability.Ref, Tools: append([]string{}, capability.Tools...), AllocationDiscovery: capability.AllocationDiscovery,
 		}
 	}
 	// Registration normalization already canonicalizes every capability list.

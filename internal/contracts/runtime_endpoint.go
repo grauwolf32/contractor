@@ -48,6 +48,25 @@ func ParseRuntimeEndpoint(field, value string) (*url.URL, error) {
 	return parsed, nil
 }
 
+// ParseMCPGatewayEndpoint preserves the exact Gateway endpoint, including its
+// path and trailing slash. Plain HTTP is restricted to loopback IP fixtures.
+// It validates configuration only; redirects are refused by the client.
+func ParseMCPGatewayEndpoint(value string) (*url.URL, error) {
+	parsed, err := ParseRuntimeEndpoint("MCP Gateway endpoint", value)
+	if err != nil {
+		return nil, err
+	}
+	if parsed.String() != value {
+		return nil, Invalidf("MCP Gateway endpoint must already be an exact URI")
+	}
+	if parsed.Scheme == "http" {
+		if parsed.Hostname() != "127.0.0.1" && parsed.Hostname() != "::1" {
+			return nil, Invalidf("MCP Gateway endpoint requires HTTPS or a loopback IP")
+		}
+	}
+	return parsed, nil
+}
+
 func allDecimalDigits(value string) bool {
 	if value == "" {
 		return false
