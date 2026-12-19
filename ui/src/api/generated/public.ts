@@ -5938,10 +5938,12 @@ export interface components {
             /** @default 60 */
             rpcTimeoutSeconds: number;
         };
-        NormalizedRuntimeMCPConfig: components["schemas"]["RuntimeMCPConfig"] & {
+        NormalizedRuntimeMCPConfig: components["schemas"]["RuntimeMCPConfig"] & ({
             connectTimeoutSeconds: components["schemas"]["MCPConnectTimeoutSeconds"];
             rpcTimeoutSeconds: components["schemas"]["MCPRPCTimeoutSeconds"];
-        };
+        } & {
+            [key: string]: unknown;
+        });
         RuntimeLLMGatewayAuthorPatch: {
             gateway?: components["schemas"]["Selector"];
             credential?: components["schemas"]["ConfigId"] | null;
@@ -6167,10 +6169,12 @@ export interface components {
             layer: "default" | "workflow_execution_config" | "run_labels" | "escalation_execution_config" | "agent_labels";
             configs?: components["schemas"]["RuntimeConfigRef"][];
         };
-        MCPRuntimeFieldOrigin: components["schemas"]["RuntimeFieldOrigin"] & {
+        MCPRuntimeFieldOrigin: components["schemas"]["RuntimeFieldOrigin"] & ({
             /** @enum {string} */
             layer?: "default" | "run_labels";
-        };
+        } & {
+            [key: string]: unknown;
+        });
         StageRuntimeOrigins: {
             llmGateway?: components["schemas"]["RuntimeFieldOrigin"];
             llmCredential?: components["schemas"]["RuntimeFieldOrigin"];
