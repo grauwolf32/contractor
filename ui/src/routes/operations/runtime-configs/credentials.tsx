@@ -5,11 +5,12 @@ import {
 } from "@tanstack/react-query";
 import { type FormEvent, useId, useRef, useState } from "react";
 
-import { RUNTIME_CREDENTIAL_ID } from "../../../api/contract";
+import { RUNTIME_CREDENTIAL_ID, schemaViolation } from "../../../api/contract";
 import { usePublicAPI } from "../../../api/context";
 import {
   createRuntimeCredential,
   deleteRuntimeCredential,
+  getRuntimeCredential,
   type CreateRuntimeCredentialRequest,
   type RuntimeCredentialMetadata,
   type RuntimeCredentialPage,
@@ -28,14 +29,15 @@ import { OpsSection } from "../common";
 import { InUseErrorDetails } from "../in-use-details";
 import { ruleMessage } from "./identity";
 
-// MCP connection setup is delivered with the connection UI; the API already
-// accepts its exact scoped material. Existing forms must not submit token-only MCP keys.
-type CredentialKind = Exclude<
-  CreateRuntimeCredentialRequest["kind"],
-  "mcp-gateway-key@1"
->;
+type CredentialKind = CreateRuntimeCredentialRequest["kind"];
 
-/** Names for every kind the contract accepts. MCP setup has its own form. */
+export interface RuntimeCredentialAttempt {
+  credentialId: string;
+  kind: CredentialKind;
+  key: string;
+}
+
+/** Names for every kind accepted by the write-only credential form. */
 const KIND_LABELS: Record<CreateRuntimeCredentialRequest["kind"], string> = {
   "otlp-headers@1": "OTLP headers",
   "http-proxy-basic@1": "HTTP proxy basic auth",
@@ -60,8 +62,20 @@ interface HeaderDraft {
 
 export function RuntimeCredentialCreateForm({
   onClose,
+  initialKind,
+  initialCredentialId,
+  initialEndpoint,
+  attempt,
+  onSafeChange,
+  onCreated,
 }: {
   onClose: () => void;
+  initialKind?: CredentialKind;
+  initialCredentialId?: string;
+  initialEndpoint?: string;
+  attempt?: { current: RuntimeCredentialAttempt | null };
+  onSafeChange?: (value: { credentialId: string; endpoint: string }) => void;
+  onCreated?: (value: RuntimeCredentialMetadata, endpoint: string) => void;
 }) {
   const heading = useId();
   const initialFocus = useRef<HTMLInputElement>(null);
@@ -70,13 +84,13 @@ export function RuntimeCredentialCreateForm({
   const nextHeaderID = useRef(2);
   // Retain only the operation identity between submits. The Server's request
   // MAC detects changed material; a draft keyring would retain the secret.
-  const creationAttempt = useRef<{
-    credentialId: string;
-    kind: CreateRuntimeCredentialRequest["kind"];
-    key: string;
-  } | null>(null);
-  const [credentialId, setCredentialId] = useState("");
-  const [kind, setKind] = useState<CredentialKind>("otlp-headers@1");
+  const localAttempt = useRef<RuntimeCredentialAttempt | null>(null);
+  const creationAttempt = attempt ?? localAttempt;
+  const [credentialId, setCredentialId] = useState(initialCredentialId ?? "");
+  const [kind, setKind] = useState<CredentialKind>(
+    initialKind ?? "otlp-headers@1",
+  );
+  const [endpoint, setEndpoint] = useState(initialEndpoint ?? "");
   const [headers, setHeaders] = useState<HeaderDraft[]>([
     { id: 1, name: "Authorization", value: "" },
   ]);
@@ -126,6 +140,14 @@ export function RuntimeCredentialCreateForm({
   function request(): CreateRuntimeCredentialRequest | Error {
     if (!RUNTIME_CREDENTIAL_ID.test(credentialId)) {
       return new Error(ruleMessage("Credential ID", RUNTIME_CREDENTIAL_ID));
+    }
+    if (kind === "mcp-gateway-key@1") {
+      const material = { endpoint, token };
+      return schemaViolation("MCPGatewayKeyMaterial", material) === undefined
+        ? { credentialId, kind, material }
+        : new Error(
+            "Provide the exact approved MCP endpoint and a restricted Gateway key.",
+          );
     }
     if (kind === "otlp-headers@1") {
       const material = Object.fromEntries(
@@ -216,6 +238,10 @@ export function RuntimeCredentialCreateForm({
       const result = await createRuntimeCredential(api, body, attempt.key);
       creationAttempt.current = null;
       setCreated(result);
+      onCreated?.(
+        result,
+        body.kind === "mcp-gateway-key@1" ? body.material.endpoint : "",
+      );
       setCredentialId("");
       await queryClient.invalidateQueries({
         queryKey: queryKeys.operations.runtimeCredentials.all,
@@ -265,7 +291,13 @@ export function RuntimeCredentialCreateForm({
                 ref={initialFocus}
                 autoComplete="off"
                 value={credentialId}
-                onChange={(event) => setCredentialId(event.target.value)}
+                onChange={(event) => {
+                  setCredentialId(event.target.value);
+                  onSafeChange?.({
+                    credentialId: event.target.value,
+                    endpoint,
+                  });
+                }}
               />
             )}
           </Field>
@@ -273,6 +305,7 @@ export function RuntimeCredentialCreateForm({
             {(control) => (
               <select
                 {...control}
+                disabled={initialKind !== undefined}
                 value={kind}
                 onChange={(event) => {
                   const next = event.target.value as CredentialKind;
@@ -292,17 +325,72 @@ export function RuntimeCredentialCreateForm({
                   clearSecretFields();
                 }}
               >
-                {Object.entries(KIND_LABELS)
-                  .filter(([value]) => value !== "mcp-gateway-key@1")
-                  .map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
+                {Object.entries(KIND_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </select>
             )}
           </Field>
         </div>
+        {kind === "mcp-gateway-key@1" && (
+          <>
+            <p className="ops-dialog-note">
+              Import a restricted virtual key provisioned in LiteLLM. Configure
+              upstream grants there. One Gateway endpoint can expose several MCP
+              services. A stored key cannot be viewed; connection publication
+              validates its endpoint scope.
+            </p>
+            <Field label="Approved MCP endpoint">
+              {(control) => (
+                <input
+                  {...control}
+                  autoComplete="off"
+                  value={endpoint}
+                  onChange={(event) => {
+                    setEndpoint(event.target.value);
+                    onSafeChange?.({
+                      credentialId,
+                      endpoint: event.target.value,
+                    });
+                  }}
+                />
+              )}
+            </Field>
+            <Button
+              disabled={
+                pending ||
+                !RUNTIME_CREDENTIAL_ID.test(credentialId) ||
+                schemaViolation("MCPGatewayEndpoint", endpoint) !== undefined
+              }
+              onClick={async () => {
+                clearSecretFields();
+                setPending(true);
+                setError(null);
+                try {
+                  const metadata = await getRuntimeCredential(
+                    api,
+                    credentialId,
+                  );
+                  if (metadata.kind !== "mcp-gateway-key@1")
+                    throw new Error(
+                      "This credential is not an MCP Gateway key.",
+                    );
+                  creationAttempt.current = null;
+                  setCreated(metadata);
+                  onCreated?.(metadata, endpoint);
+                } catch (reason) {
+                  setError(reason);
+                } finally {
+                  setPending(false);
+                }
+              }}
+            >
+              Use existing key reference
+            </Button>
+          </>
+        )}
         {named ? (
           <div className="ops-secret-rows">
             {headers.map((header) => (
@@ -411,7 +499,9 @@ export function RuntimeCredentialCreateForm({
             label={
               kind === "interactsh-token@1"
                 ? "Server token · write only"
-                : "Bearer token · write only"
+                : kind === "mcp-gateway-key@1"
+                  ? "Restricted MCP key · write only"
+                  : "Bearer token · write only"
             }
           >
             {(control) => (

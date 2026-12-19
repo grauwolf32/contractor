@@ -257,24 +257,33 @@ export function RuntimeBindingsDialog({
   configs,
   bindings,
   onClose,
+  initialLabel,
+  onLabelChange,
+  mutationKeys,
+  onBound,
 }: {
   target: RuntimeConfigResource;
   configs: readonly RuntimeConfigResource[];
   bindings: readonly RuntimeLabelBinding[];
   onClose: () => void;
+  initialLabel?: string;
+  onLabelChange?: (label: string) => void;
+  mutationKeys?: MutationDraftKeyring<{ label: string; config: string }>;
+  onBound?: (binding: RuntimeLabelBinding) => void;
 }) {
   const heading = useId();
   const api = usePublicAPI();
   const queryClient = useQueryClient();
-  const [label, setLabel] = useState("");
+  const [label, setLabel] = useState(initialLabel ?? "");
   const [selected, setSelected] = useState(exactKey(target.ref));
   const [error, setError] = useState<string>();
-  const [keyring] = useState(
+  const [localKeyring] = useState(
     () =>
       new MutationDraftKeyring<{ label: string; config: string }>(
         "create-runtime-label",
       ),
   );
+  const keyring = mutationKeys ?? localKeyring;
   const mutation = useMutation({
     mutationFn: ({
       name,
@@ -289,7 +298,8 @@ export function RuntimeBindingsDialog({
         resource.ref,
         keyring.keyFor({ label: name, config: exactKey(resource.ref) }),
       ),
-    onSuccess: async () => {
+    onSuccess: async (binding) => {
+      onBound?.(binding);
       setLabel("");
       setSelected(exactKey(target.ref));
       await queryClient.invalidateQueries({
@@ -375,6 +385,7 @@ export function RuntimeBindingsDialog({
                 value={label}
                 onChange={(event) => {
                   setLabel(event.target.value);
+                  onLabelChange?.(event.target.value);
                   setError(undefined);
                 }}
               />

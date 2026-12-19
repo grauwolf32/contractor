@@ -41,6 +41,8 @@ import { useRunFormInventories } from "./run-form-inventories";
 import { runDraftReadiness } from "./run-form-readiness";
 import { RunMetadata, RuntimePlacement } from "./run-form-settings";
 import { useRunDraftState } from "./run-form-state";
+import { MCPConnections } from "./mcp-connections";
+import { mcpConnectionCoverage } from "./mcp-coverage";
 import "./run-drafts.css";
 
 interface WorkflowRunFormProps {
@@ -294,8 +296,24 @@ function WorkflowRunFormBody({
     inputs: workflow.inputs,
     knownArtifacts: draft.knownArtifacts,
     runtimeOptionsOpen,
+    requireMCP: workflow.mcpRequirements.required,
   });
   const { artifactsPending } = inventories;
+  const mcpBindings = [
+    ...inventories.runtimeLabels,
+    ...(inventories.defaultRuntimeConfig === undefined
+      ? []
+      : [inventories.defaultRuntimeConfig]),
+  ];
+  const mcpCoverage = mcpConnectionCoverage({
+    required: workflow.mcpRequirements.required,
+    selected: draft.runtimeLabels,
+    bindings: mcpBindings,
+    complete:
+      !inventories.runtimeLabelInventory.isPending &&
+      !inventories.runtimeLabelInventory.hasNextPage,
+    failed: inventories.runtimeLabelInventory.isError,
+  });
   const preview = useModelPreview(
     projectId,
     "workflow",
@@ -416,6 +434,13 @@ function WorkflowRunFormBody({
       return;
     }
     mutation.reset();
+    if (!mcpCoverage.ready && !retryRequest) {
+      setErrors((current) => ({
+        ...current,
+        runtimeLabels: mcpCoverage.message,
+      }));
+      return;
+    }
     if (draft.repeat !== undefined && !draft.repeat.reviewed) {
       setErrors((current) => ({
         ...current,
@@ -474,6 +499,8 @@ function WorkflowRunFormBody({
       currentValidation.request !== undefined && unresolvedStored.size === 0,
     artifactsPending,
     inputNoun: projectId === undefined ? "file" : "material",
+    connectionProblem:
+      mcpCoverage.ready || retryRequest ? undefined : mcpCoverage.message,
   });
   const parameterSlots = Object.entries(workflow.parameters);
   const requiredParameters = parameterSlots.filter(([, slot]) => slot.required);
@@ -622,6 +649,20 @@ function WorkflowRunFormBody({
         </details>
       ) : null}
 
+      <MCPConnections
+        requirements={workflow.mcpRequirements}
+        selected={draft.runtimeLabels}
+        bindings={mcpBindings}
+        coverage={mcpCoverage}
+        onRetry={() => {
+          void inventories.runtimeLabelInventory.refetch();
+        }}
+        onChange={(update) => {
+          change("runtimeLabels", update);
+          clearError("runtimeLabels");
+        }}
+      />
+
       <div className="run-draft-advanced-heading">
         <div>
           <p className="eyebrow">Optional setup</p>
@@ -701,6 +742,7 @@ function WorkflowRunFormBody({
             disabled={
               Object.keys(parameterErrors).length > 0 ||
               previewBlocked ||
+              (!mcpCoverage.ready && !retryRequest) ||
               unresolvedStored.size > 0 ||
               readiness.repeatReviewPending ||
               (Object.keys(workflow.inputs).length > 0 && artifactsPending)

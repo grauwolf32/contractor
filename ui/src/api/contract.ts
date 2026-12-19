@@ -345,6 +345,7 @@ export function schemaLimit(
   keyword:
     | "minimum"
     | "maximum"
+    | "default"
     | "exclusiveMinimum"
     | "exclusiveMaximum"
     | "minItems"

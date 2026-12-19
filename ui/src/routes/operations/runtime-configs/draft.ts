@@ -6,6 +6,7 @@ import {
   RUNTIME_INFRASTRUCTURE_ID,
   schemaEnum,
   schemaLimit,
+  schemaViolation,
 } from "../../../api/contract";
 import type { PublicSchemaName } from "../../../api/generated/response-schemas";
 import type {
@@ -43,6 +44,13 @@ export const emptyConfigDraft = () => ({
   interactshCredential: "",
   interactshCA: "",
   interactshTimeout: "",
+  mcp: false,
+  mcpClear: false,
+  mcpEndpoint: "",
+  mcpCredential: "",
+  mcpCA: "",
+  mcpConnectTimeout: "",
+  mcpRPCTimeout: "",
   httpProxy: false,
   proxyURL: "",
   proxyCredential: "",
@@ -183,12 +191,22 @@ function draftErrors(
     !draft.workerTelemetry &&
     !draft.plannerTelemetry &&
     !draft.httpProxy &&
-    !draft.interactsh
+    !draft.interactsh &&
+    !draft.mcp
   ) {
     errors.push("Select at least one RuntimeConfig block.");
   }
   if (draft.gateway && gateway === undefined) {
     errors.push("Select one published LLM Gateway.");
+  }
+  if (
+    draft.mcp &&
+    !draft.mcpClear &&
+    schemaViolation("RuntimeMCPConfig", mcpBlock(draft)) !== undefined
+  ) {
+    errors.push(
+      "Provide a valid MCP endpoint, credential reference, optional CA and connection/RPC timeouts within the published limits.",
+    );
   }
   for (const [enabled, endpoint, label] of [
     [draft.workerTelemetry, draft.workerTelemetryEndpoint, "Worker telemetry"],
@@ -259,6 +277,22 @@ function draftErrors(
   return errors;
 }
 
+function mcpBlock(draft: ConfigDraft): NonNullable<WorkerPatch["mcp"]> {
+  return {
+    endpoint: draft.mcpEndpoint,
+    credential: draft.mcpCredential,
+    ...(draft.mcpCA === "" ? {} : { caBundlePem: draft.mcpCA }),
+    connectTimeoutSeconds:
+      draft.mcpConnectTimeout === ""
+        ? schemaLimit("MCPConnectTimeoutSeconds", "default")
+        : Number(draft.mcpConnectTimeout),
+    rpcTimeoutSeconds:
+      draft.mcpRPCTimeout === ""
+        ? schemaLimit("MCPRPCTimeoutSeconds", "default")
+        : Number(draft.mcpRPCTimeout),
+  };
+}
+
 /**
  * The document the draft publishes, or the reasons it cannot be published.
  * `gateways` are the loaded LLM Gateway versions the draft selects from.
@@ -273,6 +307,7 @@ export function buildDocument(
   const errors = draftErrors(draft, gateway);
   if (errors.length > 0) return { errors };
   const worker: WorkerPatch = {
+    ...(draft.mcp ? { mcp: draft.mcpClear ? null : mcpBlock(draft) } : {}),
     ...(draft.interactsh
       ? {
           interactsh: draft.interactshClear

@@ -87,6 +87,7 @@ type WritableConfigurationKind = "model-policies" | "llm-gateways";
 
 interface CursorPageRequest {
   cursor?: string;
+  signal?: AbortSignal;
 }
 
 function requireConfigIdentity(name: string, version?: string): void {
@@ -783,6 +784,7 @@ export async function listRuntimeLabels(
 ): Promise<RuntimeLabelPage> {
   const result = await api.request((client) =>
     client.GET("/v1/operations/runtime-labels", {
+      ...(request.signal === undefined ? {} : { signal: request.signal }),
       params: {
         query: {
           limit: OPERATIONS_PAGE_SIZE,
@@ -902,6 +904,25 @@ export async function listRuntimeCredentials(
     }),
   );
   return requireData(result);
+}
+
+export async function getRuntimeCredential(
+  api: PublicAPI,
+  credentialId: string,
+): Promise<RuntimeCredentialMetadata> {
+  requireRuntimeCredentialId(credentialId);
+  const result = await api.request((client) =>
+    client.GET("/v1/operations/runtime-credentials/{credentialId}", {
+      params: { path: { credentialId } },
+    }),
+  );
+  const metadata = requireData(result);
+  if (metadata.credentialId !== credentialId)
+    throw invalidAPIResponse(
+      result.response.status,
+      "Server returned a different Runtime credential",
+    );
+  return metadata;
 }
 
 export async function createRuntimeCredential(

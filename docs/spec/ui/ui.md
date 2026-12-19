@@ -2540,3 +2540,30 @@ apply these rules under [CAT-R88](../configuration/catalog.md). The editor
 retains the checks in UI-R257 and never treats a clean local graph as a
 catalog verdict. Shared cases in `api/testdata/workflow-draft-checks.json`
 exercise both the editor and the public operations.
+
+**UI-R265.** An ordinary Workflow requiring MCP shows its exact consumer
+preview under Technical details and one Run-level tool connection choice.
+Read every label page before declaring local coverage complete. Preserve
+retained selections across partial or failed reads. Use the safe summaries
+from RCF-R193 to distinguish inheritance, absence, clear, equal settings and
+same-layer conflicts. Show the other effects of mixed profiles. Replacing
+the connection changes only the chosen MCP profile labels; other explicit
+labels remain selected. Submit only `runtimeLabels`. Server admission and
+allocation preparation remain authoritative; configured does not mean reachable
+or permitted. A failed read is unavailable, with an explicit reload action.
+
+**UI-R266.** Existing Operations credential, publication and binding dialogs
+support a three-step MCP setup. Import only an endpoint-scoped restricted
+Gateway key. Retain safe references, non-secret fields and mutation identities
+while the route remains open, including dialog closure. Erase secret inputs
+on submit and unmount. If a secret is gone, require re-entry under the original
+identity or explicit reconciliation through credential metadata; reads never
+restore it. Replay an unchanged unfinished publication or binding with the
+same key. Never rebind a shared label implicitly. A stale revision needs the
+existing explicit reload and review. Published resources remain after closing
+setup. Cross-session setup retention requires a separate design.
+
+The Run draft retains its existing memory owner while the user visits Operations.
+Repeat reviews current bindings separately from original pins. An unchanged
+ambiguous Run request can replay its original identity even when current
+connection coverage changed; this cannot create another Run for that request.
