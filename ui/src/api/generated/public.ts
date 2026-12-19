@@ -5920,6 +5920,28 @@ export interface components {
             caBundlePem?: components["schemas"]["CABundlePEM"];
             requestTimeoutSeconds?: number;
         };
+        /**
+         * Format: uri
+         * @description Exact HTTPS MCP endpoint without userinfo, query or fragment. HTTP is allowed only for isolated 127.0.0.1 and [::1] fixtures. Path and trailing slash remain significant; Runtime never follows redirects. The Server additionally validates authority and port syntax.
+         */
+        MCPGatewayEndpoint: string;
+        /** @default 10 */
+        MCPConnectTimeoutSeconds: number;
+        /** @default 60 */
+        MCPRPCTimeoutSeconds: number;
+        RuntimeMCPConfig: {
+            endpoint: components["schemas"]["MCPGatewayEndpoint"];
+            credential: components["schemas"]["RuntimeCredentialId"];
+            caBundlePem?: components["schemas"]["CABundlePEM"];
+            /** @default 10 */
+            connectTimeoutSeconds: number;
+            /** @default 60 */
+            rpcTimeoutSeconds: number;
+        };
+        NormalizedRuntimeMCPConfig: components["schemas"]["RuntimeMCPConfig"] & {
+            connectTimeoutSeconds: components["schemas"]["MCPConnectTimeoutSeconds"];
+            rpcTimeoutSeconds: components["schemas"]["MCPRPCTimeoutSeconds"];
+        };
         RuntimeLLMGatewayAuthorPatch: {
             gateway?: components["schemas"]["Selector"];
             credential?: components["schemas"]["ConfigId"] | null;
@@ -5930,6 +5952,7 @@ export interface components {
             httpProxy?: components["schemas"]["RuntimeHTTPProxyConfig"] | null;
             caido?: components["schemas"]["RuntimeCaidoConfig"] | null;
             interactsh?: components["schemas"]["RuntimeInteractshConfig"] | null;
+            mcp?: components["schemas"]["RuntimeMCPConfig"] | null;
         };
         RuntimeConfigAuthorSpec: {
             worker?: components["schemas"]["RuntimeWorkerAuthorPatch"];
@@ -5954,6 +5977,7 @@ export interface components {
             httpProxy?: components["schemas"]["RuntimeHTTPProxyConfig"] | null;
             caido?: components["schemas"]["RuntimeCaidoConfig"] | null;
             interactsh?: components["schemas"]["RuntimeInteractshConfig"] | null;
+            mcp?: components["schemas"]["NormalizedRuntimeMCPConfig"] | null;
         };
         RuntimePlannerPatch: {
             telemetry?: components["schemas"]["RuntimeTelemetryConfig"] | null;
@@ -6002,7 +6026,7 @@ export interface components {
             config: components["schemas"]["RuntimeConfigRef"];
         };
         /** @enum {string} */
-        RuntimeCredentialKind: "otlp-headers@1" | "http-proxy-basic@1" | "http-proxy-bearer@1" | "caido-bearer@1" | "interactsh-token@1" | "http-origin-basic@1" | "http-origin-bearer@1" | "target-basic@1" | "target-bearer@1" | "target-cookies@1" | "target-api-keys@1";
+        RuntimeCredentialKind: "otlp-headers@1" | "http-proxy-basic@1" | "http-proxy-bearer@1" | "caido-bearer@1" | "interactsh-token@1" | "mcp-gateway-key@1" | "http-origin-basic@1" | "http-origin-bearer@1" | "target-basic@1" | "target-bearer@1" | "target-cookies@1" | "target-api-keys@1";
         RuntimeCredentialMetadata: {
             credentialId: components["schemas"]["RuntimeCredentialId"];
             kind: components["schemas"]["RuntimeCredentialKind"];
@@ -6023,17 +6047,20 @@ export interface components {
             username: components["schemas"]["BasicCredentialUsername"];
             password: components["schemas"]["BasicCredentialPassword"];
         };
+        /** @description An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them. */
+        RuntimeCredentialToken: string;
         HTTPProxyBearerMaterial: {
-            /** @description An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them. */
-            token: string;
+            token: components["schemas"]["RuntimeCredentialToken"];
         };
         CaidoBearerMaterial: {
-            /** @description An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them. */
-            token: string;
+            token: components["schemas"]["RuntimeCredentialToken"];
         };
         InteractshTokenMaterial: {
-            /** @description An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them. */
-            token: string;
+            token: components["schemas"]["RuntimeCredentialToken"];
+        };
+        MCPGatewayKeyMaterial: {
+            endpoint: components["schemas"]["MCPGatewayEndpoint"];
+            token: components["schemas"]["RuntimeCredentialToken"];
         };
         /** @description The username of a Basic credential, at most 256 UTF-8 bytes without control characters or a colon (RCF-R114). */
         BasicCredentialUsername: string;
@@ -6044,16 +6071,14 @@ export interface components {
             password: components["schemas"]["BasicCredentialPassword"];
         };
         HTTPOriginBearerMaterial: {
-            /** @description An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them. */
-            token: string;
+            token: components["schemas"]["RuntimeCredentialToken"];
         };
         TargetBasicMaterial: {
             username: components["schemas"]["BasicCredentialUsername"];
             password: components["schemas"]["BasicCredentialPassword"];
         };
         TargetBearerMaterial: {
-            /** @description An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them. */
-            token: string;
+            token: components["schemas"]["RuntimeCredentialToken"];
         };
         TargetCookiesMaterial: {
             /** @description Ready user supplied cookies (RCF-R184); at most 128 cookies with token names, at most 8192 ASCII cookie octets per value and at most 16 KiB of names and values combined. Empty values are allowed. Runtime does not log in or refresh the session. */
@@ -6092,6 +6117,11 @@ export interface components {
             /** @constant */
             kind: "interactsh-token@1";
             material: components["schemas"]["InteractshTokenMaterial"];
+        } | {
+            credentialId: components["schemas"]["RuntimeCredentialId"];
+            /** @constant */
+            kind: "mcp-gateway-key@1";
+            material: components["schemas"]["MCPGatewayKeyMaterial"];
         } | {
             credentialId: components["schemas"]["RuntimeCredentialId"];
             /** @constant */
@@ -6137,6 +6167,10 @@ export interface components {
             layer: "default" | "workflow_execution_config" | "run_labels" | "escalation_execution_config" | "agent_labels";
             configs?: components["schemas"]["RuntimeConfigRef"][];
         };
+        MCPRuntimeFieldOrigin: components["schemas"]["RuntimeFieldOrigin"] & {
+            /** @enum {string} */
+            layer?: "default" | "run_labels";
+        };
         StageRuntimeOrigins: {
             llmGateway?: components["schemas"]["RuntimeFieldOrigin"];
             llmCredential?: components["schemas"]["RuntimeFieldOrigin"];
@@ -6144,6 +6178,7 @@ export interface components {
             httpProxy?: components["schemas"]["RuntimeFieldOrigin"];
             interactsh?: components["schemas"]["RuntimeFieldOrigin"];
             caido?: components["schemas"]["RuntimeFieldOrigin"];
+            mcp?: components["schemas"]["RuntimeFieldOrigin"];
             plannerTelemetry?: components["schemas"]["RuntimeFieldOrigin"];
         };
         StageRuntimeAllocation: {
@@ -14427,7 +14462,7 @@ export interface operations {
             409: components["responses"]["Conflict"];
             413: components["responses"]["PayloadTooLarge"];
             500: components["responses"]["InternalError"];
-            503: components["responses"]["StorageTransactionConflict"];
+            503: components["responses"]["RuntimeCredentialMutationUnavailable"];
         };
     };
     getRuntimeConfig: {
@@ -14555,7 +14590,7 @@ export interface operations {
             412: components["responses"]["PreconditionFailed"];
             413: components["responses"]["PayloadTooLarge"];
             500: components["responses"]["InternalError"];
-            503: components["responses"]["StorageTransactionConflict"];
+            503: components["responses"]["RuntimeCredentialMutationUnavailable"];
         };
     };
     deleteRuntimeLabel: {

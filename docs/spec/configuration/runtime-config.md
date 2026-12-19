@@ -924,6 +924,54 @@ adapters. Operations authoring and detail preserve clear versus omission.
 Protocol, endpoint domain, timeouts and evidence belong to
 [Interactsh](../tools/interactsh.md#INT-R2).
 
+### MCP Gateway connection
+
+**RCF-R186.** `worker.mcp` is one atomic connection or explicit JSON null.
+Its closed object requires `endpoint` and `credential` and permits only
+`caBundlePem`, `connectTimeoutSeconds` and `rpcTimeoutSeconds` in addition.
+The endpoint follows the common bounded Runtime endpoint grammar without
+userinfo, query or fragment. It requires HTTPS except for the literal
+`127.0.0.1` and `[::1]` HTTP fixtures. The full path and trailing slash are
+significant: neither publication nor resolution derives a path, follows a
+redirect or makes a network request. CA bundles follow RCF-R86. Connect and
+RPC budgets follow LIM-MCP-1 and LIM-MCP-2; omitted values are normalized to
+their defaults before request or document hashing. Reordering object members
+or writing an explicit default leaves the digest unchanged. Read documents
+carry both normalized budgets.
+
+**RCF-R187.** `mcp-gateway-key@1` material is the closed object `endpoint`
+and `token`. The endpoint has the exact RCF-R186 grammar and the token has the
+RCF-R114 field-value grammar and bound. The endpoint and token are stored
+together in the existing encrypted credential body. Safe metadata keeps its
+ordinary ID, kind, creator and creation time; there is no second scope column,
+secret-derived public digest, upstream credential or arbitrary header map.
+Publication and binding decrypt only inside the credential lifecycle fence
+to verify the exact endpoint and kind. A transaction-bound validator uses that
+transaction's connection, including with a one-connection pool. Missing,
+deleted, wrong-kind or differently scoped credentials reject the mutation;
+no partial version or binding is stored. Missing key material returns the
+existing non-retryable `credential_key_unavailable` 503. Rotation creates a new
+credential ID and RuntimeConfig version. Existing kinds retain their exact
+material and digest rules.
+
+**RCF-R188.** Only default and Run label layers may carry `worker.mcp`.
+Every physical Agent assignment and reverse label rebind rejects a document
+that carries this member, including null and mixed profiles, under the same
+principal/binding locks as RCF-R130. Omission inherits; an object replaces the
+entire normalized connection; null clears it. Same-layer disagreement conflicts
+independently of label order, while equal values retain every source ref.
+Credential dependency indexes and active binding, Run, Audit and unreleased
+allocation deletion barriers apply through the existing lifecycle mechanisms.
+Deleting the local credential does not revoke the upstream virtual key.
+
+The encrypted scope is the authority for RCF-R187. A public scope column would
+permit metadata-only checks but duplicate the endpoint identity; keeping one
+body reuses the established integrity and replay boundary. Revisit this choice
+if an approved consumer needs a metadata-only scope listing. This connection
+is separate from the model route; it grants no tool selection or remote service
+readiness. Runtime client preparation and Worker activation have their own
+implementation and qualification boundaries.
+
 ### Runtime credentials
 
 **RCF-R110.** RuntimeConfig stores only exact credential references. Secret
@@ -932,6 +980,7 @@ generalized for versioned adapter-owned credential schemas.
 
 **RCF-R111.** Infrastructure credential kinds include:
 
+- `mcp-gateway-key@1`: an endpoint-bound restricted Gateway virtual key under RCF-R187;
 - `interactsh-token@1`: a bounded token for `interactsh-http@1`;
 - `otlp-headers@1`: a bounded secret HTTP header mapping for `otlp-http@1`;
 - `http-proxy-basic@1`: username and password for `http-proxy@1`;
@@ -1278,7 +1327,7 @@ depth:
 - `worker.llmGateway.gateway` and `worker.llmGateway.credential` are
   independent leaves; `credential: null` explicitly clears an inherited
   credential and an omitted value inherits it;
-- `worker.telemetry`, `worker.httpProxy`, `worker.caido`, `worker.interactsh` and
+- `worker.telemetry`, `worker.httpProxy`, `worker.caido`, `worker.interactsh`, `worker.mcp` and
   `planner.telemetry` are atomic blocks. A higher layer replaces the complete
   block or clears it with JSON `null`, so endpoints, credentials and trust or
   export settings cannot be assembled accidentally from different deployments

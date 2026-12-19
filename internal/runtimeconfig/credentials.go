@@ -23,6 +23,12 @@ type RuntimeCredentialValidator interface {
 	ValidateRuntimeCredential(context.Context, string, ...string) error
 }
 
+// Scope validation is mandatory for MCP and fails closed when a catalog cannot
+// validate its encrypted endpoint binding. Native kinds need only metadata.
+type mcpGatewayCredentialValidator interface {
+	ValidateMCPGatewayCredential(context.Context, string, string) error
+}
+
 // TransactionLLMCredentialLookupFactory binds every database-backed metadata
 // lookup to the transaction which will persist the resulting Run snapshot.
 // Implementations may also include process-local providers, but must not
@@ -89,6 +95,18 @@ type TransactionRuntimeCredentialCatalog interface {
 func validateSpecRuntimeCredentials(
 	ctx context.Context, spec Spec, validator RuntimeCredentialValidator,
 ) error {
+	if patch := spec.Worker.MCP; patch.Present && !patch.Clear {
+		scoped, ok := validator.(mcpGatewayCredentialValidator)
+		if !ok {
+			return invalid("MCP Gateway credential scope validation is unavailable")
+		}
+		if err := scoped.ValidateMCPGatewayCredential(ctx, patch.Value.Credential, patch.Value.Endpoint); err != nil {
+			if errors.Is(err, credentialerrors.RuntimeNotFound) || errors.Is(err, credentialerrors.RuntimeInvalid) {
+				return persistencepostgres.WrapError("invalid RuntimeConfig: MCP Gateway credential is unavailable or incompatible", errors.Join(ErrInvalid, err))
+			}
+			return persistencepostgres.WrapError("validate MCP Gateway credential", err)
+		}
+	}
 	type requirement struct {
 		credentialID string
 		allowedKinds []string

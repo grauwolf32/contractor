@@ -5,12 +5,13 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 25 in progress, 110 pending, 4 partial, 9 deferred. 2492 finished: 2467 completed, 25 archived.
+148 open tasks: 26 in progress, 109 pending, 4 partial, 9 deferred. 2492 finished: 2467 completed, 25 archived.
 
 ## In progress
 
 | Task | Epic | Kind | Priority | Title |
 | --- | --- | --- | --- | --- |
+| [V61-002](v61-002-toolset-runtime-config-store.yml) | runtime-config | feature | P2 | Publish an atomic LiteLLM MCP connection and protect its dedicated Runtime credential |
 | [V261-001](v261-001-stabilize-release-gate-process-tests.yml) | quality | chore | P1 | Restore the deterministic release process gate |
 | [V341-001](v341-001-investigate-ci-tolerance-bumps.yml) | quality | chore | P2 | Investigate tolerances raised to unblock CI |
 | [V401-007](v401-007-runtime-suite-on-macos.yml) | quality | chore | P3 | Make the Runtime suite pass on macOS: declare the Linux-only Podman tests, make the other tests portable and file the macOS defects |
@@ -68,7 +69,6 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V61-002](v61-002-toolset-runtime-config-store.yml) | feature | P2 | — | Publish an atomic LiteLLM MCP connection and protect its dedicated Runtime credential |
 | [V61-003](v61-003-run-toolset-pinning-allocation.yml) | feature | P2 | V61-002, V61-004 | Pin the LiteLLM MCP connection at Run creation and scope delivery to selected Workers |
 | [V61-004](v61-004-allocation-tool-discovery.yml) | feature | P2 | — | Validate exact MCP selections and distinguish local client support from Gateway availability |
 | [V61-005](v61-005-mcp-session-lifecycle.yml) | feature | P2 | V61-003 | Own a bounded standard MCP SDK session to LiteLLM for each consuming allocation |

@@ -1,0 +1,198 @@
+{
+  "task": "V61-002",
+  "date": "2026-12-19",
+  "base_commit": "2b12844feb8337a35a21b7f2684c29e0cd6dbc98",
+  "scope": "Atomic MCP configuration and endpoint-scoped encrypted credential; production client and delivery remain assigned to later V61 tasks.",
+  "go": [
+    {
+      "command": "go test -json -count=1 -race ./internal/runtimeconfig ./internal/credentials ./internal/agentprincipal ./internal/persistence/postgres -run 'MCP|TestRuntimeCredentialPostgresLifecycleReplayAndSecretBoundary|TestRuntimeCredentialDeleteSerializesWithRuntimeConfigBindings|TestPostgresVerifyMigrationsRejectsMissingBehindAndDriftedLedgers'",
+      "outcome": "passed",
+      "packages": [
+        "github.com/grauwolf32/contractor/internal/runtimeconfig",
+        "github.com/grauwolf32/contractor/internal/agentprincipal",
+        "github.com/grauwolf32/contractor/internal/persistence/postgres",
+        "github.com/grauwolf32/contractor/internal/credentials"
+      ],
+      "top_level_tests": 17,
+      "passed_cases": 68,
+      "failures": 0,
+      "skips": 0,
+      "tests": [
+        "github.com/grauwolf32/contractor/internal/runtimeconfig:TestMCPNormalizeDefaultsClearAndExactEndpoint",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig:TestMCPStrictWriteAndReadRejectMalformedConfiguration",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig:TestMCPAtomicMergeAndAgentExclusion",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig:TestMCPResolutionRetainsEqualSourcesAndAtomicOverride",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig:TestSharedMCPGatewayConnectionCases",
+        "github.com/grauwolf32/contractor/internal/runtimeconfig:TestMCPResolutionAtLabelLimitAndWholeBlockReplacement",
+        "github.com/grauwolf32/contractor/internal/persistence/postgres:TestMCPGatewayCredentialMigrationPreservesRowsAndCurrentLedger",
+        "github.com/grauwolf32/contractor/internal/agentprincipal:TestMCPPostgresAgentAssignmentAndReverseRebindExclusion",
+        "github.com/grauwolf32/contractor/internal/credentials:TestMCPPostgresScopeReplayBindingRunHoldAndRotation",
+        "github.com/grauwolf32/contractor/internal/persistence/postgres:TestPostgresVerifyMigrationsRejectsMissingBehindAndDriftedLedgers",
+        "github.com/grauwolf32/contractor/internal/credentials:TestMCPPostgresRebindAndCredentialDeletionSerialize",
+        "github.com/grauwolf32/contractor/internal/credentials:TestMCPPostgresMissingKeyAndWrongKindFailWithoutPublication",
+        "github.com/grauwolf32/contractor/internal/credentials:TestMCPGatewayMaterialStrictRoundTripAndRedaction",
+        "github.com/grauwolf32/contractor/internal/credentials:TestMCPGatewayMaterialRejectsUnknownKeysScopeAndInvalidTokens",
+        "github.com/grauwolf32/contractor/internal/credentials:TestSharedMCPGatewayCredentialCases",
+        "github.com/grauwolf32/contractor/internal/credentials:TestRuntimeCredentialPostgresLifecycleReplayAndSecretBoundary",
+        "github.com/grauwolf32/contractor/internal/credentials:TestRuntimeCredentialDeleteSerializesWithRuntimeConfigBindings"
+      ]
+    },
+    {
+      "command": "go test -json -count=1 ./internal/contracts ./internal/contracts/runtimesettings ./internal/persistence ./internal/publicclient ./internal/httpapi/public -run 'MCP|TestSharedCredentialFieldValueCases|TestEngagementPrivateMaterialPreservesCredentialKindGrammar|TestSQLReadsTheJSONMembersItsGoTypesEncode|TestTypedRuntimeConfigRequestsPreservePatchStates|TestPublicRuntimeConfigAuthorAndReadContracts|TestPublicRuntimeConfigPublicationResolvesGatewayAndPreservesClears'",
+      "outcome": "passed",
+      "packages": [
+        "github.com/grauwolf32/contractor/internal/contracts/runtimesettings",
+        "github.com/grauwolf32/contractor/internal/persistence",
+        "github.com/grauwolf32/contractor/internal/contracts",
+        "github.com/grauwolf32/contractor/internal/publicclient",
+        "github.com/grauwolf32/contractor/internal/httpapi/public"
+      ],
+      "top_level_tests": 8,
+      "passed_cases": 97,
+      "failures": 0,
+      "skips": 0,
+      "tests": [
+        "github.com/grauwolf32/contractor/internal/contracts/runtimesettings:TestEngagementPrivateMaterialPreservesCredentialKindGrammar",
+        "github.com/grauwolf32/contractor/internal/persistence:TestSQLReadsTheJSONMembersItsGoTypesEncode",
+        "github.com/grauwolf32/contractor/internal/contracts:TestSharedCredentialFieldValueCases",
+        "github.com/grauwolf32/contractor/internal/publicclient:TestTypedRuntimeConfigRequestsPreservePatchStates",
+        "github.com/grauwolf32/contractor/internal/httpapi/public:TestSharedMCPGatewayPublicSchemasAndCredentialCreation",
+        "github.com/grauwolf32/contractor/internal/httpapi/public:TestPublicRuntimeConfigAuthorAndReadContracts",
+        "github.com/grauwolf32/contractor/internal/httpapi/public:TestPublicRuntimeConfigPublicationResolvesGatewayAndPreservesClears",
+        "github.com/grauwolf32/contractor/internal/httpapi/public:TestSharedCredentialFieldValueCasesGateRuntimeCredentialCreation"
+      ]
+    }
+  ],
+  "ui": {
+    "command": "cd ui && corepack pnpm test --run src/api/runtime-configuration.test.ts src/config/runtime-config.test.ts src/routes/operations/runtime-configs/configuration.test.tsx --reporter=json --outputFile=../reports/v61-002-ui.json",
+    "outcome": "passed",
+    "tests": 76,
+    "failed": 0,
+    "pending": 0
+  },
+  "other_checks": [
+    {
+      "command": "make generate-public-client-check ui-generate-check",
+      "outcome": "passed"
+    },
+    {
+      "command": "cd ui && corepack pnpm exec tsc --noEmit",
+      "outcome": "passed"
+    },
+    {
+      "command": "cd ui && corepack pnpm exec eslint src/api/runtime-configuration.test.ts src/routes/operations/runtime-configs/credentials.tsx",
+      "outcome": "passed"
+    },
+    {
+      "command": "cd runtime && uv run --frozen ruff check src/contractor_runtime/contracts/base.py tests/test_allocation_contracts.py",
+      "outcome": "passed"
+    },
+    {
+      "command": "cd runtime && uv run --frozen pytest -W error tests/test_allocation_contracts.py -k 'mcp_credential_kind'",
+      "outcome": "passed"
+    },
+    {
+      "command": "go test -count=1 ./internal/archtest -run 'Layer'",
+      "outcome": "passed"
+    },
+    {
+      "command": "make docs-erd",
+      "outcome": "passed"
+    },
+    {
+      "command": "python3 scripts/check_database_erd.py",
+      "outcome": "passed"
+    },
+    {
+      "command": "python3 scripts/check_spec.py",
+      "outcome": "passed"
+    },
+    {
+      "command": "python3 scripts/check_tasks.py",
+      "outcome": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "outcome": "passed"
+    }
+  ],
+  "baseline_failure": {
+    "command": "python3 scripts/shared_fixture_gate.py --sources-only",
+    "outcome": "same five pre-existing fixture path-helper violations reproduced on main and this branch; none introduced by V61-002",
+    "paths": [
+      "internal/artifactops/research_next_test.go:75",
+      "internal/config/model_selection_test.go:471",
+      "internal/runservice/material_sets_postgres_test.go:414",
+      "tests/e2e/research_review_process_test.go:124",
+      "tests/e2e/scheduler_concurrency_test.go:194"
+    ]
+  },
+  "persistence": {
+    "engine": "PostgreSQL 17 in an owned disposable Podman fixture",
+    "migration": 2,
+    "checks": [
+      "single-connection transaction-bound encrypted scope validation",
+      "keyed create replay and changed-material conflict",
+      "exact endpoint mismatch and wrong-kind rejection",
+      "binding and Run reference barriers",
+      "retained allocation blocks deletion after terminal Run until release",
+      "rotation, tombstone, idempotent delete and master-key-unavailable failure",
+      "eight binding/delete races and four assignment/rebind races",
+      "baseline-to-current migration, strict kind CHECK and current ledger verification"
+    ],
+    "cleanup": "database dropped, container removed, private metadata and connection files removed"
+  },
+  "boundary_decisions": [
+    "Endpoint and token share the existing encrypted credential material and create receipt; no new scope column or store.",
+    "Scope validation uses the caller transaction and lifecycle barrier; no second pool connection or outbound request.",
+    "MCP object replaces atomically; omitted inherits and null clears; default timeouts normalize before digesting.",
+    "Default and Run labels only, including exclusion of mixed or clearing Agent label assignments and reverse rebinds."
+  ],
+  "limitations": [
+    "No full test suite, live Eval, demo deployment or production MCP advertisement.",
+    "New key creation UI, allocation secret delivery and production client integration remain in downstream V61 tasks."
+  ],
+  "sha256": {
+    "api/openapi/contractor-public-v1.yaml": "5534fda9604d0d9a28d49a4483fdc7d01aef9ac0e675bc271739b3d9eeec6cc5",
+    "api/testdata/mcp-gateway/connection-and-credential-cases.json": "69025fc2658e280c9106396fffaa526ddeb3b14be196e07a7bda2c9e03a23f3d",
+    "api/testdata/readers.json": "f7a0e37fd5edda50a04985582a72990480b3878911419095b48c9baab040ef3a",
+    "api/v1alpha1/allocation.schema.json": "d69d44999ada860881fe9e1c371e5bc46ca1c49136f64e5d10aa81514026ecd9",
+    "api/v1alpha1/engagement.schema.json": "6fe4e75e8d5bd7a764c195e2310e5966423f0d5a9050254dfc4e3138d4d8ca63",
+    "docs/spec/configuration/runtime-config.md": "e76c010d16f7124b409166336f0db05f810d93e583206699290b3fe0947586ab",
+    "docs/spec/database-erd.html": "234c540c5662f3c294c47107cb6b1850974afcf7a0cdc82f5a5936ee97605736",
+    "docs/spec/platform/failure-model.md": "1d983e18ed7f6dd41fce74f5f0eb5b55e4d9339dc79672ab0e94d0fb091fd74e",
+    "docs/spec/platform/limits.md": "c943ddc6fb87310b308e0c6f26fda9d2f1cb75f660bf4ff65f773a95aba2b317",
+    "internal/agentprincipal/mcp_postgres_test.go": "e66a45831ac451d769422a829281aacc5ee29e58d6838536d3593d970e1cc30f",
+    "internal/contracts/runtime_endpoint.go": "07a86ddaceaa6e297ba4ab5c819a804608d409a6d91f438256e14ef6d3197d00",
+    "internal/contracts/runtimesettings/adapters.go": "3b7a2bb09fc863dd21a437bf83849b6c91a551a4d54371e261fa38d9c38780b7",
+    "internal/contracts/runtimesettings/mcp.go": "a44cd4ed6613e8cc612496715d412e0c49bce6090da88ef1a35b5c54b1cab0b6",
+    "internal/credentials/mcp.go": "ad69b529f8df2d05bab1f836aa11130ee7103648f0085d913d720b24ca7bb806",
+    "internal/credentials/mcp_postgres_test.go": "752a2a73ec0ed0fc27bb9d048b1a79c000998efdc44e4740c87695b36b28c472",
+    "internal/credentials/mcp_test.go": "50adc3977683429eee0a8fa31d9e82b8747fec1e79f54094cbdacda9c906b69c",
+    "internal/credentials/runtime_repository_sql.go": "1bd29ee03d98580e740a3468c4d5b92c07ad6c0446923ff82a690dec2b139ccf",
+    "internal/credentials/runtime_service.go": "98991db3b91fb0e7e83dcfbf005179df264ed06adc41f5d9799c97ac50a7214b",
+    "internal/credentials/runtime_types.go": "53ba03e05e92bf05f05df847e89a31cb73581db5f65f8ab294ec4d87ede6354d",
+    "internal/httpapi/public/mcp_configuration_test.go": "986fc11f4492a2a0bffecc563be37dcda84aa7769e1b6d6d3cdd237734893c8b",
+    "internal/persistence/migrations/000002_mcp_gateway_credentials.sql": "46a0b492d7da0b0c4bb89b3c8b61b2e9e5d7a9860a71af6c3f4db9f900ca6602",
+    "internal/persistence/postgres/mcp_migration_test.go": "0a319c1f179a65efc5823cd96806bedfefe3c6fc65a273e3e7a9aa15fcbf8b9c",
+    "internal/persistence/snapshot_json_paths_test.go": "cb66e860614732207acfaf78eda31e1bddd9231ab97ba765671651043fdd883d",
+    "internal/publicclient/generated/public.gen.go": "e0b492260c4eaa84cef9568b22905372d2de8bdc22824b3a8441570426af38f2",
+    "internal/publicclient/runtime_config_test.go": "69f22e54e26d111edc3076cabf0207b19318a16a0179bc2abb960ba616d6c545",
+    "internal/runtimeconfig/agent_labels.go": "3779bb0ed12a6abc78c28148c4e3a57404bc19a487de4524a888180b915fffbf",
+    "internal/runtimeconfig/credentials.go": "a6d150f1865a2a9983ccb9f3ce74025e493432148efe0b809f317ef7682fa1e6",
+    "internal/runtimeconfig/mcp_test.go": "53ca1223fb41a1456591143b2f2156551f68aa4830f325c222bd74e7c0cb834f",
+    "internal/runtimeconfig/merge.go": "52422822fcd70f290b725cfefec4ac25466a49e0eb9f2a7fb89be08f8261ae07",
+    "internal/runtimeconfig/model.go": "0092c8928b7800b70377749ce73f445dac5dfa3b778c895cd1f64edd5cdbc585",
+    "internal/runtimeconfig/normalize.go": "8cc520c8fafb843c88cc8ad5f9eed7455e46c27bdda73ea818d11cbdc5e8d5b9",
+    "internal/runtimeconfig/resolver.go": "367473b0f0d6d2ed1863c9d324739bb8ec9ca0be9dcd611a0eea77ba6736293e",
+    "internal/runtimeconfig/run_snapshot.go": "1dd390eb739ecb088bb8a9efc4b5561d7a742377d591a23dcdd7643ab9a1e18c",
+    "runtime/src/contractor_runtime/contracts/base.py": "6abfd8656f9ef9a75e16d3c40b8a468f12f562b7d84d920178c3ee11cefde7fa",
+    "runtime/tests/test_allocation_contracts.py": "81024de17b77f69d2db367ce3f2804dceb85acfff84c2993ae7541050d9c6f15",
+    "ui/package.json": "96291baeb98529b8da51c60b8f7f8196d065d4bcd5acb96a1175aa63b84b6d9c",
+    "ui/src/api/generated/public-schemas.json": "6991063a03ddd4071befabefdd648ea38079d99943d16cc6daa9fe21544c238a",
+    "ui/src/api/generated/public.ts": "b0dd3ad69839401760b9481d06f3a0fcfae6acb210a6d088b84158919fbe733e",
+    "ui/src/api/generated/response-schemas.ts": "c0079f555c47dcfed8cfc988608db1ab73d8c3608bfede62c902ae3d2be595aa",
+    "ui/src/api/runtime-configuration.test.ts": "03c3981613f637ad06226c763690a4b141dcd59dc8d93ec910ce84453e9d9b12",
+    "ui/src/routes/operations/runtime-configs/credentials.tsx": "24a93d3155e8559d5ef154504586b4926e819b866bbe2428452340dafa9b4c22"
+  }
+}

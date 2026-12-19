@@ -1,11 +1,41 @@
 import { describe, expect, it } from "vitest";
 
+import mcpCases from "../../../api/testdata/mcp-gateway/connection-and-credential-cases.json";
+import { schemaViolation } from "./contract";
+
 import {
   canonicalRunRuntimeConfiguration,
   canonicalStageRuntimeConfiguration,
 } from "./runtime-configuration";
 
 const digest = `sha256:${"1".repeat(64)}`;
+
+describe("shared MCP Gateway contracts", () => {
+  for (const test of mcpCases.connections) {
+    it(`validates the MCP connection ${test.name}`, () => {
+      expect(
+        schemaViolation("RuntimeWorkerAuthorPatch", { mcp: test.block }) ===
+          undefined,
+      ).toBe(test.valid);
+      if (test.valid && test.normalized !== null) {
+        expect(
+          schemaViolation("NormalizedRuntimeMCPConfig", test.normalized),
+        ).toBeUndefined();
+      }
+    });
+  }
+  for (const test of mcpCases.credentials) {
+    it(`validates the MCP credential ${test.name}`, () => {
+      expect(
+        schemaViolation("CreateRuntimeCredentialRequest", {
+          credentialId: "docs-key",
+          kind: "mcp-gateway-key@1",
+          material: test.material,
+        }) === undefined,
+      ).toBe(test.valid);
+    });
+  }
+});
 
 function pin(label: string) {
   return {

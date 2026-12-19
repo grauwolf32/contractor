@@ -193,13 +193,13 @@ func (s *RuntimeCredentialService) ValidateRuntimeCredentialUse(
 	return s.repository.ValidateRuntimeCredentialUse(ctx, user, credentialID, allowedKinds...)
 }
 
-// ForRuntimeTransaction supplies metadata validation only. The caller keeps
+// ForRuntimeTransaction supplies metadata and scoped material validation. The caller keeps
 // WithCredentialReferences held through commit; the transaction owns all SQL.
 func (s *RuntimeCredentialService) ForRuntimeTransaction(tx pgx.Tx) (runtimeconfig.RuntimeCredentialValidator, error) {
 	if s == nil || s.repository == nil || tx == nil {
 		return nil, errors.New("transaction Runtime credential validation is not configured")
 	}
-	return NewRuntimeCredentialRepository(tx), nil
+	return runtimeCredentialValidator{NewRuntimeCredentialRepository(tx), s.cipher}, nil
 }
 
 func (s *RuntimeCredentialService) WithCredentialReferences(ctx context.Context, fn func() error) error {

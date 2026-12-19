@@ -6985,7 +6985,7 @@ paths:
         '409': {$ref: '#/components/responses/Conflict'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '500': {$ref: '#/components/responses/InternalError'}
-        '503': {$ref: '#/components/responses/StorageTransactionConflict'}
+        '503': {$ref: '#/components/responses/RuntimeCredentialMutationUnavailable'}
 
   /v1/operations/runtime-configs/{name}/versions/{version}:
     parameters:
@@ -7083,7 +7083,7 @@ paths:
         '412': {$ref: '#/components/responses/PreconditionFailed'}
         '413': {$ref: '#/components/responses/PayloadTooLarge'}
         '500': {$ref: '#/components/responses/InternalError'}
-        '503': {$ref: '#/components/responses/StorageTransactionConflict'}
+        '503': {$ref: '#/components/responses/RuntimeCredentialMutationUnavailable'}
     delete:
       operationId: deleteRuntimeLabel
       tags: [Operations]
@@ -18120,6 +18120,43 @@ components:
           $ref: '#/components/schemas/RuntimeCredentialId'
         caBundlePem: {$ref: '#/components/schemas/CABundlePEM'}
         requestTimeoutSeconds: {type: integer, minimum: 1, maximum: 120}
+    MCPGatewayEndpoint:
+      type: string
+      format: uri
+      minLength: 8
+      maxLength: 2048
+      pattern: '^(https://[^/?#@\s]+(?:/[^?#\s]*)?|http://(?:127\.0\.0\.1|\[::1\])(?::[0-9]+)?(?:/[^?#\s]*)?)$'
+      description: Exact HTTPS MCP endpoint without userinfo, query or fragment. HTTP is allowed only for isolated 127.0.0.1 and [::1] fixtures. Path and trailing slash remain significant; Runtime never follows redirects. The Server additionally validates authority and port syntax.
+    MCPConnectTimeoutSeconds:
+      type: integer
+      minimum: 1
+      maximum: 60
+      default: 10
+    MCPRPCTimeoutSeconds:
+      type: integer
+      minimum: 1
+      maximum: 600
+      default: 60
+    RuntimeMCPConfig:
+      type: object
+      additionalProperties: false
+      required: [endpoint, credential]
+      properties:
+        endpoint: { $ref: "#/components/schemas/MCPGatewayEndpoint" }
+        credential: { $ref: "#/components/schemas/RuntimeCredentialId" }
+        caBundlePem: { $ref: "#/components/schemas/CABundlePEM" }
+        connectTimeoutSeconds:
+          { type: integer, minimum: 1, maximum: 60, default: 10 }
+        rpcTimeoutSeconds:
+          { type: integer, minimum: 1, maximum: 600, default: 60 }
+    NormalizedRuntimeMCPConfig:
+      allOf:
+        - {$ref: '#/components/schemas/RuntimeMCPConfig'}
+        - type: object
+          required: [connectTimeoutSeconds, rpcTimeoutSeconds]
+          properties:
+            connectTimeoutSeconds: {$ref: '#/components/schemas/MCPConnectTimeoutSeconds'}
+            rpcTimeoutSeconds: {$ref: '#/components/schemas/MCPRPCTimeoutSeconds'}
     RuntimeLLMGatewayAuthorPatch:
       type: object
       additionalProperties: false
@@ -18137,23 +18174,27 @@ components:
       minProperties: 1
       properties:
         llmGateway:
-          $ref: '#/components/schemas/RuntimeLLMGatewayAuthorPatch'
+          $ref: "#/components/schemas/RuntimeLLMGatewayAuthorPatch"
         telemetry:
           oneOf:
-            - {$ref: '#/components/schemas/RuntimeTelemetryConfig'}
-            - {type: 'null'}
+            - { $ref: "#/components/schemas/RuntimeTelemetryConfig" }
+            - { type: "null" }
         httpProxy:
           oneOf:
-            - {$ref: '#/components/schemas/RuntimeHTTPProxyConfig'}
-            - {type: 'null'}
+            - { $ref: "#/components/schemas/RuntimeHTTPProxyConfig" }
+            - { type: "null" }
         caido:
           oneOf:
-            - {$ref: '#/components/schemas/RuntimeCaidoConfig'}
-            - {type: 'null'}
+            - { $ref: "#/components/schemas/RuntimeCaidoConfig" }
+            - { type: "null" }
         interactsh:
           oneOf:
-            - {$ref: '#/components/schemas/RuntimeInteractshConfig'}
-            - {type: 'null'}
+            - { $ref: "#/components/schemas/RuntimeInteractshConfig" }
+            - { type: "null" }
+        mcp:
+          oneOf:
+            - { $ref: "#/components/schemas/RuntimeMCPConfig" }
+            - { type: "null" }
     RuntimeConfigAuthorSpec:
       type: object
       minProperties: 1
@@ -18188,23 +18229,27 @@ components:
       minProperties: 1
       properties:
         llmGateway:
-          $ref: '#/components/schemas/RuntimeLLMGatewayPatch'
+          $ref: "#/components/schemas/RuntimeLLMGatewayPatch"
         telemetry:
           oneOf:
-            - {$ref: '#/components/schemas/RuntimeTelemetryConfig'}
-            - {type: 'null'}
+            - { $ref: "#/components/schemas/RuntimeTelemetryConfig" }
+            - { type: "null" }
         httpProxy:
           oneOf:
-            - {$ref: '#/components/schemas/RuntimeHTTPProxyConfig'}
-            - {type: 'null'}
+            - { $ref: "#/components/schemas/RuntimeHTTPProxyConfig" }
+            - { type: "null" }
         caido:
           oneOf:
-            - {$ref: '#/components/schemas/RuntimeCaidoConfig'}
-            - {type: 'null'}
+            - { $ref: "#/components/schemas/RuntimeCaidoConfig" }
+            - { type: "null" }
         interactsh:
           oneOf:
-            - {$ref: '#/components/schemas/RuntimeInteractshConfig'}
-            - {type: 'null'}
+            - { $ref: "#/components/schemas/RuntimeInteractshConfig" }
+            - { type: "null" }
+        mcp:
+          oneOf:
+            - { $ref: "#/components/schemas/NormalizedRuntimeMCPConfig" }
+            - { type: "null" }
     RuntimePlannerPatch:
       type: object
       additionalProperties: false
@@ -18274,7 +18319,21 @@ components:
         config: {$ref: '#/components/schemas/RuntimeConfigRef'}
     RuntimeCredentialKind:
       type: string
-      enum: [otlp-headers@1, http-proxy-basic@1, http-proxy-bearer@1, caido-bearer@1, interactsh-token@1, http-origin-basic@1, http-origin-bearer@1, target-basic@1, target-bearer@1, target-cookies@1, target-api-keys@1]
+      enum:
+        [
+          otlp-headers@1,
+          http-proxy-basic@1,
+          http-proxy-bearer@1,
+          caido-bearer@1,
+          interactsh-token@1,
+          mcp-gateway-key@1,
+          http-origin-basic@1,
+          http-origin-bearer@1,
+          target-basic@1,
+          target-bearer@1,
+          target-cookies@1,
+          target-api-keys@1,
+        ]
     RuntimeCredentialMetadata:
       type: object
       additionalProperties: false
@@ -18314,42 +18373,38 @@ components:
       properties:
         username: {$ref: '#/components/schemas/BasicCredentialUsername'}
         password: {$ref: '#/components/schemas/BasicCredentialPassword'}
+    RuntimeCredentialToken:
+      type: string
+      minLength: 1
+      maxLength: 8192
+      pattern: '^[!-~]+(?:[ \t]+[!-~]+)*$'
+      writeOnly: true
+      description: An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
     HTTPProxyBearerMaterial:
       type: object
       additionalProperties: false
       required: [token]
       properties:
-        token:
-          type: string
-          minLength: 1
-          maxLength: 8192
-          pattern: '^[!-~]+(?:[ \t]+[!-~]+)*$'
-          writeOnly: true
-          description: An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
+        token: { $ref: "#/components/schemas/RuntimeCredentialToken" }
     CaidoBearerMaterial:
       type: object
       additionalProperties: false
       required: [token]
       properties:
-        token:
-          type: string
-          minLength: 1
-          maxLength: 8192
-          pattern: '^[!-~]+(?:[ \t]+[!-~]+)*$'
-          writeOnly: true
-          description: An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
+        token: { $ref: "#/components/schemas/RuntimeCredentialToken" }
     InteractshTokenMaterial:
       type: object
       additionalProperties: false
       required: [token]
       properties:
-        token:
-          type: string
-          minLength: 1
-          maxLength: 8192
-          pattern: '^[!-~]+(?:[ \t]+[!-~]+)*$'
-          writeOnly: true
-          description: An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
+        token: { $ref: "#/components/schemas/RuntimeCredentialToken" }
+    MCPGatewayKeyMaterial:
+      type: object
+      additionalProperties: false
+      required: [endpoint, token]
+      properties:
+        endpoint: { $ref: "#/components/schemas/MCPGatewayEndpoint" }
+        token: { $ref: "#/components/schemas/RuntimeCredentialToken" }
     BasicCredentialUsername:
       type: string
       minLength: 1
@@ -18377,13 +18432,7 @@ components:
       additionalProperties: false
       required: [token]
       properties:
-        token:
-          type: string
-          minLength: 1
-          maxLength: 8192
-          pattern: '^[!-~]+(?:[ \t]+[!-~]+)*$'
-          writeOnly: true
-          description: An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
+        token: { $ref: "#/components/schemas/RuntimeCredentialToken" }
     TargetBasicMaterial:
       type: object
       additionalProperties: false
@@ -18396,13 +18445,7 @@ components:
       additionalProperties: false
       required: [token]
       properties:
-        token:
-          type: string
-          minLength: 1
-          maxLength: 8192
-          pattern: '^[!-~]+(?:[ \t]+[!-~]+)*$'
-          writeOnly: true
-          description: An HTTP/1.1 field value sent unchanged by every client (RCF-R114), visible ASCII characters with runs of space or tab only between them.
+        token: { $ref: "#/components/schemas/RuntimeCredentialToken" }
     TargetCookiesMaterial:
       type: object
       additionalProperties: false
@@ -18456,79 +18499,134 @@ components:
           additionalProperties: false
           required: [credentialId, kind, material]
           properties:
-            credentialId: {$ref: '#/components/schemas/RuntimeCredentialId'}
-            kind: {type: string, const: otlp-headers@1}
-            material: {$ref: '#/components/schemas/OTLPHeadersMaterial', writeOnly: true}
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: otlp-headers@1 }
+            material:
+              {
+                $ref: "#/components/schemas/OTLPHeadersMaterial",
+                writeOnly: true,
+              }
         - type: object
           additionalProperties: false
           required: [credentialId, kind, material]
           properties:
-            credentialId: {$ref: '#/components/schemas/RuntimeCredentialId'}
-            kind: {type: string, const: http-proxy-basic@1}
-            material: {$ref: '#/components/schemas/HTTPProxyBasicMaterial', writeOnly: true}
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: http-proxy-basic@1 }
+            material:
+              {
+                $ref: "#/components/schemas/HTTPProxyBasicMaterial",
+                writeOnly: true,
+              }
         - type: object
           additionalProperties: false
           required: [credentialId, kind, material]
           properties:
-            credentialId: {$ref: '#/components/schemas/RuntimeCredentialId'}
-            kind: {type: string, const: http-proxy-bearer@1}
-            material: {$ref: '#/components/schemas/HTTPProxyBearerMaterial', writeOnly: true}
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: http-proxy-bearer@1 }
+            material:
+              {
+                $ref: "#/components/schemas/HTTPProxyBearerMaterial",
+                writeOnly: true,
+              }
         - type: object
           additionalProperties: false
           required: [credentialId, kind, material]
           properties:
-            credentialId: {$ref: '#/components/schemas/RuntimeCredentialId'}
-            kind: {type: string, const: caido-bearer@1}
-            material: {$ref: '#/components/schemas/CaidoBearerMaterial', writeOnly: true}
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: caido-bearer@1 }
+            material:
+              {
+                $ref: "#/components/schemas/CaidoBearerMaterial",
+                writeOnly: true,
+              }
         - type: object
           additionalProperties: false
           required: [credentialId, kind, material]
           properties:
-            credentialId: {$ref: '#/components/schemas/RuntimeCredentialId'}
-            kind: {type: string, const: interactsh-token@1}
-            material: {$ref: '#/components/schemas/InteractshTokenMaterial', writeOnly: true}
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: interactsh-token@1 }
+            material:
+              {
+                $ref: "#/components/schemas/InteractshTokenMaterial",
+                writeOnly: true,
+              }
         - type: object
           additionalProperties: false
           required: [credentialId, kind, material]
           properties:
-            credentialId: {$ref: '#/components/schemas/RuntimeCredentialId'}
-            kind: {type: string, const: http-origin-basic@1}
-            material: {$ref: '#/components/schemas/HTTPOriginBasicMaterial', writeOnly: true}
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: mcp-gateway-key@1 }
+            material:
+              {
+                $ref: "#/components/schemas/MCPGatewayKeyMaterial",
+                writeOnly: true,
+              }
         - type: object
           additionalProperties: false
           required: [credentialId, kind, material]
           properties:
-            credentialId: {$ref: '#/components/schemas/RuntimeCredentialId'}
-            kind: {type: string, const: http-origin-bearer@1}
-            material: {$ref: '#/components/schemas/HTTPOriginBearerMaterial', writeOnly: true}
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: http-origin-basic@1 }
+            material:
+              {
+                $ref: "#/components/schemas/HTTPOriginBasicMaterial",
+                writeOnly: true,
+              }
         - type: object
           additionalProperties: false
           required: [credentialId, kind, material]
           properties:
-            credentialId: {$ref: '#/components/schemas/RuntimeCredentialId'}
-            kind: {type: string, const: target-basic@1}
-            material: {$ref: '#/components/schemas/TargetBasicMaterial', writeOnly: true}
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: http-origin-bearer@1 }
+            material:
+              {
+                $ref: "#/components/schemas/HTTPOriginBearerMaterial",
+                writeOnly: true,
+              }
         - type: object
           additionalProperties: false
           required: [credentialId, kind, material]
           properties:
-            credentialId: {$ref: '#/components/schemas/RuntimeCredentialId'}
-            kind: {type: string, const: target-bearer@1}
-            material: {$ref: '#/components/schemas/TargetBearerMaterial', writeOnly: true}
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: target-basic@1 }
+            material:
+              {
+                $ref: "#/components/schemas/TargetBasicMaterial",
+                writeOnly: true,
+              }
         - type: object
           additionalProperties: false
           required: [credentialId, kind, material]
           properties:
-            credentialId: {$ref: '#/components/schemas/RuntimeCredentialId'}
-            kind: {type: string, const: target-cookies@1}
-            material: {$ref: '#/components/schemas/TargetCookiesMaterial', writeOnly: true}
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: target-bearer@1 }
+            material:
+              {
+                $ref: "#/components/schemas/TargetBearerMaterial",
+                writeOnly: true,
+              }
         - type: object
           additionalProperties: false
           required: [credentialId, kind, material]
           properties:
-            credentialId: {$ref: '#/components/schemas/RuntimeCredentialId'}
-            kind: {type: string, const: target-api-keys@1}
-            material: {$ref: '#/components/schemas/TargetAPIKeysMaterial', writeOnly: true}
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: target-cookies@1 }
+            material:
+              {
+                $ref: "#/components/schemas/TargetCookiesMaterial",
+                writeOnly: true,
+              }
+        - type: object
+          additionalProperties: false
+          required: [credentialId, kind, material]
+          properties:
+            credentialId: { $ref: "#/components/schemas/RuntimeCredentialId" }
+            kind: { type: string, const: target-api-keys@1 }
+            material:
+              {
+                $ref: "#/components/schemas/TargetAPIKeysMaterial",
+                writeOnly: true,
+              }
     PinnedRuntimeConfig:
       type: object
       additionalProperties: false
@@ -18559,17 +18657,24 @@ components:
           type: array
           maxItems: 32
           items: {$ref: '#/components/schemas/RuntimeConfigRef'}
+    MCPRuntimeFieldOrigin:
+      allOf:
+        - {$ref: '#/components/schemas/RuntimeFieldOrigin'}
+        - type: object
+          properties:
+            layer: {type: string, enum: [default, run_labels]}
     StageRuntimeOrigins:
       type: object
       additionalProperties: false
       properties:
-        llmGateway: {$ref: '#/components/schemas/RuntimeFieldOrigin'}
-        llmCredential: {$ref: '#/components/schemas/RuntimeFieldOrigin'}
-        workerTelemetry: {$ref: '#/components/schemas/RuntimeFieldOrigin'}
-        httpProxy: {$ref: '#/components/schemas/RuntimeFieldOrigin'}
-        interactsh: {$ref: '#/components/schemas/RuntimeFieldOrigin'}
-        caido: {$ref: '#/components/schemas/RuntimeFieldOrigin'}
-        plannerTelemetry: {$ref: '#/components/schemas/RuntimeFieldOrigin'}
+        llmGateway: { $ref: "#/components/schemas/RuntimeFieldOrigin" }
+        llmCredential: { $ref: "#/components/schemas/RuntimeFieldOrigin" }
+        workerTelemetry: { $ref: "#/components/schemas/RuntimeFieldOrigin" }
+        httpProxy: { $ref: "#/components/schemas/RuntimeFieldOrigin" }
+        interactsh: { $ref: "#/components/schemas/RuntimeFieldOrigin" }
+        caido: { $ref: "#/components/schemas/RuntimeFieldOrigin" }
+        mcp: { $ref: "#/components/schemas/RuntimeFieldOrigin" }
+        plannerTelemetry: { $ref: "#/components/schemas/RuntimeFieldOrigin" }
     StageRuntimeAllocation:
       type: object
       additionalProperties: false

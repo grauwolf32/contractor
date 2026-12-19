@@ -9,6 +9,7 @@ from fakes.spec import allocation_spec
 from pydantic import ValidationError
 
 from contractor_runtime.contracts.allocation import AllocationSpec
+from contractor_runtime.contracts.settings import RuntimeCredentialRef
 from contractor_runtime.digests import (
     TemplateDigestMismatch,
     verify_model_policy_digest,
@@ -16,6 +17,22 @@ from contractor_runtime.digests import (
 )
 
 FIXTURES = Path(__file__).parents[2] / "api" / "testdata" / "v1alpha1" / "valid"
+
+
+def test_mcp_credential_kind_matches_both_private_schemas() -> None:
+    from jsonschema import Draft202012Validator
+
+    for name in ("allocation", "engagement"):
+        source = Path(__file__).parents[2] / "api" / "v1alpha1" / f"{name}.schema.json"
+        schema = json.loads(source.read_text())["$defs"]["RuntimeCredentialRef"]
+        validator = Draft202012Validator(schema)
+        valid = {"credentialId": "docs-key", "kind": "mcp-gateway-key@1"}
+        assert validator.is_valid(valid)
+        assert RuntimeCredentialRef.model_validate(valid).kind == "mcp-gateway-key@1"
+        invalid = dict(valid, kind="mcp-gateway-key@2")
+        assert not validator.is_valid(invalid)
+        with pytest.raises(ValidationError):
+            RuntimeCredentialRef.model_validate(invalid)
 
 
 def test_shared_optional_summarizer_round_trips_on_both_allocation_contracts() -> None:

@@ -348,6 +348,7 @@ _FORBIDDEN_RUNTIME_HEADERS = frozenset(
 RuntimeCredentialKind = Literal[
     "caido-bearer@1",
     "interactsh-token@1",
+    "mcp-gateway-key@1",
     "http-origin-basic@1",
     "http-origin-bearer@1",
     "http-proxy-basic@1",

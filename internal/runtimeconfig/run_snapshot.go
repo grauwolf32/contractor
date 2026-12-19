@@ -222,6 +222,7 @@ func collectCredentialIDs(spec Spec, llm, runtime map[string]struct{}) {
 		atomicProxyCredential(spec.Worker.HTTPProxy),
 		atomicCaidoCredential(spec.Worker.Caido),
 		atomicInteractshCredential(spec.Worker.Interactsh),
+		atomicMCPCredential(spec.Worker.MCP),
 		atomicTelemetryCredential(spec.Planner.Telemetry),
 	} {
 		if credentialID != "" {
@@ -252,6 +253,13 @@ func atomicCaidoCredential(value AtomicPatch[CaidoConfig]) string {
 }
 
 func atomicInteractshCredential(value AtomicPatch[InteractshConfig]) string {
+	if value.Present && !value.Clear {
+		return value.Value.Credential
+	}
+	return ""
+}
+
+func atomicMCPCredential(value AtomicPatch[MCPConfig]) string {
 	if value.Present && !value.Clear {
 		return value.Value.Credential
 	}

@@ -737,6 +737,8 @@ its owning requirement.
 | `LIM-RCF-25` | 1–63 ASCII bytes | Runtime label name | Server (Run creation, binding and Agent-label mutations) | [RCF-R117](../configuration/runtime-config.md) |
 | `LIM-RCF-26` | 32 unique labels | Runtime labels per Run and per Runtime Agent | Server (Run creation and Agent-label mutation) | [RCF-R119](../configuration/runtime-config.md) |
 | `LIM-RCF-27` | exactly 1 active default binding | Control Plane label bindings | Control Plane database (migration and binding mutations) | [RCF-R122](../configuration/runtime-config.md) |
+| `LIM-MCP-1` | 1–60 s, default 10 s | MCP Gateway connect timeout | RuntimeConfig publication and strict normalized read | [RCF-R186](../configuration/runtime-config.md) |
+| `LIM-MCP-2` | 1–600 s, default 60 s | MCP Gateway RPC timeout | RuntimeConfig publication and strict normalized read | [RCF-R186](../configuration/runtime-config.md) |
 | `LIM-RCF-28` | at least 120 s, default 180 s | RuntimeSettings.requestTimeoutSeconds (allocation-local outbound request budget) | Server | [RCF-R161](../configuration/runtime-config.md) |
 | `LIM-RCF-29` | positive integer at most 2^31-1 | gatewayPolicy tpmLimit, rpmLimit and maxParallelRequests | Server credential creation (before any Gateway call) | [RCF-R63](../configuration/runtime-config.md) |
 | `LIM-RCF-30` | 1–128 pairs; name 1–256 ASCII token bytes, value 0–8192 ASCII cookie-octets | target-cookies@1 supplied cookies | Go/Python/schema and Server credential creation | [RCF-R184](../configuration/runtime-config.md) |

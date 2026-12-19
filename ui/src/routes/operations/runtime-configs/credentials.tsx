@@ -28,15 +28,21 @@ import { OpsSection } from "../common";
 import { InUseErrorDetails } from "../in-use-details";
 import { ruleMessage } from "./identity";
 
-type CredentialKind = CreateRuntimeCredentialRequest["kind"];
+// MCP connection setup is delivered with the connection UI; the API already
+// accepts its exact scoped material. Existing forms must not submit token-only MCP keys.
+type CredentialKind = Exclude<
+  CreateRuntimeCredentialRequest["kind"],
+  "mcp-gateway-key@1"
+>;
 
-/** Every kind the contract accepts, in the order the form offers them. */
-const KIND_LABELS: Record<CredentialKind, string> = {
+/** Names for every kind the contract accepts. MCP setup has its own form. */
+const KIND_LABELS: Record<CreateRuntimeCredentialRequest["kind"], string> = {
   "otlp-headers@1": "OTLP headers",
   "http-proxy-basic@1": "HTTP proxy basic auth",
   "http-proxy-bearer@1": "HTTP proxy bearer token",
   "caido-bearer@1": "Caido bearer token",
   "interactsh-token@1": "Interactsh server token",
+  "mcp-gateway-key@1": "MCP Gateway key",
   "http-origin-basic@1": "HTTP origin basic auth",
   "http-origin-bearer@1": "HTTP origin bearer token",
   "target-basic@1": "HTTP target basic auth",
@@ -66,7 +72,7 @@ export function RuntimeCredentialCreateForm({
   // MAC detects changed material; a draft keyring would retain the secret.
   const creationAttempt = useRef<{
     credentialId: string;
-    kind: CredentialKind;
+    kind: CreateRuntimeCredentialRequest["kind"];
     key: string;
   } | null>(null);
   const [credentialId, setCredentialId] = useState("");
@@ -286,11 +292,13 @@ export function RuntimeCredentialCreateForm({
                   clearSecretFields();
                 }}
               >
-                {Object.entries(KIND_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
+                {Object.entries(KIND_LABELS)
+                  .filter(([value]) => value !== "mcp-gateway-key@1")
+                  .map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
               </select>
             )}
           </Field>

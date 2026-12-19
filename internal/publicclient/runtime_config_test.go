@@ -19,6 +19,7 @@ func TestTypedRuntimeConfigRequestsPreservePatchStates(t *testing.T) {
 	telemetry := publicapi.RuntimeTelemetryConfig{Adapter: "otlp-http@1", Endpoint: "https://otel.example/v1/traces"}
 	proxy := publicapi.RuntimeHTTPProxyConfig{Adapter: "http-proxy@1", ProxyUrl: "http://proxy.example:8080", Targets: []publicapi.RuntimeHTTPProxyConfigTargets{publicapi.ToolHttp}}
 	caido := publicapi.RuntimeCaidoConfig{Adapter: "caido-graphql@1", Endpoint: "https://caido.example/graphql"}
+	mcp := publicapi.RuntimeMCPConfig{Endpoint: "https://gateway.example/docs/mcp/", Credential: "docs-key"}
 	for _, field := range []struct {
 		name  string
 		path  []string
@@ -33,6 +34,9 @@ func TestTypedRuntimeConfigRequestsPreservePatchStates(t *testing.T) {
 		}},
 		{"worker Caido", []string{"spec", "worker", "caido"}, caido, func(d *publicapi.RuntimeConfigAuthorDocument, s string) {
 			d.Spec.Worker.Caido = runtimeNullableState(s, caido)
+		}},
+		{"worker MCP", []string{"spec", "worker", "mcp"}, mcp, func(d *publicapi.RuntimeConfigAuthorDocument, s string) {
+			d.Spec.Worker.Mcp = runtimeNullableState(s, mcp)
 		}},
 		{"planner telemetry", []string{"spec", "planner", "telemetry"}, telemetry, func(d *publicapi.RuntimeConfigAuthorDocument, s string) {
 			if s != "absent" {
