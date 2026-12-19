@@ -38,6 +38,8 @@ from contractor_runtime.factories import (
     WorkerRuntimeFactory,
     tool_infrastructure_channels,
 )
+from contractor_runtime.mcp_client.errors import MCPError
+from contractor_runtime.mcp_client.session import MCPSessionOwner
 from contractor_runtime.projectfs import (
     DirectWorkspaceSession,
     WorkspaceStorageError,
@@ -112,6 +114,7 @@ class AllocationPreparation:
         self.worker: WorkerRuntime | None = None
         self.execution: PreparedExecution | None = None
         self.http_transport: HTTPTransport | None = None
+        self.mcp: MCPSessionOwner | None = None
 
     async def build(
         self,
@@ -141,6 +144,32 @@ class AllocationPreparation:
             now=self._now,
             private_bypass_hosts=self._private_bypass_hosts,
         )
+        if spec.runtime_settings.mcp is not None:
+            selected = [
+                name
+                for selection in spec.agent_template.toolsets
+                if selection.ref.toolset_id == "mcp"
+                for name in selection.tools
+            ]
+            self.mcp = MCPSessionOwner(
+                spec.runtime_settings.mcp,
+                selected,
+                runtime_timeout_seconds=spec.runtime_settings.request_timeout_seconds,
+                proxy=self.adapter_host.handles.tool_http,
+                forbidden_origins=(spec.runtime_settings.artifact_api_url, self._a2a_base_url),
+            )
+            try:
+                await self.mcp.prepare(
+                    deadline=asyncio.get_running_loop().time()
+                    + max(0.0, (adapter_deadline - self._now()).total_seconds())
+                )
+            except MCPError as error:
+                raise AllocationError(
+                    "allocation_preparation_failed",
+                    f"MCP preparation failed ({error.code})",
+                    retryable=error.retryable,
+                    status_code=503 if error.retryable else 422,
+                ) from None
         self.workspace = await sandbox.prepare()
         if spec.workspace is not None:
             if not (self._factories.workspace_provider is not None):
@@ -177,7 +206,7 @@ class AllocationPreparation:
             )
             await self.execution.prepare(deadline=adapter_deadline)
         self.worker_state = WorkerStateStore()
-        self.resources = ToolResources(metrics=self.worker_state.metrics)
+        self.resources = ToolResources(metrics=self.worker_state.metrics, mcp=self.mcp)
         if (
             spec.agent_template.sitemap is not None
             and spec.agent_template.sitemap.collect_observations
@@ -298,6 +327,7 @@ class AllocationPreparation:
             collector=self.collector,
             prepare_response=response,
             http_transport=self.http_transport,
+            mcp=self.mcp,
         )
         return context
 

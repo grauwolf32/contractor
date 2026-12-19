@@ -364,6 +364,74 @@ remote inventory. Freeze the result for the Runtime instance. Production
 registration requires the complete Worker implementation; a test factory can
 qualify the positive contract independently.
 
+**RTA-R131.** Each consuming allocation owns one official MCP SDK 1.30.0
+`ClientSession` and Streamable HTTP client for its RCF-R192 connection. Its
+preparation owner is registered before the first cancellable await. One task
+enters and exits all SDK contexts. Native allocations never construct this
+owner, and SDK imports remain lazy so an unavailable SDK suppresses only MCP.
+Discovery completes before sandbox/tool/Worker creation. No model request is
+made by discovery. Allocation release, rollback, cancellation and lease loss
+close the same owner before disposing adapters. An unconfirmed prepare cleanup
+retains its preparation owner, fences its slot and follows the existing exit
+policy. Release and confirmation cannot report it as cleaned.
+
+**RTA-R132.** The client owns its HTTP pool, cookies and headers. A selected
+`tool-http` proxy supplies a fresh isolated transport using that route's TLS,
+proxy authentication and metrics. The session never closes the borrowed
+adapter. The direct route uses system trust plus the pinned CA, environment
+routing disabled and zero HTTP transport retries. Every request permits only
+the exact pinned URL and POST, GET or DELETE. Artifact API and private A2A
+origins are forbidden, including a different path on the same origin; a separate
+Gateway port on the same machine is independent. Inject `x-litellm-api-key`
+as `Bearer ` followed by the dedicated token. Never infer a model key. Reject
+redirects before the SDK can follow them, unsupported content encodings and
+unsupported successful POST content types. Accept bounded JSON or event-stream
+responses, with or without a session ID. A present session ID is one nonempty
+header of visible ASCII characters under LIM-MCP-5. No request can use an alternate URL,
+resume through `Last-Event-ID` or open a replacement GET stream.
+
+**RTA-R133.** Exhaust discovery under LIM-MCP-4 and LIM-MCP-5. Reject duplicate
+inventory names, repeated/empty cursors, missing selected names, malformed or
+incomplete responses and incompatible selected declarations. Inspect the full
+bounded inventory, even after finding the selection. Freeze exact selected
+names, descriptions and schemas with one canonical digest. Change notifications
+are ignored; no call refreshes declarations or reconnects. Ignore upstream
+initialization instructions and advertise no sampling, roots or elicitation.
+Do not fetch prompts, resources or schema references. CPU-heavy schema, graph
+validation, client trust construction and digest work run in joined threads.
+
+**RTA-R134.** Selected declarations use LIM-MCP-6. Input and output schemas
+must have an object root and use the bounded JSON Schema primitive subset:
+`type`, `properties`, `required`, `additionalProperties`, `items`, `enum`,
+`const`, numeric/string/array/object size bounds, `title`, `description` and
+`default`. Regex, external/local refs, combinators and uniqueness scans are
+unsupported. Literal property names and default data are not interpreted as
+schema keywords. Reopen this subset only for a selected concrete caller with
+bounded validation work and compatible ordinary function conversion.
+
+**RTA-R135.** Validate arguments against the frozen schema before queueing
+or network dispatch, under LIM-MCP-7. One owner serializes calls; a full queue
+rejects locally. An admitted invocation sends one typed SDK tools/call request,
+without the SDK convenience method's schema refresh. Never retry an action.
+Preserve MCP `isError` as business data. A lost, cancelled or timed-out reply
+after possible dispatch is an unknown outcome; a definite authentication or
+route rejection stays distinct. Local setup failures use the existing
+`allocation_preparation_failed` result with a content-free reason and existing
+retryable classification under [FAIL-MCP-1](../platform/failure-model.md).
+Apply the earliest connect/RPC, Runtime request,
+preparation and invocation deadlines; no queued call receives a new budget.
+
+**RTA-R136.** Cleanup stops admission, settles queued callers, joins SDK work
+and closes owned transport once. The first close deadline is at most five
+seconds and can only shorten on later attempts; no retry extends it. A failed
+close retains handles and private values in the fenced owner and cannot confirm
+release. Confirmed close clears retained HTTP headers/cookies and drops private
+settings and declarations. Suppress SDK/HTTP diagnostics only in MCP task
+contexts and emit bounded codes, never raw exceptions, bodies, session IDs,
+headers, endpoints or tokens. Existing allocation fencing and report redaction
+remain authoritative.
+
+
 **RTA-R17.** Probes may create only uniquely named, bounded
 resources below a Runtime-owned probe or work root and must remove them before
 reporting success (LIFE-RTA-7).
