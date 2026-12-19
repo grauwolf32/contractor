@@ -5,12 +5,13 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-144 open tasks: 25 in progress, 106 pending, 4 partial, 9 deferred. 2499 finished: 2474 completed, 25 archived.
+144 open tasks: 26 in progress, 105 pending, 4 partial, 9 deferred. 2499 finished: 2474 completed, 25 archived.
 
 ## In progress
 
 | Task | Epic | Kind | Priority | Title |
 | --- | --- | --- | --- | --- |
+| [V61-006](v61-006-mcp-tools-adk.yml) | runtime-config | feature | P2 | Dispatch selected Gateway functions through ADK with normal Worker accounting |
 | [V261-001](v261-001-stabilize-release-gate-process-tests.yml) | quality | chore | P1 | Restore the deterministic release process gate |
 | [V341-001](v341-001-investigate-ci-tolerance-bumps.yml) | quality | chore | P2 | Investigate tolerances raised to unblock CI |
 | [V401-007](v401-007-runtime-suite-on-macos.yml) | quality | chore | P3 | Make the Runtime suite pass on macOS: declare the Linux-only Podman tests, make the other tests portable and file the macOS defects |
@@ -68,7 +69,6 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V61-006](v61-006-mcp-tools-adk.yml) | feature | P2 | — | Dispatch selected Gateway functions through ADK with normal Worker accounting |
 | [V61-007](v61-007-toolset-configuration-read-api.yml) | feature | P2 | — | Show Workflow MCP requirements and safe LiteLLM connection coverage in existing reads |
 | [V61-008](v61-008-toolset-connections-ui.yml) | feature | P2 | V61-007 | Select a LiteLLM MCP connection at launch and recover interrupted Operations setup |
 | [V61-009](v61-009-toolset-configuration-release.yml) | feature | P2 | V61-006, V61-008 | Verify an ordinary Run through the LiteLLM MCP Gateway, Runtime, ADK and browser |

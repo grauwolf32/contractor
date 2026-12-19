@@ -19,6 +19,7 @@ from google.adk.models.base_llm import BaseLlm
 from google.adk.runners import Runner
 from google.adk.sessions import BaseSessionService
 from google.adk.sessions.base_session_service import GetSessionConfig
+from google.adk.tools.base_tool import BaseTool
 from google.genai import types
 
 from contractor_runtime._allocation_errors import ArtifactAPIError, ArtifactClientError
@@ -109,7 +110,7 @@ from contractor_runtime.worker.failures import (
     _gateway_worker_failure,
     _session_failure,
 )
-from contractor_runtime.worker.function_tools import ContractorFunctionTool
+from contractor_runtime.worker.function_tools import ContractorBaseTool, ContractorFunctionTool
 from contractor_runtime.worker.guidance import capacity_content
 from contractor_runtime.worker.handoff import FINALIZE_HANDOFF, HandoffCorrection, HandoffFinalizer
 from contractor_runtime.worker.history import ToolHistory
@@ -234,7 +235,13 @@ class AdkWorkerRuntime:
         self._resources.image_input.supports_images = policy.supports_images
         generation = generation_config(policy)
         adk_tools = [
-            ContractorFunctionTool(
+            ContractorBaseTool(
+                tool,
+                logical_invocation_id=self._logical_tool_invocation,
+                deadline=self._tool_invocation_deadline,
+            )
+            if isinstance(tool, BaseTool)
+            else ContractorFunctionTool(
                 tool, logical_invocation_id=self._logical_tool_invocation, action=action
             )
             for selected in context.tools.values()
@@ -1506,6 +1513,11 @@ class AdkWorkerRuntime:
     def _fence_compacted_session(self) -> None:
         self._accepting = False
         self._session_lifecycle.fence()
+
+    def _tool_invocation_deadline(self) -> float:
+        if self._invocation.deadline is None:
+            raise RuntimeError("tool invocation deadline is unavailable")
+        return self._invocation.deadline.when
 
     def _logical_tool_invocation(self, tool_context: Any) -> str:
         return self._plugin.logical_invocation_id_for_tool(tool_context)

@@ -760,8 +760,10 @@ and provider safety failures keep their own classification and precedence.
 
 **WRK-R60.** The secret-retention scan (`unsafe_worker_result`)
 covers every allocation RuntimeSettings credential: the LLM Gateway token,
-telemetry header values, HTTP proxy credentials, the Caido bearer token and
-the credentials Runtime injects for the HTTP origin target. Endpoints and CA
+telemetry header values, HTTP proxy credentials, the Caido and Interactsh bearer
+tokens, the dedicated MCP token and the credentials Runtime injects for the HTTP
+origin target. MCP tool conversion additionally protects allocation session IDs
+and cookie values under [TLS-R57](../tools/toolsets.md). Endpoints and CA
 bundles are not credentials, and results may name them (a same-host deployment
 audits services next to its own); the Agent Card check additionally rejects
 those.
@@ -2470,3 +2472,11 @@ recreates the author's logical identity and consumed budgets, reserves
 prior operation numbers and adds a new user turn with the join task
 and ordered exact references. A fresh join starts an ordinary Worker.
 Never merge branch transcripts or copy allocation-local files.
+
+**WRK-R214.** Selected MCP functions participate in the ordinary main Worker's
+model, tool and token accounting through [TLS-R56](../tools/toolsets.md).
+Discovery consumes no model call. Parallel siblings require individual admission
+before execution. Failed arguments consume the admitted tool attempt without a
+remote call. A business error or lost reply is recorded once under its safe
+category, with no automatic remote replay. Summary, compaction, correction-only
+and Planner requests receive no MCP tools. Model-free Workers remain excluded.

@@ -312,7 +312,7 @@ def test_known_auth_rejection_stays_distinct_from_lost_reply_and_business_error(
             await owner.prepare(deadline=deadline())
             server.result["isError"] = True
             result = await owner.call("search", {"query": "business"}, deadline=deadline())
-            assert result.isError
+            assert result.response.isError
             server.status = 401
             with pytest.raises(MCPError, match="authentication_failed"):
                 await owner.call("search", {"query": "auth"}, deadline=deadline())

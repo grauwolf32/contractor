@@ -5,7 +5,7 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 deferral:
   date: "2026-10-11"
   previous_status: pending
@@ -45,6 +45,15 @@ context:
     - docs/spec/execution/runs.md#RUN-R116
     - docs/spec/execution/runs.md#RUN-R118
     - docs/spec/configuration/agent-templates.md#TPL-R31
+  boundary_decision: >-
+    Allocation preparation owns the single MCP network session and frozen inventory; the
+    Toolset borrows it. A common BaseTool boundary carries raw arguments, logical identity and
+    the original invocation deadline while native callables retain ContractorFunctionTool.
+    Reply settlement pairs the result with private HTTP values before cleanup can erase them.
+    Frozen declarations survive a lost transport for the next failure-bearing model turn;
+    execution cannot create another session. Runtime owns final result assembly. The historical
+    model-structured finalizer path is retired; current completion consumers are checked instead.
+    Revisit only for a concrete new schema/content caller. V61-012 separately bounds HTTP state.
   reuse: >-
     Port suitable archived MCP tool wrappers into current factories.py, worker/runtime.py,
     worker/function_tools.py and instrumentation.py. Use llm/request.py and the existing Worker
@@ -126,7 +135,7 @@ acceptance_criteria:
 tests:
   - command: "cd runtime && uv run --frozen pytest -W error tests/test_mcp_adk.py tests/test_mcp_toolset.py tests/test_mcp_lifecycle.py tests/test_instrumentation.py tests/test_adk_runtime_ceilings.py"
     covers: [A1, A2, A3]
-  - command: "cd runtime && uv run --frozen pytest -W error tests/test_capabilities.py tests/test_worker_compaction.py tests/test_worker_summarizer.py tests/test_result_finalizer.py tests/test_tool_worker.py"
+  - command: "cd runtime && uv run --frozen pytest -W error tests/test_capabilities.py tests/test_worker_compaction.py tests/test_worker_summarizer.py tests/test_worker_completion.py tests/test_tool_worker.py"
     covers: [A1, A3]
   - command: "make test-litellm-mcp-contract"
     covers: [A1, A2, A3]
@@ -135,3 +144,24 @@ verification_requirements:
     Add the focused MCP tests and run the pinned contract through production Worker construction.
     Compare scripted model and service counters with actual callback events and usage. Reject mocks
     of the final ADK invocation as sole proof.
+
+verification:
+  date: "2026-12-19"
+  focused_tests: >-
+    141 MCP tools, real ADK, HTTP state, SDK session, lifecycle, bounds, redaction and
+    production capability tests passed with -W error, zero failures or skips. 115 existing
+    function boundary, instrumentation and ceiling consumers passed. 219 existing compaction,
+    summary, completion and model-free Worker consumers passed. These are targeted files,
+    not a full component suite.
+  gateway: >-
+    All 17 mandatory pinned LiteLLM/ADK cases passed without skips, including four production
+    allocation preparation and Worker construction cases. Mixed success, business failure and
+    response loss each used two model calls, two tool attempts and 23 tokens, with exactly one
+    upstream lookup. A one-tool budget admitted the native call only and retained eight tokens.
+  checks: >-
+    Focused Ruff, all four import contracts, locked dependency consistency, specification and
+    strict shared-fixture/task gates passed. No public wire or generated clients changed.
+  evidence: tasks/evidence/v61-006-adk-gateway-20261219.json
+  cleanup: >-
+    The fixture explicitly dropped and verified its database, then removed its containers,
+    network and volume. No live model, Eval, demo mutation, deployment or full suite was run.

@@ -61,6 +61,7 @@ from contractor_runtime.toolsets.filesystem.tools import FilesystemToolsetFactor
 from contractor_runtime.toolsets.http.tools import HTTPToolsetFactory
 from contractor_runtime.toolsets.interactsh.tools import InteractshToolsetFactory
 from contractor_runtime.toolsets.likec4.tools import LikeC4ToolsetFactory
+from contractor_runtime.toolsets.mcp.factory import MCPToolsetFactory
 from contractor_runtime.toolsets.memory.tools import MemoryToolsetFactory
 from contractor_runtime.toolsets.openapi.tools import OpenAPIToolsetFactory
 from contractor_runtime.toolsets.project_assistant.tools import ProjectAssistantFactory
@@ -346,6 +347,7 @@ def built_in_factories(
                 if execution_lifecycle
                 else {}
             ),
+            MCPToolsetFactory.ref: MCPToolsetFactory(),
             BrowserToolsetFactory.ref: BrowserToolsetFactory(artifact_client_factory),
             artifact_toolset.ref: artifact_toolset,
             ProjectAssistantFactory.ref: ProjectAssistantFactory(artifact_client_factory),

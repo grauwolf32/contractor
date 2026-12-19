@@ -6,7 +6,7 @@ import asyncio
 import copy
 from collections.abc import Sequence
 from contextlib import AsyncExitStack
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
@@ -38,12 +38,20 @@ MAX_DESCRIPTION_BYTES = 4096
 DEFAULT_CLOSE_SECONDS = 5.0
 
 
+@dataclass(frozen=True, slots=True)
+class MCPCallResult:
+    """Keep the typed reply paired with its private HTTP state at settlement."""
+
+    response: types.CallToolResult = field(repr=False)
+    private_values: tuple[str, ...] = field(repr=False)
+
+
 @dataclass(slots=True, repr=False)
 class _Call:
     name: str
     arguments: dict[str, Any]
     deadline: float
-    result: asyncio.Future[types.CallToolResult]
+    result: asyncio.Future[MCPCallResult]
     dispatched: bool = False
 
 
@@ -122,9 +130,7 @@ class MCPSessionOwner:
             self._request_close()
             raise MCPError("prepare_timeout", retryable=True) from None
 
-    async def call(
-        self, name: str, arguments: dict[str, Any], *, deadline: float
-    ) -> types.CallToolResult:
+    async def call(self, name: str, arguments: dict[str, Any], *, deadline: float) -> MCPCallResult:
         if self._closing or self.schema_digest is None:
             raise MCPError("session_closed")
         if name not in self._definitions:
@@ -147,7 +153,7 @@ class MCPSessionOwner:
             raise MCPError("deadline_exceeded")
         if self._queue.full():
             raise MCPError("queue_full")
-        future: asyncio.Future[types.CallToolResult] = loop.create_future()
+        future: asyncio.Future[MCPCallResult] = loop.create_future()
         future.add_done_callback(_consume_future)
         call = _Call(name, arguments, deadline, future)
         self._queue.put_nowait(call)
@@ -286,7 +292,7 @@ class MCPSessionOwner:
                         ),
                     )
                 if not call.result.done():
-                    call.result.set_result(result)
+                    call.result.set_result(MCPCallResult(result, self.private_values()))
                 self._active = None
                 if self._http_transport is not None:
                     self._http_transport.deadline = None

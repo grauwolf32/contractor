@@ -71,6 +71,8 @@ class AllocationResourceCleanup:
                 deadline=time.monotonic() + max(0.0, (deadline - self._now()).total_seconds())
             )
             context.mcp = None
+            if context.resources is not None:
+                context.resources.mcp = None
         if context.collector is not None:
             await context.collector.close()
         if context.execution is not None:
@@ -112,5 +114,7 @@ class AllocationResourceCleanup:
         await _close_tools(context.tools)
         if context.mcp is not None:
             await context.mcp.close()
+            if context.resources is not None:
+                context.resources.mcp = None
         if context.collector is not None:
             await context.collector.close()

@@ -72,9 +72,7 @@ def test_shared_toolset_descriptor_parity(tmp_path: Path) -> None:
     # advertised only after its probe; its class carries the contract.
     assert EXECUTION_TOOLSET not in factories
     factories[EXECUTION_TOOLSET] = CodeExecutionToolsetFactory()
-    # Only the contract fixture factory participates before production MCP integration.
-    assert "mcp@1" not in factories
-    factories["mcp@1"] = MCPFixtureFactory()
+    assert "mcp@1" in factories
     assert "audit-results@2" in factories
     assert "audit-results@1" not in factories
     assert sorted(factories) == sorted(fixture["toolsets"])
@@ -764,25 +762,7 @@ def make_settings(tmp_path: Path) -> Settings:
     )
 
 
-class MCPFixtureFactory:
-    ref = "mcp@1"
-    exported_tools = frozenset()
-    infrastructure_channels = MappingProxyType({})
-
-    def __init__(self):
-        self.probes = 0
-        self.created = 0
-
-    async def probe(self):
-        self.probes += 1
-        return "allocation"
-
-    async def create_selected(self, **kwargs):
-        self.created += 1
-        return {name: object() for name in kwargs["selected"]}
-
-
-def test_mcp_local_discovery_is_explicit_and_never_advertised_by_production(tmp_path, monkeypatch):
+def test_mcp_local_discovery_uses_the_production_factory_without_remote_io(tmp_path, monkeypatch):
     import threading
 
     import contractor_runtime.capabilities as module
@@ -800,16 +780,25 @@ def test_mcp_local_discovery_is_explicit_and_never_advertised_by_production(tmp_
 
     async def scenario():
         original = built_in_factories(tmp_path)
-        assert "mcp@1" not in original.toolsets
-        fixture = MCPFixtureFactory()
-        factories = FactoryRegistry(
-            worker_runtimes=original.worker_runtimes,
-            toolsets={**original.toolsets, "mcp@1": fixture},
-            sandbox_profiles=original.sandbox_profiles,
-        )
+        assert "mcp@1" in original.toolsets
+        factory = original.toolsets["mcp@1"]
+        probes, creations = [], []
+        probe = factory.probe
+
+        async def local_probe():
+            probes.append(True)
+            return await probe()
+
+        async def no_remote_create(**kwargs):
+            creations.append(True)
+            raise AssertionError("startup discovery cannot prepare a client")
+
+        monkeypatch.setattr(factory, "probe", local_probe)
+        monkeypatch.setattr(factory, "create_selected", no_remote_create)
+        factories = original
         snapshot = await discover_capabilities(factories)
         assert snapshot.supports_tools("mcp@1", ["docs-lookup"])
-        assert fixture.probes == 1 and fixture.created == 0
+        assert len(probes) == 1 and not creations
         assert sdk_threads and all(thread != main_thread for thread in sdk_threads)
         assert not snapshot.supports_tools("mcp@1", ["docs-lookup", "docs-lookup"])
         assert not snapshot.supports_tools("mcp@1", ["*"])
@@ -819,7 +808,7 @@ def test_mcp_local_discovery_is_explicit_and_never_advertised_by_production(tmp_
             "tools": [],
             "allocationDiscovery": True,
         }
-        assert tool_infrastructure_channels(MCPFixtureFactory(), "docs-lookup") == frozenset(
+        assert tool_infrastructure_channels(factory, "docs-lookup") == frozenset(
             {"runtime-http-client"}
         )
         assert not CapabilitySnapshot.create(
@@ -828,7 +817,7 @@ def test_mcp_local_discovery_is_explicit_and_never_advertised_by_production(tmp_
         monkeypatch.setattr(module, "_mcp_sdk_available", lambda: False)
         absent = await discover_capabilities(factories)
         assert not absent.has_toolset("mcp@1")
-        assert fixture.probes == 1 and fixture.created == 0
+        assert len(probes) == 1 and not creations
         assert absent.supports_tools("run-artifacts@1", ["read_artifact"])
 
     asyncio.run(scenario())

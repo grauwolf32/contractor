@@ -461,9 +461,9 @@ def test_production_session_owner_uses_the_pinned_gateway_without_replay(stand, 
                     await owner.call("docs-lookup", {"query": "lost"}, deadline=loop.time() + 10)
             else:
                 result = await owner.call("docs-lookup", {"query": mode}, deadline=loop.time() + 10)
-                assert result.isError == (mode == "business")
+                assert result.response.isError == (mode == "business")
                 if mode == "success":
-                    assert result.structuredContent["source"] == "local-fixture"
+                    assert result.response.structuredContent["source"] == "local-fixture"
             observed = await state(stand)
             assert wire.methods["tools/call"] == 1
             assert observed["counts"]["lookup"] == 1
@@ -477,5 +477,193 @@ def test_production_session_owner_uses_the_pinned_gateway_without_replay(stand, 
         finally:
             await owner.close(deadline=loop.time() + 5)
         assert owner.closed
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", ["success", "business", "lost", "budget"])
+def test_production_preparation_and_adk_worker_mix_native_and_mcp(
+    stand, tmp_path, monkeypatch, mode
+):
+    from types import MappingProxyType
+
+    from test_allocation import make_spec, resign_template
+
+    import contractor_runtime.mcp_client.session as session_module
+    from contractor_runtime.allocation import AllocationService
+    from contractor_runtime.capabilities import discover_capabilities
+    from contractor_runtime.contracts.allocation import (
+        FinalizeAllocationRequest,
+        ReleaseAllocationRequest,
+    )
+    from contractor_runtime.contracts.base import API_VERSION
+    from contractor_runtime.contracts.settings import (
+        MCPSettings,
+        RuntimeCredentialRef,
+        ToolsetRef,
+        ToolsetSelection,
+    )
+    from contractor_runtime.digests import _model_policy_digest
+    from contractor_runtime.factories import FactoryRegistry
+    from contractor_runtime.state import RuntimeState
+    from contractor_runtime.toolsets.mcp.factory import MCPToolsetFactory
+    from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
+    from contractor_runtime.workspace import LocalWorkdirFactory
+
+    wire = WireTransport(drop=mode == "lost")
+    create_client = session_module.create_mcp_http_client
+
+    def observed_client(settings, **kwargs):
+        kwargs["transport"] = wire
+        return create_client(settings, **kwargs)
+
+    monkeypatch.setattr(session_module, "create_mcp_http_client", observed_client)
+
+    async def scenario():
+        await reset(stand)
+        native_calls = []
+
+        async def local_lookup(query: str) -> dict:
+            """Look up one entry in the local function fixture."""
+            native_calls.append(query)
+            return {"ok": True, "source": "native"}
+
+        async def close_local():
+            return
+
+        local_lookup.name = "local_lookup"
+        local_lookup.close = close_local
+
+        class NativeFactory:
+            ref = "pilot-local@1"
+            exported_tools = frozenset({"local_lookup"})
+            infrastructure_channels = MappingProxyType({})
+
+            async def probe(self):
+                return self.exported_tools
+
+            async def create_selected(self, **kwargs):
+                return {"local_lookup": local_lookup}
+
+        class CapturingWorkerFactory(AdkWorkerRuntimeFactory):
+            async def create(self, context):
+                self.context = context
+                self.worker = await super().create(context)
+                return self.worker
+
+        worker_factory = CapturingWorkerFactory()
+        registry = FactoryRegistry(
+            worker_runtimes={"adk@1": worker_factory},
+            toolsets={"pilot-local@1": NativeFactory(), "mcp@1": MCPToolsetFactory()},
+            sandbox_profiles={"local-workdir@1": LocalWorkdirFactory(tmp_path)},
+        )
+        runtime_state = RuntimeState(instance_id="production-mcp-fixture")
+        await runtime_state.mark_registered()
+        exits = []
+        service = AllocationService(
+            runtime_state,
+            registry,
+            await discover_capabilities(registry),
+            a2a_base_url="https://runtime.example",
+            force_exit=exits.append,
+        )
+        spec = make_spec(allocation_id="production-mcp-" + mode)
+        spec.lease_expires_at = datetime.now(UTC) + timedelta(seconds=60)
+        spec.agent_template.toolsets = [
+            ToolsetSelection(
+                ref=ToolsetRef(toolsetId="pilot-local", version="1"), tools=["local_lookup"]
+            ),
+            ToolsetSelection(ref=ToolsetRef(toolsetId="mcp", version="1"), tools=["docs-lookup"]),
+        ]
+        resign_template(spec.agent_template)
+        spec.model_policy.model = "fixture-model"
+        spec.model_policy.max_tool_calls = 1 if mode == "budget" else 2
+        spec.model_policy.ref.digest = _model_policy_digest(spec.model_policy)
+        spec.runtime_settings.llm_gateway_url = stand["proxy"] + "/v1"
+        from pydantic import SecretStr
+
+        spec.runtime_settings.llm_gateway_token = SecretStr(stand["model"])
+        spec.runtime_settings.mcp = MCPSettings(
+            endpoint=stand["proxy"] + "/docs/mcp",
+            token=stand["dedicated"],
+            connectTimeoutSeconds=5,
+            rpcTimeoutSeconds=10,
+        )
+        spec.resolved_runtime_config_provenance.runtime_credential_refs = [
+            RuntimeCredentialRef(credentialId="docs-key", kind="mcp-gateway-key@1")
+        ]
+        prepared = False
+        try:
+            await service.prepare(spec)
+            prepared = True
+            owner = worker_factory.context.resources.mcp
+            request = stage_request()
+            request.objective = "Run the production MCP fixture: " + mode
+            outcome = await worker_factory.worker.invoke(request)
+            report = worker_factory.context.state.metrics.build_report(
+                report_id="mcp-production", duration_ms=1
+            )
+            budget = report.metrics.worker_budget
+            observed = await state(stand)
+            assert native_calls == ["native"]
+            if mode == "budget":
+                assert outcome.failure.code == "worker_budget_exhausted"
+                assert wire.methods["tools/call"] == 0 and observed["counts"].get("lookup", 0) == 0
+                assert (
+                    budget.observed_tool_calls == 1
+                    and budget.observed_model_calls == 1
+                    and budget.observed_total_tokens == 8
+                )
+            else:
+                assert outcome.failure is None and outcome.result.result == "Completed both lookups"
+                assert wire.methods["tools/call"] == 1 and observed["counts"]["lookup"] == 1
+                assert (
+                    budget.observed_tool_calls == 2
+                    and budget.observed_model_calls == 2
+                    and budget.observed_total_tokens == 23
+                )
+                replies = {
+                    m["tool_call_id"]: json.loads(m["content"])
+                    for m in observed["models"][1]["messages"]
+                    if m["role"] == "tool"
+                }
+                remote = replies["remote-call"]
+                if mode == "success":
+                    assert remote["result"]["structuredContent"]["source"] == "local-fixture"
+                else:
+                    assert remote["error"]["code"] == (
+                        "outcome_unknown" if mode == "lost" else "mcp_business_error"
+                    )
+            declarations = observed["models"][0]["tools"]
+            assert all(t["type"] == "function" for t in declarations)
+            assert {t["function"]["name"] for t in declarations} == {"local_lookup", "docs-lookup"}
+            serialized = json.dumps(observed["models"]) + report.model_dump_json()
+            assert stand["dedicated"] not in serialized and stand["model"] not in serialized
+            stand.evidence.setdefault("productionWorker", []).append(
+                {
+                    "mode": mode,
+                    "dispatches": wire.methods["tools/call"],
+                    "upstreamLookup": observed["counts"].get("lookup", 0),
+                    "budget": budget.model_dump(by_alias=True, exclude_none=True),
+                }
+            )
+        finally:
+            if prepared:
+                await service.finalize(
+                    FinalizeAllocationRequest(
+                        apiVersion=API_VERSION,
+                        allocationId=spec.allocation_id,
+                        finalizationId="finish-production",
+                        deadline=datetime.now(UTC) + timedelta(seconds=10),
+                    )
+                )
+                await service.release(
+                    ReleaseAllocationRequest(
+                        apiVersion=API_VERSION, allocationId=spec.allocation_id
+                    )
+                )
+                await service.confirm_release(spec.allocation_id)
+                assert owner.closed and worker_factory.context.resources.mcp is None
+            assert not exits
 
     asyncio.run(scenario())
