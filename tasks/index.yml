@@ -12,8 +12,10 @@ execution_policy:
     User decision 2026-12-19 resumes V61-001 through V61-009 at P2. First prove a test-only
     Workflow mixing one local function and read-only docs-lookup through the pinned LiteLLM
     MCP Gateway. V61-001 completed with ten mandatory real Gateway/ADK cases and confirmed
-    fixture cleanup. V61-002 and V61-004 are now eligible; the remaining tasks are pending behind
-    their existing dependencies. This supersedes the earlier V61 scheduling deferral. No production service,
+    fixture cleanup. V61-001 was merged into main at 2b12844feb8337a35a21b7f2684c29e0cd6dbc98.
+    V61-002 completed atomic endpoint-scoped connection storage, strict contracts and real PostgreSQL
+    lifecycle/race checks at 7be2d4f8c290248bb8d16a8d1dfab477a4d3c73e. V61-004 is the next eligible task;
+    V61-003 waits for V61-004. The remaining tasks stay pending behind their existing dependencies. This supersedes the earlier V61 scheduling deferral. No production service,
     live-model execution, deployment or full test suite is selected.
     User decision 2026-12-12 for sitemap: the bridge is the primary proxy. Caido is optional and
     V410-008 is deferred until explicitly reactivated. V554-001 through V554-004 group saved map
