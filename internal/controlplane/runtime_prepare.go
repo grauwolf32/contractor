@@ -14,6 +14,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/control"
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
+	"github.com/grauwolf32/contractor/internal/helpers/clone"
 	"github.com/grauwolf32/contractor/internal/helpers/secretmatch"
 	"github.com/grauwolf32/contractor/internal/mtls"
 )
@@ -36,8 +37,9 @@ func (c *RuntimeControlClient) Prepare(
 		resolvedSkills = []contracts.ResolvedSkill{}
 	}
 	spec := control.AllocationSpec{
-		SandboxImage: reservation.SandboxImage,
-		AskHuman:     reservation.Grant.AskHuman.Clone(), Checkpoint: reservation.Grant.Checkpoint.Clone(),
+		MemoryNamespace: clone.Pointer(reservation.MemoryNamespace),
+		SandboxImage:    reservation.SandboxImage,
+		AskHuman:        reservation.Grant.AskHuman.Clone(), Checkpoint: reservation.Grant.Checkpoint.Clone(),
 		CompletionContract: contracts.CloneWorkerCompletionContract(reservation.CompletionContract),
 		APIVersion:         contracts.APIVersion, AllocationID: reservation.Grant.AllocationID,
 		RunID: reservation.Grant.RunID, StageExecutionID: reservation.Grant.StageExecutionID,

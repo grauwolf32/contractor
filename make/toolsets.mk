@@ -132,7 +132,7 @@ test-http-cookie-store: require-database runtime-venv
 test-http-caido-hardening: test-http-cookie-store test-http-caido-matrix test-http-caido-runtime test-http-caido-architecture test-http-caido-e2e
 
 test-shared-memory-e2e: require-database runtime-venv
-	$(call run-family-test,go test -tags=e2e -count=1 -timeout=5m ./tests/e2e -run '^TestMemoryMVPProcesses$$')
+	$(call run-family-test,go test -tags=e2e -count=1 -timeout=5m ./tests/e2e -run '^(TestMemoryMVPProcesses|TestRepeatMemoryAcrossProcesses)$$')
 
 test-production-memory-e2e: require-database runtime-venv
 	$(call run-family-test,go test -tags=e2e -count=1 -timeout=6m ./tests/e2e -run '^TestProductionMemoryTemplatesAcrossProcesses$$')

@@ -11,6 +11,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/contracts/runlabels"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
+	"github.com/grauwolf32/contractor/internal/helpers/clone"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 )
@@ -129,6 +130,9 @@ func normalizeReservationRequest(request ReservationRequest) (string, []BindingR
 		if err := resolved.ValidateWorkerCompletionSelection(binding.CompletionContract, binding.Namespace, binding.AgentTemplate, binding.ContextManagement); err != nil {
 			return "", nil, fmt.Errorf("%w: %v", ErrInvalidRequest, err)
 		}
+		if err := binding.AgentTemplate.ValidateMemoryNamespace(binding.MemoryNamespace); err != nil {
+			return "", nil, fmt.Errorf("%w: %v", ErrInvalidRequest, err)
+		}
 		if err := binding.AgentTemplate.Validate(); err != nil {
 			return "", nil, fmt.Errorf("%w: invalid AgentTemplate for %q: %v", ErrInvalidRequest, binding.LogicalAgentName, err)
 		}
@@ -184,6 +188,7 @@ func normalizeReservationRequest(request ReservationRequest) (string, []BindingR
 			return "", nil, ErrInvalidRequest
 		}
 		bindings[index] = BindingRequirement{
+			MemoryNamespace:    clone.Pointer(binding.MemoryNamespace),
 			SandboxEnvironment: binding.SandboxEnvironment,
 			AskHuman:           binding.AskHuman.Clone(), Checkpoint: binding.Checkpoint.Clone(),
 			ResultFeedback:     binding.ResultFeedback,

@@ -6992,6 +6992,8 @@ export interface components {
         WorkflowAgentBinding: {
             template: components["schemas"]["AgentTemplateRef"];
             namespace: components["schemas"]["ArtifactName"];
+            /** @description Explicit Run-local namespace for memory-tools@1 only. When absent, notes use namespace. */
+            memoryNamespace?: components["schemas"]["ArtifactName"];
             skills: components["schemas"]["AgentSkillRef"][];
             contextManagement: components["schemas"]["WorkflowContextManagement"];
         };

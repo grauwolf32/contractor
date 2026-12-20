@@ -840,6 +840,27 @@ def test_shared_gateway_failure_signatures_reject_the_shared_gateway_fixtures(
         GatewayFailureSignatures.model_validate(fixture["failureSignatures"])
 
 
+def test_shared_allocation_memory_namespace_matches_model_and_schema() -> None:
+    cases = json.loads((FIXTURES / "memory-namespace-cases.json").read_text())
+    baseline = (FIXTURES / "valid" / "allocation-spec.json").read_text()
+    schema = private_validator("allocation.schema.json")
+    for case in cases:
+        candidate = json.loads(baseline)
+        if not case.get("withoutTools"):
+            candidate["agentTemplate"]["toolsets"] = [
+                {"ref": {"toolsetId": "memory-tools", "version": "1"}, "tools": ["read_memory"]}
+            ]
+        if "value" in case:
+            candidate["memoryNamespace"] = case["value"]
+        assert schema.is_valid(candidate) == case["valid"], case["name"]
+        if case["valid"]:
+            allocation = AllocationSpec.model_validate_json(json.dumps(candidate))
+            assert allocation.memory_namespace == case.get("value")
+        else:
+            with pytest.raises(ValidationError):
+                AllocationSpec.model_validate_json(json.dumps(candidate))
+
+
 def test_shared_allocation_run_metadata_label_cases_match_model_and_schema() -> None:
     cases = json.loads((FIXTURES / "run-metadata-label-cases.json").read_text())
     baseline = json.loads((FIXTURES / "valid" / "allocation-spec.json").read_text())

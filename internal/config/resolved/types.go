@@ -139,8 +139,10 @@ type StageResultContract struct {
 // ResolvedAgentBinding contains both the immutable template selected by a
 // Workflow and the logical namespace assigned to that Stage binding.
 type ResolvedAgentBinding struct {
-	Template  contracts.ResolvedAgentTemplate `json:"template"`
-	Namespace string                          `json:"namespace"`
+	// MemoryNamespace is independent of the iteration-local artifact namespace.
+	MemoryNamespace *string                         `json:"memoryNamespace,omitempty"`
+	Template        contracts.ResolvedAgentTemplate `json:"template"`
+	Namespace       string                          `json:"namespace"`
 	// ContextManagement is the explicit Workflow selection (WFL-R91); a
 	// snapshot reader never infers it.
 	ContextManagement contracts.WorkerContextManagement `json:"contextManagement"`

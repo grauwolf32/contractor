@@ -53,6 +53,18 @@ func DecodeResolvedWorkflowSnapshot(data []byte) (ResolvedWorkflow, error) {
 	return workflow, nil
 }
 
+// UnmarshalJSON distinguishes omitted bindings from a corrupt null selector.
+// Treating a null memoryNamespace as an omission would switch notebooks.
+func (a *ResolvedAgentBinding) UnmarshalJSON(data []byte) error {
+	type plain ResolvedAgentBinding
+	var binding plain
+	if err := strictjson.DecodeNonNull(data, &binding); err != nil {
+		return err
+	}
+	*a = ResolvedAgentBinding(binding)
+	return nil
+}
+
 // DecodeResolvedStageSnapshot strictly decodes the Stage copy retained by
 // StageExecution, including its explicit Worker session mode.
 func DecodeResolvedStageSnapshot(data []byte) (ResolvedStage, error) {

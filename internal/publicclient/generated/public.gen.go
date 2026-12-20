@@ -14628,9 +14628,12 @@ type WorkflowActionGate1 = interface{}
 type WorkflowAgentBinding struct {
 	// ContextManagement The binding's explicit Worker context selection. template@1 keeps the AgentTemplate's terminal summarizer or hard budgets; compact@1 continues the same subtask after bounded context compaction and wholly replaces the template summarizer.
 	ContextManagement WorkflowContextManagement `json:"contextManagement"`
-	Namespace         ArtifactName              `json:"namespace"`
-	Skills            []AgentSkillRef           `json:"skills"`
-	Template          AgentTemplateRef          `json:"template"`
+
+	// MemoryNamespace Explicit Run-local namespace for memory-tools@1 only. When absent, notes use namespace.
+	MemoryNamespace *ArtifactName    `json:"memoryNamespace,omitempty"`
+	Namespace       ArtifactName     `json:"namespace"`
+	Skills          []AgentSkillRef  `json:"skills"`
+	Template        AgentTemplateRef `json:"template"`
 }
 
 // WorkflowCompactContextManagement defines model for WorkflowCompactContextManagement.

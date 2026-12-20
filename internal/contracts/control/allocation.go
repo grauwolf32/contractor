@@ -95,6 +95,7 @@ func validateLifecycleRequest(apiVersion, allocationID, idField, idValue string,
 }
 
 type AllocationSpec struct {
+	MemoryNamespace                 *string                                         `json:"memoryNamespace,omitempty"`
 	SandboxImage                    string                                          `json:"sandboxImage,omitempty"`
 	AskHuman                        *contracts.HumanQuestionPolicy                  `json:"askHuman,omitempty"`
 	Checkpoint                      *contracts.WorkerCheckpoint                     `json:"checkpoint,omitempty"`
@@ -142,6 +143,9 @@ func (s AllocationSpec) Validate() error {
 		}
 	}
 	if err := s.validateIdentity(); err != nil {
+		return err
+	}
+	if err := s.AgentTemplate.ValidateMemoryNamespace(s.MemoryNamespace); err != nil {
 		return err
 	}
 	if err := s.AgentTemplate.Validate(); err != nil {

@@ -370,13 +370,15 @@ the first comparison level, so `audit-` names interleave with names such as
 Namespace from its Stage binding ([Workflows](../configuration/workflows.md))
 before allocation: an explicit `namespace` wins; otherwise the logical Agent
 name is used. The result travels in AllocationSpec and is fixed when Worker
-tools are constructed.
+tools are constructed. A binding can also pin `memoryNamespace` for the
+MemoryTools wrapper alone ([MEM-R8](../tools/memory.md)).
 
 **ART-R28.** Namespace is not a model-selected argument of domain
 tools.
 
 **ART-R29.** Specialized namespace-bound toolsets must resolve to
-unique Namespaces within one Stage. A later or different Stage may assign the
+unique ordinary Namespaces within one Stage. Explicit Memory bindings may
+share the same notebook (MEM-R12). A later or different Stage may assign the
 same Namespace to another Agent and continue that data scope.
 
 **ART-R30.** There is no Namespace-wide writer lock: different artifact

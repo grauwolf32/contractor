@@ -130,6 +130,7 @@ func plannerContextManagementReadModel(stage resolved.ResolvedStage) *plannerCon
 }
 
 type workflowAgentBindingResponse struct {
+	MemoryNamespace   *string                           `json:"memoryNamespace,omitempty"`
 	Template          contracts.AgentTemplateRef        `json:"template"`
 	Namespace         string                            `json:"namespace"`
 	Skills            []contracts.ArtifactRef           `json:"skills"`

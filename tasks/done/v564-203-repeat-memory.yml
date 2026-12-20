@@ -1,0 +1,69 @@
+schema_version: "1.0"
+id: V564-203
+title: Share selected Memory notes across repeat iterations within one Run
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P1
+status: completed
+implementation_commit: d4d71349fee62d5b8c91503c09956603cd29dc69
+depends_on: [V564-117]
+languages: [go, python, typescript]
+goal: Let one researcher remember observations across isolated iterations while retaining exact per-step notebook artifacts.
+demonstration: In a two-turn Workflow write a note in one Worker, read it from a later iteration and preserve distinct ordinary outputs. A different Run starts empty.
+context:
+  authority: User decision 2026-12-20 to implement a shared Memory namespace for repeat iterations in Contractor.
+  application: Agent proposal to offer a separately selectable research-data@2 with a read-only planner and a measurement writer. Keep the independent Reviewer on exact inputs. The published v1 remains pinned.
+  verification: >-
+    Targeted Go checks passed in ten packages including PostgreSQL scheduler progression, private wire shapes, Planner permissions, OpenAPI and snapshot validation.
+    The Python selection passed 66 checks. The code generators, dependency graph, specification, release test inventory and catalog lock checks passed.
+    Three Server/Runtime process tests passed with an isolated PostgreSQL store and scripted model replies. The repeat case checked public API readback, both exits, exact per-turn outputs and a fresh second Run.
+    Both research-data versions passed the shipped catalog staging check. No live model or demo deployment was used. The pinned math@2 image was unavailable locally, so the Podman research-data run was not exercised.
+  specification: [docs/spec/configuration/workflows.md#WFL-R103, docs/spec/tools/memory.md#MEM-R8]
+  decision: Opt in per Agent binding using memoryNamespace. Keep the existing Run scope, MemoryTools operation subset and artifact namespace expansion. This avoids conflating mutable notes with exact results or session history. Revisit only if cross-Run sharing is requested.
+scope:
+  in: [Workflow authoring and snapshots, Planner and Runtime memory binding, contract readback, repeat process check, opt-in research-data@2 catalog selection]
+  out: [Cross-Run access, mutable StageContext, new storage, shared model sessions, demo deployment]
+requirements:
+  - {id: R1, text: Preserve an explicit Memory namespace through bounded expansion and exact snapshots. Default to the resolved Agent namespace when omitted.}
+  - {id: R2, text: Only MemoryTools use the override. Retain the normal namespace for artifacts, completion and workspace. Reject invalid or reserved selectors and bindings without MemoryTools.}
+  - {id: R3, text: Test Worker and Planner access with their own selected operations, private protocol parity and public readback.}
+  - {id: R4, text: Pin one shared name across plan and measure in research-data@2. Keep exact notebook and decision slots and separate review.}
+failure_outcomes:
+  - operation: Resolve and prepare the binding
+    permanent: Reject invalid declarations at configuration or private contract validation before execution.
+    retryable: Existing transient Memory failures retain their bounded retry rules.
+    ambiguous: Memory receipt and conditional update reconciliation stay unchanged.
+    cancelled: Existing allocation release and Run write fences apply.
+    timeout: Existing stage deadlines and retention apply.
+cardinality:
+  - {collection: Shared notebook, expected: a few notes, maximum: 128 notes per Run and Memory namespace, bound: One optional namespace per binding and at most 16 iterations of up to 8 stages.}
+lifecycle:
+  - {entity: Memory notes, delete: Existing Run ownership, cascade: Run deletion, retention: Existing Run retention and retries}
+acceptance_criteria:
+  - {id: A1, given: Explicit and omitted names, when: Resolve and expand repeat, then: Preserve the optional override without relaxing result isolation or accepting malformed selectors.}
+  - {id: A2, given: Shared memory and differing tool selections, when: Prepare Planner and Runtime, then: Honor pinned memory and permissions across the wire and expose the selection on workflow readback.}
+  - {id: A3, given: Real Server Runtime and PostgreSQL, when: Run two iterations and a separate Run, then: Share selected notes within one Run and keep separate result revisions and fresh Run isolation.}
+  - {id: A4, given: The shipped research-data@2 workflow, when: Resolve the three turns, then: All plan steps can read and measure steps can write the same notes. Neither exit nor exploration receives MemoryTools.}
+tests:
+  - command: >-
+      go test -count=1 -json ./internal/config ./internal/config/resolved ./internal/planner/streamline ./internal/contracts/control ./internal/controlplane ./internal/scheduler ./internal/httpapi/public ./internal/runtimewire ./internal/artifacts/policy ./internal/archtest -run 'Repeat|WorkflowSnapshot|WorkflowGraph|MemoryNamespace|SharedWorkflowCall|SharedResearchUpdateWorkflow|WorkflowCallClosedResultTargets|ToolDeclarationsKeepExactWorkerScopes|AllocationSpec|SharedAllocation|RuntimeControlClientPrepareSendsExactResolvedAllocation|PlannerAdmissionMatchesBinding|PostgresWorkflowCall|WorkflowSnapshotCache|WorkflowQueries|MCPWorkflowProjection|AgentTemplateWorkflowBindings|SharedMemoryReservation|ReservedMemoryBinding|PurposeReservedNamespaceIsClosed|ReservedNamespacesAreNamedOnly|LayerDependencies'
+    covers: [A1, A2]
+  - command: >-
+      go test -count=1 ./internal/httpapi/public -run '^(TestPublicOpenAPIContractIsValidAndPolicySafe|TestSharedWorkflowDraftChecks|TestPublicWorkflowDraftValidation|TestWorkflowDetailProjectsSafeOpenAPIFields|TestPublicWorkflowPublication)$'
+    covers: [A2]
+  - command: >-
+      cd runtime && .venv/bin/python -m pytest -ra -o addopts="" -q tests/test_allocation.py tests/test_contracts.py tests/test_shared_memory_reservation.py tests/test_memory.py
+      -k 'test_prepare_is_single_slot_idempotent_and_constructs_only_selected_tools or test_tool_omitted_from_snapshot or test_prepare_failure_rolls_back_workspace_tools_and_slot or test_next_allocation_rebuilds_identical_tool_declarations or shared_allocation or shared_private_allocation or memory_namespace or shared_memory or shared_worker_result or artifact_name_mapping'
+    covers: [A2]
+  - command: >-
+      runtime/.venv/bin/python scripts/generate_runtime_wire.py --check && make generate-public-client-check ui-generate-check
+    covers: [A2]
+  - command: >-
+      go test -tags=e2e -json -count=1 -timeout=8m ./tests/e2e -run '^(TestRepeatMemoryAcrossProcesses|TestMemoryMVPProcesses|TestMemorySnapshotAcrossProcesses)$'
+    covers: [A2, A3]
+  - command: >-
+      go test -count=1 -tags=e2e ./tests/e2e -run '^TestProductionMemoryConfigurationStaging$'
+    covers: [A4]
+  - command: go run ./cmd/contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A4]

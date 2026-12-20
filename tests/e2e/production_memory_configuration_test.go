@@ -15,7 +15,7 @@ import (
 )
 
 func TestProductionMemoryConfigurationStaging(t *testing.T) {
-	assertProductionPlannerCompactionCatalog(t)
+	assertProductionMemoryCatalog(t)
 	for _, configured := range []bool{true, false} {
 		name := "configured instructions"
 		if !configured {
@@ -131,13 +131,22 @@ func TestProductionMemoryConfigurationStaging(t *testing.T) {
 }
 
 // Read the shipped catalog only in this e2e fixture gate (AGENTS.md 2).
-func assertProductionPlannerCompactionCatalog(t *testing.T) {
+func assertProductionMemoryCatalog(t *testing.T) {
 	t.Helper()
 	root := filepath.Join(repoRoot(t), "configs")
 	catalog, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Run("research-data", func(t *testing.T) {
+		for _, selector := range []string{"research-data@1", "research-data@2"} {
+			workflow, err := catalog.Workflow(selector)
+			if err != nil {
+				t.Fatal(err)
+			}
+			checkResearchMemory(t, workflow, selector == "research-data@2")
+		}
+	})
 	direct, continuations := 0, 0
 	for _, workflow := range catalog.Workflows() {
 		for name, stage := range workflow.Stages {
@@ -215,5 +224,32 @@ func assertProductionPlannerCompactionCatalog(t *testing.T) {
 	}
 	if _, err := configload.UpdateCatalogLock(loaded, filepath.Join(t.TempDir(), "managed")); err != nil {
 		t.Fatalf("Planner examples cannot use the shipped compactor policy: %v", err)
+	}
+}
+
+func checkResearchMemory(t *testing.T, workflow resolved.ResolvedWorkflow, shared bool) {
+	t.Helper()
+	for _, name := range []string{"explore", "r1_plan", "r1_measure", "r2_plan", "r2_measure", "r3_plan", "r3_measure", "r1_early", "r2_early", "r3_early", "r3_last"} {
+		binding, ok := workflow.Stages[name].Agents["worker"]
+		if !ok || binding.Namespace != name {
+			t.Fatalf("missing or misbound research Stage %s", name)
+		}
+		var want, got []string
+		if shared {
+			switch name {
+			case "r1_plan", "r2_plan", "r3_plan":
+				want = []string{"read_memory"}
+			case "r1_measure", "r2_measure", "r3_measure":
+				want = []string{"write_memory"}
+			}
+		}
+		for _, selection := range binding.Template.Toolsets {
+			if selection.Ref.ToolsetID == "memory-tools" {
+				got = append(got, selection.Tools...)
+			}
+		}
+		if !reflect.DeepEqual(got, want) || (want == nil) != (binding.MemoryNamespace == nil) || binding.MemoryNamespace != nil && *binding.MemoryNamespace != "journal" {
+			t.Fatalf("unexpected Memory binding on %s@%s %s: tools=%v", workflow.Ref.Name, workflow.Ref.Version, name, got)
+		}
 	}
 }

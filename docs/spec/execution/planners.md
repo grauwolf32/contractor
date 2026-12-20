@@ -445,7 +445,7 @@ receives one undifferentiated memory bag.
 implicitly.
 
 How each mirrored operation and its `worker_name` enum are derived from the
-prepared Workers, how `worker_name` resolves to a Stage binding and its Agent
+prepared Workers, how `worker_name` resolves to a Stage binding and its Memory
 Namespace, why `passthrough@1` synthesizes no Planner MemoryTools surface, and
 how Planner memory calls are metered under `maxModelCalls` are specified in
 [Memory](../tools/memory.md).
@@ -1178,7 +1178,7 @@ read its execution report does not retain this invocation context.
 context, Stage results or artifacts, never through an implicitly shared
 Planner instance.
 
-**PLN-R109.** A later Stage may deliberately continue an Agent Namespace's
+**PLN-R109.** A later Stage may deliberately continue a Memory Namespace's
 artifact-backed notes through the explicit MemoryTools contract
 ([Memory](../tools/memory.md)); that remains Run-scoped artifact state rather
 than Planner-session inheritance.

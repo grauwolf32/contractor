@@ -19783,6 +19783,10 @@ components:
       properties:
         template: {$ref: '#/components/schemas/AgentTemplateRef'}
         namespace: {$ref: '#/components/schemas/ArtifactName'}
+        memoryNamespace:
+          description: Explicit Run-local namespace for memory-tools@1 only. When absent, notes use namespace.
+          allOf:
+            - {$ref: '#/components/schemas/ArtifactName'}
         skills:
           type: array
           maxItems: 32

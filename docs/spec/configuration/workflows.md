@@ -67,7 +67,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | `workflowOutputs` | The Stage's explicit mapping from Workflow output slots to its result artifact names. |
 | Primary output | An output slot marked `primary: true`: a canonical user-facing result. |
 | Logical Agent name | The key of a Stage `agents` mapping, visible to Planner. |
-| Stage Agent binding | An AgentTemplate selector with optional Namespace and context management for a logical Worker. |
+| Stage Agent binding | An AgentTemplate selector with optional artifact and Memory namespaces and context management for a logical Worker. |
 | Session policy | The session mode shared by the Workers of a Planner Stage. |
 | Presentation metadata | Optional authored Catalog strings (`displayName`, `description`) with no execution semantics. |
 
@@ -98,7 +98,7 @@ flowchart TB
     EX --> PL["planner: exact selector"]
     PL --> OB["objective and instructions.ref"]
     PL --> SE["session?: isolated or shared"]
-    PL --> AG["agents: template, namespace?, contextManagement?"]
+    PL --> AG["agents: template, namespace?, memoryNamespace?, contextManagement?"]
     PL --> PC["plannerContextManagement? for Streamline and Router"]
     PL --> WS["context.workspace?"]
     EX --> OP["operation: ref and arguments"]
@@ -150,9 +150,9 @@ Stages do so under the ordinary path-sensitive output rules.
 
 **WFL-R103.** Repeat state declares one required initial binding from a Workflow
 input or the prelude and one required result of the last body Stage. Body-owned
-namespaces are distinct, including the exit namespaces. Fixed Workflow inputs
+result namespaces are distinct, including the exit namespaces. Fixed Workflow inputs
 and earlier prelude results remain available. Within an iteration a body Stage
-may read only earlier body results or the explicit carried state. The stop
+may bind only earlier body results or the explicit carried state as context. The stop
 exit sees the first Stage's result and the state entering that iteration.
 The exhausted exit sees the completed body and final updated state. Compilation
 rejects a required binding unless its exact namespace and name identify a
@@ -162,6 +162,30 @@ authored collisions or names exceeding their existing grammar limits are invalid
 The first iteration carries the initial binding; each later iteration carries
 the preceding last Stage's output. Unique namespaces plus ordinary exact Stage
 context pinning preserve revisions without a mutable current-state pointer.
+
+An explicit `memoryNamespace` on a body Agent stays literal across every
+iteration (WFL-R25). The compiler rejects collisions with generated names.
+Omitting the field keeps the notes local to the expanded Agent namespace.
+Memory survives a retry, so use the required state and result artifacts for
+decisions, exact evidence, and stop conditions. Use notes for observations
+that the next iteration should consult. Memory does not carry a model session.
+
+For example, the following bindings on two different body Stages share notes
+when both templates select the relevant operations from `memory-tools@1`.
+
+```yaml
+# Excerpt from spec.stages
+check:
+  agents:
+    worker: {template: researcher@1, namespace: check, memoryNamespace: journal}
+update:
+  agents:
+    worker: {template: researcher@1, namespace: update, memoryNamespace: journal}
+```
+
+The first two iterations publish results under `r1_check`, `r1_update`,
+`r2_check` and `r2_update`. Their MemoryTools use `journal` throughout.
+An exit Stage can opt into that same notebook. A separate Run starts empty.
 
 A repeat may declare one `companion` with the same three fields as `state`.
 Use a distinct name and distinct initial and next bindings. Its initial
@@ -264,7 +288,9 @@ other earlier results. An SOP-R42 update requires the same state and
 source, the producer's decision and the selected joined result, or the
 exact preceding comparison and its selection and tree. Internal reads
 must follow explicit required outputs. Each terminal maps one required
-Workflow output `result`. Reject private namespace collisions. Keep the
+Workflow output `result`. Reject private namespace collisions, including caller
+Memory selectors. An inlined callee receives its call prefix on both its
+ordinary namespaces and explicit Memory selectors. Keep the
 pinned template, model, execution policy and placement requirements of
 every expanded Stage. Bound the total graph with calls to 145 Stages
 including copies and all alternatives, and the snapshot to 2 MiB.
@@ -581,7 +607,7 @@ artifact grants, RuntimeSettings or platform safety constraints.
 
 **WFL-R22.** Each Planner Stage declares at least one logical Worker
 (LIM-WFL-4). Its `agents` mapping associates each name with an object
-containing `template` and optionally `namespace` and `contextManagement`
+containing `template` and optionally `namespace`, `memoryNamespace` and `contextManagement`
 (WFL-R91). The authoring schema has no list or scalar shorthand. A Server
 operation has no Worker bindings (WFL-R89).
 
@@ -618,11 +644,19 @@ valid logical Worker name.
 ([CAT-R18 to CAT-R22](catalog.md)). Each
 [resolved binding](../../../internal/config/resolved/types.go) stores
 the full template with its digest-bearing `AgentTemplateRef`
-([AgentTemplates](agent-templates.md)), the effective `namespace` and
-the explicit `contextManagement` selection (WFL-R91).
+([AgentTemplates](agent-templates.md)), the effective `namespace`,
+any explicit `memoryNamespace` and the explicit `contextManagement` selection
+(WFL-R91). The public Workflow detail exposes the same selections.
 
 **WFL-R25.** `namespace` defaults to the mapping key (`name`) and
-affects artifact tools only.
+sets the ordinary artifact namespace. An optional `memoryNamespace` selects
+the namespace used exclusively by [MemoryTools](../tools/memory.md) and
+the corresponding Planner operations. Omission selects the resolved
+`namespace`. A supplied value must be a non-reserved Agent namespace string
+(WFL-R84, ART-R114) and the template must select `memory-tools@1` with at
+least one operation. Reject invalid selections at load and snapshot read.
+The selector grants no additional operations and does not change ordinary
+artifact bindings, workspace, completion, result slots or session policy.
 
 **WFL-R26.** Mapping order has no execution semantics. Names are
 unique by construction; WorkflowCatalog also rejects duplicate YAML mapping
@@ -1232,7 +1266,7 @@ Stage fields:
 | `operation` | Registered Server operation ref and argument bindings, mutually exclusive with `planner` | WFL-R89, [Server operations](../execution/server-operations.md) |
 | `plannerContextManagement` | `none` or `compact@1` Planner context management | WFL-R90; [Planners](../execution/planners.md) PLN-R125 |
 | `session` | `isolated` or `shared` | WFL-R27 to WFL-R34 |
-| `agents` | Logical Agent name to `{template, namespace?, contextManagement?}` | WFL-R22 to WFL-R26, WFL-R91 to WFL-R95 |
+| `agents` | Logical Agent name to `{template, namespace?, memoryNamespace?, contextManagement?}` | WFL-R22 to WFL-R26, WFL-R91 to WFL-R95 |
 | `context.documents` | Optional prepared OpenAPI or LikeC4 document | WFL-R101, WFL-R112 |
 | `context.artifacts` | Stage-local name to `{namespace, name, required}` | WFL-R59, WFL-R60 |
 | `context.workspace` | Workspace hydration | [Workspace](../tools/workspace.md) |

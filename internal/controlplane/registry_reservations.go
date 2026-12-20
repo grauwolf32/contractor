@@ -233,6 +233,7 @@ func (r *InMemoryRegistry) reserveAll(
 		// takes ownership. Completion capabilities are already immutable in
 		// the Registry. cloneReservation detaches them for every caller.
 		reservation := Reservation{
+			MemoryNamespace:        binding.MemoryNamespace,
 			SandboxImage:           entry.sandboxImage(binding).Pin,
 			PlacementLabels:        append([]string{}, entry.registration.PlacementLabels...),
 			CompletionContract:     binding.CompletionContract,

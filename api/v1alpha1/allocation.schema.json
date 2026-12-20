@@ -529,6 +529,11 @@
             "pattern": "[^A-Za-z0-9_.-]"
           }
         },
+        "memoryNamespace": {
+          "description": "Explicit Run-local namespace for MemoryTools. An omitted name selects the ordinary allocation namespace.",
+          "$ref": "#/$defs/allocationSpec/properties/namespace",
+          "not": {"enum": ["inputs", "outputs", "skills", "finding-proposals", "audit-context", "http-exchanges", "checkpoints"]}
+        },
         "workerSessionMode": {
           "enum": [
             "isolated",
@@ -693,6 +698,25 @@
       "title": "AllocationSpec",
       "type": "object",
       "allOf": [
+        {
+          "if": {"required": ["memoryNamespace"]},
+          "then": {
+            "properties": {
+              "agentTemplate": {
+                "properties": {
+                  "toolsets": {
+                    "contains": {
+                      "properties": {
+                        "ref": {"properties": {"toolsetId": {"const": "memory-tools"}, "version": {"const": "1"}}},
+                        "tools": {"minItems": 1}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         {
           "if": {"required": ["sandboxImage"]},
           "then": {

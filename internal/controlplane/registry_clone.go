@@ -8,6 +8,7 @@ package controlplane
 import (
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/control"
+	"github.com/grauwolf32/contractor/internal/helpers/clone"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 )
 
@@ -27,6 +28,7 @@ func cloneHeartbeatResponse(source control.HeartbeatResponse) control.HeartbeatR
 func cloneReservation(source Reservation) Reservation {
 	result := source
 	result.Grant = cloneAllocationGrant(source.Grant)
+	result.MemoryNamespace = clone.Pointer(source.MemoryNamespace)
 	result.PlacementLabels = append([]string{}, source.PlacementLabels...)
 	result.CompletionContract = contracts.CloneWorkerCompletionContract(source.CompletionContract)
 	if source.CompletionCapabilities != nil {

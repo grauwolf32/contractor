@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	plannermemory "github.com/grauwolf32/contractor/internal/memory"
 	"github.com/grauwolf32/contractor/internal/planner/stateview"
@@ -14,9 +15,15 @@ import (
 )
 
 func TestRuntimePlannerAndWorkerShareLogicalMemoryNamespace(t *testing.T) {
+	t.Run("default", func(t *testing.T) { checkPlannerWorkerMemory(t, nil) })
+	t.Run("repeat", func(t *testing.T) { name := "journal"; checkPlannerWorkerMemory(t, &name) })
+}
+
+func checkPlannerWorkerMemory(t *testing.T, name *string) {
 	store := newPlannerMemoryArtifactStore()
 	invocation := testInvocation("builder")
 	binding := invocation.Stage.Agents["builder"]
+	binding.MemoryNamespace = name
 	binding.Template.Toolsets = []contracts.ToolsetSelection{{Ref: contracts.ToolsetRef{ToolsetID: "memory-tools", Version: "1"}, Tools: plannermemory.OperationNames()}}
 	invocation.Stage.Agents["builder"] = binding
 	factory, err := NewRuntimeFactoryWithMemory(newFakeSessions(), &fakeWorkerInvoker{}, &fakeInspector{}, unavailableWorkerStateReader{}, store, Limits{})
@@ -34,7 +41,11 @@ func TestRuntimePlannerAndWorkerShareLogicalMemoryNamespace(t *testing.T) {
 	if result["error"] != nil {
 		t.Fatalf("write: %v", result)
 	}
-	worker, err := plannermemory.NewNamespace(store, plannermemory.Binding{RunID: invocation.RunID, StageExecutionID: invocation.StageExecutionID, Namespace: binding.Namespace})
+	namespace := binding.Namespace
+	if name != nil {
+		namespace = *name
+	}
+	worker, err := plannermemory.NewNamespace(store, plannermemory.Binding{RunID: invocation.RunID, StageExecutionID: invocation.StageExecutionID, Namespace: namespace})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,5 +164,42 @@ func TestPostgresRuntimeActivityPersistsOnlyContentFreeFacts(t *testing.T) {
 	}
 	if count < 10 {
 		t.Fatalf("activity path not exercised: %d", count)
+	}
+}
+
+func TestRouterSharedMemoryNamespaceKeepsOperationScopes(t *testing.T) {
+	invocation := testInvocation("author", "reader")
+	invocation.Stage.Planner = resolved.PlannerRef{PlannerID: "router", Version: "1"}
+	name := "journal"
+	for logical, operation := range map[string]string{"author": plannermemory.ToolWriteMemory, "reader": plannermemory.ToolReadMemory} {
+		binding := invocation.Stage.Agents[logical]
+		binding.MemoryNamespace = &name
+		binding.Template.Toolsets = []contracts.ToolsetSelection{{Ref: contracts.ToolsetRef{ToolsetID: "memory-tools", Version: "1"}, Tools: []string{operation}}}
+		invocation.Stage.Agents[logical] = binding
+	}
+	factory, err := NewRuntimeFactoryWithMemory(newFakeSessions(), &fakeWorkerInvoker{}, &fakeInspector{}, unavailableWorkerStateReader{}, newPlannerMemoryArtifactStore(), Limits{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	current, err := factory.CreateRouter(invocation)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := current.(*streamlinePlanner)
+	defer p.stateViews.Close()
+	state := newExecutionState(p.limits)
+	write := func(worker, content string) map[string]any {
+		return p.callMemoryTool(t.Context(), state, plannermemory.ToolWriteMemory, p.memoryBindings(plannermemory.ToolWriteMemory), map[string]any{"name": "note", "content": content, "worker_name": worker})
+	}
+	if result := write("author", "original"); result["error"] != nil {
+		t.Fatalf("author: %v", result)
+	}
+	denied, _ := write("reader", "changed")["error"].(map[string]any)
+	if denied["code"] != plannermemory.CodeForbidden {
+		t.Fatalf("reader write: %v", denied)
+	}
+	result := p.callMemoryTool(t.Context(), state, plannermemory.ToolReadMemory, p.memoryBindings(plannermemory.ToolReadMemory), map[string]any{"name": "note", "worker_name": "reader"})
+	if result["content"] != "original" {
+		t.Fatalf("reader: %v", result)
 	}
 }

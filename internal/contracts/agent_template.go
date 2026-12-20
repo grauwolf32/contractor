@@ -8,6 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
@@ -466,4 +467,21 @@ func validateWorkerSummarizerConfig(
 		}
 	}
 	return nil
+}
+
+// ValidateMemoryNamespace checks an optional, workflow-owned MemoryTools binding.
+// An omitted selector uses the allocation's regular namespace.
+func (t ResolvedAgentTemplate) ValidateMemoryNamespace(name *string) error {
+	if name == nil {
+		return nil
+	}
+	if ValidateArtifactName(*name) != nil || artifactpolicy.IsPurposeReservedNamespace(*name) {
+		return Invalidf("memoryNamespace requires a non-reserved Agent namespace")
+	}
+	for _, selection := range t.Toolsets {
+		if selection.Ref == (ToolsetRef{ToolsetID: "memory-tools", Version: "1"}) && len(selection.Tools) > 0 {
+			return nil
+		}
+	}
+	return Invalidf("memoryNamespace requires memory-tools@1")
 }

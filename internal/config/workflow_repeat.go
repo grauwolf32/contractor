@@ -289,6 +289,10 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 				ns = *agent.Namespace
 			}
 			occupied[ns] = true
+			// A literal Memory namespace must not alias an iteration's generated default.
+			if agent.MemoryNamespace.Kind == yaml.ScalarNode {
+				occupied[agent.MemoryNamespace.Value] = true
+			}
 		}
 		if stage.Result != nil && stage.Result.Artifacts != nil {
 			for _, slot := range *stage.Result.Artifacts {
