@@ -5,9 +5,11 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: df88a3948191449484a5e26f3a123ee4d102bb5b
 depends_on:
 - V61-009
+- V61-018
 languages:
 - go
 - python
@@ -102,3 +104,28 @@ tests:
   covers:
   - A1
   - A2
+verification:
+  results: >-
+    The real Studio gateway admitted five selected MCP functions after the bounded schema
+    extension in V61-018. A main ADK author and a fresh checker started six Studio Runs.
+    Both allocations were released. Their three pairs of 399 daily values matched.
+    The actual deployment preserves the published probe selections, configured model,
+    admission policy and queue state. DeepSeek is selected only on study Projects.
+  evidence: >-
+    194 targeted MCP tests on the integrated baseline and targeted probe, capability and
+    descriptor parity checks passed after fixing the explicit shared fixture flag.
+    Six Go roots including the real PostgreSQL ledger check and 103 focused schema,
+    ADK and SDK cases passed. Specification and tracker checks passed.
+  deployment: >-
+    Existing demo only. A 150839565-byte dump was restored and migration 2 rehearsed
+    before live application. Business counts agreed before and after the migration.
+    The owned disposable restore database and temporary UI dependency link were removed.
+    Private release record .local/demo/run/mcp-58f7300e7b48-20261220/integration-final.json.
+    Runtime source 199f2b5d812b963c88753cccfaf19c0620d8eac6. Verify fresh instance identity
+    after restart because an idle entry alone can be stale during registration.
+  limits: >-
+    Two pre-inference failures retained with uncertain budget holds. Author v1 exceeded
+    its accounting reservation and its unavailable external debug route lost traces.
+    Checker v2 used the existing local Phoenix successfully under a dedicated label.
+    The gateway uses an expiring agent credential. Keep the loopback transport only
+    for its active binding. Requalify after credential, topology or schema changes.
