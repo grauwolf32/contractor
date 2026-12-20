@@ -35,10 +35,13 @@ func ValidateWorkflowName(field, value string) error {
 	return nil
 }
 
-// validateStageAgentNames checks every logical Agent name of one resolved
+// validateStageAgentNames checks logical Agent names and Memory selectors of one resolved
 // Stage; field names the Stage in the error.
 func validateStageAgentNames(field string, agents map[string]ResolvedAgentBinding) error {
-	for logicalName := range agents {
+	for logicalName, binding := range agents {
+		if err := binding.Template.ValidateMemoryNamespace(binding.MemoryNamespace); err != nil {
+			return fmt.Errorf("%s logical Agent %q: %w", field, logicalName, err)
+		}
 		if err := ValidateWorkflowName(field+" logical Agent name", logicalName); err != nil {
 			return err
 		}

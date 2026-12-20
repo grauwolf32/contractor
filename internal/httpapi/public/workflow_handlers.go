@@ -156,7 +156,7 @@ func workflowResourceReadModel(workflow resolved.ResolvedWorkflow) workflowResou
 				}
 			}
 			agents[logicalName] = workflowAgentBindingResponse{
-				Template: binding.Template.Ref, Namespace: binding.Namespace,
+				Template: binding.Template.Ref, Namespace: binding.Namespace, MemoryNamespace: binding.MemoryNamespace,
 				Skills: append(
 					[]contracts.ArtifactRef{}, binding.Template.Skills...,
 				),

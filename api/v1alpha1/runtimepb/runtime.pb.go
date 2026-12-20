@@ -2578,8 +2578,10 @@ type AllocationSpec struct {
 	AskHuman                        *HumanQuestionPolicy               `protobuf:"bytes,25,opt,name=ask_human,json=askHuman,proto3" json:"ask_human,omitempty"`
 	Checkpoint                      *WorkerCheckpoint                  `protobuf:"bytes,26,opt,name=checkpoint,proto3" json:"checkpoint,omitempty"`
 	SandboxImage                    *string                            `protobuf:"bytes,27,opt,name=sandbox_image,json=sandboxImage,proto3,oneof" json:"sandbox_image,omitempty"`
-	unknownFields                   protoimpl.UnknownFields
-	sizeCache                       protoimpl.SizeCache
+	// Only for memory-tools@1. All other tools keep namespace.
+	MemoryNamespace *string `protobuf:"bytes,28,opt,name=memory_namespace,json=memoryNamespace,proto3,oneof" json:"memory_namespace,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *AllocationSpec) Reset() {
@@ -2797,6 +2799,13 @@ func (x *AllocationSpec) GetCheckpoint() *WorkerCheckpoint {
 func (x *AllocationSpec) GetSandboxImage() string {
 	if x != nil && x.SandboxImage != nil {
 		return *x.SandboxImage
+	}
+	return ""
+}
+
+func (x *AllocationSpec) GetMemoryNamespace() string {
+	if x != nil && x.MemoryNamespace != nil {
+		return *x.MemoryNamespace
 	}
 	return ""
 }
@@ -11031,7 +11040,7 @@ const file_runtime_proto_rawDesc = "" +
 	"\n" +
 	"\b_messageB\f\n" +
 	"\n" +
-	"_retryable\"\xcb\x11\n" +
+	"_retryable\"\x90\x12\n" +
 	"\x0eAllocationSpec\x12$\n" +
 	"\vapi_version\x18\x01 \x01(\tH\x00R\n" +
 	"apiVersion\x88\x01\x01\x12(\n" +
@@ -11067,7 +11076,9 @@ const file_runtime_proto_rawDesc = "" +
 	"\n" +
 	"checkpoint\x18\x1a \x01(\v2-.contractor.runtime.v1alpha1.WorkerCheckpointR\n" +
 	"checkpoint\x12(\n" +
-	"\rsandbox_image\x18\x1b \x01(\tH\tR\fsandboxImage\x88\x01\x01B\x0e\n" +
+	"\rsandbox_image\x18\x1b \x01(\tH\tR\fsandboxImage\x88\x01\x01\x12.\n" +
+	"\x10memory_namespace\x18\x1c \x01(\tH\n" +
+	"R\x0fmemoryNamespace\x88\x01\x01B\x0e\n" +
 	"\f_api_versionB\x10\n" +
 	"\x0e_allocation_idB\t\n" +
 	"\a_run_idB\x15\n" +
@@ -11078,7 +11089,8 @@ const file_runtime_proto_rawDesc = "" +
 	"\x14_worker_session_modeB\r\n" +
 	"\v_project_idB\x13\n" +
 	"\x11_lease_expires_atB\x10\n" +
-	"\x0e_sandbox_image\"\xb8\x01\n" +
+	"\x0e_sandbox_imageB\x13\n" +
+	"\x11_memory_namespace\"\xb8\x01\n" +
 	"\x13HumanQuestionPolicy\x12>\n" +
 	"\x19source_stage_execution_id\x18\x01 \x01(\tH\x00R\x16sourceStageExecutionId\x88\x01\x01\x12C\n" +
 	"\aoptions\x18\x02 \x01(\v2).contractor.runtime.v1alpha1.ListOfStringR\aoptionsB\x1c\n" +

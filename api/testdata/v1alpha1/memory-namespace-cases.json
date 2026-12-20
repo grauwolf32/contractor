@@ -1,0 +1,23 @@
+[
+  {"name": "omitted", "valid": true},
+  {"name": "omitted-without-tools", "withoutTools": true, "valid": true},
+  {"name": "journal", "value": "author.notes-1", "valid": true},
+  {"name": "maximum", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "valid": true},
+  {"name": "missing-toolset", "value": "journal", "withoutTools": true, "valid": false},
+  {"name": "too-long", "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "valid": false},
+  {"name": "null", "value": null, "valid": false},
+  {"name": "empty", "value": "", "valid": false},
+  {"name": "number", "value": 42, "valid": false},
+  {"name": "path", "value": "user/notes", "valid": false},
+  {"name": "leading-space", "value": " notes", "valid": false},
+  {"name": "newline", "value": "notes\n", "valid": false},
+  {"name": "mapping", "value": {}, "valid": false},
+  {"name": "unicode", "value": "заметки", "valid": false},
+  {"name": "inputs", "value": "inputs", "valid": false},
+  {"name": "outputs", "value": "outputs", "valid": false},
+  {"name": "skills", "value": "skills", "valid": false},
+  {"name": "finding-proposals", "value": "finding-proposals", "valid": false},
+  {"name": "audit-context", "value": "audit-context", "valid": false},
+  {"name": "http-exchanges", "value": "http-exchanges", "valid": false},
+  {"name": "checkpoints", "value": "checkpoints", "valid": false}
+]

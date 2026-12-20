@@ -510,7 +510,18 @@ func (l *loader) resolveAgentBindings(source map[string]agentBindingSource) (map
 		if err != nil {
 			return nil, workflowField(fmt.Errorf("agents.%s.contextManagement: %w", logicalName, err), ".agents."+logicalName+".contextManagement", "Check the Worker context strategy, instructions and compaction limits.")
 		}
+		var memoryNamespace *string
+		if node := binding.MemoryNamespace; node.Kind != 0 {
+			if node.Kind != yaml.ScalarNode || node.ShortTag() != "!!str" {
+				return nil, workflowField(fmt.Errorf("agents.%s.memoryNamespace must be a string", logicalName), ".agents."+logicalName+".memoryNamespace", "Use a non-reserved namespace string or omit the field.")
+			}
+			memoryNamespace = &node.Value
+			if err := template.ValidateMemoryNamespace(memoryNamespace); err != nil {
+				return nil, workflowField(fmt.Errorf("agents.%s: %w", logicalName, err), ".agents."+logicalName+".memoryNamespace", "Check the namespace and the template's memory-tools@1 selection.")
+			}
+		}
 		result[logicalName] = resolved.ResolvedAgentBinding{
+			MemoryNamespace:   memoryNamespace,
 			Template:          template.Clone(),
 			Namespace:         namespace,
 			ContextManagement: contextManagement,

@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/helpers/clone"
 )
 
 // The configuration Snapshot hands out, and every holder of a decoded
@@ -86,6 +87,7 @@ func cloneStage(source ResolvedStage) ResolvedStage {
 	result.ScanPreparation = cloneScanPreparation(source.ScanPreparation)
 	result.Agents = make(map[string]ResolvedAgentBinding, len(source.Agents))
 	for name, binding := range source.Agents {
+		binding.MemoryNamespace = clone.Pointer(binding.MemoryNamespace)
 		binding.Template = binding.Template.Clone()
 		binding.ContextManagement = binding.ContextManagement.Clone()
 		result.Agents[name] = binding

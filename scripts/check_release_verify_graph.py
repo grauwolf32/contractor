@@ -97,6 +97,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestArtifactImagesAcrossProcesses",
     "TestRuntimeGuidanceAcrossProductionProcesses",
     "TestProductionMemoryTemplatesAcrossProcesses",
+    "TestRepeatMemoryAcrossProcesses",
     "TestProjectWorkspaceLifecycleAcrossProductionProcesses",
     "TestRoutingAndEscalationProductionBoundaries",
     "TestRunMetadataLabelsAcrossProcesses",

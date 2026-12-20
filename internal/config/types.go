@@ -219,6 +219,7 @@ type stageSource struct {
 }
 
 type agentBindingSource struct {
+	MemoryNamespace   yaml.Node                `yaml:"memoryNamespace,omitempty"`
 	Template          string                   `yaml:"template"`
 	Namespace         *string                  `yaml:"namespace,omitempty"`
 	ContextManagement *contextManagementSource `yaml:"contextManagement,omitempty"`

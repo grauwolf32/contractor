@@ -280,6 +280,8 @@ message AllocationSpec {
   HumanQuestionPolicy ask_human = 25;
   WorkerCheckpoint checkpoint = 26;
   optional string sandbox_image = 27;
+  // Only for memory-tools@1. All other tools keep namespace.
+  optional string memory_namespace = 28;
 }
 message HumanQuestionPolicy {
   optional string source_stage_execution_id = 1;

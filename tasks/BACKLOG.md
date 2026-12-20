@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-140 open tasks: 25 in progress, 102 pending, 4 partial, 9 deferred. 2509 finished: 2484 completed, 25 archived.
+141 open tasks: 26 in progress, 102 pending, 4 partial, 9 deferred. 2509 finished: 2484 completed, 25 archived.
 
 ## In progress
 
@@ -28,6 +28,7 @@ the epics are in [epics.yml](epics.yml).
 | [V563-108](v563-108-retire-catalog-versions.yml) | workflows | chore | P2 | Retire superseded AuditProfile and Workflow versions from the shipped catalog |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
+| [V564-203](v564-203-repeat-memory.yml) | execution-core | feature | P1 | Share selected Memory notes across repeat iterations within one Run |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -258,7 +259,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 11 | 75 | 114 | 73 | 157 |
+| Run execution core (`execution-core`) | 12 | 76 | 114 | 73 | 157 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 150 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 1 | 28 | 22 | 6 | 53 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |

@@ -327,3 +327,37 @@ func TestSharedResearchUpdateWorkflow(t *testing.T) {
 		}
 	}
 }
+
+func TestRepeatMemoryNamespaceInPrivateCalls(t *testing.T) {
+	root := copyCoreFixture(t)
+	for _, name := range []string{"research-propose.yaml", "research-read.yaml"} {
+		doc := string(readFile(t, "testdata/workflow-call/"+name))
+		doc = strings.Replace(doc, "research_producer@1}", "research_producer@1, memoryNamespace: journal}", 1)
+		writeFile(t, filepath.Join(root, "workflows", name), []byte(doc))
+	}
+	template := string(readFile(t, "../../tests/e2e/testdata/research-cycle/producer.yaml"))
+	template = strings.Replace(template, "  toolsets:", "  toolsets:\n  - {ref: memory-tools@1, tools: [read_memory, write_memory]}", 1)
+	writeFile(t, filepath.Join(root, "agent-templates/research_producer.yaml"), []byte(template))
+	writeFile(t, filepath.Join(root, "instructions/research-fixture.md"), []byte("Track the selected observation."))
+	catalog, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := string(readFile(t, "testdata/workflow-call/research-update.yaml"))
+	candidate, err := catalog.prepareWorkflowDocument(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for _, stage := range candidate.workflow.Stages {
+		if agent, ok := stage.Agents["producer"]; ok {
+			if agent.MemoryNamespace == nil || *agent.MemoryNamespace != strings.TrimSuffix(agent.Namespace, "producer")+"journal" || seen[*agent.MemoryNamespace] {
+				t.Fatalf("private namespace collision for %s", agent.Namespace)
+			}
+			seen[*agent.MemoryNamespace] = true
+		}
+	}
+	if len(seen) < 4 {
+		t.Fatalf("expected separate calls for both actions and iterations, got %v", seen)
+	}
+}

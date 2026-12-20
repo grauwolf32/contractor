@@ -14,6 +14,7 @@ from pydantic import (
 from contractor_runtime.contracts.actions import ACTION_READERS, ActionMenu
 from contractor_runtime.contracts.artifacts import (
     CHECKPOINT_NAMESPACE,
+    PURPOSE_RESERVED_NAMESPACES,
     ArtifactRef,
     is_model_hidden_binding,
 )
@@ -195,6 +196,7 @@ class AllocationSpec(VersionedWireModel):
     stage_execution_id: str
     logical_agent_name: str
     namespace: str
+    memory_namespace: str | None = Field(default=None, exclude_if=lambda value: value is None)
     worker_session_mode: WorkerSessionMode
     context_management: WorkerContextManagement
     run_metadata_labels: dict[str, str]
@@ -383,6 +385,15 @@ class AllocationSpec(VersionedWireModel):
 
     @model_validator(mode="after")
     def validate_spec(self) -> Self:
+        if self.memory_namespace is not None and (
+            ARTIFACT_NAME_PATTERN.fullmatch(self.memory_namespace) is None
+            or self.memory_namespace in PURPOSE_RESERVED_NAMESPACES
+            or not any(
+                (s.ref.toolset_id, s.ref.version) == ("memory-tools", "1") and s.tools
+                for s in self.agent_template.toolsets
+            )
+        ):
+            raise ValueError("memoryNamespace requires a valid namespace and memory-tools@1")
         uses_mcp = (
             self.agent_template.runtime.runtime_id == "adk"
             and self.agent_template.runtime.version == "1"

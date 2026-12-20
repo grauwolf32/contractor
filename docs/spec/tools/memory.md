@@ -52,7 +52,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | --- | --- |
 | MemoryTools, `memory-tools@1` | The built-in shared-note Toolset: a purpose-specific, namespace-bound abstraction and model-tool wrapper over RunScope artifacts. |
 | Memory note, note | One named entry of a Memory Namespace, stored as one immutable-versioned RunScope artifact. |
-| Memory Namespace | The logical view `(run_id, resolved Agent Namespace)` that holds the notes shared by a Planner and its logical Worker. |
+| Memory Namespace | The logical view `(run_id, effective Memory binding)` that holds the notes shared by a Planner and its logical Worker. |
 | Active note | A note whose current `memory.` binding exists in the Memory Namespace; old revisions are not active notes. |
 | `MemoryNote` | The full model-visible projection of a note. |
 | Note preview, preview | The model-visible projection of a note without `content`. |
@@ -66,7 +66,7 @@ Terms are defined once in the [glossary](../glossary.md).
 A **Memory Namespace** is the logical view identified by:
 
 ```text
-(run_id, resolved Agent Namespace)
+(run_id, effective Memory binding)
 ```
 
 Notes live as ordinary bindings in the Run's existing Artifact Namespaces. The
@@ -81,7 +81,7 @@ flowchart LR
   PA -->|"Run-scoped ArtifactStore view bound to the active StageExecution"| NS
   WA -->|"allocation-bound private Artifact API and client"| NS
   subgraph RS["RunScope(run_id)"]
-    NS["Agent Namespace of the logical Worker: one memory.* binding per note"]
+    NS["Effective Memory binding of the logical Worker: one memory.* binding per note"]
   end
 ```
 
@@ -90,12 +90,12 @@ flowchart LR
 One note maps to one logical artifact:
 
 ```text
-ArtifactRef(namespace=<resolved Agent Namespace>, name="memory.<note name>")
+ArtifactRef(namespace=<effective Memory binding>, name="memory.<note name>")
 media type: application/vnd.contractor.memory-note+json
 ```
 
 For example, logical note `repo_overview` for logical Worker `analyst` whose
-resolved Namespace is `source_analysis` maps internally to:
+effective Memory binding is `source_analysis` maps internally to:
 
 ```text
 ArtifactRef(namespace="source_analysis", name="memory.repo_overview")
@@ -175,20 +175,23 @@ Contractor Artifact client; it declares no LLM, HTTP-proxy, subprocess or
 sandbox capability by itself.
 
 **MEM-R7.** A Worker's memory tools are bound to the
-allocation's resolved Agent Namespace: Runtime supplies the already fixed
-Agent Namespace and the model supplies only logical MemoryTools arguments. The
+allocation's effective Memory binding. Runtime fixes the namespace when it
+constructs the selected tools. The model supplies only logical arguments. The
 Worker model receives no Run, Namespace, ArtifactRef or revision argument and
 never receives `worker_name`, `run_id` or Namespace as a model argument.
 
 ### Memory Namespace and lifetime
 
 **MEM-R8.** A Memory Namespace is exactly
-`(run_id, resolved Agent Namespace)` and is never selected directly by a
-model.
+`(run_id, effective Memory binding)`. The immutable Workflow binding supplies
+`memoryNamespace` when present. Otherwise the effective name is the resolved
+Agent `namespace` ([WFL-R25](../configuration/workflows.md)). The Server
+forwards the optional selection unchanged in AllocationSpec. The Planner
+and Runtime apply the same rule. A model cannot choose the namespace.
 
 **MEM-R9.** A Memory Namespace is not another ArtifactStore scope.
-Its notes live in the same `RunScope(run_id)` and Artifact Namespace that the
-Stage binding already assigns to the logical Worker.
+Its notes live under the effective name in the existing `RunScope(run_id)`.
+All bindings sharing that name share one quota (MEM-R45).
 
 **MEM-R10.** A single-Worker Streamline Planner and its
 Worker use the same Memory Namespace.
@@ -196,23 +199,23 @@ Worker use the same Memory Namespace.
 **MEM-R11.** A Router Planner has one view per logical Worker and
 selects the view with a validated `worker_name` argument.
 
-**MEM-R12.** Logical Workers whose bindings use different Agent
-Namespaces do not share one undifferentiated notebook. If a Workflow
-deliberately assigns the same Namespace to two logical bindings, `worker_name`
+**MEM-R12.** Distinct effective names isolate notebooks. When two
+logical bindings select the same effective name, `worker_name`
 still enforces each binding's selected operation subset, while both names
 intentionally resolve to the same notebook.
 
-**MEM-R13.** A later Stage that deliberately reuses the same Agent
-Namespace in the same Run sees its current notes.
+**MEM-R13.** A later Stage that reuses the same Memory Namespace sees
+its current notes through selected reads. An explicit `memoryNamespace`
+remains stable across the iterations of a repeat body (WFL-R103).
 
-Cross-Stage state in general, and the fact that continuing an Agent
+Cross-Stage state in general, and the fact that continuing a Memory
 Namespace's notes in a later Stage remains Run-scoped artifact state rather
 than Planner-session inheritance, are specified in
 [PLN-R108 and PLN-R109](../execution/planners.md).
 
 **MEM-R14.** Retries and Scheduler escalation create new
 StageExecutions but retain notes, because they remain in the same RunScope and
-Agent Namespace. The new Planner or Worker can access them only through its
+Memory Namespace. The new Planner or Worker can access them only through its
 newly selected operation subset.
 
 **MEM-R15.** Another WorkflowRun starts with no notes, even for the
@@ -286,7 +289,7 @@ rights. Neither export nor model extraction is automatic.
 ### Note representation
 
 **MEM-R20.** One note maps to one logical artifact
-`ArtifactRef(namespace=<resolved Agent Namespace>, name="memory.<note name>")`
+`ArtifactRef(namespace=<effective Memory binding>, name="memory.<note name>")`
 with media type `application/vnd.contractor.memory-note+json`
 ([Note artifact](#note-artifact)).
 
@@ -530,7 +533,7 @@ function that always returns forbidden.
 operation or unrelated domain Toolset merely because a Worker selected it.
 
 **MEM-R56.** The Planner adapter resolves `worker_name` to the
-immutable Stage binding and its Agent Namespace. It never asks the model for a
+immutable Stage binding and its effective Memory binding. It never asks the model for a
 Namespace or a physical Runtime Agent.
 
 **MEM-R57.** `passthrough@1` has no model/tool loop, so only its
@@ -836,7 +839,7 @@ These properties follow from the cited requirements, which are authoritative.
 1. One note is one RunScope artifact; MemoryTools is a thin ArtifactStore
    wrapper, not another service, endpoint or content store (MEM-R1,
    MEM-R59).
-2. A Memory Namespace is exactly `(run_id, resolved Agent Namespace)` and is
+2. A Memory Namespace is exactly `(run_id, effective Memory binding)` and is
    never selected directly by a model (MEM-R8).
 3. A Planner and its corresponding logical Worker see the same current notes;
    Router selects a Worker view through a schema-constrained logical name

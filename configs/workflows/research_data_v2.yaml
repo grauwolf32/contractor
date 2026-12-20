@@ -1,0 +1,156 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: research-data, version: "2"}
+spec:
+  presentation:
+    displayName: "Исследование по данным с памятью"
+    description: "Агенты проведут до трёх проверок на данных из ZIP и учтут заметки предыдущих итераций. Независимый рецензент проверит исходные данные и рабочие файлы. Все переданные данные видны исследователям."
+  parameters:
+    question:
+      required: true
+      description: "Что вы хотите выяснить по выбранным данным?"
+      minLength: 1
+      maxLength: 4096
+  inputs:
+    data: {required: true, mediaTypes: [application/zip]}
+  outputs:
+    report: {required: true, primary: true, mediaTypes: [text/markdown]}
+    notebook: {required: true, mediaTypes: [application/zip]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  tokenBudget: {maxTotalTokens: 786432, verificationReserve: 98304}
+  entryStage: explore
+  repeat:
+    maxIterations: 3
+    stages: [plan, measure]
+    state:
+      name: notebook
+      initial: {namespace: explore, name: notebook}
+      next: {namespace: measure, name: notebook}
+    until: {artifact: decision, field: kind, equals: review}
+    onStop: early
+    onExhausted: last
+  stages:
+    explore:
+      objective: Inspect the available files and propose competing, falsifiable explanations.
+      instructions: {ref: instructions/research-data-explore-v1.md}
+      planner: passthrough@1
+      sandboxEnvironment: math@2
+      tokenGrant: {planner: 0, agents: {worker: 98304}, verification: false}
+      agents:
+        worker: {template: research_data_explore@1, namespace: explore}
+      context:
+        artifacts:
+          data: {namespace: inputs, name: data, required: true}
+        workspace:
+          mode: direct
+          sources:
+            - {artifact: data, target: data}
+      result:
+        artifacts:
+          notebook: {required: true, mediaTypes: [application/zip], from: {namespace: explore, name: notebook}}
+      on:
+        succeeded: {next: plan}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    plan:
+      objective: Choose and register a distinguishing test or request an independent review.
+      instructions: {ref: instructions/research-data-plan-v2.md}
+      planner: passthrough@1
+      sandboxEnvironment: math@2
+      tokenGrant: {planner: 0, agents: {worker: 98304}, verification: false}
+      agents:
+        worker: {template: research_data_plan@2, namespace: plan, memoryNamespace: journal}
+      context:
+        artifacts:
+          data: {namespace: inputs, name: data, required: true}
+          notebook: {repeat: notebook, required: true}
+        workspace:
+          mode: direct
+          sources:
+            - {artifact: data, target: data}
+            - {artifact: notebook, target: notes}
+      result:
+        artifacts:
+          notebook: {required: true, mediaTypes: [application/zip], from: {namespace: plan, name: notebook}}
+          decision: {required: true, mediaTypes: [application/json], from: {namespace: plan, name: decision}}
+      on:
+        succeeded: {next: measure}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    measure:
+      objective: Execute the registered test, check its validity and save reproducible observations.
+      instructions: {ref: instructions/research-data-measure-v2.md}
+      planner: passthrough@1
+      sandboxEnvironment: math@2
+      tokenGrant: {planner: 0, agents: {worker: 98304}, verification: false}
+      agents:
+        worker: {template: research_data_measure@2, namespace: measure, memoryNamespace: journal}
+      context:
+        artifacts:
+          data: {namespace: inputs, name: data, required: true}
+          notebook: {namespace: plan, name: notebook, required: true}
+        workspace:
+          mode: direct
+          sources:
+            - {artifact: data, target: data}
+            - {artifact: notebook, target: notes}
+      result:
+        artifacts:
+          notebook: {required: true, mediaTypes: [application/zip], from: {namespace: measure, name: notebook}}
+      on:
+        succeeded: {next: last}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    early:
+      objective: Independently verify the evidence and report what it supports or what remains unknown.
+      instructions: {ref: instructions/research-data-review-v1.md}
+      planner: passthrough@1
+      sandboxEnvironment: math@2
+      tokenGrant: {planner: 0, agents: {worker: 98304}, verification: true}
+      agents:
+        worker: {template: research_data_review@1, namespace: early}
+      context:
+        artifacts:
+          data: {namespace: inputs, name: data, required: true}
+          notebook: {repeat: notebook, required: true}
+        workspace:
+          mode: direct
+          sources:
+            - {artifact: data, target: data}
+            - {artifact: notebook, target: notes}
+      result:
+        artifacts:
+          notebook: {required: true, mediaTypes: [application/zip], from: {namespace: early, name: notebook}}
+          report: {required: true, mediaTypes: [text/markdown], from: {namespace: early, name: report}}
+      workflowOutputs: {report: report, notebook: notebook}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    last:
+      objective: Independently verify the evidence and report what it supports or what remains unknown.
+      instructions: {ref: instructions/research-data-review-v1.md}
+      planner: passthrough@1
+      sandboxEnvironment: math@2
+      tokenGrant: {planner: 0, agents: {worker: 98304}, verification: true}
+      agents:
+        worker: {template: research_data_review@1, namespace: last}
+      context:
+        artifacts:
+          data: {namespace: inputs, name: data, required: true}
+          notebook: {repeat: notebook, required: true}
+        workspace:
+          mode: direct
+          sources:
+            - {artifact: data, target: data}
+            - {artifact: notebook, target: notes}
+      result:
+        artifacts:
+          notebook: {required: true, mediaTypes: [application/zip], from: {namespace: last, name: notebook}}
+          report: {required: true, mediaTypes: [text/markdown], from: {namespace: last, name: report}}
+      workflowOutputs: {report: report, notebook: notebook}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

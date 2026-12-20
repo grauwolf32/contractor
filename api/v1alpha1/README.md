@@ -192,6 +192,11 @@ AgentTemplate and rejects the removed template fields, including null.
 unauthenticated Gateway; when present it is non-empty, and the Server, Runtime
 and schema reject an empty token.
 
+An optional `AllocationSpec.memoryNamespace` pins the Run-local name for
+`memory-tools@1` alone. Omission uses `namespace`. Explicit names require
+selected Memory operations and a non-reserved name. Go, Python and JSON
+Schema share the cases in `memory-namespace-cases.json`.
+
 Every `AllocationSpec` also carries a required `runMetadataLabels` object. An
 unlabeled Run sends `{}`. Server and Runtime validate the shared 32-entry,
 key-shape and UTF-8 byte bounds; Runtime exposes a detached immutable copy only

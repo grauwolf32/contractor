@@ -424,7 +424,11 @@ class AllocationPreparation:
                 selected=selection.tools,
                 allocation_id=spec.allocation_id,
                 run_id=spec.run_id,
-                namespace=spec.namespace,
+                namespace=(
+                    spec.memory_namespace
+                    if ref == "memory-tools@1" and spec.memory_namespace is not None
+                    else spec.namespace
+                ),
                 runtime_settings=spec.runtime_settings,
                 workspace=workspace,
                 resources=resources,

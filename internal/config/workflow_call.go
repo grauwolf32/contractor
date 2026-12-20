@@ -336,7 +336,7 @@ func inlineCall(parent *resolved.ResolvedWorkflow, child resolved.ResolvedWorkfl
 			}
 		}
 		for _, a := range stage.Agents {
-			if strings.HasPrefix(a.Namespace, prefix) {
+			if strings.HasPrefix(a.Namespace, prefix) || (a.MemoryNamespace != nil && strings.HasPrefix(*a.MemoryNamespace, prefix)) {
 				return fmt.Errorf("call namespace collision")
 			}
 		}
@@ -386,6 +386,15 @@ func inlineCall(parent *resolved.ResolvedWorkflow, child resolved.ResolvedWorkfl
 			a.Namespace = prefix + a.Namespace
 			if err := resolved.ValidateArtifactComponent("callee namespace", a.Namespace); err != nil {
 				return err
+			}
+			// Only the repeat body shares notes across turns. An inlined
+			// Workflow keeps its own private bindings, including Memory.
+			if a.MemoryNamespace != nil {
+				name := prefix + *a.MemoryNamespace
+				if err := resolved.ValidateArtifactComponent("callee memoryNamespace", name); err != nil {
+					return err
+				}
+				a.MemoryNamespace = &name
 			}
 			s.Agents[local] = a
 		}

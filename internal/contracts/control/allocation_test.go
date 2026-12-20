@@ -14,6 +14,50 @@ import (
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
+func TestSharedAllocationMemoryNamespace(t *testing.T) {
+	t.Parallel()
+	var cases []struct {
+		Name                string
+		Valid, WithoutTools bool
+		Value               json.RawMessage
+	}
+	data, err := os.ReadFile(contractstest.Path(t, "api", "testdata", "v1alpha1", "memory-namespace-cases.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &cases); err != nil {
+		t.Fatal(err)
+	}
+	baseline := contractstest.ReadFixture(t, "valid", "allocation-spec.json")
+	for _, tc := range cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			var candidate map[string]any
+			if err := json.Unmarshal(baseline, &candidate); err != nil {
+				t.Fatal(err)
+			}
+			if !tc.WithoutTools {
+				candidate["agentTemplate"].(map[string]any)["toolsets"] = []contracts.ToolsetSelection{{
+					Ref: contracts.ToolsetRef{ToolsetID: "memory-tools", Version: "1"}, Tools: []string{"read_memory"},
+				}}
+			}
+			if tc.Value != nil {
+				candidate["memoryNamespace"] = tc.Value
+			}
+			raw, err := json.Marshal(candidate)
+			if err != nil {
+				t.Fatal(err)
+			}
+			spec, err := contracts.DecodePrivateStrict[AllocationSpec](raw)
+			if (err == nil) != tc.Valid {
+				t.Fatalf("expected valid=%t, got error %v", tc.Valid, err)
+			}
+			if tc.Valid && (tc.Value != nil) != (spec.MemoryNamespace != nil) {
+				t.Fatal("lost Memory namespace presence")
+			}
+		})
+	}
+}
+
 func TestSharedAllocationRunMetadataLabelCasesAreStrict(t *testing.T) {
 	t.Parallel()
 

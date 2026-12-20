@@ -126,16 +126,20 @@ func (f *Factory) Create(invocation planner.Invocation) (planner.Planner, error)
 			if f.memoryStore == nil {
 				return nil, fmt.Errorf("%s requires the Planner Memory store", f.profile.ref)
 			}
-			memoryNamespace = namespaces[binding.Namespace]
+			name := binding.Namespace
+			if binding.MemoryNamespace != nil {
+				name = *binding.MemoryNamespace
+			}
+			memoryNamespace = namespaces[name]
 			if memoryNamespace == nil {
 				memoryNamespace, err = plannermemory.NewNamespace(f.memoryStore, plannermemory.Binding{
 					RunID: invocation.RunID, StageExecutionID: invocation.StageExecutionID,
-					Namespace: binding.Namespace,
+					Namespace: name,
 				})
 				if err != nil {
 					return nil, fmt.Errorf("bind Planner Memory Namespace for logical Worker %q: %w", logicalName, err)
 				}
-				namespaces[binding.Namespace] = memoryNamespace
+				namespaces[name] = memoryNamespace
 			}
 		}
 		workspaceState := invocation.Stage.Context.Workspace != nil &&

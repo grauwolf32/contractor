@@ -21,6 +21,7 @@ type ArtifactWritePolicy string
 const WriteInputsAndIntermediates ArtifactWritePolicy = "inputs_and_intermediates"
 
 type BindingRequirement struct {
+	MemoryNamespace    *string `json:"memoryNamespace,omitempty"`
 	SandboxEnvironment resolved.SandboxEnvironment
 	AskHuman           *contracts.HumanQuestionPolicy     `json:"askHuman,omitempty"`
 	Checkpoint         *contracts.WorkerCheckpoint        `json:"checkpoint,omitempty"`
@@ -145,6 +146,7 @@ type AllocationLoss struct {
 }
 
 type Reservation struct {
+	MemoryNamespace             *string `json:"memoryNamespace,omitempty"`
 	SandboxImage                string
 	PlacementLabels             []string
 	CompletionContract          *contracts.WorkerCompletionContract

@@ -189,6 +189,13 @@ The [launch guide](../docs/guides/independent-data-research.md) covers
 the Project form, API and required local `math@2` image. Every Worker can
 see the entire input.
 
+Select [research-data@2](workflows/research_data_v2.yaml) for the same file
+workflow with shared observations across iterations. The measurement Worker
+writes `result_1`, `result_2` and `result_3` as checks finish. The planning
+Worker reads the relevant notes from `journal` and checks them against the
+notebook. Both review exits use only the ordinary files. To use the mechanism
+in another Workflow, see [Stage Agent bindings](../docs/spec/configuration/workflows.md#stage-agent-bindings).
+
 For research with a shared vocabulary use [research-cycle@2](audit-profiles/research_cycle.yaml)
 with `material` and `vocabulary`. Two [research-branch@1](workflows/research_branch.yaml)
 Runs investigate patterns and alternative explanations. Continue from

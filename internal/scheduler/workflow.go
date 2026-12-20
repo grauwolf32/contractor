@@ -297,6 +297,7 @@ func bindingRequirements(
 			SandboxEnvironment: env,
 			LogicalAgentName:   name,
 			Namespace:          binding.Namespace,
+			MemoryNamespace:    binding.MemoryNamespace,
 			WorkerSessionMode:  stage.Session,
 			ContextManagement:  contracts.EffectiveContextManagement(binding.ContextManagement, binding.Template),
 			AgentTemplate:      binding.Template,

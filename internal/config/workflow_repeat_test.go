@@ -329,3 +329,90 @@ func TestWorkflowRepeatCompanion(t *testing.T) {
 		})
 	}
 }
+
+func TestRepeatMemoryNamespace(t *testing.T) {
+	root := copyCoreFixture(t)
+	source := contractstest.Path(t, "tests", "e2e", "testdata", "memory-snapshot")
+	writeFile(t, filepath.Join(root, "instructions/snapshot-fixture-worker.md"), readFile(t, filepath.Join(source, "instructions/worker.md")))
+	writeFile(t, filepath.Join(root, "agent-templates/snapshot_fixture_worker.yaml"), readFile(t, filepath.Join(source, "agent-templates/worker.yaml")))
+	workflowFile := filepath.Join(root, "workflows/repeat.yaml")
+	fixture := strings.Replace(string(readFile(t, filepath.Join(source, "workflows/repeat.yaml"))), "maxIterations: 2", "maxIterations: 16", 1)
+	t.Run("generated-collision", func(t *testing.T) {
+		doc := strings.Replace(fixture, "memoryNamespace: journal", "memoryNamespace: r1_check", 1)
+		writeFile(t, workflowFile, []byte(doc))
+		if _, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed")); err == nil || !strings.Contains(err.Error(), "collides") {
+			t.Fatalf("generated namespace collision: %v", err)
+		}
+	})
+	for _, tc := range []struct {
+		name, value string
+		valid       bool
+	}{
+		{"default", "", true}, {"shared", ", memoryNamespace: journal", true},
+		{"empty", `, memoryNamespace: ""`, false}, {"null", ", memoryNamespace: null", false},
+		{"numeric", ", memoryNamespace: 123", false}, {"object", ", memoryNamespace: {}", false},
+		{"reserved", ", memoryNamespace: inputs", false}, {"invalid", ", memoryNamespace: a/b", false},
+		{"missing-tools", ", memoryNamespace: journal", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			doc := strings.ReplaceAll(fixture, ", memoryNamespace: journal", tc.value)
+			if tc.name == "missing-tools" {
+				doc = strings.ReplaceAll(doc, "snapshot_fixture_worker@1", "artifact_builder@1")
+			}
+			writeFile(t, workflowFile, []byte(doc))
+			catalog, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+			if !tc.valid {
+				if err == nil || !strings.Contains(err.Error(), "memoryNamespace") {
+					t.Fatalf("wanted memoryNamespace rejection, got %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			wf, err := catalog.Workflow("repeat-memory@1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			raw, err := resolved.EncodeResolvedWorkflowSnapshot(wf)
+			if err != nil {
+				t.Fatal(err)
+			}
+			wf, err = resolved.DecodeResolvedWorkflowSnapshot(raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, name := range []string{"r1_check", "r1_update", "r16_check", "r16_update"} {
+				binding := wf.Stages[name].Agents["worker"]
+				if binding.Namespace != name || (tc.value == "") != (binding.MemoryNamespace == nil) || (binding.MemoryNamespace != nil && *binding.MemoryNamespace != "journal") {
+					t.Fatalf("wrong binding for %s: %+v", name, binding)
+				}
+			}
+			if tc.value != "" {
+				corrupt := strings.Replace(string(raw), `"memoryNamespace":"journal"`, `"memoryNamespace":null`, 1)
+				if _, err := resolved.DecodeResolvedWorkflowSnapshot([]byte(corrupt)); err == nil {
+					t.Fatal("explicit null silently selected another notebook")
+				}
+				bad := wf.Clone()
+				*bad.Stages["r1_check"].Agents["worker"].MemoryNamespace = "outputs"
+				if *wf.Stages["r1_check"].Agents["worker"].MemoryNamespace != "journal" {
+					t.Fatal("clone mutated workflow")
+				}
+				snapshot, err := resolved.EncodeResolvedWorkflowSnapshot(bad)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := resolved.DecodeResolvedWorkflowSnapshot(snapshot); err == nil {
+					t.Fatal("invalid persisted namespace accepted")
+				}
+				stage, err := json.Marshal(bad.Stages["r1_check"])
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := resolved.DecodeResolvedStageSnapshot(stage); err == nil {
+					t.Fatal("invalid persisted stage accepted")
+				}
+			}
+		})
+	}
+}

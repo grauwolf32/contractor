@@ -13149,6 +13149,13 @@
         "namespace": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ArtifactName"
         },
+        "memoryNamespace": {
+          "allOf": [
+            {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ArtifactName"
+            }
+          ]
+        },
         "skills": {
           "type": "array",
           "maxItems": 32,
