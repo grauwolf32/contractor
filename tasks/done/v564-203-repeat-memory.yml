@@ -5,7 +5,8 @@ milestone: research-context-2026-12
 epic: execution-core
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: d4d71349fee62d5b8c91503c09956603cd29dc69
 depends_on: [V564-117]
 languages: [go, python, typescript]
 goal: Let one researcher remember observations across isolated iterations while retaining exact per-step notebook artifacts.
@@ -13,6 +14,11 @@ demonstration: In a two-turn Workflow write a note in one Worker, read it from a
 context:
   authority: User decision 2026-12-20 to implement a shared Memory namespace for repeat iterations in Contractor.
   application: Agent proposal to offer a separately selectable research-data@2 with a read-only planner and a measurement writer. Keep the independent Reviewer on exact inputs. The published v1 remains pinned.
+  verification: >-
+    Targeted Go checks passed in ten packages including PostgreSQL scheduler progression, private wire shapes, Planner permissions, OpenAPI and snapshot validation.
+    The Python selection passed 66 checks. The code generators, dependency graph, specification, release test inventory and catalog lock checks passed.
+    Three Server/Runtime process tests passed with an isolated PostgreSQL store and scripted model replies. The repeat case checked public API readback, both exits, exact per-turn outputs and a fresh second Run.
+    Both research-data versions passed the shipped catalog staging check. No live model or demo deployment was used. The pinned math@2 image was unavailable locally, so the Podman research-data run was not exercised.
   specification: [docs/spec/configuration/workflows.md#WFL-R103, docs/spec/tools/memory.md#MEM-R8]
   decision: Opt in per Agent binding using memoryNamespace. Keep the existing Run scope, MemoryTools operation subset and artifact namespace expansion. This avoids conflating mutable notes with exact results or session history. Revisit only if cross-Run sharing is requested.
 scope:
