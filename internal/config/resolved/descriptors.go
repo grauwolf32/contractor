@@ -170,6 +170,10 @@ func builtInDescriptors() descriptorTable {
 				Tools:                []string{"finding"},
 				FindingProposalTools: []string{"finding"},
 			},
+			"security-findings-probe@1": {
+				Tools:                []string{"finding"},
+				FindingProposalTools: []string{"finding"},
+			},
 			"interactsh@1": {
 				Tools: []string{"interactsh_poll", "interactsh_register"},
 				InfrastructureChannels: map[string][]infrastructureChannel{
@@ -244,6 +248,13 @@ func builtInDescriptors() descriptorTable {
 					"http_request": {channelRuntimeHTTPClient},
 				},
 				ActiveCheckTools: []string{"http_request"},
+			},
+			"http-probes@1": {
+				Tools: []string{"execute_probe_plan"},
+				InfrastructureChannels: map[string][]infrastructureChannel{
+					"execute_probe_plan": {channelRuntimeHTTPClient},
+				},
+				ActiveCheckTools: []string{"execute_probe_plan"},
 			},
 			"memory-tools@1": {
 				Tools: []string{

@@ -1,6 +1,20 @@
 {
   "description": "Every built-in Toolset (TLS-R38): the Server's Toolset descriptor (the descriptor registry of internal/config/resolved) and the Runtime's ToolsetFactory (contractor_runtime built_in_factories, plus the registered code-execution@1 contract) must both match it. tools are the exported model-visible tool names, infrastructureChannels the fixed channels per tool (TLS-R22), requiresWorkspace whether a Stage that selects the Toolset needs context.workspace, workspaceObservationTools the tools whose successful calls the Runtime records as workspace observations in Worker State (a Worker selecting one gets the Planner's workspace projections), and requiredSandboxProfiles the allowed SandboxProfiles, or an empty list when unrestricted. activeCheckTools, sandboxActiveCheckTools (active tools only for an exact SandboxProfile), findingProposalTools and requiredWorkflowInputs are Server-side classifications that only the Server reads (Audit compatibility, finding intake, Workflow inputs). A tool or Toolset added on one side only fails the parity tests of both.",
   "toolsets": {
+    "action-selection@1": {
+      "tools": [
+        "select_action"
+      ],
+      "infrastructureChannels": {},
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {},
+      "allocationDiscovery": false
+    },
     "audit-proposals@1": {
       "tools": [
         "read_hypothesis_results",
@@ -43,6 +57,56 @@
       "workspaceObservationTools": [],
       "requiredSandboxProfiles": [],
       "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {},
+      "allocationDiscovery": false
+    },
+    "browser-tools@1": {
+      "tools": [
+        "browser_click",
+        "browser_export_map",
+        "browser_fill",
+        "browser_navigate",
+        "browser_open",
+        "browser_requests",
+        "browser_screenshot",
+        "browser_snapshot"
+      ],
+      "infrastructureChannels": {
+        "browser_click": [
+          "runtime-http-client"
+        ],
+        "browser_export_map": [
+          "runtime-http-client"
+        ],
+        "browser_fill": [
+          "runtime-http-client"
+        ],
+        "browser_navigate": [
+          "runtime-http-client"
+        ],
+        "browser_open": [
+          "runtime-http-client"
+        ],
+        "browser_requests": [
+          "runtime-http-client"
+        ],
+        "browser_screenshot": [
+          "runtime-http-client"
+        ],
+        "browser_snapshot": [
+          "runtime-http-client"
+        ]
+      },
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [
+        "browser_click",
+        "browser_fill",
+        "browser_navigate"
+      ],
       "sandboxActiveCheckTools": {},
       "findingProposalTools": [],
       "requiredWorkflowInputs": {},
@@ -211,6 +275,26 @@
       "requiredWorkflowInputs": {},
       "allocationDiscovery": false
     },
+    "http-probes@1": {
+      "tools": [
+        "execute_probe_plan"
+      ],
+      "infrastructureChannels": {
+        "execute_probe_plan": [
+          "runtime-http-client"
+        ]
+      },
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [
+        "execute_probe_plan"
+      ],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {},
+      "allocationDiscovery": false
+    },
     "http-tools@1": {
       "tools": [
         "http_credential_read",
@@ -233,20 +317,6 @@
       "activeCheckTools": [
         "http_request"
       ],
-      "sandboxActiveCheckTools": {},
-      "findingProposalTools": [],
-      "requiredWorkflowInputs": {},
-      "allocationDiscovery": false
-    },
-    "action-selection@1": {
-      "tools": [
-        "select_action"
-      ],
-      "infrastructureChannels": {},
-      "requiresWorkspace": false,
-      "workspaceObservationTools": [],
-      "requiredSandboxProfiles": [],
-      "activeCheckTools": [],
       "sandboxActiveCheckTools": {},
       "findingProposalTools": [],
       "requiredWorkflowInputs": {},
@@ -354,6 +424,18 @@
       "findingProposalTools": [],
       "requiredWorkflowInputs": {},
       "allocationDiscovery": false
+    },
+    "mcp@1": {
+      "tools": [],
+      "infrastructureChannels": {},
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {},
+      "allocationDiscovery": true
     },
     "memory-tools@1": {
       "tools": [
@@ -526,12 +608,12 @@
       "requiredWorkflowInputs": {},
       "allocationDiscovery": false
     },
-    "security-findings-trace@1": {
+    "security-findings-http@1": {
       "tools": [
         "finding"
       ],
       "infrastructureChannels": {},
-      "requiresWorkspace": true,
+      "requiresWorkspace": false,
       "workspaceObservationTools": [],
       "requiredSandboxProfiles": [],
       "activeCheckTools": [],
@@ -542,12 +624,28 @@
       "requiredWorkflowInputs": {},
       "allocationDiscovery": false
     },
-    "security-findings-http@1": {
+    "security-findings-probe@1": {
       "tools": [
         "finding"
       ],
       "infrastructureChannels": {},
       "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [
+        "finding"
+      ],
+      "requiredWorkflowInputs": {},
+      "allocationDiscovery": false
+    },
+    "security-findings-trace@1": {
+      "tools": [
+        "finding"
+      ],
+      "infrastructureChannels": {},
+      "requiresWorkspace": true,
       "workspaceObservationTools": [],
       "requiredSandboxProfiles": [],
       "activeCheckTools": [],
@@ -584,6 +682,27 @@
           "mediaType": "application/vnd.contractor.findings-collection+zip"
         }
       },
+      "allocationDiscovery": false
+    },
+    "sitemap@1": {
+      "tools": [
+        "configure_sitemap_grouping",
+        "import_sitemap_source",
+        "list_sitemap_entries",
+        "read_sitemap_entry",
+        "remove_sitemap_entry",
+        "restore_sitemap_entry",
+        "snapshot_sitemap_context",
+        "upsert_sitemap_entry"
+      ],
+      "infrastructureChannels": {},
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {},
       "allocationDiscovery": false
     },
     "source-analysis@1": {
@@ -675,89 +794,6 @@
       "findingProposalTools": [],
       "requiredWorkflowInputs": {},
       "allocationDiscovery": false
-    },
-    "sitemap@1": {
-      "tools": [
-        "configure_sitemap_grouping",
-        "import_sitemap_source",
-        "list_sitemap_entries",
-        "read_sitemap_entry",
-        "remove_sitemap_entry",
-        "restore_sitemap_entry",
-        "snapshot_sitemap_context",
-        "upsert_sitemap_entry"
-      ],
-      "infrastructureChannels": {},
-      "requiresWorkspace": false,
-      "workspaceObservationTools": [],
-      "requiredSandboxProfiles": [],
-      "activeCheckTools": [],
-      "sandboxActiveCheckTools": {},
-      "findingProposalTools": [],
-      "requiredWorkflowInputs": {},
-      "allocationDiscovery": false
-    },
-    "browser-tools@1": {
-      "tools": [
-        "browser_click",
-        "browser_export_map",
-        "browser_fill",
-        "browser_navigate",
-        "browser_open",
-        "browser_requests",
-        "browser_screenshot",
-        "browser_snapshot"
-      ],
-      "infrastructureChannels": {
-        "browser_click": [
-          "runtime-http-client"
-        ],
-        "browser_export_map": [
-          "runtime-http-client"
-        ],
-        "browser_fill": [
-          "runtime-http-client"
-        ],
-        "browser_navigate": [
-          "runtime-http-client"
-        ],
-        "browser_open": [
-          "runtime-http-client"
-        ],
-        "browser_requests": [
-          "runtime-http-client"
-        ],
-        "browser_screenshot": [
-          "runtime-http-client"
-        ],
-        "browser_snapshot": [
-          "runtime-http-client"
-        ]
-      },
-      "requiresWorkspace": false,
-      "workspaceObservationTools": [],
-      "requiredSandboxProfiles": [],
-      "activeCheckTools": [
-        "browser_click",
-        "browser_fill",
-        "browser_navigate"
-      ],
-      "sandboxActiveCheckTools": {},
-      "findingProposalTools": [],
-      "requiredWorkflowInputs": {},
-      "allocationDiscovery": false
-    },
-    "mcp@1": {
-      "tools": [],
-      "infrastructureChannels": {},
-      "requiresWorkspace": false,
-      "workspaceObservationTools": [],
-      "requiredSandboxProfiles": [],
-      "activeCheckTools": [],
-      "sandboxActiveCheckTools": {},
-      "findingProposalTools": [],
-      "requiredWorkflowInputs": {},
-      "allocationDiscovery": true
     }
   }
 }

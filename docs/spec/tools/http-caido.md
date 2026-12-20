@@ -1705,3 +1705,32 @@ mechanism; whole-host VPN would affect infrastructure clients. Reopen this
 choice only for a concrete IPv6/non-Linux or controlled-sandbox caller. Linux
 conformance requires real OpenVPN server/client, lab and normal-route observers,
 route loss and exact cleanup, under the explicit privileged integration gate.
+
+### Model-free deterministic HTTP Probes
+
+**HTP-R166.** `http-probes@1` exports `execute_probe_plan` only to an explicit
+`tool@1` Worker with controlled Audit HTTP and an Artifact client. It performs no
+model call. Its exact JSON plan uses `contractor.http-probe-plan.v1` and contains
+one through four ordered requests under LIM-HTP-47. Every request declares
+`anonymous`, `actor`, `cross_owner` or `admin_control`. Anonymous has no assigned
+credential; every other mode requires an available exact `credential_id`.
+Anonymous 401 is response data and permits the next request. Any other 401 ends
+the Probe as `credential_rejected` without another target request or auth retry.
+Other controlled transport, scope, body, redirect, timeout and possibly-sent
+rules remain unchanged. HTTP 200 is an observation, never an automatic Finding.
+
+The request fingerprint covers method, URL, query, headers, body, redirect
+behavior and credential identity. Exact repeats in one plan or the supplied
+ledger are rejected before transport; a different actor or body is distinct.
+The bounded cumulative ledger admits at most 128 executed requests and never
+evicts history. Exhaustion rejects new admission. A plan, transport or capture
+failure does not authorize replay of a possibly sent mutation.
+
+The primary tool report contains bounded response observations, exact published
+HTTP exchange refs and the cumulative ledger. That exact primary report is a
+valid `ledger_ref` for the next Probe, allowing ordinary `task-results` to route
+deduplication state without exposing another Run's local request IDs as evidence
+selectors. The separate required ledger output contains the same ledger. Both
+advance only through the ordinary tool Worker publication path. The Executor
+uses `ControlledHTTPSession` and `HTTPExchangePublisher`; no new transport,
+credential store, cross-Run history database or Finding store is introduced.

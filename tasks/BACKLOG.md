@@ -5,12 +5,13 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-140 open tasks: 25 in progress, 102 pending, 4 partial, 9 deferred. 2507 finished: 2482 completed, 25 archived.
+141 open tasks: 26 in progress, 102 pending, 4 partial, 9 deferred. 2507 finished: 2482 completed, 25 archived.
 
 ## In progress
 
 | Task | Epic | Kind | Priority | Title |
 | --- | --- | --- | --- | --- |
+| [V61-017](v61-017-preserve-demo-mcp-integration.yml) | runtime-config | feature | P1 | Qualify MCP on the existing demo without losing its published probe capabilities |
 | [V261-001](v261-001-stabilize-release-gate-process-tests.yml) | quality | chore | P1 | Restore the deterministic release process gate |
 | [V341-001](v341-001-investigate-ci-tolerance-bumps.yml) | quality | chore | P2 | Investigate tolerances raised to unblock CI |
 | [V401-007](v401-007-runtime-suite-on-macos.yml) | quality | chore | P3 | Make the Runtime suite pass on macOS: declare the Linux-only Podman tests, make the other tests portable and file the macOS defects |
@@ -260,7 +261,7 @@ tasks in `introduced_by`.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 75 | 114 | 73 | 157 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 150 |
-| Runtime labels, configuration and credentials (`runtime-config`) | 1 | 26 | 22 | 6 | 53 |
+| Runtime labels, configuration and credentials (`runtime-config`) | 2 | 27 | 22 | 6 | 53 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |

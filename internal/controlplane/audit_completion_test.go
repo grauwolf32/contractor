@@ -25,6 +25,56 @@ func completionBinding(t *testing.T) BindingRequirement {
 	return binding
 }
 
+func TestHTTPResultEvidenceReservationGrants(t *testing.T) {
+	tests := []struct {
+		name      string
+		selection contracts.ToolsetSelection
+		want      bool
+	}{
+		{
+			name: "probe executor",
+			selection: contracts.ToolsetSelection{
+				Ref: contracts.ToolsetRef{ToolsetID: "http-probes", Version: "1"}, Tools: []string{"execute_probe_plan"},
+			},
+			want: true,
+		},
+		{
+			name: "wrong probe callable",
+			selection: contracts.ToolsetSelection{
+				Ref: contracts.ToolsetRef{ToolsetID: "http-probes", Version: "1"}, Tools: []string{"read_probe_plan"},
+			},
+		},
+		{
+			name: "wrong toolset",
+			selection: contracts.ToolsetSelection{
+				Ref: contracts.ToolsetRef{ToolsetID: "other-tools", Version: "1"}, Tools: []string{"execute_probe_plan"},
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			registry := newTestRegistry(t, newTestClock())
+			registration := testRegistration("agent-evidence")
+			registration.SupportedToolsets = append(registration.SupportedToolsets, control.ToolsetCapability{
+				Ref: test.selection.Ref.ToolsetID + "@" + test.selection.Ref.Version, Tools: test.selection.Tools,
+			})
+			registerReadyWith(t, registry, registration)
+			template := testTemplate(t)
+			template.Toolsets = []contracts.ToolsetSelection{test.selection}
+			reservations, err := registry.ReserveAll(ReservationRequest{
+				RunID: "run-evidence", StageExecutionID: "stage-evidence",
+				Bindings: []BindingRequirement{testBinding(t, "probe", "probe", template)},
+			})
+			if err != nil || len(reservations) != 1 {
+				t.Fatalf("reserve: count=%d err=%v", len(reservations), err)
+			}
+			if got := reservations[0].Grant.HTTPResultEvidence; got != test.want {
+				t.Fatalf("HTTP result evidence grant = %v, want %v", got, test.want)
+			}
+		})
+	}
+}
+
 func TestAuditCompletionMixedFleetAndReservationReplay(t *testing.T) {
 	registry := newTestRegistry(t, newTestClock())
 	for _, id := range []string{"a-old", "b-tools-only", "c-capable"} {

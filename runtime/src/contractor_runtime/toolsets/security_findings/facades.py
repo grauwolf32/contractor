@@ -9,9 +9,13 @@ from google.adk.tools.tool_context import ToolContext
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import ArtifactClient
+from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.settings import RuntimeSettings
+from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.finding_proposals import FindingProposalClient
 from contractor_runtime.redaction import runtime_secrets
+from contractor_runtime.shared_config import artifact_payload_max_bytes
+from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.toolsets.common.artifacts import ArtifactClientFactory
 from contractor_runtime.toolsets.common.check_plans import ProposedCheck
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
@@ -22,8 +26,17 @@ from contractor_runtime.toolsets.common.finding_locations import (
     Location,
     StandardReference,
 )
+from contractor_runtime.toolsets.common.http_capture import (
+    HTTP_EXCHANGE_MEDIA_TYPE,
+    HTTPExchangeArtifact,
+)
 from contractor_runtime.toolsets.common.resources import ToolResources
-from contractor_runtime.toolsets.common.sources import SourcePreparer, SourceSelector
+from contractor_runtime.toolsets.common.sources import (
+    ArtifactSource,
+    SourcePreparer,
+    SourceSelector,
+)
+from contractor_runtime.toolsets.common.versions import MaterialSelector
 from contractor_runtime.toolsets.security_findings.project_reader import (
     ListProjectFindingsTool,
     ProjectFindingTools,
@@ -331,6 +344,127 @@ class HTTPFindingTool(_FindingFacade):
         )
 
 
+class ProbeFindingTool(_FindingFacade):
+    description = """Record one HTTP finding with evidence derived from a Probe report.
+
+    The facade reads the selected model-free execute_probe_plan report, validates
+    its one to four exact HTTP exchange Artifacts and supplies them as mandatory
+    sources. Model-authored source selectors are deliberately unavailable.
+
+    Args:
+        title: Short non-empty finding title.
+        description: Observed effect, impact, actor and necessary controls.
+        url: Absolute affected HTTP/HTTPS URL.
+        method: Explicit affected HTTP method.
+        probe_report: Selected namespace/name of the exact Probe report Artifact.
+        cwe: Optional CWE-NNN weakness identifier from the pinned catalog.
+        standard_refs: Optional exact standard identities from the assigned task.
+        proposed_checks: Optional bounded follow-up objective/method records.
+        item_key: Optional actual assigned Audit member key.
+        incidental: Whether the problem lies outside the assigned hypothesis.
+        severity_suggestion: Optional producer severity; analyst assessment remains unset.
+
+    Returns:
+        The native Finding receipt. Publication sends no HTTP request.
+    """
+
+    def __init__(self, publisher: FindingPublisher) -> None:
+        super().__init__(publisher)
+        if publisher.artifacts is None:
+            raise RuntimeError("Probe Finding publication requires an Artifact client")
+
+    async def __call__(
+        self,
+        title: str,
+        description: str,
+        url: str,
+        method: str,
+        probe_report: MaterialSelector,
+        tool_context: ToolContext,
+        cwe: str | None = None,
+        standard_refs: list[StandardReference] | None = None,
+        proposed_checks: list[ProposedCheck] | None = None,
+        severity_suggestion: FindingSeverity | None = None,
+        item_key: str | None = None,
+        incidental: bool = False,
+    ) -> dict[str, Any]:
+        sources = await self._probe_sources(probe_report)
+        return await self._publisher.submit(
+            title=title,
+            description=description,
+            locations=[{"url": url, "method": method}],
+            context=tool_context,
+            cwe=cwe,
+            source_selection=sources,
+            standard_refs=standard_refs,
+            proposed_checks=proposed_checks,
+            severity_suggestion=severity_suggestion,
+            item_key=item_key,
+            incidental=incidental,
+        )
+
+    async def _probe_sources(self, selector: MaterialSelector) -> list[ArtifactSource]:
+        artifacts = self._publisher.artifacts
+        if artifacts is None:
+            raise RuntimeError("Probe evidence requires an Artifact client")
+        try:
+            report_ref = self._publisher.resources.selected_versions.resolve(selector)
+            report_artifact = await artifacts.read_artifact(report_ref, max_bytes=512 * 1024)
+            if report_artifact.media_type != "application/json":
+                raise ValueError("Probe report media type")
+            report = strict_json_loads(report_artifact.data)
+            if not isinstance(report, dict) or report.get("tool") != "execute_probe_plan":
+                raise ValueError("Probe report tool")
+            observation = report.get("observation")
+            if not isinstance(observation, dict) or observation.get("status") != "completed":
+                raise ValueError("Probe report outcome")
+            evidence = observation.get("evidence")
+            if not isinstance(evidence, list) or not 1 <= len(evidence) <= 4:
+                raise ValueError("Probe report evidence")
+            result_ids = {
+                item.get("request_id")
+                for item in observation.get("results", [])
+                if isinstance(item, dict) and type(item.get("request_id")) is int
+            }
+            refs: list[ArtifactRef] = []
+            seen: set[int] = set()
+            for item in evidence:
+                if not isinstance(item, dict) or set(item) != {"request_id", "ref"}:
+                    raise ValueError("Probe evidence shape")
+                request_id = item["request_id"]
+                if (
+                    type(request_id) is not int
+                    or request_id not in result_ids
+                    or request_id in seen
+                ):
+                    raise ValueError("Probe evidence identity")
+                seen.add(request_id)
+                ref = ArtifactRef.model_validate(item["ref"]).require_exact()
+                if ref.namespace != "http-exchanges":
+                    raise ValueError("Probe evidence namespace")
+                exchange_artifact = await artifacts.read_artifact(
+                    ref, max_bytes=artifact_payload_max_bytes()
+                )
+                if exchange_artifact.media_type != HTTP_EXCHANGE_MEDIA_TYPE:
+                    raise ValueError("Probe evidence media type")
+                exchange = HTTPExchangeArtifact.model_validate_json(exchange_artifact.data)
+                if exchange.capture.request_id != str(request_id):
+                    raise ValueError("Probe evidence request identity")
+                refs.append(ref)
+        except ToolInputError:
+            raise
+        except (ValueError, TypeError, KeyError, UnicodeError) as error:
+            if error.__class__.__name__ == "ValidationError":
+                raise ToolInputError("Invalid Probe report or exchange evidence") from None
+            raise ToolInputError("Invalid Probe report or exchange evidence") from None
+        for ref in refs:
+            self._publisher.resources.selected_versions.observe(ref)
+        return [
+            ArtifactSource(kind="artifact", namespace=ref.namespace, name=ref.name)
+            for ref in refs
+        ]
+
+
 class GeneralFindingsToolsetFactory:
     workspace_access = "source"
     ref = "security-findings@1"
@@ -433,6 +567,12 @@ class HTTPFindingsToolsetFactory(GeneralFindingsToolsetFactory):
     ref = "security-findings-http@1"
     exported_tools = frozenset({"finding"})
     tool_class = HTTPFindingTool
+
+
+class ProbeFindingsToolsetFactory(GeneralFindingsToolsetFactory):
+    ref = "security-findings-probe@1"
+    exported_tools = frozenset({"finding"})
+    tool_class = ProbeFindingTool
 
 
 def _unconfigured_client(_allocation_id: str, _settings: RuntimeSettings) -> ArtifactClient:

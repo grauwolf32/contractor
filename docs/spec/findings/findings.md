@@ -2694,3 +2694,19 @@ therefore uses reciprocal support only for precise, classified locations and
 preserves the first pass before considering these weaker matches. Truncated
 excerpts may miss support, and boilerplate may still suggest unrelated claims.
 Analysts control confirmation. Revisit the rule with labelled counterexamples.
+
+## Findings derived from deterministic Probe evidence
+
+**FND-R260.** `security-findings-probe@1` exports `finding` with explicit title,
+description, absolute URL, method and a selected exact primary Probe report. It
+has no model-authored `sources` argument. Runtime validates the model-free
+`execute_probe_plan` report and requires one through four distinct exact
+`http-exchanges` refs whose local request identities match the bounded results.
+Each referenced Artifact must contain a valid HTTP exchange with the same capture
+request identity. Missing, malformed, foreign, mismatched or empty evidence
+rejects publication before Finding intake. Valid refs become the complete source
+selection through the ordinary `FindingPublisher`; publication sends no HTTP and
+uses existing receipts, provenance, retention and duplicate-review behavior.
+A report narrative, HTTP 200 or prior Run request ID cannot substitute for this
+captured evidence. Researcher judgement decides whether those exchanges actually
+demonstrate the claimed effect and necessary control.

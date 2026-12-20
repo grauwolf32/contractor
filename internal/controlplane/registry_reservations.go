@@ -209,7 +209,10 @@ func (r *InMemoryRegistry) reserveAll(
 			SitemapPolicy: binding.AgentTemplate.Sitemap.Clone(),
 		}
 		for _, selection := range binding.AgentTemplate.Toolsets {
-			if selection.Ref == (contracts.ToolsetRef{ToolsetID: "audit-results", Version: "2"}) && slices.Contains(selection.Tools, "submit_result") {
+			if (selection.Ref == (contracts.ToolsetRef{ToolsetID: "audit-results", Version: "2"}) &&
+				slices.Contains(selection.Tools, "submit_result")) ||
+				(selection.Ref == (contracts.ToolsetRef{ToolsetID: "http-probes", Version: "1"}) &&
+					slices.Contains(selection.Tools, "execute_probe_plan")) {
 				grant.HTTPResultEvidence = true
 			}
 			if selection.Ref == (contracts.ToolsetRef{ToolsetID: "project-assistant", Version: "1"}) {

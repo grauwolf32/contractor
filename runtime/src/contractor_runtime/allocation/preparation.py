@@ -382,7 +382,7 @@ class AllocationPreparation:
                 ),
                 **(
                     {"controlled_http": http_transport}
-                    if ref in {"scan@1", "browser-tools@1"}
+                    if ref in {"scan@1", "browser-tools@1", "http-probes@1"}
                     else {}
                 ),
                 **(

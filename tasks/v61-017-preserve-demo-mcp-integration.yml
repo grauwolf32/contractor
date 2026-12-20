@@ -1,0 +1,104 @@
+schema_version: '1.0'
+id: V61-017
+title: Qualify MCP on the existing demo without losing its published probe capabilities
+milestone: toolset-runtime-configuration
+epic: runtime-config
+kind: feature
+priority: P1
+status: in_progress
+depends_on:
+- V61-009
+languages:
+- go
+- python
+- yaml
+- markdown
+goal: Ordinary demo Workers can call the restricted Studio MCP connection while existing native probe configurations keep
+  their exact behavior and all business data and model selections survive the upgrade.
+demonstration: Restore the current PostgreSQL backup,qualify the MCP migration and compatible merged source,then upgrade the
+  existing Server/local Runtime/UI. Observe one native main ADK Worker calling Studio through the existing LiteLLM and preserve
+  the deployed probe grants.
+context:
+  authority: User2026-12-20 explicitly requests updating the existing Contractor with MCP and completing Studio SS-145/151.
+    Agent investigation found the current demo includes unpublished probe overlays absent from current main;preserving them
+    is required for catalog startup and does not complete their owning research tasks.
+  specification:
+  - docs/spec/configuration/runtime-config.md#RCF-R186
+  - docs/spec/configuration/runtime-config.md#RCF-R191
+  - docs/spec/tools/toolsets.md#TLS-R55
+  - docs/spec/operations/operations.md#OPS-R227
+  decision: Combine the already qualified main MCP implementation with only the exact existing published probe overlays,using
+    the original deployed base as a three-way merge ancestor. Preserve model choices,existing catalog identities and unrelated
+    runtime installations. This is a compatibility deployment branch;do not absorb the other owner’s uncommitted research/config
+    work or declare those tasks done.
+  deployment: Existing demo only. A recoverable backup and disposable restore/migration rehearsal precede offline migration2.
+    One native MCP consumer validates delivery;no full component suite or model replacement.
+  specification_collision: The unpublished deployed probe document also used TLS-R54,already owned by canonical main MCP discovery.
+    Preserve canonical TLS-R54 unchanged;integrate the probe clause at new TLS-R58 and retain original source hash in private
+    integration-inputs.json. No runtime or public identity changes.
+scope:
+  in:
+  - Preserve the exact deployed probe factory,facade and evidence-grant deltas alongside MCP
+  - Targeted merged-path tests and deployment evidence
+  - Existing database recoverable backup and one MCP credential migration
+  out:
+  - New probe semantics or completing the parallel probe research
+  - New audit workflows,model defaults or standalone research deployments
+  - Full release verification
+requirements:
+- id: R1
+  text: Use pinned source inputs and record every preserved overlay and conflict resolution. Preserve native tool capabilities,per-template
+    evidence grants and dynamic MCP capability without unknown catalog tools.
+- id: R2
+  text: Verify restore counts and migration ledger,then drain the existing stand and apply only required migrations. Preserve
+    model selection and business data. Record process/image/catalog/source pins and compatible rollback requirements.
+- id: R3
+  text: Qualify the real restricted LiteLLM list/call path and a native ordinary Worker. Keep model and MCP keys separate,no
+    secrets in logs;the local-only transport helper interprets no tools or results.
+failure_outcomes:
+- operation: Qualify and activate existing compatible deployment
+  permanent: Any merge ambiguity,catalog rejection,migration drift or native tool regression blocks activation. Do not remove
+    published configs to hide a failure.
+  retryable: Bound readiness and transport probes;keep completed evidence and fixed keys.
+  ambiguous: Re-read native receipts and pinned state;do not blindly repeat dispatched Studio writes.
+  cancelled: Stop owned verification processes;leave existing stand and business data intact.
+  timeout: Separate build,test,startup and cleanup budgets;record the failed stage and retained recovery inputs.
+cardinality:
+- collection: Deployment and native integration
+  expected: One existing demo,one local Runtime upgrade,one task-owned Gateway upstream and key
+  maximum: Only published overlay files and directly affected source/fixture consumers;one database migration after current
+    baseline
+  bound: Existing API paging and MCP reply limits;up to120seconds readiness and180seconds restore/test command budgets.
+lifecycle:
+- entity: Owned release and recovery materials
+  delete: Remove owned disposable restore DB,temporary dependency links and superseded build output after tests;retain only
+    the active release and required recovery set.
+  cascade: Stop owned helper processes when their live MCP binding is removed.
+  retention: Keep source hashes,backup restoration evidence and deployment manifest privately. Do not delete other owners’
+    releases,configs or research.
+acceptance_criteria:
+- id: A1
+  given: The current demo’s immutable catalog and published probe source overlays
+  when: MCP is integrated and the selected regressions run
+  then: MCP and the existing probe selections remain supported;no unknown Toolset and no lost evidence grant.
+- id: A2
+  given: A verified restored backup and idle existing stand
+  when: The compatible release is activated
+  then: Only migration2 is added,business counts and configured model selection are preserved,and a real main ADK Worker reaches
+    Studio through restricted MCP.
+tests:
+- command: go test ./internal/config/resolved ./internal/controlplane -run 'Test.*(MCP|Probe)|TestSharedToolsetDescriptorParity'
+    -count=1
+  covers:
+  - A1
+- command: uv run --project runtime pytest runtime/tests/test_mcp_toolset.py runtime/tests/test_mcp_adk.py runtime/tests/test_http_probe.py
+    -W error
+  covers:
+  - A1
+- command: go test ./internal/persistence/postgres -run ^TestMCPGatewayCredentialMigrationPreservesRowsAndCurrentLedger$ -count=1
+  covers:
+  - A2
+- command: python3 scripts/check_tasks.py
+  covers:
+  - A1
+  - A2

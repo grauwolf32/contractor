@@ -972,3 +972,21 @@ declarations, private values and owner reference. Confirmed allocation cleanup
 also clears the shared resource handle so retained ADK instances cannot acquire
 another allocation's session. Revisit this boundary only when a concrete caller
 requires another content type or a different schema subset.
+
+### Deterministic Probe execution and evidence
+
+**TLS-R58.** The Server descriptor and Runtime registry advertise
+`http-probes@1` with only `execute_probe_plan` and its `runtime-http-client`
+infrastructure channel. It is an active-check capability, selected by an explicit
+`tool@1` execution binding whose required primary report and ledger outputs are
+ordinary Artifacts. Its model counters and token usage are zero; no model policy,
+token grant or Worker instruction can add model interpretation to that Executor.
+The Probe contract and auth/dedup rules are HTP-R166; its selected exchange
+publication authority is ART-R144. Descriptor parity fixtures cover the same
+identity and callable in Go and Python.
+
+`security-findings-probe@1` is a distinct finding-proposal facade. It shares the
+ordinary Finding publisher and read-only Project Finding tools remain in
+`security-findings@1`; selecting the Probe facade does not grant direct HTTP,
+source, sitemap mutation or generic model-authored Finding sources. FND-R260
+owns its exact report/evidence validation.

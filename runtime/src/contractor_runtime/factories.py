@@ -58,6 +58,7 @@ from contractor_runtime.toolsets.code_execution.tools import CodeExecutionToolse
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.edit_files.tools import EditFilesToolsetFactory
 from contractor_runtime.toolsets.filesystem.tools import FilesystemToolsetFactory
+from contractor_runtime.toolsets.http.probe import ProbeToolsetFactory
 from contractor_runtime.toolsets.http.tools import HTTPToolsetFactory
 from contractor_runtime.toolsets.interactsh.tools import InteractshToolsetFactory
 from contractor_runtime.toolsets.likec4.tools import LikeC4ToolsetFactory
@@ -72,6 +73,7 @@ from contractor_runtime.toolsets.security_findings.facades import (
     CodeFindingsToolsetFactory,
     GeneralFindingsToolsetFactory,
     HTTPFindingsToolsetFactory,
+    ProbeFindingsToolsetFactory,
 )
 from contractor_runtime.toolsets.security_findings.trace import TraceFindingsToolsetFactory
 from contractor_runtime.toolsets.sitemap.tools import SitemapToolsetFactory, import_sitemap_report
@@ -364,6 +366,8 @@ def built_in_factories(
             CodeFindingsToolsetFactory.ref: CodeFindingsToolsetFactory(artifact_client_factory),
             TraceFindingsToolsetFactory.ref: TraceFindingsToolsetFactory(artifact_client_factory),
             HTTPFindingsToolsetFactory.ref: HTTPFindingsToolsetFactory(artifact_client_factory),
+            ProbeFindingsToolsetFactory.ref: ProbeFindingsToolsetFactory(artifact_client_factory),
+            ProbeToolsetFactory.ref: ProbeToolsetFactory(artifact_client_factory),
             caido_toolset.ref: caido_toolset,
             interactsh_toolset.ref: interactsh_toolset,
             code_analysis_toolset.ref: code_analysis_toolset,

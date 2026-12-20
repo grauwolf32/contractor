@@ -1161,6 +1161,12 @@ its owning requirement.
 | `LIM-FND-63` | One exact baseline. Each launch, pinned Workflow, result metadata record, provenance document and projected history page is limited to 1 MiB. A stored result logical key takes 1 to 512 UTF-8 bytes. Results and evidence share an 8 MiB JSON budget. Select up to 256 evidence inputs plus one proposal within 32 MiB. | Finding source history, HTTP/source retest admission and supported source-discovery provenance | Prospective count/byte checks, indexed source/result selection and existing 32-row exact Artifact metadata/payload batches without ancestry traversal. PostgreSQL CHECK constraints `finding_source_history_workflow_check`, `finding_source_history_provenance_check` and `finding_source_history_logical_key_check` | [FND-R249](../findings/findings.md), [FND-R251](../findings/findings.md) |
 
 
+### Deterministic HTTP Probes
+
+| ID | Value | Applies to | Enforced by | Owner |
+| --- | --- | --- | --- | --- |
+| `LIM-HTP-47` | 64 KiB plan; 1–4 requests and selected exchanges per Probe; 128 KiB and 128 executed entries per cumulative ledger; 512 KiB primary report | One model-free Probe and its exact cross-Run report/ledger handoff | Strict Runtime plan/ledger admission, bounded Artifact reads and ordinary tool output publication | [HTP-R166](../tools/http-caido.md), [FND-R260](../findings/findings.md) |
+
 ### Optional Linux HTTP VPN
 
 | ID | Value | Applies to | Enforced by | Owner |
