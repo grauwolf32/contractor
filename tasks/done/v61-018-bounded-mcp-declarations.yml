@@ -5,7 +5,8 @@ milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 199f2b5d812b963c88753cccfaf19c0620d8eac6
 depends_on: [V61-006]
 languages: [python, markdown]
 goal: Ordinary Workers can submit keyed Studio Runs and read tagged revisions without dropping schema constraints.
@@ -51,3 +52,5 @@ tests:
   covers: [A1, A2]
 - command: python3 scripts/check_spec.py
   covers: [A2]
+verification:
+  results: 103 targeted MCP cases passed, including actual TCP SDK and ADK conversion. Ruff, specification and task checks passed. The deployed release prepared all five selected tools through the existing Gateway, read a real revision and preserved a forbidden business reply without automatic replay.
