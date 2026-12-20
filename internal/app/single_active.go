@@ -204,11 +204,13 @@ func (lease *controlPlaneLease) watch(ctx context.Context, cancel context.Cancel
 			}
 			lease.mu.Lock()
 			lease.lost = true
+			// Publish lease loss before closing the listener so shutdown can
+			// distinguish a revoked owner from an ordinary listener exit.
+			cancel(errors.Join(errControlPlaneLeaseLost, err))
 			if lease.private != nil {
 				_ = lease.private.Close()
 			}
 			lease.mu.Unlock()
-			cancel(errors.Join(errControlPlaneLeaseLost, err))
 			return
 		}
 	}()

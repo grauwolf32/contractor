@@ -43,6 +43,30 @@ negative/scoped results, ordinary continuation and exact Project publication,
 and visits 390/1440 px in light/dark/black. It is included in the first browser
 release stage; the browser report rejects skipped or empty selections.
 
+## Scheduler capacity smoke
+
+Run `make test-capacity-smoke` with `CONTRACTOR_TEST_DATABASE_URL` pointing
+to a **disposable local PostgreSQL** instance and with the locked Runtime
+dependencies available. The process fixture starts its own Server, Runtime,
+and scripted local Gateway. It does not use a live model or deployed service.
+Use a test database account that can create and drop the fixture database.
+
+By default, the sanitized per-case summaries are under
+`reports/capacity-smoke/`; set `CONTRACTOR_CAPACITY_REPORT_DIR` to a
+dedicated output directory to keep them elsewhere. The separate
+`reports/go-capacity-smoke.jsonl` is the Go execution report. A missing,
+skipped, or failing test does not pass the gate. The fixture owns its
+child processes, temporary work roots, and disposable database; retained
+summaries are the operator's to remove. Durations are diagnostic, not a
+throughput target. The same fixture is selected once in process release shard B.
+
+The standalone V572-002 manifest validator is
+`python3 scripts/verify_capacity_report.py <manifest.json>`. It checks coverage,
+matched controls, outcome counts, and cleanup, but does not collect samples or
+accept an individual smoke summary as a baseline manifest. No baseline is
+implied by passing the smoke test. See the [source-reuse decision
+checklist](v572-source-reuse.md) before changing workspace extraction.
+
 ## Container verification on local Podman
 
 The blob-backend and Git container gates build static Linux executables for the

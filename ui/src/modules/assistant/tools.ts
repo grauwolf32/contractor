@@ -82,7 +82,7 @@ export interface ToolCall {
   days?: 7 | 30;
   view?: ToolView;
 }
-export interface AssistantReply {
+interface AssistantReply {
   answer: string;
   calls: ToolCall[];
   omitted: boolean;

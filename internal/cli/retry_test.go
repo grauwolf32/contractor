@@ -216,3 +216,43 @@ func TestWatchStopsOnPermanentErrorAndOverallTimeout(t *testing.T) {
 		})
 	}
 }
+
+func TestWatchDoesNotRetryBeforeLongRetryAfter(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		versioned bool
+	}{
+		{name: "proxy"},
+		{name: "server", versioned: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var calls atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				calls.Add(1)
+				w.Header().Set("Retry-After", "120")
+				if tc.versioned {
+					w.Header().Set("X-Contractor-API-Version", "contractor.public.v1")
+					w.Header().Set("Content-Type", "application/json")
+				}
+				w.WriteHeader(http.StatusServiceUnavailable)
+				if tc.versioned {
+					_, _ = io.WriteString(w, `{"code":"storage_transaction_conflict","message":"retry later","retryable":true}`)
+				}
+			}))
+			defer server.Close()
+			var stdout, stderr bytes.Buffer
+			command := New(strings.NewReader(""), &stdout, &stderr, func(name string) string {
+				if name == "CONTRACTOR_API_TOKEN" {
+					return "secret"
+				}
+				return ""
+			})
+			err := command.Run(t.Context(), []string{
+				"--server", server.URL, "run", "watch", "run-1", "--interval", "100ms", "--wait-timeout", "500ms",
+			})
+			if err == nil || errors.Is(err, context.DeadlineExceeded) || calls.Load() != 1 {
+				t.Fatalf("expected immediate error for explicit later resume, got error=%v calls=%d", err, calls.Load())
+			}
+		})
+	}
+}

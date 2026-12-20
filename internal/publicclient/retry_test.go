@@ -300,3 +300,49 @@ func TestLongRetryAfterReturnsForExplicitResumeWithoutEarlyRetry(t *testing.T) {
 		t.Fatal("client ignored a long server Retry-After")
 	}
 }
+
+func TestProxyRetryAfterControlsAutomaticRetries(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		retryAfter string
+		timeout    time.Duration
+		wantError  error
+	}{
+		{name: "long wait returns for manual resume", retryAfter: "120"},
+		{name: "short wait respects caller deadline", retryAfter: "2", timeout: 500 * time.Millisecond, wantError: context.DeadlineExceeded},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var calls atomic.Int32
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				calls.Add(1)
+				w.Header().Set("Retry-After", tc.retryAfter)
+				w.WriteHeader(http.StatusServiceUnavailable)
+			}))
+			defer server.Close()
+			ctx := t.Context()
+			if tc.timeout > 0 {
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithTimeout(ctx, tc.timeout)
+				defer cancel()
+			}
+			client, err := New(Options{Server: server.URL, Token: "fixture", Timeout: time.Second})
+			if err != nil {
+				t.Fatal(err)
+			}
+			response, err := client.API.GetProject(ctx, "project")
+			if response != nil {
+				response.Body.Close()
+			}
+			var intermediary *IntermediaryError
+			if tc.wantError == nil && (!errors.As(err, &intermediary) || RetryDelay(err) <= MaximumAutomaticRetryDelay) {
+				t.Fatalf("expected intermediary error with long Retry-After, got %v", err)
+			}
+			if tc.wantError != nil && !errors.Is(err, tc.wantError) {
+				t.Fatalf("error = %v, want %v", err, tc.wantError)
+			}
+			if got := calls.Load(); got != 1 {
+				t.Fatalf("requests = %d, want one before Retry-After", got)
+			}
+		})
+	}
+}

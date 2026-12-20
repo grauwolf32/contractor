@@ -102,35 +102,25 @@ func (d *workflowAdapter) Create(ctx context.Context, e evalstore.Experiment, m 
 }
 
 func (d *workflowAdapter) Cancel(ctx context.Context, e evalstore.Experiment, m evalstore.Member, c evalstore.Claim, sub evalstore.Submission) error {
-	if sub.ExecutionID == nil {
-		return evaldomain.Failure("eval_member_conflict")
-	}
-	op, err := prepareOperation(ctx, d.operations, e, m, c, "cancel", func() (cancellationRequest, error) {
-		return cancellationRequest{ID: *sub.ExecutionID, Kind: m.ExecutionKind, RequestedAt: d.operations.now().UTC()}, nil
-	})
-	if err != nil {
-		return err
-	}
-	if op.State == "succeeded" {
+	return d.operations.cancel(ctx, e, m, c, sub, func(op evalstore.Suboperation, id string) error {
+		var request cancellationRequest
+		if err := json.Unmarshal(op.Request, &request); err != nil {
+			return err
+		}
+		reason := "Evaluation experiment stopped."
+		owner := e.OwnerID
+		run, err := runstore.NewPostgresStore(d.operations.pool, d.operations.storage).RequestRunCancellation(ctx, id, runstore.WorkflowRunCancellation{
+			Code:        runstore.CancellationUserRequested,
+			RequestedAt: request.RequestedAt,
+			RequestedBy: &owner,
+			Reason:      &reason,
+		})
+		if err != nil {
+			return err
+		}
+		if d.Notifier != nil && run.State == runstore.RunCancelling {
+			d.Notifier.Cancel(run.RunID)
+		}
 		return nil
-	}
-	var request cancellationRequest
-	if err = json.Unmarshal(op.Request, &request); err != nil {
-		return err
-	}
-	reason := "Evaluation experiment stopped."
-	owner := e.OwnerID
-	run, err := runstore.NewPostgresStore(d.operations.pool, d.operations.storage).RequestRunCancellation(ctx, *sub.ExecutionID, runstore.WorkflowRunCancellation{
-		Code:        runstore.CancellationUserRequested,
-		RequestedAt: request.RequestedAt,
-		RequestedBy: &owner,
-		Reason:      &reason,
 	})
-	if err != nil {
-		return err
-	}
-	if d.Notifier != nil && run.State == runstore.RunCancelling {
-		d.Notifier.Cancel(run.RunID)
-	}
-	return resolveOperation(ctx, d.operations, e, m, c, op, cancellationAccepted{ID: *sub.ExecutionID, Requested: true}, false, "")
 }

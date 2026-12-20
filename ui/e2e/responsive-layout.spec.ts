@@ -458,8 +458,11 @@ for (const width of [390, 1440]) {
       subtaskHeight,
     );
     expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBe(width);
+      await page.evaluate(() => {
+        const { scrollWidth, clientWidth } = document.documentElement;
+        return scrollWidth <= clientWidth;
+      }),
+    ).toBe(true);
   });
 }
 

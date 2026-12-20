@@ -279,31 +279,37 @@ def _remaining_timeout(deadline: float | None) -> float | None:
     return remaining
 
 
-def _capture_lines(stream: BinaryIO, deadline: float | None) -> Iterator[str]:
-    """Read bounded text without waiting indefinitely for a line or pipe EOF."""
-    decoder = io.IncrementalNewlineDecoder(codecs.getincrementaldecoder("utf-8")(), True)
-    pending = ""
+def _capture_lines(
+    stdout: BinaryIO, stderr: BinaryIO, deadline: float | None,
+) -> Iterator[tuple[bool, str]]:
+    """Read both pipes under one deadline, maintaining line bounds per stream."""
     with selectors.DefaultSelector() as selector:
-        selector.register(stream, selectors.EVENT_READ)
-        while True:
-            if not selector.select(_remaining_timeout(deadline)):
-                # select may return early after a signal; the deadline, rather
-                # than an empty readiness result, decides whether time is up.
-                continue
-            _remaining_timeout(deadline)
-            chunk = os.read(stream.fileno(), 8192)
-            pending += decoder.decode(chunk, final=not chunk)
-            while "\n" in pending:
-                line, pending = pending.split("\n", 1)
-                if len(line) + 1 > 65536:
+        for stream, is_report in ((stdout, True), (stderr, False)):
+            # Diagnostics need not be UTF-8. Keep report decoding strict.
+            errors = "strict" if is_report else "replace"
+            decoder = io.IncrementalNewlineDecoder(
+                codecs.getincrementaldecoder("utf-8")(errors), True,
+            )
+            selector.register(stream, selectors.EVENT_READ, (is_report, decoder, ""))
+        while selector.get_map():
+            for key, _ in selector.select(_remaining_timeout(deadline)):
+                _remaining_timeout(deadline)
+                is_report, decoder, pending = key.data
+                chunk = os.read(key.fd, 8192)
+                pending += decoder.decode(chunk, final=not chunk)
+                while "\n" in pending:
+                    line, pending = pending.split("\n", 1)
+                    if len(line) + 1 > 65536:
+                        raise ValueError("test command output line exceeds its bound")
+                    yield is_report, line + "\n"
+                if len(pending) > 65536:
                     raise ValueError("test command output line exceeds its bound")
-                yield line + "\n"
-            if len(pending) > 65536:
-                raise ValueError("test command output line exceeds its bound")
-            if not chunk:
-                if pending:
-                    yield pending
-                return
+                if chunk:
+                    selector.modify(key.fileobj, selectors.EVENT_READ, (is_report, decoder, pending))
+                else:
+                    selector.unregister(key.fileobj)
+                    if pending:
+                        yield is_report, pending
 
 
 def capture(
@@ -321,15 +327,19 @@ def capture(
     report.parent.mkdir(parents=True, exist_ok=True)
     with report.open("w", encoding="utf-8") as output:
         with subprocess.Popen(
-            command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             start_new_session=True, cwd=cwd,
         ) as process:
             deadline = time.monotonic() + timeout_seconds if timeout_seconds is not None else None
             try:
-                if process.stdout is None:
+                if process.stdout is None or process.stderr is None:
                     raise RuntimeError("test command has no output stream")
                 size = 0
-                for line in _capture_lines(process.stdout, deadline):
+                for is_report, line in _capture_lines(process.stdout, process.stderr, deadline):
+                    if not is_report:
+                        if retain_output:
+                            print(redact(line), end="", file=sys.stderr, flush=True)
+                        continue
                     displayed = None
                     try:
                         event = parse_go_event(line)
@@ -498,7 +508,7 @@ def main() -> int:
     parser.add_argument(
         "action",
         choices=("run", "verify-runtime", "verify-audit", "verify-findings", "verify-engagement-accounting", "findings-pattern",
-                 "verify-iterative-postgres", "verify-iterative-process", "iterative-pattern",
+                 "verify-iterative-postgres", "verify-iterative-process", "iterative-pattern", "verify-capacity-smoke",
                  "verify-compaction-go", "verify-compaction-process", "verify-compaction-runtime",
                  "compaction-pattern"),
     )
@@ -556,6 +566,8 @@ def main() -> int:
         print(f"Compaction {boundary}: {len(executed)} selected cases passed")
     elif args.action.startswith("verify-iterative-"):
         gate("test-audit-iterative.py")["verify"](args.report, args.action.removeprefix("verify-iterative-"))
+    elif args.action == "verify-capacity-smoke":
+        verify_go_report(args.report, {"github.com/grauwolf32/contractor/tests/e2e": ["TestCapacitySmokeProcess"]})
     elif args.action == "verify-runtime":
         verify_runtime(args.report)
     elif args.action == "verify-engagement-accounting":

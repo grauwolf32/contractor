@@ -19,8 +19,9 @@ import (
 // the request, which lets several real ADK Workers use it concurrently without
 // sharing a model-side session counter.
 type schedulerConcurrencyGateway struct {
-	server *httptest.Server
-	token  string
+	server        *httptest.Server
+	token         string
+	capacitySmoke bool
 
 	mu              sync.Mutex
 	barrier         chan struct{}
@@ -32,8 +33,8 @@ type schedulerConcurrencyGateway struct {
 	failures        []string
 }
 
-func newSchedulerConcurrencyGateway(token string) *schedulerConcurrencyGateway {
-	gateway := &schedulerConcurrencyGateway{token: token, barrier: make(chan struct{})}
+func newSchedulerConcurrencyGatewayWithCapacitySmoke(token string, capacitySmoke bool) *schedulerConcurrencyGateway {
+	gateway := &schedulerConcurrencyGateway{token: token, capacitySmoke: capacitySmoke, barrier: make(chan struct{})}
 	gateway.server = httptest.NewServer(http.HandlerFunc(gateway.serveHTTP))
 	return gateway
 }
@@ -98,6 +99,10 @@ func (g *schedulerConcurrencyGateway) serveHTTP(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	if g.capacitySmoke && g.serveCapacityStreamline(w, r, request) {
+		return
+	}
+
 	if !selectedTools(request, "read_artifact", "write_text_artifact") &&
 		!selectedTools(request, "read_artifact", "write_text_artifact", "read_context_history") {
 		g.fail(w, http.StatusBadRequest, "unexpected Scheduler-concurrency model-visible tools")
@@ -120,6 +125,18 @@ func (g *schedulerConcurrencyGateway) serveHTTP(w http.ResponseWriter, r *http.R
 		return
 	}
 
+	if !g.awaitCapacityBarrier(r) {
+		return
+	}
+	g.respond(w, request, toolCallMessage(
+		fmt.Sprintf("scheduler-read-%d", time.Now().UnixNano()), "read_artifact", map[string]any{
+			"namespace": "inputs", "name": "source",
+		},
+	), "tool_calls")
+}
+
+// awaitCapacityBarrier holds only the first scripted model step.
+func (g *schedulerConcurrencyGateway) awaitCapacityBarrier(r *http.Request) bool {
 	g.mu.Lock()
 	g.initialCalls++
 	g.blockedCalls++
@@ -133,17 +150,13 @@ func (g *schedulerConcurrencyGateway) serveHTTP(w http.ResponseWriter, r *http.R
 		g.mu.Lock()
 		g.blockedCalls--
 		g.mu.Unlock()
-		return
+		return false
 	case <-barrier:
 	}
 	g.mu.Lock()
 	g.blockedCalls--
 	g.mu.Unlock()
-	g.respond(w, request, toolCallMessage(
-		fmt.Sprintf("scheduler-read-%d", time.Now().UnixNano()), "read_artifact", map[string]any{
-			"namespace": "inputs", "name": "source",
-		},
-	), "tool_calls")
+	return true
 }
 
 func (g *schedulerConcurrencyGateway) respond(

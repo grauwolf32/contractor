@@ -143,8 +143,11 @@ for (const width of [320, 390, 840, 1440]) {
           fullPage: true,
         });
         expect(
-          await page.evaluate(() => document.documentElement.scrollWidth),
-        ).toBe(width);
+          await page.evaluate(() => {
+            const { scrollWidth, clientWidth } = document.documentElement;
+            return scrollWidth <= clientWidth;
+          }),
+        ).toBe(true);
       }
       await page.goto("/checks?view=efficiency");
       await expect(panel.locator(".kpi").last()).toContainText("$1.63");

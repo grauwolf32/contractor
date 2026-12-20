@@ -17,6 +17,10 @@ import (
 
 const maximumRequestAttempts = 3
 
+// MaximumAutomaticRetryDelay is the largest Retry-After that may be waited
+// automatically. Larger delays require explicit later resume.
+const MaximumAutomaticRetryDelay = 30 * time.Second
+
 // RoundTrip retries only methods that can be replayed without creating a
 // second resource. The original request and its Idempotency-Key are immutable
 // across attempts; a non-empty body needs GetBody to rewind byte-identically.
@@ -48,13 +52,17 @@ func (t *checkedTransport) RoundTrip(request *http.Request) (*http.Response, err
 			if attempt+1 == limit || request.Context().Err() != nil || !IsTransient(err) {
 				return nil, err
 			}
+			minimumDelay = RetryDelay(err)
+			if minimumDelay > MaximumAutomaticRetryDelay {
+				return nil, err
+			}
 			continue
 		}
 		if attempt+1 < limit && retryableResponse(response) {
 			minimumDelay = retryAfterDelay(response.Header.Get("Retry-After"), time.Now())
 			// Long server waits require explicit later resume. Never retry
 			// earlier than Retry-After merely to fit a local backoff ceiling.
-			if minimumDelay > 30*time.Second {
+			if minimumDelay > MaximumAutomaticRetryDelay {
 				return response, nil
 			}
 			_ = response.Body.Close()
@@ -97,6 +105,20 @@ func replayableRequest(request *http.Request) bool {
 	return request.Body == nil || request.Body == http.NoBody || request.GetBody != nil
 }
 
+// RetryDelay returns the server's lower bound on another attempt. Values
+// above MaximumAutomaticRetryDelay are for classification, not sleep.
+func RetryDelay(err error) time.Duration {
+	var intermediary *IntermediaryError
+	if errors.As(err, &intermediary) {
+		return retryAfterDelay(intermediary.retryAfter, time.Now())
+	}
+	var apiError *APIError
+	if errors.As(err, &apiError) {
+		return retryAfterDelay(apiError.retryAfter, time.Now())
+	}
+	return 0
+}
+
 func retryAfterDelay(value string, now time.Time) time.Duration {
 	decimal := value != ""
 	for _, char := range value {
@@ -107,8 +129,8 @@ func retryAfterDelay(value string, now time.Time) time.Duration {
 	}
 	if decimal {
 		seconds, err := strconv.ParseUint(value, 10, 64)
-		if err != nil || seconds > 30 {
-			return 31 * time.Second
+		if err != nil || seconds > uint64(MaximumAutomaticRetryDelay/time.Second) {
+			return MaximumAutomaticRetryDelay + time.Second
 		}
 		return time.Duration(seconds) * time.Second
 	}

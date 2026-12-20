@@ -194,37 +194,26 @@ func (d *auditAdapter) cancelDraft(ctx context.Context, e evalstore.Experiment, 
 }
 
 func (d *auditAdapter) Cancel(ctx context.Context, e evalstore.Experiment, m evalstore.Member, c evalstore.Claim, sub evalstore.Submission) error {
-	if sub.ExecutionID == nil {
-		return evaldomain.Failure("eval_member_conflict")
-	}
-	op, err := prepareOperation(ctx, d.operations, e, m, c, "cancel", func() (cancellationRequest, error) {
-		return cancellationRequest{ID: *sub.ExecutionID, Kind: m.ExecutionKind, RequestedAt: d.operations.now().UTC()}, nil
-	})
-	if err != nil {
-		return err
-	}
-	if op.State == "succeeded" {
-		return nil
-	}
-
-	audit, err := d.Audits.Get(ctx, e.OwnerID, *sub.ExecutionID)
-	if err != nil {
-		return err
-	}
-	if !audit.State.Terminal() && audit.State != auditstore.AuditCancelling && audit.State != auditstore.AuditDeleting {
-		// Each CAS attempt has a deterministic revision-scoped domain key. The
-		// immutable outer intent is cancellation of this exact owned Audit.
-		revision := strconv.FormatUint(audit.Revision, 10)
-		_, err = d.Audits.Cancel(ctx, auditservice.MutationParams{
-			OwnerID:          e.OwnerID,
-			AuditID:          audit.AuditID,
-			ExpectedRevision: audit.Revision,
-			IdempotencyKey:   op.Key + "-" + revision,
-			RequestDigest:    evaldomain.Digest(append(op.Request, []byte(revision)...)),
-		})
+	return d.operations.cancel(ctx, e, m, c, sub, func(op evalstore.Suboperation, id string) error {
+		audit, err := d.Audits.Get(ctx, e.OwnerID, id)
 		if err != nil {
 			return err
 		}
-	}
-	return resolveOperation(ctx, d.operations, e, m, c, op, cancellationAccepted{ID: *sub.ExecutionID, Requested: true}, false, "")
+		if !audit.State.Terminal() && audit.State != auditstore.AuditCancelling && audit.State != auditstore.AuditDeleting {
+			// Each CAS attempt has a deterministic revision-scoped domain key. The
+			// immutable outer intent is cancellation of this exact owned Audit.
+			revision := strconv.FormatUint(audit.Revision, 10)
+			_, err = d.Audits.Cancel(ctx, auditservice.MutationParams{
+				OwnerID:          e.OwnerID,
+				AuditID:          audit.AuditID,
+				ExpectedRevision: audit.Revision,
+				IdempotencyKey:   op.Key + "-" + revision,
+				RequestDigest:    evaldomain.Digest(append(op.Request, []byte(revision)...)),
+			})
+			if err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }

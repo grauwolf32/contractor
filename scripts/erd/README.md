@@ -52,3 +52,9 @@ page's `schemaVersion` is not the newest migration or when its tables differ
 from those the migrations leave after their `CREATE TABLE`, `DROP TABLE` and
 `ALTER TABLE ... RENAME TO` statements, and `TestERDUsageMatchesTheSQLScan`
 fails when a usage list differs from the scan.
+
+The release lint job in GitHub CI also runs `make verify-erd-schema` against a fresh
+scratch database. It compares catalog columns, key and trigger metadata, and
+foreign-key relationships without running ELK or changing the checked-in
+page. Run it explicitly for local PostgreSQL verification; `make lint` remains
+offline.
