@@ -8,10 +8,14 @@ from typing import Any
 
 from google.adk.tools.base_tool import BaseTool
 from google.genai import types
-from jsonschema import Draft202012Validator
 
 from contractor_runtime.mcp_client.errors import MCPError
-from contractor_runtime.mcp_client.schema import MAX_SCHEMA_NODES, ToolDefinition, bounded_json
+from contractor_runtime.mcp_client.schema import (
+    MAX_SCHEMA_NODES,
+    MCPValidator,
+    ToolDefinition,
+    bounded_json,
+)
 from contractor_runtime.mcp_client.session import MCPSessionOwner
 from contractor_runtime.redaction import contains_private_value
 from contractor_runtime.threads import to_thread_until_done
@@ -122,7 +126,7 @@ class MCPTool(BaseTool):
         if (
             not is_error
             and schema is not None
-            and not Draft202012Validator(schema).is_valid(result.get("structuredContent"))
+            and not MCPValidator(schema).is_valid(result.get("structuredContent"))
         ):
             raise MCPError("invalid_result")
         reject_private(result, (*self._secrets, *private_values))

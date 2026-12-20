@@ -1,0 +1,53 @@
+schema_version: '1.0'
+id: V61-018
+title: Admit bounded identifier and string set constraints on selected MCP functions
+milestone: toolset-runtime-configuration
+epic: runtime-config
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V61-006]
+languages: [python, markdown]
+goal: Ordinary Workers can submit keyed Studio Runs and read tagged revisions without dropping schema constraints.
+demonstration: Prepare the selected Studio declarations, pass a valid identifier and reject a malformed key before dispatch and duplicate tags on return.
+context:
+  authority: User decision 2026-12-20 to enable the Contractor to Studio cycle. The first native allocation failed during discovery. This is the concrete caller for opening a bounded subset.
+  specification: docs/spec/execution/runtime-agent.md#RTA-R134
+  decision: Keep exact declarations. Accept only one anchored ASCII identifier class with bounded repetition and unique string collections with explicit small maximum. Revisit for a new concrete grammar with finite cost.
+scope:
+  in: [MCP discovery, ordinary ADK input and structured result validation]
+  out: [General regular expressions, arbitrary object uniqueness, new network calls or retries]
+requirements:
+- id: R1
+  text: Enforce constraints identically for arguments and replies while retaining the original declaration and digest.
+failure_outcomes:
+- operation: Local schema admission and validation
+  permanent: Reject unsupported_schema before preparation, invalid_arguments before dispatch and invalid_result on malformed replies.
+  retryable: No validation retries.
+  ambiguous: Do not repeat an invocation on malformed output.
+  cancelled: Join existing allocation-owned validation work.
+  timeout: Existing preparation and RPC budgets apply.
+cardinality:
+- collection: Identifier and set constraints
+  expected: 16 to 96 identifier characters and up to 12 tags
+  maximum: 256 identifier characters and 64 strings per unique array
+  bound: LIM-MCP-6 and LIM-MCP-7 apply before validation. Reject over-limit and heterogeneous arrays before uniqueness work.
+lifecycle:
+- entity: Frozen declaration
+  delete: Release with allocation.
+  cascade: Drop validation state with the owner.
+  retention: No new persistence.
+acceptance_criteria:
+- id: A1
+  given: Selected gateway tools with bounded keys and tags
+  when: Ordinary tools prepare, convert and invoke them
+  then: Valid requests succeed, invalid keys never dispatch and duplicate returned tags fail.
+- id: A2
+  given: Unsafe patterns or unbounded uniqueness at any schema position
+  when: Discovery prepares the allocation
+  then: Reject locally without evaluating arbitrary regex or scanning nested object equality.
+tests:
+- command: uv run --project runtime pytest runtime/tests/test_mcp_bounds.py runtime/tests/test_mcp_toolset.py runtime/tests/test_mcp_adk.py runtime/tests/test_mcp_session.py -W error
+  covers: [A1, A2]
+- command: python3 scripts/check_spec.py
+  covers: [A2]

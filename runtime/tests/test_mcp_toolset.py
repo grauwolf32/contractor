@@ -252,3 +252,35 @@ def test_response_privacy_snapshot_survives_transport_close_before_conversion(mo
             assert len(server.calls) == 1
 
     asyncio.run(scenario())
+
+
+def test_studio_key_and_tags_survive_discovery_conversion_and_dispatch():
+    async def scenario():
+        key = {"type": "string", "pattern": "^[a-zA-Z0-9_-]{16,96}$"}
+        tags = {"type": "array", "uniqueItems": True, "maxItems": 12, "items": {"type": "string"}}
+        spec = remote_tool(
+            "submit",
+            inputSchema={"type": "object", "properties": {"key": key}, "required": ["key"]},
+            outputSchema={"type": "object", "properties": {"tags": tags}, "required": ["tags"]},
+        )
+        async with (
+            MCPFixture(pages=[[spec]]) as server,
+            prepared_tools(server, ["submit"]) as tools,
+        ):
+            tool = tools["submit"]
+            assert tool._get_declaration().parameters_json_schema == spec["inputSchema"]
+            for invalid in ("a" * 15, "a" * 97, "a" * 16 + "\n", "a" * 15 + "/"):
+                with pytest.raises(MCPError, match="invalid_arguments"):
+                    await tool.run_async(args={"key": invalid}, tool_context=context())
+            assert not server.calls
+            server.result["structuredContent"] = {"tags": ["first", "second"]}
+            for n in (16, 96):
+                assert (
+                    await tool.run_async(args={"key": "x_" * (n // 2)}, tool_context=context())
+                )["ok"]
+            server.result["structuredContent"] = {"tags": ["same", "same"]}
+            with pytest.raises(MCPError, match="invalid_result"):
+                await tool.run_async(args={"key": "a" * 16}, tool_context=context())
+            assert len(server.calls) == 3
+
+    asyncio.run(scenario())

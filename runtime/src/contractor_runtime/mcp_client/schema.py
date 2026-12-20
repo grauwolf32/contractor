@@ -5,11 +5,12 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
 import jcs
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError, validators
 
 from contractor_runtime.mcp_client.errors import MCPError
 
@@ -34,6 +35,8 @@ SCHEMA_KEYWORDS = frozenset(
         "multipleOf",
         "minLength",
         "maxLength",
+        "pattern",
+        "uniqueItems",
         "minItems",
         "maxItems",
         "minProperties",
@@ -42,6 +45,57 @@ SCHEMA_KEYWORDS = frozenset(
         "description",
         "default",
     }
+)
+
+
+# One anchored, non-backtracking identifier class. Inspect the syntax before
+# check_schema can compile a provider-supplied expression.
+_IDENTIFIER = re.compile(r"\^\[a-zA-Z0-9_-\]\{([0-9]{1,3}),([0-9]{1,3})\}\$")
+
+
+def _check_constraints(node: dict[str, Any]) -> None:
+    if "pattern" in node:
+        pattern = node["pattern"]
+        match = _IDENTIFIER.fullmatch(pattern) if isinstance(pattern, str) else None
+        if (
+            node.get("type") != "string"
+            or not match
+            or not (1 <= int(match[1]) <= int(match[2]) <= 256)
+        ):
+            raise MCPError("unsupported_schema")
+    if "uniqueItems" in node:
+        items = node.get("items")
+        cap = node.get("maxItems")
+        if (
+            node.get("type") != "array"
+            or node["uniqueItems"] is not True
+            or not isinstance(items, dict)
+            or items.get("type") != "string"
+            or type(cap) is not int
+            or not 1 <= cap <= 64
+        ):
+            raise MCPError("unsupported_schema")
+
+
+def _identifier(validator, pattern, instance, schema):
+    # Python's search with $ would also accept a trailing newline.
+    if isinstance(instance, str) and not re.fullmatch(pattern, instance):
+        yield ValidationError("invalid identifier")
+
+
+def _unique_strings(validator, unique, instance, schema):
+    # Keyword order is arbitrary. Never sort or compare untrusted nested values,
+    # even if uniqueItems precedes maxItems and items on the wire.
+    if isinstance(instance, list) and (
+        len(instance) > schema["maxItems"]
+        or any(not isinstance(item, str) for item in instance)
+        or len(set(instance)) != len(instance)
+    ):
+        yield ValidationError("invalid string set")
+
+
+MCPValidator = validators.extend(
+    Draft202012Validator, {"pattern": _identifier, "uniqueItems": _unique_strings}
 )
 
 
@@ -84,7 +138,7 @@ def validate_arguments(schema: dict[str, Any], value: Any) -> dict[str, Any]:
     bounded_json(value, MAX_ARGUMENT_BYTES, code="invalid_arguments")
     if not isinstance(value, dict):
         raise MCPError("invalid_arguments")
-    if not Draft202012Validator(schema).is_valid(value):
+    if not MCPValidator(schema).is_valid(value):
         raise MCPError("invalid_arguments")
     return copy.deepcopy(value)
 
@@ -111,6 +165,7 @@ def validate_schema(schema: Any) -> dict[str, Any]:
             continue
         if not isinstance(node, dict) or set(node) - SCHEMA_KEYWORDS:
             raise MCPError("unsupported_schema")
+        _check_constraints(node)
         properties = node.get("properties", {})
         if not isinstance(properties, dict):
             raise MCPError("unsupported_schema")

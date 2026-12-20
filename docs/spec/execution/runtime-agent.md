@@ -404,8 +404,14 @@ validation, client trust construction and digest work run in joined threads.
 must have an object root and use the bounded JSON Schema primitive subset:
 `type`, `properties`, `required`, `additionalProperties`, `items`, `enum`,
 `const`, numeric/string/array/object size bounds, `title`, `description` and
-`default`. Regex, external/local refs, combinators and uniqueness scans are
-unsupported. Literal property names and default data are not interpreted as
+`default`. A string may declare `pattern` only in the literal form
+`^[a-zA-Z0-9_-]{m,n}$` with one to three decimal digits per bound,
+1 ≤ m ≤ n ≤ 256, matching the entire identifier including the end of input.
+An array may declare `uniqueItems: true` only with string items and an explicit
+integer `maxItems` of 1–64. Both directions reject excess and non-string
+items before checking uniqueness, regardless of keyword order. Preserve
+these constraints in the ordinary function declaration and digest. Other
+patterns, uniqueness declarations, refs and combinators are unsupported. Literal property names and default data are not interpreted as
 schema keywords. Reopen this subset only for a selected concrete caller with
 bounded validation work and compatible ordinary function conversion.
 

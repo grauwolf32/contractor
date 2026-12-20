@@ -335,3 +335,41 @@ def test_session_id_admission_rejects_malformed_or_oversized_private_headers(ses
                     await client.post("https://gateway.example/mcp")
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "node",
+    [
+        {"type": "string", "pattern": expr}
+        for expr in (
+            "(a+)+$",
+            "^[a-zA-Z0-9_-]{2,1}$",
+            "^[a-zA-Z0-9_-]{0,1}$",
+            "^[a-zA-Z0-9_-]{1,257}$",
+            "^[a-zA-Z0-9_-]{1,2}$\n",
+            None,
+        )
+    ]
+    + [
+        {"type": "array", "uniqueItems": True, **extra}
+        for extra in (
+            {"items": {"type": "string"}},
+            {"maxItems": 1, "items": True},
+            {"maxItems": 65, "items": {"type": "string"}},
+            {"maxItems": 1, "items": {"type": "object"}},
+        )
+    ],
+)
+def test_constraints_reject_unsafe_work_in_nested_schemas(node):
+    with pytest.raises(MCPError, match="unsupported_schema"):
+        validate_schema({"type": "object", "additionalProperties": {"items": node}})
+
+
+def test_unique_string_validation_rejects_mixed_values_and_oversize_first():
+    tags = {"uniqueItems": True, "type": "array", "items": {"type": "string"}, "maxItems": 64}
+    schema = validate_schema({"type": "object", "properties": {"tags": tags}})
+    items = list(map(str, range(64)))
+    validate_arguments(schema, {"tags": items})
+    for invalid in ([*items, "extra"], [{}] * 1000, ["a", "a"], [["a"]]):
+        with pytest.raises(MCPError, match="invalid_arguments"):
+            validate_arguments(schema, {"tags": invalid})
