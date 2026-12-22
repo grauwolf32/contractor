@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -10,7 +11,9 @@ import (
 	"net/http"
 	"strings"
 	"time"
+	"unicode/utf8"
 
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"github.com/grauwolf32/contractor/internal/publicclient"
 	publicapi "github.com/grauwolf32/contractor/internal/publicclient/generated"
 	"github.com/grauwolf32/contractor/internal/runstore"
@@ -151,12 +154,17 @@ func (c *CLI) createRun(ctx context.Context, client *publicclient.Client, printe
 	if err != nil {
 		return err
 	}
-	var body publicapi.CreateProjectRunRequest
+	var body publicapi.CreateRunRequest
+	var project publicapi.CreateProjectRunRequest
 	if requestFile != "" {
 		if len(parameters)+len(artifactValues)+len(labels)+len(runtimeLabels) != 0 {
 			return &UsageError{Message: "--request cannot be combined with --param, --artifact, --label, or --runtime-label"}
 		}
-		if err := c.decodeRequestFile(requestFile, &body); err != nil {
+		var target any = &body
+		if projectID != "" {
+			target = &project
+		}
+		if err := c.decodeRequestFile(requestFile, target); err != nil {
 			return err
 		}
 	} else {
@@ -205,8 +213,18 @@ func (c *CLI) createRun(ctx context.Context, client *publicclient.Client, printe
 			}
 			body.Artifacts.Set(parsedArtifacts)
 		}
+		if projectID != "" {
+			project = publicapi.CreateProjectRunRequest{
+				Workflow: body.Workflow, Parameters: body.Parameters, Artifacts: body.Artifacts,
+				Labels: body.Labels, RuntimeLabels: body.RuntimeLabels,
+			}
+		}
 	}
-	if strings.TrimSpace(body.Workflow) == "" {
+	workflow := body.Workflow
+	if projectID != "" {
+		workflow = project.Workflow
+	}
+	if strings.TrimSpace(workflow) == "" {
 		return &UsageError{Message: "Run request requires workflow"}
 	}
 	generatedKey := key == ""
@@ -219,7 +237,7 @@ func (c *CLI) createRun(ctx context.Context, client *publicclient.Client, printe
 	}
 	var created *publicapi.CreateRunResponse
 	if projectID != "" {
-		response, callErr := client.API.CreateProjectRunWithResponse(ctx, projectID, &publicapi.CreateProjectRunParams{IdempotencyKey: key}, body)
+		response, callErr := client.API.CreateProjectRunWithResponse(ctx, projectID, &publicapi.CreateProjectRunParams{IdempotencyKey: key}, project)
 		if callErr != nil {
 			return callErr
 		}
@@ -228,11 +246,7 @@ func (c *CLI) createRun(ctx context.Context, client *publicclient.Client, printe
 		}
 		created = response.JSON202
 	} else {
-		if body.ExpectedModelSelectionDigest != nil || body.FindingCheck != nil {
-			return &UsageError{Message: "a Project is required for this request"}
-		}
-		standalone := publicapi.CreateRunRequest{Parameters: body.Parameters, Labels: body.Labels, RuntimeLabels: body.RuntimeLabels, Workflow: body.Workflow, Artifacts: body.Artifacts}
-		response, callErr := client.API.CreateRunWithResponse(ctx, &publicapi.CreateRunParams{IdempotencyKey: key}, standalone)
+		response, callErr := client.API.CreateRunWithResponse(ctx, &publicapi.CreateRunParams{IdempotencyKey: key}, body)
 		if callErr != nil {
 			return callErr
 		}
@@ -500,21 +514,36 @@ func (c *CLI) decodeRequestFile(path string, target any) error {
 		defer file.Close()
 		reader = file
 	}
-	limited := &io.LimitedReader{R: reader, N: 1024*1024 + 1}
-	decoder := json.NewDecoder(limited)
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(target); err != nil {
-		return fmt.Errorf("decode Run request: %w", err)
+	const limit = 1 << 20
+	data, err := io.ReadAll(io.LimitReader(reader, limit+1))
+	if err != nil {
+		return fmt.Errorf("read Run request: %w", err)
 	}
-	var extra any
-	if err := decoder.Decode(&extra); !errors.Is(err, io.EOF) {
-		if err == nil {
-			return errors.New("Run request contains multiple JSON values")
+	if len(data) > limit {
+		return &UsageError{Message: "Run request exceeds 1 MiB"}
+	}
+	invalid := &UsageError{Message: "invalid Run request JSON for the selected scope (Project fields require --project)"}
+	if !utf8.Valid(data) || !strictjson.ValidUnicodeEscapes(data) || strictjson.Decode(data, target) != nil {
+		return invalid
+	}
+	// Generated nullable fields decode their own members. Compare JSON values
+	// to catch ignored nested keys, case aliases and nulls converted to zero
+	// values without duplicating the endpoint schemas or rejecting legal nulls.
+	before, err := strictjson.Canonical(json.RawMessage(data))
+	if err != nil {
+		return invalid
+	}
+	after, err := strictjson.Canonical(target)
+	if err != nil || !bytes.Equal(before, after) {
+		return invalid
+	}
+	// A nil slice round-trips as null, but each material set must be an array.
+	if project, ok := target.(*publicapi.CreateProjectRunRequest); ok && project.MaterialSets != nil {
+		for _, members := range *project.MaterialSets {
+			if members == nil {
+				return invalid
+			}
 		}
-		return fmt.Errorf("decode Run request: %w", err)
-	}
-	if limited.N <= 0 {
-		return errors.New("Run request exceeds 1 MiB")
 	}
 	return nil
 }
