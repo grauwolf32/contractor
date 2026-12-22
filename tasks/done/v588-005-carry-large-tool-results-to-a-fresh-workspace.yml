@@ -11,7 +11,7 @@ milestone: agent-mechanisms-2026-12
 epic: workspaces
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V588-001
 languages:
@@ -88,3 +88,20 @@ tests:
   covers:
   - A3
 assignee: codex/agent-mechanisms
+completion:
+  summary: Verified explicit file and directory publication into a fresh offline allocation, including preview-only failure and cleanup.
+  verified_at: '2026-12-23'
+  tests:
+  - command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_directory_artifact.py tests/test_code_execution_toolset.py
+    result: passed
+    evidence: 53 passed. Additional focused tests covered cancellation and joined reads for both writers (2) and unavailable sources (5).
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentLargeResultTransfer)$'
+    result: passed
+    evidence: Passed on authorized gw-home with rootless Podman math@2, PostgreSQL 17 and a scripted Gateway. Two Workers recovered row 129 in 9 turns from 65548 bytes with a 32768-byte preview. Control failed in 3 turns without a result. Used resident test helpers and excluded unrelated capacity suites from the temporary build. Removed the test database, container and temporary copy.
+  - command: python3 scripts/check_release_verify_graph.py
+    result: passed
+    evidence: Local release inventory recognized 169 tagged roots including 20 opt-in and the focused Podman target.
+  - command: Review docs/guides/agent-file-transfer.md against the fixture, stated limits and expected outcomes.
+    result: passed
+    evidence: Checked transport grants, readbacks, duplicate logical bytes, ownership and missing-result handling against the observed 9+3 turns.
+implementation_commit: f5a6a70b3126d99362e46df3eb72aab9790a80ac

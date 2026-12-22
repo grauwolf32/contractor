@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-145 open tasks: 28 in progress, 104 pending, 4 partial, 9 deferred. 2525 finished: 2500 completed, 25 archived.
+144 open tasks: 27 in progress, 104 pending, 4 partial, 9 deferred. 2526 finished: 2501 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V588-005](v588-005-carry-large-tool-results-to-a-fresh-workspace.yml) | workspaces | chore | P1 | Carry large tool results to a fresh workspace |
 | [V588-006](v588-006-reuse-exact-project-materials-across-runs.yml) | projects-artifacts | chore | P2 | Reuse exact Project materials across Runs |
 | [V588-007](v588-007-route-work-without-losing-required-inputs-or-control.yml) | execution-core | chore | P1 | Route work without losing required inputs or control |
 
@@ -229,7 +228,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-005, V588-006, V588-007, V588-008 | Verify agent composition and identify missing capabilities |
+| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-006, V588-007, V588-008 | Verify agent composition and identify missing capabilities |
 
 ## Partial (non-blocking)
 
@@ -268,7 +267,7 @@ tasks in `introduced_by`.
 | Runtime labels, configuration and credentials (`runtime-config`) | 1 | 28 | 23 | 6 | 55 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 4 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
-| Run workspaces and project filesystem (`workspaces`) | 3 | 18 | 32 | 9 | 33 |
+| Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 9 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 4 | 26 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
