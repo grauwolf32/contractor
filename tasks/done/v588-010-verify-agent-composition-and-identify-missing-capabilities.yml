@@ -11,7 +11,7 @@ milestone: agent-mechanisms-2026-12
 epic: quality
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V588-001
 - V588-002
@@ -95,3 +95,20 @@ tests:
   covers:
   - A3
 assignee: codex/agent-mechanisms
+completion:
+  summary: Compared 14 stock assignments and six timetable controls, verified exact downstream copies and recorded the ranked gaps and conditions for a future model comparison.
+  verified_at: '2026-12-23'
+  tests:
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentCompositionTransfer|TestAgentDocumentHandoff|TestAgentRoutingContracts|TestAgentProjectMaterialReuse)$'
+    result: passed
+    evidence: The three existing roots passed together. Both new stock paths passed separately with a 15m bound each. Observed 28 versus 70 scripted turns, 7 versus 5 downstream copies, five pairs unchanged, one lost, one unresolved and one separate delivery conflict. Shuffled real Go events regenerated the same totals. No provider cost measured.
+  - command: cd runtime && uv run python -m pytest -q -ra -o addopts="" ../tests/e2e/testdata/agent-composition/test_report.py
+    result: passed
+    evidence: 20 passed including negative rows, incomplete attempts, ordering, fragmented Go events and missing joins. Ruff passed on the report and tests.
+  - command: python3 scripts/check_release_verify_graph.py
+    result: passed
+    evidence: Release graph accepted 122 process tests, 173 tagged roots and 455 selections. Twelve focused graph/report consumer checks passed. The seven ordinary roots now have a separate Go timeout and report, with the Linux transfer remaining opt-in.
+  - command: Review docs/guides/agent-handoff.md against the fixture, stated limits and expected outcomes.
+    result: passed
+    evidence: Checked 66 local guide links and compared counts, documented boundaries and ranked recommendations to the fixture and actual results. No live model or full suite was run.
+implementation_commit: 403ff9dcdb7c5eabbfde82be5b3b91c40002a8cc
