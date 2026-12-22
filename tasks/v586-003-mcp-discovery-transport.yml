@@ -6,7 +6,7 @@ epic: runtime-config
 kind: defect
 introduced_by: V61-005
 priority: P1
-status: pending
+status: in_progress
 depends_on:
 - V586-002
 languages:

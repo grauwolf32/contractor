@@ -6,7 +6,8 @@ epic: api-contracts
 kind: defect
 introduced_by: V583-001
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: a72db93168cc80575b26ecaa4b6e2ffde111c862
 depends_on:
 - V586-001
 languages:
@@ -40,3 +41,8 @@ tests:
   - A1
   - A2
   - A3
+verification: >-
+  Targeted CLI tests passed with -v, including 18 request cases, retry keys and regular-file
+  validation. Checked both endpoints against a loopback HTTP server. The strict reader compares
+  JSON values across the generated type to preserve nullable maps and revision while rejecting
+  silent field loss.

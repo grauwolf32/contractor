@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-146 open tasks: 26 in progress, 107 pending, 4 partial, 9 deferred. 2511 finished: 2486 completed, 25 archived.
+145 open tasks: 26 in progress, 106 pending, 4 partial, 9 deferred. 2512 finished: 2487 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V586-002](v586-002-cli-run-request.yml) | api-contracts | defect | P1 | Validate Run request files against their selected scope |
+| [V586-003](v586-003-mcp-discovery-transport.yml) | runtime-config | defect | P1 | Preserve transport failures while reading MCP discovery responses |
 
 ## Pending
 
@@ -71,7 +71,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V564-032](v564-032-reproduce-offline-worker-admission.yml) | chore | P2 | — | Isolate the pre-admission rejection of the 65536-token math profile |
-| [V586-003](v586-003-mcp-discovery-transport.yml) | defect | P1 | V586-002 | Preserve transport failures while reading MCP discovery responses |
 
 ### Run workspaces and project filesystem (`workspaces`)
 
@@ -281,6 +280,6 @@ tasks in `introduced_by`.
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
 | Web UI (`ui`) | 4 | 98 | 110 | 58 | 121 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 58 |
-| Public API and wire contracts (`api-contracts`) | 2 | 3 | 49 | 33 | 25 |
+| Public API and wire contracts (`api-contracts`) | 1 | 3 | 49 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |
 | Quality, CI and process (`quality`) | 16 | 2 | 49 | 192 | 36 |
