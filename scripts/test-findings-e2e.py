@@ -30,6 +30,7 @@ PROCESS_TESTS = (
     "TestProjectFactsAcrossProcesses",
     "TestDiscoveryFactsAcrossProcesses",
     "TestMemorySnapshotAcrossProcesses",
+    "TestAgentDocumentHandoff",
     "TestFactExtractionAcrossProcesses",
     "TestFactResponseRecoveryAcrossProcesses",
     "TestFactExtractionAuditEvalAcrossProcesses",
