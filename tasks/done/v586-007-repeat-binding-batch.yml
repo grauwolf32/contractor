@@ -6,7 +6,8 @@ epic: execution-core
 kind: chore
 introduced_by: V37-008
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: a5eaf2d0d8b0a1659c62127c6bcfef305947f555
 depends_on:
 - V586-006
 languages:
@@ -40,3 +41,9 @@ tests:
   - A1
   - A2
   - A3
+verification: >-
+  Before the change the regression counted 1, 2, 17 and 33 individual SELECTs. PostgreSQL now
+  reports one batch and zero single reads in all four cases, including removal and rebind at the
+  maximum. A closed transaction fails the entire review. The listed selection and affected Go
+  tests for RuntimeConfig, Agent principals, MCP Repeat and app composition passed (26 roots
+  without skips).
