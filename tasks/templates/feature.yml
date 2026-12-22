@@ -4,7 +4,9 @@
 # specification: write down the failure outcomes, sizes and lifecycle now,
 # because each one left out became a later defect task.
 schema_version: "1.0"
-id: VNN-NNN
+id: VNN-NNN  # For taskctl new --from-file, leave this field empty.
+taskline: true
+affected_paths: []  # Relative paths or globs such as internal/example/**.
 title: "<Imperative outcome, e.g. Bound Audit collection transactions by work>"
 milestone: "<delivery slice inside the epic>"
 epic: "<id from tasks/epics.yml>"
@@ -71,6 +73,5 @@ tests:
   # Persistence runs against PostgreSQL, process behaviour against the real
   # Server and Runtime; a fake store must validate like the real one.
   - command: "go test ./internal/<package>"
-    covers: [A1, A2]
-  - command: make lint
+    type: behavioral
     covers: [A1, A2]

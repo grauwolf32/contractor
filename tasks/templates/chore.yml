@@ -3,7 +3,9 @@
 # Copy to tasks/vNN-NNN-short-slug.yml, replace every <placeholder> and delete
 # the comments. make lint checks the result.
 schema_version: "1.0"
-id: VNN-NNN
+id: VNN-NNN  # For taskctl new --from-file, leave this field empty.
+taskline: true
+affected_paths: []  # Relative paths or globs such as internal/example/**.
 title: "<Imperative change, e.g. Remove unused Audit Controller API surface>"
 milestone: "<delivery slice>"
 epic: "<id from tasks/epics.yml>"
@@ -31,7 +33,9 @@ acceptance_criteria:
   - id: A2
     text: "Existing tests pass unchanged; any test edited only follows a renamed or removed symbol."
 tests:
-  - command: make lint
-    covers: [A1, A2]
+  - command: "<focused check of the change>"
+    type: manual
+    covers: [A1]
   - command: "go test ./internal/<package>"
+    type: behavioral
     covers: [A2]

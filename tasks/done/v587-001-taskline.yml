@@ -1,0 +1,82 @@
+schema_version: "1.0"
+id: V587-001
+taskline: true
+title: Coordinate Contractor work through Taskline
+milestone: agent-task-coordination
+epic: quality
+kind: feature
+priority: P2
+status: completed
+assignee: codex/v587-taskline
+depends_on: [V348-001]
+languages: [python, yaml]
+goal: Keep concurrent agents from claiming the same work and make handoffs and delivery evidence reproducible.
+demonstration: Claim a versioned task in one checkout, observe it from another, then verify and close it with evidence.
+context:
+  authority: User request to transfer Taskline improvements from Stochastic Studio to Contractor.
+scope:
+  in: [Taskline skill and CLI, project checks, generated backlog, editor integration]
+  out: [Runtime and product changes, rewriting historical records, remote publication]
+affected_paths:
+  - .agents/skills/manage-project-tasks
+  - scripts/check_tasks.py
+  - tasks
+  - make/dev.mk
+  - README.md
+requirements:
+  - id: R1
+    text: Keep native task IDs, status rules, templates, validation and backlog layout.
+  - id: R2
+    text: Support worktree coordination, dependency queries, checkpoints and evidence checks.
+failure_outcomes:
+  - operation: Update a claimed task
+    permanent: Reject invalid transitions and conflicting owners before publishing.
+    ambiguous: Inspect the task and shared Git reservation before retrying.
+cardinality:
+  - collection: Task files
+    bound: One record per ID across open and finished directories.
+lifecycle:
+  - entity: Task
+    retention: Keep finished records in tasks/done and preserve their implementation commits.
+acceptance_criteria:
+  - id: A1
+    given: A Contractor tracker with partial, active and completed tasks
+    when: An agent inspects the queue or updates a task
+    then: Native validation and backlog rules hold and only completed prerequisites count.
+  - id: A2
+    given: Linked worktrees and a pending task
+    when: Agents claim, checkpoint, resume and complete work
+    then: A competing claim and incomplete evidence are rejected and verified delivery is recorded.
+tests:
+  - command: python -m unittest discover -s scripts -p test_check_tasks.py
+    type: behavioral
+    covers: [A1]
+  - command: python -m unittest discover -s .agents/skills/manage-project-tasks/scripts
+    type: behavioral
+    covers: [A1, A2]
+  - command: make tasks-check
+    type: structural
+    covers: [A1]
+completion:
+  summary: >-
+    The Contractor checker, Taskline CLI and local editor share the same versioned task rules.
+    All 2657 previous task files were preserved. The editor loaded all 2658 records including
+    four partial deliveries. Verified a new task, claim and completion in Chromium on an
+    isolated tracker. The matching Taskline change ce51948a6b17e3ca2cc4eee981ca9b18cfe9ded3
+    passed 40 HTTP and server tests and 44 UI tests without skips.
+  verified_at: '2026-12-23'
+  tests:
+    - command: python -m unittest discover -s scripts -p test_check_tasks.py
+      result: passed
+      evidence: All 11 native checker tests passed in the Runtime environment with no skips.
+    - command: python -m unittest discover -s .agents/skills/manage-project-tasks/scripts
+      result: passed
+      evidence: >-
+        All 28 Taskline tests passed with no skips. Linked Git worktrees rejected a competing claim
+        and incomplete evidence. A valid delivery moved the task into done and refreshed the backlog.
+    - command: make tasks-check
+      result: passed
+      evidence: >-
+        The checker verified all 2658 records and the generated backlog. Queue inspection
+        reported 50 ready and 52 blocked pending tasks.
+implementation_commit: 4bf425ae394df31a1047be90eeee280cdafaa87e

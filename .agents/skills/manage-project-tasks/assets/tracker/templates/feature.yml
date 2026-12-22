@@ -1,0 +1,46 @@
+# Fill a copy outside tasks/ and use taskctl new --from-file with a blank id.
+schema_version: "1.0"
+id: ""
+title: ""
+epic: ""
+kind: feature
+priority: P2
+status: pending
+depends_on: []
+affected_paths: []  # Relative paths or patterns such as ui/**. Claim sets assignee.
+goal: ""
+context:
+  specification: []
+scope:
+  in: []
+  out: []
+requirements:
+  - id: R1
+    text: ""
+# Keep relevant cases, or remove a section that does not apply to the change.
+failure_outcomes:
+  - operation: ""
+    permanent: ""
+    retryable: ""
+    ambiguous: ""
+    cancelled: ""
+    timeout: ""
+cardinality:
+  - collection: ""
+    expected: ""
+    maximum: ""
+    bound: ""
+lifecycle:
+  - entity: ""
+    delete: ""
+    cascade: ""
+    retention: ""
+acceptance_criteria:
+  - id: A1
+    given: ""
+    when: ""
+    then: ""
+tests:
+  - command: ""
+    type: behavioral
+    covers: [A1]
