@@ -12,7 +12,7 @@ milestone: agent-mechanisms-2026-12
 epic: memory
 kind: chore
 priority: P1
-status: pending
+status: in_progress
 depends_on:
 - V588-001
 - V564-203
@@ -89,3 +89,4 @@ tests:
   type: manual
   covers:
   - A3
+assignee: codex/agent-mechanisms

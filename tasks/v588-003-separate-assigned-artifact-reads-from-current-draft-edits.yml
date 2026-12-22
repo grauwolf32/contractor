@@ -11,7 +11,7 @@ milestone: agent-mechanisms-2026-12
 epic: projects-artifacts
 kind: chore
 priority: P1
-status: pending
+status: in_progress
 depends_on:
 - V588-001
 languages:
@@ -80,3 +80,4 @@ tests:
   type: manual
   covers:
   - A3
+assignee: codex/agent-mechanisms

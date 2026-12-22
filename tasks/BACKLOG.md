@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 25 in progress, 109 pending, 4 partial, 9 deferred. 2523 finished: 2498 completed, 25 archived.
+147 open tasks: 28 in progress, 106 pending, 4 partial, 9 deferred. 2523 finished: 2498 completed, 25 archived.
 
 ## In progress
 
@@ -36,6 +36,9 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
+| [V588-003](v588-003-separate-assigned-artifact-reads-from-current-draft-edits.yml) | projects-artifacts | chore | P1 | Separate assigned artifact reads from current draft edits |
+| [V588-004](v588-004-ground-shared-memory-in-the-assigned-source-after-changes.yml) | memory | chore | P1 | Ground shared Memory in the assigned source after changes |
+| [V588-005](v588-005-carry-large-tool-results-to-a-fresh-workspace.yml) | workspaces | chore | P1 | Carry large tool results to a fresh workspace |
 
 ## Pending
 
@@ -72,18 +75,11 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V564-032](v564-032-reproduce-offline-worker-admission.yml) | chore | P2 | — | Isolate the pre-admission rejection of the 65536-token math profile |
 
-### Shared Memory tools (`memory`)
-
-| Task | Kind | Priority | Waiting for | Title |
-| --- | --- | --- | --- | --- |
-| [V588-004](v588-004-ground-shared-memory-in-the-assigned-source-after-changes.yml) | chore | P1 | — | Ground shared Memory in the assigned source after changes |
-
 ### Run workspaces and project filesystem (`workspaces`)
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V572-003](v572-003-workspace-source-reuse.yml) | feature | P1 | V572-002 | Reuse validated source trees across isolated local overlay workspaces |
-| [V588-005](v588-005-carry-large-tool-results-to-a-fresh-workspace.yml) | chore | P1 | — | Carry large tool results to a fresh workspace |
 
 ### Code analysis and taint annotations (`code-analysis`)
 
@@ -124,7 +120,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
-| [V588-003](v588-003-separate-assigned-artifact-reads-from-current-draft-edits.yml) | chore | P1 | — | Separate assigned artifact reads from current draft edits |
 | [V588-006](v588-006-reuse-exact-project-materials-across-runs.yml) | chore | P2 | V588-003, V588-004 | Reuse exact Project materials across Runs |
 
 ### Audits (`audits`)
