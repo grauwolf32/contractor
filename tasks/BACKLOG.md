@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-142 open tasks: 26 in progress, 103 pending, 4 partial, 9 deferred. 2528 finished: 2503 completed, 25 archived.
+141 open tasks: 25 in progress, 103 pending, 4 partial, 9 deferred. 2529 finished: 2504 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V588-008](v588-008-resolve-disputed-handoffs-with-an-independent-reader-or-owner.yml) | planner-worker | chore | P2 | Resolve disputed handoffs with an independent reader or owner |
 
 ## Pending
 
@@ -226,7 +225,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-008 | Verify agent composition and identify missing capabilities |
+| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | — | Verify agent composition and identify missing capabilities |
 
 ## Partial (non-blocking)
 
@@ -261,7 +260,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 76 | 115 | 75 | 158 |
-| Planners and the Worker model boundary (`planner-worker`) | 14 | 73 | 90 | 73 | 151 |
+| Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 73 | 151 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 1 | 28 | 23 | 6 | 55 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 4 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |

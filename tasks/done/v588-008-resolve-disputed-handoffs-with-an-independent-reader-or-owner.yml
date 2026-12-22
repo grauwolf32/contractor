@@ -10,7 +10,7 @@ milestone: agent-mechanisms-2026-12
 epic: planner-worker
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V588-003
 - V588-007
@@ -83,3 +83,20 @@ tests:
   covers:
   - A3
 assignee: codex/agent-mechanisms
+completion:
+  summary: Exercised two sequential reviewers with fresh and resumed joins and checked separate automated owner replies with and without release.
+  verified_at: '2026-12-23'
+  tests:
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentDisputedHandoff|TestConversationFork|TestWorkerAskHumanAcrossProductionProcesses|TestCheckpointFaults)$'
+    result: passed
+    evidence: Ran the four named Go roots in split selections with 15m per invocation, plus TestLiveAuthor/live and five PostgreSQL Scheduler cancellation/expiry cases. All passed. Five pairs gave 2 preserved, 2 corrected, 0 spoiled and 1 unresolved per policy, 15 reads (130 source and 165 review bytes). Missing branch blocked join. Automated owner chose both on held and released paths.
+  - command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_worker_context_fork.py tests/test_worker_checkpoint.py tests/test_checkpoint_compaction.py
+    result: passed
+    evidence: 72 focused Runtime checks passed across fork, checkpoint and checkpoint compaction.
+  - command: python3 scripts/check_release_verify_graph.py
+    result: passed
+    evidence: Release graph accepted 172 tagged roots, 121 process tests and 454 selections.
+  - command: Review docs/guides/agent-continuation.md against the fixture, stated limits and expected outcomes.
+    result: passed
+    evidence: Verified 26 source bytes, 33 branch bytes, the restored excerpt, owner choice, loss controls and unknown live cost against the recorded cases.
+implementation_commit: 0d369db83fa81a861fde1cb97cd5f671780433b6
