@@ -1,0 +1,51 @@
+schema_version: '1.0'
+id: V587-002
+title: Preserve long YAML scalars
+milestone: agent-task-coordination
+epic: quality
+kind: defect
+introduced_by: V587-001
+taskline: true
+priority: P3
+status: in_progress
+depends_on:
+- V587-001
+languages:
+- python
+goal: Prevent automatic wrapping from adding trailing spaces to valid task YAML.
+context:
+  finding: .agents/skills/manage-project-tasks/scripts/storage.py:62 wraps long plain scalars and leaves spaces at line ends with ruamel.yaml 0.19.1. Closing V587-001 reproduced the problem on eight lines.
+  siblings:
+  - New task serialization
+  - Edits, checkpoints and completion evidence
+  authority: Keep Taskline writes suitable for Contractor Git checks.
+affected_paths:
+- .agents/skills/manage-project-tasks/scripts/storage.py
+- .agents/skills/manage-project-tasks/scripts/test_taskctl.py
+scope:
+  in:
+  - New and edited YAML
+  - preservation of literal scalar whitespace
+  out:
+  - Changing existing historical task files
+acceptance_criteria:
+- id: A1
+  text: Creating or editing a long plain value adds no trailing spaces.
+- id: A2
+  text: Intentional whitespace inside literal text and existing comments survives.
+tests:
+- command: python -m unittest discover -s .agents/skills/manage-project-tasks/scripts
+  type: behavioral
+  covers:
+  - A1
+  - A2
+- command: make tasks-check
+  type: structural
+  covers:
+  - A1
+assignee: codex/v587-taskline
+progress:
+  completed:
+  - Both render paths failed the reproduction before the fix and passed afterward.
+  next_action: Check the final task diff and verify recorded delivery.
+  updated_at: '2026-12-22T22:11:49.923058+00:00'

@@ -447,6 +447,29 @@ class TrackerTests(unittest.TestCase):
         path.rename(target)
         return target
 
+    def test_long_scalars_do_not_add_trailing_whitespace(self):
+        import storage
+
+        text = 'Preserve every word of the original observation. ' * 5 + 'Done.'
+        data = dict(self.base, goal=text)
+        created = storage.render_new_task(data)
+        path = self.root / 't-001.yml'
+        path.write_text('# Keep this note\n' + created)
+        item = {'file': path.name, 'data': data}
+        edited, _ = storage.render_edit(self.root, item, {'title': text},
+                                         storage.task_version(path.read_text()))
+        for name, raw in [('new', created), ('edit', edited)]:
+            with self.subTest(operation=name):
+                self.assertEqual(yaml.safe_load(raw)['goal'], text)
+                self.assertFalse(any(line.endswith((' ', '\t')) for line in raw.splitlines()), raw)
+        self.assertIn('# Keep this note', edited)
+        self.assertEqual(yaml.safe_load(edited)['title'], text)
+        literal = 'First line with two spaces  \nSecond line\n'
+        special, _ = storage.render_edit(self.root, item, {'goal': literal},
+                                          storage.task_version(path.read_text()))
+        self.assertEqual(yaml.safe_load(special)['goal'], literal)
+        self.assertEqual(yaml.safe_load(storage.render_new_task(dict(data, goal=literal)))['goal'], literal)
+
     def test_versioned_native_history_holds_and_generated_backlog(self):
         self.versioned()
         self.versioned_task('MVP-001', status='completed', implementation_commit='a' * 40,

@@ -57,9 +57,18 @@ def _remove_owned(path, identity, expected):
         pass
 
 
-def render_new_task(data):
+def _task_codec():
     codec = YAML()
-    codec.width = 100
+    codec.preserve_quotes = True
+    # ruamel.yaml can leave trailing spaces when it wraps plain scalars.
+    # Disable automatic wraps within our size limit. Trimming rendered lines
+    # would corrupt significant whitespace in literal blocks.
+    codec.width = MAX_FILE_BYTES
+    return codec
+
+
+def render_new_task(data):
+    codec = _task_codec()
     data = dict(data)
     if '\n' in data['goal']:
         data['goal'] = LiteralScalarString(data['goal'])
@@ -146,9 +155,7 @@ def render_edit(root, item, changes, expected, *, remove=()):
         raise EditError('Файл задачи удалён, изменён или недоступен для записи', 409) from exc
     if task_version(original) != expected:
         raise EditError('YAML изменился после открытия формы. Ваш черновик сохранён.', 409)
-    codec = YAML()
-    codec.preserve_quotes = True
-    codec.width = 100
+    codec = _task_codec()
     try:
         data = codec.load(original)
     except Exception as exc:
