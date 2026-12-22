@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-149 open tasks: 27 in progress, 109 pending, 4 partial, 9 deferred. 2521 finished: 2496 completed, 25 archived.
+148 open tasks: 26 in progress, 109 pending, 4 partial, 9 deferred. 2522 finished: 2497 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V588-001](v588-001-trace-a-reviewed-document-from-assigned-inputs-to-project-output.yml) | workflows | chore | P1 | Trace a reviewed document from assigned inputs to Project output |
 | [V588-002](v588-002-compare-tools-and-skills-exposed-to-each-agent-role.yml) | planner-worker | chore | P1 | Compare tools and Skills exposed to each agent role |
 
 ## Pending
@@ -54,7 +53,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
-| [V588-007](v588-007-route-work-without-losing-required-inputs-or-control.yml) | chore | P1 | V588-001, V588-002 | Route work without losing required inputs or control |
+| [V588-007](v588-007-route-work-without-losing-required-inputs-or-control.yml) | chore | P1 | V588-002 | Route work without losing required inputs or control |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -78,14 +77,14 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V588-004](v588-004-ground-shared-memory-in-the-assigned-source-after-changes.yml) | chore | P1 | V588-001 | Ground shared Memory in the assigned source after changes |
+| [V588-004](v588-004-ground-shared-memory-in-the-assigned-source-after-changes.yml) | chore | P1 | — | Ground shared Memory in the assigned source after changes |
 
 ### Run workspaces and project filesystem (`workspaces`)
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V572-003](v572-003-workspace-source-reuse.yml) | feature | P1 | V572-002 | Reuse validated source trees across isolated local overlay workspaces |
-| [V588-005](v588-005-carry-large-tool-results-to-a-fresh-workspace.yml) | chore | P1 | V588-001 | Carry large tool results to a fresh workspace |
+| [V588-005](v588-005-carry-large-tool-results-to-a-fresh-workspace.yml) | chore | P1 | — | Carry large tool results to a fresh workspace |
 
 ### Code analysis and taint annotations (`code-analysis`)
 
@@ -126,7 +125,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
-| [V588-003](v588-003-separate-assigned-artifact-reads-from-current-draft-edits.yml) | chore | P1 | V588-001 | Separate assigned artifact reads from current draft edits |
+| [V588-003](v588-003-separate-assigned-artifact-reads-from-current-draft-edits.yml) | chore | P1 | — | Separate assigned artifact reads from current draft edits |
 | [V588-006](v588-006-reuse-exact-project-materials-across-runs.yml) | chore | P2 | V588-003, V588-004 | Reuse exact Project materials across Runs |
 
 ### Audits (`audits`)
@@ -238,7 +237,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-001, V588-002, V588-003, V588-004, V588-005, V588-006, V588-007, V588-008 | Verify agent composition and identify missing capabilities |
+| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-002, V588-003, V588-004, V588-005, V588-006, V588-007, V588-008 | Verify agent composition and identify missing capabilities |
 
 ## Partial (non-blocking)
 
@@ -282,7 +281,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 96 | 50 | 44 | 76 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 96 | 50 | 44 | 76 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 7 | 57 | 56 | 34 | 106 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 67 | 74 | 150 | 103 |

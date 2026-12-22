@@ -11,7 +11,7 @@ milestone: agent-mechanisms-2026-12
 epic: workflows
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V471-002
 - V580-009
@@ -82,3 +82,17 @@ tests:
   covers:
   - A3
 assignee: codex/agent-mechanisms
+completion:
+  summary: Added an offline process example and guide for exact document handoff. The six cases distinguish artifact writes, accepted stages and Project publication.
+  verified_at: '2026-12-23'
+  tests:
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentDocumentHandoff|TestMemorySnapshotAcrossProcesses)$'
+    result: passed
+    evidence: Both named roots passed with real Server, Runtime and disposable PostgreSQL. Ten scripted Worker stages took 55 turns. Changed amendments reached the owner. Missing selection interrupted the snapshot with invalid_request and failed Project publication preserved the Run output.
+  - command: python3 scripts/check_release_verify_graph.py
+    result: passed
+    evidence: Release graph accepted the new process root, 116 process tests and 448 existing selections.
+  - command: Review docs/guides/agent-handoff.md against the fixture, stated limits and expected outcomes.
+    result: passed
+    evidence: Checked the guide against all six inputs and results. The 4, 11, 12, 12, 5 and 11 Gateway turns sum to the observed 55. The reminder does not override the source.
+implementation_commit: e4517adfa1f237378dec2e568eb81bf86f7ac65d
