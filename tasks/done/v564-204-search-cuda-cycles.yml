@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [cpp, cuda, python]
 goal: >-
@@ -61,3 +61,23 @@ tests:
   - {command: "python3 -B study.py replay pilot && python3 -B study.py search dev hold result --grid small.json", covers: [A1, A2]}
   - {command: "python3 -B study.py recount result && python3 -B study.py grid wide.json", covers: [A2, A3]}
   - {command: "python3 scripts/check_tasks.py", covers: [A1, A2, A3]}
+implementation_commit: c669c6d05f8cd2bd41258202bcdab09d82682ff1
+verification:
+  result: >-
+    The X39 trajectory from the first observations to publication and world
+    counts runs on the device. One small search measured 144 variants on four
+    synthetic projects and transferred the frozen choice to four other families.
+    The search picked Flow. Its H80 aggregate passed but only two families met
+    both thresholds. This technical check cannot establish optimality or power
+    a change to the live system.
+  checks: >-
+    The listed 13 focused tests, Ruff check and formatting passed. On gw-home
+    the RTX 5090 replayed 196608 historical pilot decisions exactly, with max
+    absolute risk error below 9e-15. Small CPU and CUDA scores and ranking
+    matched byte for byte. CPU replay also matched 589824 test decisions.
+    Address and undefined behaviour sanitizers passed the pilot on CPU.
+    Confirmed a fresh CPU regeneration of the same search and an offline
+    recount. Per-project development recording and recount were added after
+    the device run and verified locally. Only counted the 4860-policy grid
+    and checked the inputs for a balanced 72+72 design without scoring it.
+    No full suite, large GPU series, live calls, or deployment.
