@@ -19,8 +19,9 @@ context:
   severity: high
   finding: runtime/src/contractor_runtime/mcp_client/transport.py:37,120 handles network errors before headers
     only. An interrupted discovery body becomes a permanent protocol error.
-  siblings: Share classification for opening and streaming JSON and SSE. Keep TLS trust rejection, malformed
-    payloads and limits permanent. Preserve unknown invocation outcomes under FAIL-MCP-1.
+  siblings: >-
+    The SDK consumes both buffered JSON and SSE after obtaining headers. Only discovery may retry
+    an interruption. Calls that may have reached the tool require an unknown outcome.
 scope:
   in:
   - Share classification for opening and streaming JSON and SSE. Keep TLS trust rejection, malformed payloads
@@ -42,6 +43,11 @@ tests:
   - A1
   - A2
   - A3
+- command: >-
+    cd runtime && .venv/bin/python -m pytest -p no:cacheprovider -o addopts= -q --tb=short
+    tests/test_mcp_session.py tests/test_mcp_bounds.py tests/test_mcp_lifecycle.py
+    tests/test_mcp_adk.py tests/test_mcp_http_state.py tests/test_mcp_redaction.py
+  covers: [A1, A2, A3]
 verification: >-
   The new regression first reproduced eight permanent discovery errors. The listed pytest
   selection plus test_mcp_adk.py, test_mcp_http_state.py and test_mcp_redaction.py passed (116

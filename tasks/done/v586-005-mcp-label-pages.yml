@@ -19,8 +19,10 @@ context:
   severity: medium
   finding: ui/src/routes/workflows/run-form-inventories.ts:101 bypasses the common page limit. run-form.tsx:312
     treats a missing continuation as complete.
-  siblings: Use the shared complete reader with cancellation for required MCP. Preserve ordinary incremental
-    picking, retained values, reload and exact replay under UI-R197 and UI-R265.
+  siblings: >-
+    Operations and MCP setup require complete Runtime label inventories. Ordinary Runtime pickers
+    page on demand. A lost-response replay must retain its original request even if current labels
+    change.
 scope:
   in:
   - Use the shared complete reader with cancellation for required MCP. Preserve ordinary incremental picking,
@@ -43,6 +45,14 @@ tests:
   - A1
   - A2
   - A3
+- command: >-
+    cd ui && corepack pnpm exec vitest run src/api/pages.test.ts
+    src/routes/workflows/mcp-connections.test.tsx src/routes/workflows/mcp-return.test.tsx
+    src/routes/workflows/workflows.test.tsx src/api/runtime-labels.test.ts
+    src/api/operations.test.ts src/routes/operations/operations.test.tsx
+    src/routes/operations/runtime-configs/configuration.test.tsx
+    src/routes/operations/runtime-configs/mcp-setup.test.tsx
+  covers: [A1, A2, A3]
 verification: >-
   The original form failed all three invalid continuation cases. Vitest passed 158 cases over
   nine files including Operations consumers, cancellation, reload, exact replay and the 20-page

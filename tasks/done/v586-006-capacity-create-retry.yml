@@ -15,12 +15,14 @@ languages:
 goal: Keep the capacity smoke test accurate across retryable create errors and a lost successful reply.
 context:
   authority: User request 2026-12-23 to implement seven review findings in order, step 6.
+  environment: Disposable loopback PostgreSQL and a task-owned CONTRACTOR_CAPACITY_REPORT_DIR.
   review: Local review of a5fa14638
   severity: medium
   finding: tests/e2e/capacity_smoke_test.go:281,297 expects nested errors unlike internal/httpapi/public/errors.go:99
     and simulates loss only on attempt zero.
-  siblings: Decode the public error shape, reject malformed or permanent errors and respect retry bounds.
-    Simulate loss on first acceptance with one request body and key.
+  siblings: >-
+    The capacity fixture creates held, mixed and independent Runs with the same helper. Ordinary
+    API clients already use the public error shape. Only the smoke driver injects lost replies.
 scope:
   in:
   - Decode the public error shape, reject malformed or permanent errors and respect retry bounds. Simulate

@@ -19,8 +19,10 @@ context:
   finding: internal/app/app.go:165 stops the lease watcher when the process context ends. internal/app/system.go:78
     keeps the Scheduler live while the public handler drains, even after a successor acquires the PostgreSQL
     lease.
-  siblings: Separate process shutdown from ownership loss through final runner shutdown. Preserve ordinary
-    listener exit, startup cancellation and existing lease handover (PER-R4, PER-R34).
+  siblings: >-
+    Process cancellation and listener exit can each start a public drain. Lease loss during either
+    drain must close accepted connections. Normal shutdown still keeps the private API available
+    to the Scheduler during cleanup.
 scope:
   in:
   - Separate process shutdown from ownership loss through final runner shutdown. Preserve ordinary listener
@@ -42,7 +44,12 @@ tests:
   - A1
   - A2
   - A3
+- command: >-
+    go test -race -v -count=2 -timeout=90s ./internal/app -run
+    '^Test(PostgresControlPlaneLeaseLostAfterProcessStop|ServeSystemStopsSchedulerImmediatelyWhenLeaseIsLost|ServeSystemStopsSchedulerWhenLeaseLossArrivesDuringPublicDrain|ServeSystemStopsPublicThenSchedulerThenPrivate)$'
+  covers: [A1, A2, A3]
 verification: >-
   The listed Go selection passed with -v and no skips on a disposable PostgreSQL 17.11 database.
   The test holds both connections through signal cancellation and ends the owning database
   session. A separate ownership context preserves the second cause until shutdown is joined.
+  Four shutdown tests also passed twice under the Go race detector.

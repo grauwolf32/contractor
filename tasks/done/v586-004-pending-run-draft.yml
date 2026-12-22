@@ -19,8 +19,10 @@ context:
   severity: medium
   finding: ui/src/routes/workflows/run-form.tsx:385 and ui/src/run-drafts/memory.ts:292 allow a new value
     in the submitted draft generation and discard it after HTTP 202.
-  siblings: Freeze editable controls and state mutations for the pending draft, including late selections
-    and reopened forms. Preserve exact replay and replacement draft isolation under UI-R80.
+  siblings: >-
+    Standalone and Project forms share their in-memory store across navigation. Late selection
+    callbacks must obey the same lock as visible controls. An explicit replacement owns a new
+    generation.
 scope:
   in:
   - Freeze editable controls and state mutations for the pending draft, including late selections and reopened
@@ -42,6 +44,11 @@ tests:
   - A1
   - A2
   - A3
+- command: >-
+    cd ui && corepack pnpm exec vitest run src/routes/workflows/workflows.test.tsx
+    src/run-drafts/validation.test.ts src/run-drafts/memory.test.ts
+    src/run-drafts/idempotency.test.ts src/run-drafts/provider.test.tsx
+  covers: [A1, A2, A3]
 verification: >-
   Six regression scenarios failed before the change. Vitest passed 73 cases across workflows,
   validation, memory, idempotency and provider. ESLint, TypeScript and 15 mocked Chromium tests

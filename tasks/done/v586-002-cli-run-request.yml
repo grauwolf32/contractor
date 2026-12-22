@@ -2,7 +2,7 @@ schema_version: '1.0'
 id: V586-002
 title: Validate Run request files against their selected scope
 milestone: cli-reliability-2026-10
-epic: api-contracts
+epic: operations
 kind: defect
 introduced_by: V583-001
 priority: P1
@@ -19,8 +19,9 @@ context:
   severity: high
   finding: internal/cli/run_commands.go:154,231,493 decodes every request as a Project request and drops
     materialSets on standalone creation. Duplicate keys, aliases and illegal nulls can change intent.
-  siblings: Apply strict JSON decoding for both endpoints, stdin and regular files. Keep flag construction,
-    nullable maps, generated API models and retry keys intact.
+  siblings: >-
+    Run create and its start alias share both stdin and regular-file paths. Flag-based Project
+    creation must still pass every declared common field, including Artifact revisions.
 scope:
   in:
   - Apply strict JSON decoding for both endpoints, stdin and regular files. Keep flag construction, nullable
