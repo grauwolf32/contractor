@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-145 open tasks: 26 in progress, 106 pending, 4 partial, 9 deferred. 2512 finished: 2487 completed, 25 archived.
+144 open tasks: 26 in progress, 105 pending, 4 partial, 9 deferred. 2513 finished: 2488 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V586-003](v586-003-mcp-discovery-transport.yml) | runtime-config | defect | P1 | Preserve transport failures while reading MCP discovery responses |
+| [V586-004](v586-004-pending-run-draft.yml) | ui | defect | P2 | Protect pending Run drafts from unsubmitted edits |
 
 ## Pending
 
@@ -190,7 +190,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-018](v411-018-pentest-ui-journey.yml) | feature | P1 | V411-017 | Build the ordinary HTTP Audit setup and evidence UI journey |
-| [V586-004](v586-004-pending-run-draft.yml) | defect | P2 | V586-003 | Protect pending Run drafts from unsubmitted edits |
 | [V586-005](v586-005-mcp-label-pages.yml) | defect | P2 | V586-004 | Bound and validate complete Runtime label reads in MCP setup |
 
 ### Operations, authentication, CLI and deployment (`operations`)
@@ -265,7 +264,7 @@ tasks in `introduced_by`.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 12 | 76 | 115 | 74 | 158 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 150 |
-| Runtime labels, configuration and credentials (`runtime-config`) | 2 | 28 | 23 | 6 | 55 |
+| Runtime labels, configuration and credentials (`runtime-config`) | 1 | 28 | 23 | 6 | 55 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |

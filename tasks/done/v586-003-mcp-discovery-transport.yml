@@ -6,7 +6,8 @@ epic: runtime-config
 kind: defect
 introduced_by: V61-005
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 110d37e4b48f3f999f72693fc0d52d7865286d6e
 depends_on:
 - V586-002
 languages:
@@ -41,3 +42,8 @@ tests:
   - A1
   - A2
   - A3
+verification: >-
+  The new regression first reproduced eight permanent discovery errors. The listed pytest
+  selection plus test_mcp_adk.py, test_mcp_http_state.py and test_mcp_redaction.py passed (116
+  tests). Checked JSON and SSE over local HTTP, malformed replies, call count and cleanup. Ruff
+  check, format check and lint-imports passed.
