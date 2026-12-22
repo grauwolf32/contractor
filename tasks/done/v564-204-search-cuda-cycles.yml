@@ -1,0 +1,83 @@
+schema_version: "1.0"
+id: V564-204
+title: "Simulate full source-dependent research cycles on CUDA and search bounded policy grids"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: []
+languages: [cpp, cuda, python]
+goal: >-
+  Let a researcher evaluate competing cycles from the initial simulated reading through
+  publication, automatically choose a policy on development projects and test the frozen
+  choice on unseen projects without invoking a live model.
+demonstration: >-
+  Reproduce archived X39 trajectories and decisions on a small real CUDA batch. Show a
+  change in questioning, search an explicit policy grid and score its frozen candidate
+  and controls separately on another family.
+context:
+  authority: >-
+    On 2026-12-23 the user requested the full simulator on CUDA and automatic search for
+    optimal cycles. Only small tests are permitted on the occupied gw-home GPU.
+  decision: >-
+    Use the numerical X39 cycle of the preceding pilot as the reference. The host owns
+    the immutable scenario panels, fitted risk models, validation, experiment boundaries
+    and final selection. Device code owns simulated observations, hypotheses, questions,
+    evidence, scoring and per-project metrics. The rejection of a votes-only port follows
+    from the need to change trajectories. Revisit this split if preparing input dominates.
+    Preserve local research data outside Git. No product API or deployment changes.
+  sources: [.local/research-cycles/evidence-x39/PLAN.md, .local/research-cycles/evidence-x39/REPRODUCE.md]
+scope:
+  in: [Offline CUDA simulator, panel preparation, CPU reference checks, frozen selection and transfer, bounded CLI and reproducibility guide]
+  out: [Live LLM execution, new fitted classifier training, product defaults, large GPU runs]
+requirements:
+  - {id: R1, text: "Recreate seeded dependent sources and visible copies, pool generation, iterative actions, two follow-ups, both votes, both risk models, decisions, refusals and exact costs."}
+  - {id: R2, text: "Vary action policies and publication policy independently. Keep one budget ceiling, common shocks, stable tie rules, simple and X39 controls. Avoid repeating a trajectory solely to vary an admission threshold."}
+  - {id: R3, text: "Rank with exact strict fractions. Separate selection and transfer projects and families. Pin a single candidate before transfer, preserve failures and never infer global optimality."}
+failure_outcomes:
+  - operation: Prepare or simulate a batch and record selection
+    permanent: "Reject corrupt, overlapping, unbounded or invalid inputs, unavailable CUDA, mismatched replay and failed kernels. No silent CPU substitution."
+    retryable: "No automatic retries. Re-run a verified input into a fresh output."
+    ambiguous: "Only a complete verified result may be consumed. Never overwrite an earlier selection."
+    cancelled: "A synchronous process owns its device resources. Ignore incomplete scratch on interruption."
+    timeout: "The operator bounds the batch process. Shared GPU checks also use a short external timeout."
+cardinality:
+  - collection: Numerical scenarios
+    expected: "One project per validation slice, 4 worlds, 8 environments, 128 goals, 96 solvable per world"
+    maximum: "729 input points, 32 public rules, 8 proposals, 64 initial readings and up to 13 paid probes per goal"
+    bound: "Stream bounded batches, cap projects and policy count, keep intermediates off disk except explicit diagnostic traces."
+lifecycle:
+  - entity: Offline panel and selection
+    delete: "Operator controls experiment files. Use fresh scratch for each verification."
+    cascade: "No service writes. Temporary binaries and inputs are removed after the process exits."
+    retention: "Keep source, input digests, parameters, choices and results for independent replay."
+acceptance_criteria:
+  - {id: A1, given: "Frozen X39 worlds and gates", when: "Simulating from the input tables on CPU and CUDA", then: "A small comparison verifies observed evidence, proposals, adaptive traces, scores and final decisions against archived outputs."}
+  - {id: A2, given: "Multiple alternatives and separate transfer families", when: "Searching and freezing a choice", then: "Actions can diverge, budgets and denominators reconcile, selection is deterministic and transfer never reselects."}
+  - {id: A3, given: "Bad sizes, overlaps, drift or incomplete results", when: "Running the offline tool", then: "Fail closed, including strict threshold boundaries and no eligible winner."}
+tests:
+  - {command: "cd tools/researchcycle/cuda && python3 -B -m unittest -q test_search.Ranking test_search.Replay", covers: [A1, A2, A3]}
+  - {command: "python3 -B study.py replay pilot && python3 -B study.py search dev hold result --grid small.json", covers: [A1, A2]}
+  - {command: "python3 -B study.py recount result && python3 -B study.py grid wide.json", covers: [A2, A3]}
+  - {command: "python3 scripts/check_tasks.py", covers: [A1, A2, A3]}
+implementation_commit: c669c6d05f8cd2bd41258202bcdab09d82682ff1
+verification:
+  result: >-
+    The X39 trajectory from the first observations to publication and world
+    counts runs on the device. One small search measured 144 variants on four
+    synthetic projects and transferred the frozen choice to four other families.
+    The search picked Flow. Its H80 aggregate passed but only two families met
+    both thresholds. This technical check cannot establish optimality or power
+    a change to the live system.
+  checks: >-
+    The listed 13 focused tests, Ruff check and formatting passed. On gw-home
+    the RTX 5090 replayed 196608 historical pilot decisions exactly, with max
+    absolute risk error below 9e-15. Small CPU and CUDA scores and ranking
+    matched byte for byte. CPU replay also matched 589824 test decisions.
+    Address and undefined behaviour sanitizers passed the pilot on CPU.
+    Confirmed a fresh CPU regeneration of the same search and an offline
+    recount. Per-project development recording and recount were added after
+    the device run and verified locally. Only counted the 4860-policy grid
+    and checked the inputs for a balanced 72+72 design without scoring it.
+    No full suite, large GPU series, live calls, or deployment.

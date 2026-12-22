@@ -1,5 +1,11 @@
 # Contractor research cycles
 
+## Choosing an offline cycle on CUDA
+
+The [X39 simulator](cuda/README.md) runs a bounded policy search on simulated
+dependent sources. It freezes the choice before measuring held-out families.
+Use its CPU replay and offline recount to check trajectories and rankings.
+
 ## Investigating a collection of files
 
 Use [research-data@1](../../configs/workflows/research_data.yaml) for one

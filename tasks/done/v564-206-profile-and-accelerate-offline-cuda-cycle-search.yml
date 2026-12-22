@@ -1,0 +1,89 @@
+schema_version: '1.0'
+id: V564-206
+taskline: true
+affected_paths:
+- tools/researchcycle/cuda/**
+title: Profile and accelerate offline CUDA cycle search
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+introduced_by: V564-204
+priority: P2
+status: completed
+depends_on:
+- V564-204
+languages:
+- cpp
+- cuda
+- python
+goal: Use a GPU profiler to identify the most expensive X39 operations and reduce total search time while preserving every observable result.
+context:
+  authority: User request on 2026-12-23 to investigate further speedups with a GPU profiler, allowing only small tests on the occupied gw-home GPU.
+  review: .local/research-cycles/cuda-x39-speed/README.md
+  finding: Measured 9.03x end-to-end speedup over serial CPU on the small panel. The estimated 43 s wide search includes repeated device work and host reductions.
+scope:
+  in:
+  - Offline CUDA engine and bounded driver
+  - profiler comparison on previously opened projects
+  - focused verification and local research evidence
+  out:
+  - Changes to simulation assumptions
+  - large campaigns
+  - retraining
+  - live calls
+  - deployment
+  - driver configuration changes
+acceptance_criteria:
+- id: A1
+  text: Profile individual GPU operations of the baseline and selected approach. Measure the same small input outside the profiler and state limits of extrapolation.
+- id: A2
+  text: Preserve exact observed decisions and comparison counts including ties and abstentions. Confirm parity with archived X39 and bounded failure cases.
+- id: A3
+  text: Keep one project in flight and bounded storage. Validate the stored selection, summary, scores and ranking independently.
+tests:
+- command: CUPTI kernel profile and unprofiled search on gw-home
+  type: manual
+  covers:
+  - A1
+  - A2
+- command: python3 -B -m unittest -q test_search.Ranking test_search.Replay
+  type: behavioral
+  covers:
+  - A2
+  - A3
+- command: python3 -B study.py replay pilot && python3 -B study.py recount result
+  type: behavioral
+  covers:
+  - A2
+  - A3
+- command: make tasks-check
+  type: structural
+  covers:
+  - A1
+assignee: codex/x39-cuda-search
+progress:
+  completed:
+  - Measured four CUPTI traces, verified numerical parity and timed the unprofiled command on the same small panels.
+  remaining:
+  - Verify retained evidence and close the branch-local task.
+  next_action: Commit the tested optimization and record the targeted acceptance checks.
+  artifacts:
+  - .local/research-cycles/cuda-x39-profile
+  updated_at: '2026-12-22T23:06:15.443638+00:00'
+completion:
+  summary: CUPTI profiled all X39 device stages. Grouping routes, tabulating likelihoods and reusing evidence reduced GPU operation time from 427.58 ms to 45.35 ms on 972 policies. The complete 4860-policy command on four plus four projects took 1.01 to 1.02 seconds versus 3.35 seconds. Combined checks confirm unchanged selection and results. The 72 plus 72 estimate remains a projection.
+  verified_at: '2026-12-23'
+  tests:
+  - command: CUPTI kernel profile and unprofiled search on gw-home
+    result: passed
+    evidence: Four CUPTI traces on RTX 5090 with no reported losses. Each matched 124416 CPU count triples. All nine unprofiled small and wide runs matched their reference scores, rankings, summaries, choices and per-project transfer counts. Results stored in .local/research-cycles/cuda-x39-profile.
+  - command: python3 -B -m unittest -q test_search.Ranking test_search.Replay
+    result: passed
+    evidence: All 16 targeted tests passed without skips, including irregular groups, exact ranking and pipeline failure handling. Ruff checks and formatting passed. CPU sanitizers passed pilot replay.
+  - command: python3 -B study.py replay pilot && python3 -B study.py recount result
+    result: passed
+    evidence: CUDA matched all 196608 pilot decisions with a maximum absolute risk error below 9e-15. CPU matched 589824 additional historical decisions. Offline recount verified both archived grids and both fresh runs. Grouping was bounded to nine paths with one device project per request.
+  - command: make tasks-check
+    result: passed
+    evidence: All 2661 branch-local records and the generated backlog passed.
+implementation_commit: 5a4e10f8663ceb32083bebd4e381efad992db8b7

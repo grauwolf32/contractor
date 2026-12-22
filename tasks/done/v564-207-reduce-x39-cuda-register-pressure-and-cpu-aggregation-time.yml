@@ -1,0 +1,95 @@
+schema_version: '1.0'
+id: V564-207
+taskline: true
+affected_paths:
+- tools/researchcycle/cuda/**
+title: Reduce X39 CUDA register pressure and CPU aggregation time
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+introduced_by: V564-206
+priority: P2
+status: completed
+depends_on:
+- V564-206
+languages:
+- cpp
+- cuda
+- python
+goal: Reduce time to a verified X39 ranking while preserving the original decisions, exact counts and resource limits.
+context:
+  authority: User request on 2026-12-23 to reduce complete register pressure and speed up CPU aggregation with small tests only on gw-home.
+  review: .local/research-cycles/cuda-x39-profile/README.md
+  finding: The complete kernel used 255 registers per thread and took 77.9 percent of GPU time. Host reduction and reporting also contributed to elapsed time.
+scope:
+  in:
+  - Offline kernel and CPU reductions
+  - bounded profiler and timing comparisons
+  - verification of stored results
+  out:
+  - New simulation strategies
+  - live calls
+  - large runs on gw-home
+  - driver tuning
+  - deployment
+acceptance_criteria:
+- id: A1
+  text: Measure compiler resource use and GPU times against V564-206 on identical small inputs. Check for spill regressions and report actual total command times.
+- id: A2
+  text: Measure CPU aggregation separately. Preserve integer totals, decisions, order, thresholds and fail-closed validation of malformed results. Keep processing bounded.
+- id: A3
+  text: Verify replay against the archived pilot and reproduce scores, selection, ranking and transfer from stored counts on both grid widths.
+tests:
+- command: CUPTI, ptxas and unprofiled small search comparison on gw-home
+  type: manual
+  covers:
+  - A1
+  - A3
+- command: Local CPU aggregation benchmark on saved search results
+  type: manual
+  covers:
+  - A2
+- command: python3 -B -m unittest -q test_search.Ranking test_search.Replay
+  type: behavioral
+  covers:
+  - A2
+  - A3
+- command: python3 -B study.py replay pilot && python3 -B study.py recount result
+  type: behavioral
+  covers:
+  - A2
+  - A3
+- command: make tasks-check
+  type: structural
+  covers:
+  - A1
+assignee: codex/x39-cuda-search
+progress:
+  completed:
+  - Reduced registers, profiled eight builds and compared bounded host and device searches. Verified exact results, sanitizers and targeted regressions. Removed remote scratch.
+  remaining:
+  - Archive verified measurements and record task closure.
+  next_action: Commit the measured implementation, verify archive restoration and finalize task evidence.
+  artifacts:
+  - .local/research-cycles/cuda-x39-reduce
+  updated_at: '2026-12-22T23:25:25.244135+00:00'
+completion:
+  summary: Isolated X39 model scoring, kept the scalar product loop bounded, tabulated common evidence ratios and aggregated validated development counts in the native host. Complete uses 144 registers per thread with zero reported spills, with a larger 2160-byte stack frame. Three paired 4860-policy comparisons on the same four development and four transfer projects measured a median 0.672 s versus 0.996 s. Timings and limitations are archived at .local/research-cycles/cuda-x39-reduce.
+  verified_at: '2026-12-23'
+  tests:
+  - command: CUPTI, ptxas and unprofiled small search comparison on gw-home
+    result: passed
+    evidence: Eight focused CUPTI traces on RTX 5090 with identical counts and no drops. Complete 35.35 to 15.50 ms for 972 policies. Total GPU 45.36 to 25.73 ms. Ten unprofiled commands verified identical results on 144 and 4860 policies. No 72 plus 72 run. Remote scratch removed.
+  - command: Local CPU aggregation benchmark on saved search results
+    result: passed
+    evidence: Five pairs on macOS using the same archived 622080 triples. Host input, aggregation and compression fell from 171.92 to 22.76 ms by median. Every replay reproduced the original scores, choice, packed counts and ranking.
+  - command: python3 -B -m unittest -q test_search.Ranking test_search.Replay
+    result: passed
+    evidence: All 19 targeted tests passed without skips, including 35610 table entries, maximum batch, invalid triples, all one-world thresholds, exact rational order, pipeline and offline recount. Ruff check and format passed.
+  - command: python3 -B study.py replay pilot && python3 -B study.py recount result
+    result: passed
+    evidence: CUDA and sanitized CPU matched 196608 pilot decisions. CPU matched 589824 additional decisions. Native tests and CPU small search passed ASan/UBSan. Both stored widths matched independent CPU results and recount.
+  - command: make tasks-check
+    result: passed
+    evidence: All 2662 task records and the generated backlog passed validation.
+implementation_commit: 0124c3259f9fa7423bd1d75cf6a61960c46f64e8
