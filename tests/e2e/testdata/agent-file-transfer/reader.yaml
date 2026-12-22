@@ -1,0 +1,12 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: transfer_reader, version: "1"}
+spec:
+  description: Transfer a synthetic timetable
+  runtime: adk@1
+  instructions: {ref: instructions/transfer.md}
+  sandboxProfile: podman@1
+  toolsets:
+    - {ref: run-artifacts@1, tools: [read_artifact]}
+    - {ref: filesystem@1, tools: [read_file]}
+    - {ref: text-artifacts@1, tools: [write_text_artifact]}

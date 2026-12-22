@@ -33,6 +33,9 @@ to resume a conversation after the Scheduler releases that allocation.
 The [Worker conversation checkpoint proposal](proposals/0073-worker-conversation-checkpoints.md)
 describes on-demand encrypted snapshots, waiting for human input, resuming
 on a new allocation and sharing context across independent agent branches.
+The [agent mechanisms proposal](proposals/0074-agent-mechanisms.md)
+compares tool selection, Memory, materials and control transfer across
+Workers and Runs, with a plan for testing which information reaches each reader.
 The [Finding validation and retest proposal](proposals/0059-finding-validation-and-retest.md)
 plans source findings checked against a live target and retested after a fix,
 with independent evidence and ordinary Run execution.

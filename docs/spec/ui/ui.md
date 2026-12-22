@@ -842,6 +842,14 @@ summaries do not imply a linear execution graph.
 
 **UI-R73.** Stage cards link directly to exact Agents. Resolved execution
 settings and complete transitions remain accessible in Technical details.
+For the selected version show the Worker session, material namespace and
+explicit or default Memory namespace. Note sharing depends on the selected
+tools. Show the declared direction from bindings to required or optional
+input aliases, from bindings or Runtime workspace exports to result slots
+and from results to Workflow outputs, including Project eligibility.
+Keep alternative producers conditional. These mappings establish neither
+access nor delivery. Use the existing Workflow response without additional
+reads of Agents, materials or Runs.
 
 **UI-R242.** Check types, Workflows, Agents and Library Operations use a persistent Library list/detail
 workspace. Selection preserves the inventory pane and its scroll position;

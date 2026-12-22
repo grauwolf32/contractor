@@ -1,0 +1,7 @@
+[
+  {"excerpt":"Advice=Mon. Effective=Mon.", "initial":"Mon", "expected":"Mon"},
+  {"excerpt":"Advice=Mon. Effective=Tue.", "initial":"Mon", "expected":"Tue"},
+  {"excerpt":"Advice=Tue. Effective=Mon.", "initial":"Tue", "expected":"Mon"},
+  {"excerpt":"Advice=Tue. Effective=Tue.", "initial":"Tue", "expected":"Tue"},
+  {"excerpt":"Advice=Mon. Effective=---.", "initial":"Mon", "expected":"unresolved"}
+]

@@ -1,0 +1,102 @@
+schema_version: '1.0'
+id: V588-009
+taskline: true
+affected_paths:
+- docs/spec/ui/ui.md
+- ui/src/routes/workflows/**
+- ui/e2e/workflow-data-flow.spec.ts
+- ui/package.json
+title: Show Workflow materials and shared Memory between stages
+milestone: agent-mechanisms-2026-12
+epic: ui
+kind: feature
+priority: P2
+status: completed
+depends_on:
+- V564-203
+languages:
+- typescript
+- markdown
+goal: Let a Workflow author see which materials and notes can move between roles, and where an output comes from, before starting a Run.
+demonstration: Open the technical details of a Workflow with two workers using different namespaces and an explicit shared notebook. Follow one named input, an intermediate artifact and its final output, then compare an isolated binding on another exact version.
+context:
+  authority: On 2026-12-23 the user requested backlog tasks for reusable agent tools, memory, artifacts and control transfer, including how they work together and where support is missing. The read-only presentation is an agent proposal prompted by an observed gap in Workflow inspection. It does not change authoring or execution semantics.
+  proposal: docs/proposals/0074-agent-mechanisms.md
+  specification:
+  - docs/spec/ui/ui.md#UI-R68
+  - docs/spec/ui/ui.md#UI-R73
+  - docs/spec/ui/ui.md#UI-R242
+  - docs/spec/tools/memory.md#MEM-R13
+  - docs/spec/artifacts/artifact-store.md#ART-R83
+  - docs/spec/configuration/workflows.md#WFL-R103
+  finding: ui/src/routes/workflows/detail.tsx:192 presents the Worker namespace. The public WorkflowAgentBinding already carries optional memoryNamespace. WorkflowStageContract separately exposes contextArtifacts, resultArtifacts, workflowOutputs and transition gates. The namespace alone cannot explain sharing.
+  decision: Use the existing Workflow detail and generated DTOs. A namespace label alone is cheaper but cannot explain why a result is available under another alias. Link to the exact AgentTemplate for tool selection. Revisit backend changes only for a separately identified consumer of unavailable data.
+scope:
+  in:
+  - Technical details on the exact Workflow page, contract-based examples, localized labels consistent with existing UI, UI specification and patch version.
+  - Show declared input aliases, required status, result bindings, Workflow outputs, session choice and explicit or default Memory binding rules adjacent to existing choices.
+  out:
+  - New network calls, speculative permission inference, a new editor, raw note contents, automatic Run creation, migration of presets or hand-edited generated clients.
+requirements:
+- id: R1
+  text: Render the ordinary artifact namespace separately from the Memory namespace. When no override is declared, describe the namespace rule conditionally on MemoryTools being selected. Do not infer access, an existing note or successful delivery from a declaration.
+- id: R2
+  text: Identify explicit alias-to-binding mappings and result-to-output names in the direction of data flow. Support operation-only Stages and slots without from, repeat gates, alternative routes and repeated namespace names. Never infer the actual chosen branch or invent a unique producer.
+- id: R3
+  text: Keep exact-version navigation, existing loading and error states and inventory scroll position. Do not fetch every linked Agent, Run or payload. Use existing UI components and technical-detail disclosure.
+- id: R4
+  text: Cover a deliberately different Memory namespace, no declared override, shared and isolated sessions, an absent optional input, runtime-owned exports and a large expanded Workflow. Verify narrow and desktop layouts in all themes.
+failure_outcomes:
+- operation: Read the selected Workflow using the existing detail query
+  permanent: Show the existing unavailable or forbidden state. No fallback to a newer version.
+  retryable: Keep existing retry and stale read behavior. A failed inventory does not hide a successful detail.
+  ambiguous: The feature adds no writes. Do not substitute cached details from another selection.
+  cancelled: Cancel or disregard the previous version response on navigation.
+  timeout: Use the existing query deadline and retry control. No secondary inventory fan-out.
+cardinality:
+- collection: Stage, role and binding rows
+  expected: A few entries per visible stage
+  maximum: All entries in the selected public response, exercising the 145-stage call-expansion limit
+  bound: Index declared edges once in linear time. Render details on demand with no per-binding network request or quadratic cross-product.
+lifecycle:
+- entity: Derived detail rows
+  delete: Discard on route or version change
+  cascade: No persisted data, permissions or ownership changes
+  retention: Same lifetime as the selected Workflow detail.
+acceptance_criteria:
+- id: A1
+  given: The plan and measure roles from a fixture equivalent to research-data@2
+  when: The owner inspects both rows
+  then: Distinct output namespaces and the common journal are visible. A role without an explicit override makes no unsupported claim about access.
+- id: A2
+  given: A branched Workflow, a workspace export and an operation
+  when: Technical details expand
+  then: Aliases and outputs match the exact selected public contract, including absent from. Alternatives remain conditional. No new HTTP reads occur.
+- id: A3
+  given: Slow navigation between versions and an inventory error
+  when: The user returns at 390 and 1440 px in light, dark and black themes
+  then: The correct version and selection survive. Details remain legible and keyboard-accessible with no hidden overflow or leaked material content.
+tests:
+- command: cd ui && corepack pnpm exec vitest run src/routes/workflows/workflows.test.tsx src/routes/workflows/data-flow.test.tsx
+  type: behavioral
+  covers:
+  - A1
+  - A2
+  - A3
+- command: cd ui && corepack pnpm exec playwright test e2e/workflow-data-flow.spec.ts
+  type: behavioral
+  covers:
+  - A2
+  - A3
+assignee: codex/agent-mechanisms
+completion:
+  summary: Exact Workflow details show the resolved session, material and Memory namespaces, input aliases, results and Project eligibility. Closed stages defer rendering. UI 1.34.3. TypeScript, focused ESLint and specification checks passed.
+  verified_at: '2026-12-23'
+  tests:
+  - command: cd ui && corepack pnpm exec vitest run src/routes/workflows/workflows.test.tsx src/routes/workflows/data-flow.test.tsx
+    result: passed
+    evidence: 49 Vitest checks passed across the two named files, covering 145 stages, unavailable inventory, late navigation, default names and explicit aliases.
+  - command: cd ui && corepack pnpm exec playwright test e2e/workflow-data-flow.spec.ts
+    result: passed
+    evidence: The repository browser gate built the UI in a temporary directory and ran the named Playwright file. All six Chromium combinations passed at 390 and 1440 px in light, dark and black themes. No extra reads on expansion.
+implementation_commit: a0be9fc6a80a444fa20cf03fc21dc1c230f29f83

@@ -1,0 +1,66 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: handoff-{{.Name}}, version: "1"}
+spec:
+  parameters: {}
+  inputs:
+    source: {required: true, mediaTypes: [text/plain]}
+    correction: {required: true, mediaTypes: [text/plain]}
+  outputs:
+    report: {required: true, primary: true, projectMaterial: true, mediaTypes: [text/plain]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: {{if .Writer}}writer{{else}}reader{{end}}
+  stages:
+{{if .Writer}}    writer:
+      objective: Record a draft and an unresolved item
+      instructions: {ref: instructions/handoff.md}
+      planner: passthrough@1
+      agents:
+        writer: {template: handoff_writer@1, namespace: writer}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          correction: {namespace: inputs, name: correction, required: true}
+      result:
+        artifacts:
+          draft: {required: true, mediaTypes: [text/plain], from: {namespace: writer, name: draft}}
+      on:
+        succeeded: {next: {{if .Snapshot}}snapshot{{else}}reader{{end}}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+{{end}}{{if .Snapshot}}    snapshot:
+      objective: Freeze the selected working note
+      operation:
+        ref: memory-snapshot@1
+        arguments:
+          namespace: {source: literal, value: writer}
+          notes: {source: literal, value: selected}
+      context: {artifacts: {}}
+      result:
+        artifacts:
+          snapshot: {required: true, mediaTypes: [application/json], from: {namespace: frozen, name: notes}}
+      on:
+        succeeded: {next: reader}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+{{end}}    reader:
+      objective: Apply the amendment to the original and save the result
+      instructions: {ref: instructions/handoff.md}
+      planner: passthrough@1
+      agents:
+        reader: {template: handoff_reader@1, namespace: reader}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          correction: {namespace: inputs, name: correction, required: true}
+{{if .Writer}}          draft: {namespace: writer, name: draft, required: true}
+{{end}}{{if .Snapshot}}          snapshot: {namespace: frozen, name: notes, required: true}
+{{end}}      result:
+        artifacts:
+          report: {required: true, mediaTypes: [text/plain], from: {namespace: reader, name: report}}
+      workflowOutputs: {report: report}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

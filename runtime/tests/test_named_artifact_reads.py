@@ -231,3 +231,43 @@ def test_reused_worker_resolves_only_new_assignment(tmp_path):
             await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
 
     asyncio.run(scenario())
+
+
+def test_revision_handoff_reassembles_both_assignments_and_never_substitutes_current(tmp_path):
+    import grpc
+
+    from contractor_runtime.artifacts import ArtifactAPIError
+
+    class MissingRevision(MemoryArtifactClient):
+        async def read_artifact_metadata(self, ref):
+            if ref.revision == "unavailable":
+                raise ArtifactAPIError(grpc.StatusCode.NOT_FOUND, "artifact_not_found", False)
+            return await super().read_artifact_metadata(ref)
+
+    async def scenario():
+        client, state = MissingRevision(), WorkerState()
+        reader = (await make_tools(tmp_path, client, state))["read_artifact"]
+        prefix = ("雪" * (128 * 1024) + "\n").encode()
+        originals = {"before": prefix + b"16 A", "after": prefix + b"16 B"}
+        refs = {k: client.seed("inputs", "room", "text/plain", v) for k, v in originals.items()}
+        state.resources.invocation_artifacts = {
+            **refs,
+            "gone": refs["before"].model_copy(update={"revision": "unavailable"}),
+        }
+        client.seed("inputs", "room", "text/plain", b"unrelated")
+        for key, original in originals.items():
+            offset, position = 1, 0
+            pieces = []
+            for _ in range(6):
+                page = await reader.read_input(key, offset=offset, line_offset=position, limit=1)
+                assert page["artifact"]["revision"] == refs[key].revision
+                pieces.append(page["text"].encode())
+                if page["nextOffset"] is None:
+                    break
+                offset, position = page["nextOffset"], page["nextLineOffset"] or 0
+            assert len(pieces) > 2 and b"".join(pieces) == original
+        with pytest.raises(ToolInputError, match="unavailable exact version"):
+            await reader.read_input("gone")
+        assert client.read_calls == 2
+
+    asyncio.run(scenario())

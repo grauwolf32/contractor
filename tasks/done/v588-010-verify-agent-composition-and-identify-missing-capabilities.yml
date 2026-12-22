@@ -1,0 +1,114 @@
+schema_version: '1.0'
+id: V588-010
+taskline: true
+affected_paths:
+- docs/guides/README.md
+- docs/guides/agent-handoff.md
+- tests/e2e/agent_composition_transfer_test.go
+- tests/e2e/testdata/agent-composition/**
+title: Verify agent composition and identify missing capabilities
+milestone: agent-mechanisms-2026-12
+epic: quality
+kind: chore
+priority: P2
+status: completed
+depends_on:
+- V588-001
+- V588-002
+- V588-003
+- V588-004
+- V588-005
+- V588-006
+- V588-007
+- V588-008
+- V588-009
+languages:
+- go
+- python
+- markdown
+goal: Show where existing mechanisms are sufficient, where a different binding or role fixes the problem, and where an unsupported use case justifies additional product work.
+demonstration: Transfer the recipes from a timetable to a second independent document family with a correction and a missing premise. Follow a single accepted answer from input through tools, working notes and control transfer to a published document and its use by a new Run.
+context:
+  authority: On 2026-12-23 the user requested backlog tasks for reusable agent tools, memory, artifacts and control transfer, including how they work together and where support is missing. The second domain, report and decision criteria are proposals. This milestone qualifies existing interfaces and author guidance. It neither approves new platform contracts nor selects a production model or strategy.
+  proposal: docs/proposals/0074-agent-mechanisms.md
+  specification:
+  - docs/spec/platform/observability.md#OBS-R20
+  - docs/spec/platform/observability.md#OBS-R25
+  - docs/spec/platform/observability.md#OBS-R116
+  - docs/spec/artifacts/artifact-store.md#ART-R83
+  - docs/spec/execution/server-operations.md#SOP-R45
+  - docs/spec/configuration/workflows.md#WFL-R115
+  finding: Isolated acceptance of selection, storage, snapshot and checkpoint operations does not establish that the consumer saw the intended information or could complete the next step. A tool call or receipt alone cannot establish semantic use.
+  decision: Use the simplest legal path and one changed mechanism per comparison. Use separate supported graphs for incompatible modes. Publish negative findings and only propose new capabilities with a concrete producer and reader, a failing example and a cheaper alternative.
+scope:
+  in:
+  - An offline, repeatable comparison of the V588 examples including a second document family, a maintained author guide, evidence of declared versus observed behavior and a ranked gap register.
+  - An explicit comparison plan for behavioural questions that a scripted Gateway cannot settle.
+  out:
+  - A universal agent framework, release or production defaults, live model calls, deployment, blanket tracing, new stores and unrelated deferred tasks.
+requirements:
+- id: R1
+  text: Keep a direct single-reader control. On the second family vary the decisive source row, remove one prerequisite, introduce an obsolete note, change a target head and return a misleading branch. Include a no-op correction. Use held-out answer keys outside worker inputs.
+- id: R2
+  text: Record per assignment whether the operation was offered, invoked and accepted, whether the material was actually read and at what revision, whether the final content reflected the decisive change, and whether it reached the owner. Reuse existing receipts and bounded diagnostics. Mark evidence that cannot be observed as unknown.
+- id: R3
+  text: Compare each additional step with the simpler path. Count corrected, lost, unchanged and unresolved outcomes, failed delivery, repeated reads, tool calls, visible bytes, exact copies and known costs with coverage. Keep retries and failed attempts. Separate provider usage from scripted or estimated counts.
+- id: R4
+  text: For every reported gap classify supported today, authoring or configuration issue, reproducible implementation defect, missing contract, or unmeasured behaviour. Include minimal reproducer, impacted consumer, alternatives, owner, cost and reopening condition. Cross-reference existing backlog items instead of reopening them. A finding of no missing capability is valid.
+- id: R5
+  text: Document a future paired comparison using a fixed model, tools, budget, controls of the same extra-call frequency, changed source families and explicit rejection of regressions. Use the existing Contractor Eval rules if a subsequent study is commissioned. No quality gain may be claimed from scripted trials.
+cardinality:
+- collection: Qualification examples
+  expected: Two neutral source families and a direct control
+  maximum: At most 12 paired fixture cases per family for this acceptance sample
+  bound: Reconcile the exact assignment list before scoring. Read bounded fixture metadata without collecting production payloads.
+acceptance_criteria:
+- id: A1
+  given: A new neutral document family and the reference fixtures
+  when: The chosen paths execute on real Server, Runtime and disposable PostgreSQL with scripted replies
+  then: The guide shows a working composition from role choice to downstream readback and separately explains each intentionally incompatible combination. No live external service is required.
+- id: A2
+  given: A changed or missing source, repeated calls, stale notes and failed delivery
+  when: The report is rebuilt after shuffling fixture order
+  then: Denominators and classifications are stable. A missing observation stays unknown, and a negative fixture fails if the corresponding check is removed.
+- id: A3
+  given: A maintainer deciding what to build next
+  when: The evidence and gap register are reviewed
+  then: Every recommendation cites a reproducible case and a consumer or is explicitly unmeasured. Duplicated capabilities are ruled out. The guide links to the verified examples and records applicable limits.
+tests:
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentCompositionTransfer|TestAgentDocumentHandoff|TestAgentRoutingContracts|TestAgentProjectMaterialReuse)$'
+  type: behavioral
+  covers:
+  - A1
+  - A2
+- command: cd runtime && uv run python -m pytest -q -ra -o addopts="" ../tests/e2e/testdata/agent-composition/test_report.py
+  type: behavioral
+  covers:
+  - A2
+  - A3
+- command: python3 scripts/check_release_verify_graph.py
+  type: structural
+  covers:
+  - A3
+- command: Review docs/guides/agent-handoff.md against the fixture, stated limits and expected outcomes.
+  type: manual
+  covers:
+  - A3
+assignee: codex/agent-mechanisms
+completion:
+  summary: Compared 14 stock assignments and six timetable controls, verified exact downstream copies and recorded the ranked gaps and conditions for a future model comparison.
+  verified_at: '2026-12-23'
+  tests:
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentCompositionTransfer|TestAgentDocumentHandoff|TestAgentRoutingContracts|TestAgentProjectMaterialReuse)$'
+    result: passed
+    evidence: The three existing roots passed together. Both new stock paths passed separately with a 15m bound each. Observed 28 versus 70 scripted turns, 7 versus 5 downstream copies, five pairs unchanged, one lost, one unresolved and one separate delivery conflict. Shuffled real Go events regenerated the same totals. No provider cost measured.
+  - command: cd runtime && uv run python -m pytest -q -ra -o addopts="" ../tests/e2e/testdata/agent-composition/test_report.py
+    result: passed
+    evidence: 20 passed including negative rows, incomplete attempts, ordering, fragmented Go events and missing joins. Ruff passed on the report and tests.
+  - command: python3 scripts/check_release_verify_graph.py
+    result: passed
+    evidence: Release graph accepted 122 process tests, 173 tagged roots and 455 selections. Twelve focused graph/report consumer checks passed. The seven ordinary roots now have a separate Go timeout and report, with the Linux transfer remaining opt-in.
+  - command: Review docs/guides/agent-handoff.md against the fixture, stated limits and expected outcomes.
+    result: passed
+    evidence: Checked 66 local guide links and compared counts, documented boundaries and ranked recommendations to the fixture and actual results. No live model or full suite was run.
+implementation_commit: 403ff9dcdb7c5eabbfde82be5b3b91c40002a8cc

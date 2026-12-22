@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { StageMaterials } from "./data-flow";
 import { Link, useLocation } from "react-router";
 
 import type { components } from "../../api/generated/public";
@@ -83,11 +84,19 @@ function StageContract({
 }) {
   const location = useLocation();
   const stage = workflow.stages[name];
+  const [expanded, setExpanded] = useState(name === workflow.entryStage);
   if (stage === undefined) {
     return null;
   }
   return (
-    <details className="workflow-stage" open={name === workflow.entryStage}>
+    <details
+      className="workflow-stage"
+      open={expanded}
+      onToggle={(event) => {
+        if (event.target === event.currentTarget)
+          setExpanded(event.currentTarget.open);
+      }}
+    >
       <summary>
         <span className="workflow-stage-name">
           <code>{name}</code>
@@ -101,201 +110,220 @@ function StageContract({
             : `${stage.planner?.plannerId}@${stage.planner?.version} · ${plural(Object.keys(stage.agents).length, "logical Worker")}`}
         </span>
       </summary>
-      <div className="workflow-stage-body">
-        <div>
-          <h4>Objective</h4>
-          <p>{stage.objective}</p>
-        </div>
-        <Facts
-          layout="list"
-          size="sm"
-          className="workflow-stage-facts"
-          items={
-            stage.operation
-              ? [
-                  {
-                    term: "Server operation",
-                    value: (
-                      <ServerOperationLink
-                        value={stage.operation.ref}
-                        returnLabel={workflowSelector(workflow)}
-                        returnPath={`/catalog/workflows/${encodeURIComponent(workflow.ref.name)}/${encodeURIComponent(workflow.ref.version)}`}
-                      />
-                    ),
-                  },
-                ]
-              : [
-                  {
-                    term: "Planner",
-                    value: (
-                      <code>
-                        {stage.planner?.plannerId}@{stage.planner?.version}
-                      </code>
-                    ),
-                  },
-                  {
-                    term: "Instructions",
-                    value: (
-                      <>
-                        <code>{stage.instructions?.ref}</code>
-                        <small title={stage.instructions?.digest ?? ""}>
-                          {compactDigest(stage.instructions?.digest ?? "")}
-                        </small>
-                      </>
-                    ),
-                  },
-                  {
-                    term: "Planner context",
-                    value:
-                      stage.plannerContextManagement?.strategy ===
-                      "compact@1" ? (
-                        <>
-                          Compacted after{" "}
-                          {Math.round(
-                            stage.plannerContextManagement.contextWindowRatio *
-                              100,
-                          )}
-                          % of the context window, keeping{" "}
-                          {stage.plannerContextManagement.keepRecentGroups}{" "}
-                          recent steps, at most{" "}
-                          {stage.plannerContextManagement.maxCompactions} times
-                        </>
-                      ) : (
-                        "Kept whole"
-                      ),
-                  },
-                ]
-          }
-        />
-        {!stage.operation && (
+      {expanded && (
+        <div className="workflow-stage-body">
           <div>
-            <h4>Logical Workers</h4>
-            <ul className="workflow-agent-list">
-              {Object.entries(stage.agents)
-                .sort(([left], [right]) => left.localeCompare(right))
-                .map(([logicalName, binding]) => (
-                  <li key={logicalName}>
-                    <strong>{logicalName}</strong>
-                    <Link
-                      to={agentPath(
-                        binding.template.templateId,
-                        binding.template.version,
-                      )}
-                      state={{
-                        returnTo: locationDestination(location),
-                        returnLabel: workflowSelector(workflow),
-                        returnState: location.state,
-                      }}
-                    >
-                      {binding.template.templateId}@{binding.template.version}
-                    </Link>
-                    <span>namespace {binding.namespace}</span>
-                    {(binding.skills ?? []).length === 0 ? (
-                      <span className="muted-copy">No global Skills</span>
-                    ) : (
-                      <span className="workflow-skill-links">
-                        Skills:{" "}
-                        {(binding.skills ?? []).map((skill) => (
-                          <Link
-                            key={`${skill.namespace}/${skill.name}`}
-                            to={artifactDetailPath(
-                              { kind: "user" },
-                              {
-                                namespace: skill.namespace,
-                                name: skill.name,
-                              },
-                            )}
-                          >
-                            {skill.namespace}/{skill.name}
-                          </Link>
-                        ))}
-                      </span>
-                    )}
-                  </li>
-                ))}
-            </ul>
+            <h4>Objective</h4>
+            <p>{stage.objective}</p>
           </div>
-        )}
-        {!stage.operation && (
-          <div>
-            <h4>Resolved base execution config</h4>
-            <ConsumerConfigList
-              config={stage.executionConfig}
-              workerLabel={(name) => `Agent ${name}`}
-              className="workflow-consumer-list"
-            />
-          </div>
-        )}
-        <div>
-          <h4>Scheduler transitions</h4>
           <Facts
             layout="list"
             size="sm"
             className="workflow-stage-facts"
-            items={[
-              ...(stage.resultGate
+            items={
+              stage.operation
                 ? [
                     {
-                      term: "repeat stop",
+                      term: "Server operation",
                       value: (
-                        <span>
-                          <code>
-                            {stage.resultGate.artifact}.{stage.resultGate.field}
-                          </code>{" "}
-                          = {JSON.stringify(stage.resultGate.equals)} →{" "}
-                          <code>{stage.resultGate.nextStage}</code>
-                        </span>
+                        <ServerOperationLink
+                          value={stage.operation.ref}
+                          returnLabel={workflowSelector(workflow)}
+                          returnPath={`/catalog/workflows/${encodeURIComponent(workflow.ref.name)}/${encodeURIComponent(workflow.ref.version)}`}
+                        />
                       ),
                     },
                   ]
-                : []),
-              ...(stage.actionGate
-                ? Object.entries(stage.actionGate.choices).map(
-                    ([choice, target]) => ({
-                      term: stage.actionGate?.askHuman
-                        ? "Ask the Run owner"
-                        : `${stage.actionGate?.artifact}.${stage.actionGate?.field} = ${choice}`,
-                      value: (
-                        <span>
-                          {target.agent ? "Agent" : "Workflow"}{" "}
-                          <code>{target.agent ?? target.workflow}</code> →{" "}
-                          <code>{target.nextStage}</code>
-                        </span>
-                      ),
-                    }),
-                  )
                 : [
                     {
-                      term: "succeeded",
+                      term: "Planner",
                       value: (
-                        <TerminalTransition transition={stage.on.succeeded} />
+                        <code>
+                          {stage.planner?.plannerId}@{stage.planner?.version}
+                        </code>
                       ),
                     },
-                  ]),
-              {
-                term: "failed",
-                value: <FailureTransitionView transition={stage.on.failed} />,
-              },
-              {
-                term: "interrupted",
-                value: (
-                  <FailureTransitionView transition={stage.on.interrupted} />
-                ),
-              },
-              ...(stage.on.conflict
-                ? [
                     {
-                      term: "conflict",
+                      term: "Instructions",
                       value: (
-                        <FailureTransitionView transition={stage.on.conflict} />
+                        <>
+                          <code>{stage.instructions?.ref}</code>
+                          <small title={stage.instructions?.digest ?? ""}>
+                            {compactDigest(stage.instructions?.digest ?? "")}
+                          </small>
+                        </>
                       ),
+                    },
+                    {
+                      term: "Planner context",
+                      value:
+                        stage.plannerContextManagement?.strategy ===
+                        "compact@1" ? (
+                          <>
+                            Compacted after{" "}
+                            {Math.round(
+                              stage.plannerContextManagement
+                                .contextWindowRatio * 100,
+                            )}
+                            % of the context window, keeping{" "}
+                            {stage.plannerContextManagement.keepRecentGroups}{" "}
+                            recent steps, at most{" "}
+                            {stage.plannerContextManagement.maxCompactions}{" "}
+                            times
+                          </>
+                        ) : (
+                          "Kept whole"
+                        ),
                     },
                   ]
-                : []),
-            ]}
+            }
           />
+          <StageMaterials stage={stage} outputs={workflow.outputs} />
+          {!stage.operation && (
+            <div>
+              <h4>Logical Workers</h4>
+              <p>Worker session · {stage.session}</p>
+              <ul className="workflow-agent-list">
+                {Object.entries(stage.agents)
+                  .sort(([left], [right]) => left.localeCompare(right))
+                  .map(([logicalName, binding]) => (
+                    <li key={logicalName}>
+                      <strong>{logicalName}</strong>
+                      <Link
+                        to={agentPath(
+                          binding.template.templateId,
+                          binding.template.version,
+                        )}
+                        state={{
+                          returnTo: locationDestination(location),
+                          returnLabel: workflowSelector(workflow),
+                          returnState: location.state,
+                        }}
+                      >
+                        {binding.template.templateId}@{binding.template.version}
+                      </Link>
+                      <span>
+                        Materials · <code>{binding.namespace}</code>
+                      </span>
+                      <span>
+                        Memory ·{" "}
+                        <code>
+                          {binding.memoryNamespace ?? binding.namespace}
+                        </code>{" "}
+                        {binding.memoryNamespace
+                          ? "(explicit)"
+                          : "(defaults to materials)"}
+                      </span>
+                      {(binding.skills ?? []).length === 0 ? (
+                        <span className="muted-copy">No global Skills</span>
+                      ) : (
+                        <span className="workflow-skill-links">
+                          Skills:{" "}
+                          {(binding.skills ?? []).map((skill) => (
+                            <Link
+                              key={`${skill.namespace}/${skill.name}`}
+                              to={artifactDetailPath(
+                                { kind: "user" },
+                                {
+                                  namespace: skill.namespace,
+                                  name: skill.name,
+                                },
+                              )}
+                            >
+                              {skill.namespace}/{skill.name}
+                            </Link>
+                          ))}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
+          {!stage.operation && (
+            <div>
+              <h4>Resolved base execution config</h4>
+              <ConsumerConfigList
+                config={stage.executionConfig}
+                workerLabel={(name) => `Agent ${name}`}
+                className="workflow-consumer-list"
+              />
+            </div>
+          )}
+          <div>
+            <h4>Scheduler transitions</h4>
+            <Facts
+              layout="list"
+              size="sm"
+              className="workflow-stage-facts"
+              items={[
+                ...(stage.resultGate
+                  ? [
+                      {
+                        term: "repeat stop",
+                        value: (
+                          <span>
+                            <code>
+                              {stage.resultGate.artifact}.
+                              {stage.resultGate.field}
+                            </code>{" "}
+                            = {JSON.stringify(stage.resultGate.equals)} →{" "}
+                            <code>{stage.resultGate.nextStage}</code>
+                          </span>
+                        ),
+                      },
+                    ]
+                  : []),
+                ...(stage.actionGate
+                  ? Object.entries(stage.actionGate.choices).map(
+                      ([choice, target]) => ({
+                        term: stage.actionGate?.askHuman
+                          ? "Ask the Run owner"
+                          : `${stage.actionGate?.artifact}.${stage.actionGate?.field} = ${choice}`,
+                        value: (
+                          <span>
+                            {target.agent ? "Agent" : "Workflow"}{" "}
+                            <code>{target.agent ?? target.workflow}</code> →{" "}
+                            <code>{target.nextStage}</code>
+                          </span>
+                        ),
+                      }),
+                    )
+                  : [
+                      {
+                        term: "succeeded",
+                        value: (
+                          <TerminalTransition transition={stage.on.succeeded} />
+                        ),
+                      },
+                    ]),
+                {
+                  term: "failed",
+                  value: <FailureTransitionView transition={stage.on.failed} />,
+                },
+                {
+                  term: "interrupted",
+                  value: (
+                    <FailureTransitionView transition={stage.on.interrupted} />
+                  ),
+                },
+                ...(stage.on.conflict
+                  ? [
+                      {
+                        term: "conflict",
+                        value: (
+                          <FailureTransitionView
+                            transition={stage.on.conflict}
+                          />
+                        ),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          </div>
         </div>
-      </div>
+      )}
     </details>
   );
 }
@@ -341,6 +369,12 @@ export function WorkflowDetailRoute({
                 className="workflow-technical-details"
               >
                 <div className="ui-stack">
+                  <p className="ui-caption">
+                    These mappings describe possible routes. A Run shows which
+                    materials arrived. Roles can share notes in the same Run
+                    when their Memory names match and their Agent templates
+                    allow the relevant Memory tools.
+                  </p>
                   {Object.keys(workflow.stages)
                     .sort()
                     .map((stageName) => (

@@ -1366,3 +1366,39 @@ def test_worker_can_correct_invalid_memory_tags(tmp_path: Path) -> None:
             await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
 
     asyncio.run(scenario())
+
+
+def test_full_notebook_distinguishes_previews_from_one_targeted_read() -> None:
+    async def scenario() -> None:
+        client, state = FakeArtifactClient(), WorkerState()
+        for ordinal in range(MAXIMUM_NOTES - 3):
+            client.seed_note("builder", f"other_{ordinal}", "unrelated", ordinal=ordinal)
+        tools = await create_tools(
+            MemoryToolsetFactory(lambda *_: client),
+            state,
+            ["write_memory", "read_memory", "list_memories", "search_memory"],
+        )
+        write = tools["write_memory"]
+        await write("pending", "Check time against correction", tags=["pending", "room"])
+        await write("decoy", "Another meeting", tags=["room"])
+        await write("advice", "Room B", tags=["pending"])
+        await write("advice", "Old source suggests A", tags=["pending"])
+        start = len(state.metrics.tool_calls)
+        previews = await tools["list_memories"]()
+        hits = await tools["search_memory"](["pending", "room"])
+        assert len(previews) == 128 and [n["name"] for n in hits] == ["advice", "decoy", "pending"]
+        assert all("content" not in item for item in previews + hits)
+        note = await tools["read_memory"]("pending")
+        assert note["content"] == "Check time against correction"
+        assert len(state.metrics.tool_calls) - start == 3
+        sizes = [len(json.dumps(v, separators=(",", ":")).encode()) for v in (previews, hits, note)]
+        assert sizes[0] > sizes[1] > sizes[2]
+        print("notebook compact JSON bytes, list/search/read", *sizes)
+        with pytest.raises(MemoryToolError) as missing:
+            await tools["read_memory"]("absent")
+        assert missing.value.code == "memory_not_found"
+        with pytest.raises(MemoryToolError) as full:
+            await write("extra", "do not evict")
+        assert full.value.code == "memory_namespace_full"
+
+    asyncio.run(scenario())

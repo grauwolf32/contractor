@@ -1,0 +1,102 @@
+schema_version: '1.0'
+id: V588-008
+taskline: true
+affected_paths:
+- docs/guides/agent-continuation.md
+- tests/e2e/agent_disputed_handoff_test.go
+- tests/e2e/testdata/agent-continuation/**
+title: Resolve disputed handoffs with an independent reader or owner
+milestone: agent-mechanisms-2026-12
+epic: planner-worker
+kind: chore
+priority: P2
+status: completed
+depends_on:
+- V588-003
+- V588-007
+- V581-010
+languages:
+- go
+- python
+- yaml
+- markdown
+goal: Give authors a concrete rule for retaining an author's context, requesting an independent reading or asking the owner when a material fact is genuinely unavailable.
+demonstration: Two reviewers examine a correction and disagree about its effective date. Run separate supported fork variants with a fresh join and an author join. In a separate author-only Workflow, ask for a missing owner choice, then continue from the confirmed answer.
+context:
+  authority: On 2026-12-23 the user requested backlog tasks for reusable agent tools, memory, artifacts and control transfer, including how they work together and where support is missing. This is a proposed semantic comparison using the checkpoint mechanisms already accepted by V581-010. It adds no new checkpoint type, human channel or fork combination.
+  proposal: docs/proposals/0074-agent-mechanisms.md
+  specification:
+  - docs/spec/configuration/workflows.md#WFL-R114
+  - docs/spec/configuration/workflows.md#WFL-R115
+  - docs/spec/execution/worker.md#WRK-R211
+  - docs/spec/execution/worker.md#WRK-R212
+  - docs/spec/execution/worker.md#WRK-R213
+  - docs/spec/tools/toolsets.md#TLS-R51
+  finding: A resumed author can use its own authorized history while a fresh join relies on assigned inputs. Two branches can repeat a shared mistaken premise. A human checkpoint is a distinct workflow shape. Tests for checkpoint mechanics do not establish which evidence the next role needs.
+  decision: Use separate fixture Workflows and the current conversation contracts. A single ordinary reader is the simpler control. A conflict over present evidence calls for checking that evidence, while an owner decision is useful only when information is absent. Leave unsupported compositions explicit.
+scope:
+  in:
+  - Mirrored correct and incorrect initial notes, two independent readers with one shared excerpt, a withheld and a decisive amendment, and an owner-choice control.
+  - A side-by-side guide to what each successor actually sees and what must be transferred as a result.
+  out:
+  - Combining fork with askHuman, workspace mounts or compaction, arbitrary Worker resurrection, parallelizing Stages, real owner messages and changes to admission or checkpoint retention.
+requirements:
+- id: R1
+  text: Use fork count two with fresh and resumed joins. Record the original excerpt, ordered branch result roles and supported input access. Do not infer independence from the number of readers. No copying of branch transcripts, hidden reasoning, credentials or allocation files.
+- id: R2
+  text: Use fixtures with a changed decisive row, contradicted advice and an unresolvable case. Count preserved, corrected, spoiled and unresolved outcomes against an external key and keep inaccessible evidence distinct from model error.
+- id: R3
+  text: In the separate askHuman path use an automated test owner and exact choice. Compare continuation before and after slot release. Retain the existing timeout and cancellation outcome, account for the original operation once and avoid repeating a completed write.
+- id: R4
+  text: Describe how much must be rediscovered by each successor using measured read counts and bytes. Mark unavailable counters explicitly. Distinguish the mechanics of supplied replies from unanswered questions about model behaviour.
+acceptance_criteria:
+- id: A1
+  given: The same disputed document and two different join policies
+  when: Each successor receives the authorized handoff
+  then: The example demonstrates which information is recoverable and identifies the first missing premise. Branch agreement on one excerpt adds no independent support.
+- id: A2
+  given: A missing owner decision
+  when: A test owner supplies a choice, times out or cancels
+  then: A confirmed answer resumes exactly the intended conversation on supported paths. Expiry or cancellation cannot manufacture an answer or publish the rejected branch.
+- id: A3
+  given: A misleading initial note, missing branch output and an unchanged control
+  when: The comparison is tallied
+  then: Counts distinguish unavailable input, changed judgement and lost delivery. No recommendation for extra agents follows from framework mechanics alone.
+tests:
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentDisputedHandoff|TestConversationFork|TestWorkerAskHumanAcrossProductionProcesses|TestCheckpointFaults)$'
+  type: behavioral
+  covers:
+  - A1
+  - A2
+  - A3
+- command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_worker_context_fork.py tests/test_worker_checkpoint.py tests/test_checkpoint_compaction.py
+  type: behavioral
+  covers:
+  - A1
+  - A2
+- command: python3 scripts/check_release_verify_graph.py
+  type: structural
+  covers:
+  - A3
+- command: Review docs/guides/agent-continuation.md against the fixture, stated limits and expected outcomes.
+  type: manual
+  covers:
+  - A3
+assignee: codex/agent-mechanisms
+completion:
+  summary: Exercised two sequential reviewers with fresh and resumed joins and checked separate automated owner replies with and without release.
+  verified_at: '2026-12-23'
+  tests:
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentDisputedHandoff|TestConversationFork|TestWorkerAskHumanAcrossProductionProcesses|TestCheckpointFaults)$'
+    result: passed
+    evidence: Ran the four named Go roots in split selections with 15m per invocation, plus TestLiveAuthor/live and five PostgreSQL Scheduler cancellation/expiry cases. All passed. Five pairs gave 2 preserved, 2 corrected, 0 spoiled and 1 unresolved per policy, 15 reads (130 source and 165 review bytes). Missing branch blocked join. Automated owner chose both on held and released paths.
+  - command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_worker_context_fork.py tests/test_worker_checkpoint.py tests/test_checkpoint_compaction.py
+    result: passed
+    evidence: 72 focused Runtime checks passed across fork, checkpoint and checkpoint compaction.
+  - command: python3 scripts/check_release_verify_graph.py
+    result: passed
+    evidence: Release graph accepted 172 tagged roots, 121 process tests and 454 selections.
+  - command: Review docs/guides/agent-continuation.md against the fixture, stated limits and expected outcomes.
+    result: passed
+    evidence: Verified 26 source bytes, 33 branch bytes, the restored excerpt, owner choice, loss controls and unknown live cost against the recorded cases.
+implementation_commit: 0d369db83fa81a861fde1cb97cd5f671780433b6

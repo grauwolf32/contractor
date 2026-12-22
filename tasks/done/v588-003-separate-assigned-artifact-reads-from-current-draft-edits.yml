@@ -1,0 +1,100 @@
+schema_version: '1.0'
+id: V588-003
+taskline: true
+affected_paths:
+- docs/guides/agent-artifact-reads.md
+- tests/e2e/agent_artifact_revision_handoff_test.go
+- tests/e2e/testdata/agent-artifact-reads/**
+- runtime/tests/test_named_artifact_reads.py
+title: Separate assigned artifact reads from current draft edits
+milestone: agent-mechanisms-2026-12
+epic: projects-artifacts
+kind: chore
+priority: P1
+status: completed
+depends_on:
+- V588-001
+languages:
+- go
+- python
+- yaml
+- markdown
+goal: Give document authors an executable recipe for comparing two versions and editing the current draft without losing a concurrent correction.
+demonstration: A Worker reads before and after by assigned name, restarts a paged read of a draft whose head changes, detects a competing edit and hands the accepted revision to a fresh reader.
+context:
+  authority: On 2026-12-23 the user requested backlog tasks for reusable agent tools, memory, artifacts and control transfer, including how they work together and where support is missing. The paired version and edit cases are proposed integration examples for existing readers. They preserve the named input contract and private write preconditions.
+  proposal: docs/proposals/0074-agent-mechanisms.md
+  specification:
+  - docs/spec/artifacts/artifact-store.md#ART-R117
+  - docs/spec/artifacts/artifact-store.md#ART-R146
+  - docs/spec/artifacts/artifact-store.md#ART-R147
+  - docs/spec/artifacts/artifact-store.md#ART-R148
+  - docs/spec/execution/worker.md#WRK-R205
+  finding: runtime/src/contractor_runtime/toolsets/run_artifacts/tools.py exposes read_input for pinned assignments and read_artifact for the current address. Both page content. Listings cannot establish the base of an edit. Selecting the wrong source can yield plausible, inconsistent text.
+  decision: Use the two existing read contracts and ordinary conditional writes. Demonstrate the retry in the consuming role, keeping the read API stateless across current pages. Reconsider additional Runtime help only if the existing response cannot identify the safe next step.
+scope:
+  in:
+  - An author example for assigned names, current edits and exact downstream results using the V588-001 materials.
+  - A bounded page and edit matrix with competing writes on real PostgreSQL and checks on actual outgoing requests.
+  out:
+  - New read tokens, new access grants, universal latest-version selection, implicit overwrites or a second version cache.
+requirements:
+- id: R1
+  text: Bind two retained versions of one address to different legal task keys using the existing assignment path. Independently test a current read that changes between pages. Include multibyte content straddling a split line and a last-page correction.
+- id: R2
+  text: Reconstruct assigned content by offsets and compare bytes. Teach the consumer to restart a changed current read without concatenating versions. Preserve the unavailable-exact outcome. Distinguish an intentional reread from a redundant identical call.
+- id: R3
+  text: Exercise metadata-only, create-only, stale-base and reread-before-write cases against the ordinary owner namespace. A second writer must retain its change until the consumer explicitly reconciles. Recover ambiguous acknowledgement using the existing selected write path.
+- id: R4
+  text: Compare final stored bytes and exact accepted Stage result with what the next reader sees. Distinguish scripted consumer behaviour from Runtime enforcement in the guide.
+acceptance_criteria:
+- id: A1
+  given: Two assigned versions plus an advancing draft
+  when: The scripted reader reaches the correction across a split line
+  then: Both assignments yield the original distinct bytes. A moved current head causes the documented restart. A missing assignment cannot fall back to current.
+- id: A2
+  given: Only metadata or a superseded edit base
+  when: The writer attempts publication
+  then: The existing conflict path preserves the competing edit. After a successful content read, the explicitly reconciled update is accepted once.
+- id: A3
+  given: A lost acknowledgement and a later independent reader
+  when: The accepted output is consumed
+  then: No blind duplicate write is needed and the reader sees the selected exact content. The reproduction distinguishes the current and assigned cases.
+tests:
+- command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_named_artifact_reads.py tests/test_tool_repeats.py tests/test_run_artifacts_toolset.py
+  type: behavioral
+  covers:
+  - A1
+  - A2
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentArtifactRevisionHandoff|TestRuntimeManagedArtifactWritesAcrossProcesses)$'
+  type: behavioral
+  covers:
+  - A1
+  - A2
+  - A3
+- command: python3 scripts/check_release_verify_graph.py
+  type: structural
+  covers:
+  - A3
+- command: Review docs/guides/agent-artifact-reads.md against the fixture, stated limits and expected outcomes.
+  type: manual
+  covers:
+  - A3
+assignee: codex/agent-mechanisms
+completion:
+  summary: Added a two-version UTF-8 comparison and a real competing writer. The downstream reader and Project see the reconciled text.
+  verified_at: '2026-12-23'
+  tests:
+  - command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_named_artifact_reads.py tests/test_tool_repeats.py tests/test_run_artifacts_toolset.py
+    result: passed
+    evidence: 47 Runtime tests passed including split input, missing exact version, repeat guards and lost file acknowledgements.
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentArtifactRevisionHandoff|TestRuntimeManagedArtifactWritesAcrossProcesses)$'
+    result: passed
+    evidence: Both PostgreSQL process tests passed. The two competing writes conflicted as expected. The three stored revisions included just one reconciliation.
+  - command: python3 scripts/check_release_verify_graph.py
+    result: passed
+    evidence: Release graph accepted 117 process tests and 449 existing selections.
+  - command: Review docs/guides/agent-artifact-reads.md against the fixture, stated limits and expected outcomes.
+    result: passed
+    evidence: Matched the documented offsets, correction, create-only and reread cases to the test evidence. The guide separates the injected transport fault from the real-store test.
+implementation_commit: 5b2bff5e07195039daf005ad0a30ff634dbf385b

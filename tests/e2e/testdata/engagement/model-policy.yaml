@@ -2,7 +2,7 @@ apiVersion: contractor/v1alpha1
 kind: ModelPolicy
 metadata: {name: engagement_fixture_worker, version: "1"}
 spec:
-  model: fixture-engagement-http
+  model: "{{staged-worker-model}}"
   contextWindowTokens: 1000000
   maxOutputTokens: 4096
   maxModelCalls: 128

@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: transfer_producer, version: "1"}
+spec:
+  description: Transfer a synthetic timetable
+  runtime: adk@1
+  instructions: {ref: instructions/transfer.md}
+  sandboxProfile: podman@1
+  toolsets:
+    - {ref: code-execution@1, tools: [exec_command]}
+    - {ref: run-artifacts@1, tools: [write_artifact, write_directory_artifact]}

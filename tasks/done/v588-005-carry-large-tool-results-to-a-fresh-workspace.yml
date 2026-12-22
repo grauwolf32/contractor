@@ -1,0 +1,107 @@
+schema_version: '1.0'
+id: V588-005
+taskline: true
+affected_paths:
+- docs/guides/agent-file-transfer.md
+- tests/e2e/agent_large_result_transfer_test.go
+- tests/e2e/testdata/agent-file-transfer/**
+- runtime/tests/test_directory_artifact.py
+title: Carry large tool results to a fresh workspace
+milestone: agent-mechanisms-2026-12
+epic: workspaces
+kind: chore
+priority: P1
+status: completed
+depends_on:
+- V588-001
+languages:
+- go
+- python
+- yaml
+- markdown
+goal: Show how a downstream Worker can use the full result of a local calculation after the producer allocation disappears, even when a short tool preview omits the decisive row.
+demonstration: A controlled offline timetable transformation writes a text file and a folder containing a second table. The first Worker saves the file or folder before finalization. A fresh reader locates a row beyond the preview using the exact assigned text or a prepared workspace.
+context:
+  authority: On 2026-12-23 the user requested backlog tasks for reusable agent tools, memory, artifacts and control transfer, including how they work together and where support is missing. This is a proposed example of explicit file publication under existing grants. The user did not request automatic capture of command streams or changes to underlying storage.
+  proposal: docs/proposals/0074-agent-mechanisms.md
+  specification:
+  - docs/spec/tools/code-execution.md#EXE-R68
+  - docs/spec/tools/code-execution.md#EXE-R89
+  - docs/spec/tools/workspace.md#WSP-R13
+  - docs/spec/tools/workspace.md#WSP-R187
+  - docs/spec/artifacts/artifact-store.md#ART-R31
+  - docs/spec/artifacts/artifact-store.md#ART-R85
+  - docs/spec/platform/observability.md#OBS-R25
+  finding: A command preview, an allocation-local path and a durable Artifact have different lifetimes. An output omitted at release is unavailable to the next Worker. Proposal 0061 about command output does not authorize implicit storage.
+  decision: Prefer a named text artifact for one readable file and an explicitly published directory for a multi-file result. Compare both before proposing a new output capture mode. Revisit only when a specific producer cannot save the required data through these options.
+scope:
+  in:
+  - A neutral offline fixture with known bytes, local command output, explicit file and directory writer variants and a later reader on another allocation.
+  - A guide for choosing direct response, saved text, structured artifact or prepared directory, with missing-data diagnostics.
+  out:
+  - Automatic transcript capture, invoking commands from supplied materials, model-side archive handling, live MCP services, modifying V566-011 or exposing private output in traces.
+requirements:
+- id: R1
+  text: Use a fixed test-owned command in the existing isolated execution harness. Generate bounded synthetic rows with the distinguishing marker after the preview cutoff. Compare original bytes and recovered row, not just filenames.
+- id: R2
+  text: Save through the existing file or directory writer before the write fence. Mount the directory artifact on the consumer through a declared source on a disjoint path. Runtime prepares and packages archives. A preview-only control must leave the later row unavailable.
+- id: R3
+  text: Include a missing file, unavailable bytes, a denied reference-only export or invalid tree and a cancellation. A failed writer must not advance a required result. Join pending work and verify workspace cleanup.
+- id: R4
+  text: Record result bytes, visible preview bytes, repeated payload bytes and number of Worker calls. A successful command does not certify publication. Classify unsupported stream-only output separately.
+cardinality:
+- collection: Fixture files in one allocation
+  expected: One 64 KiB table and one small companion
+  maximum: A 256 KiB test table and one companion up to 4 KiB
+  bound: Fixture size only. Keep command output under its independent hard limit and use the existing bounded Artifact and workspace reads.
+acceptance_criteria:
+- id: A1
+  given: The same marker beyond a truncated preview
+  when: The two explicit transfer variants run after producer release
+  then: A real consumer recovers the exact marker through both paths and can identify the selected source. No ZIP handling prompt or bulk model copy appears.
+- id: A2
+  given: Only a preview, invalid input tree or an interrupted write
+  when: The required handoff is attempted
+  then: No partial package or late publication is accepted. The missing stage and cleanup outcome are visible to the test.
+- id: A3
+  given: The transfer report
+  when: An author chooses an output mode
+  then: The guide names the owner, bounds, authority, fallback to explicit files and retained evidence for each route. An unavailable sandbox dependency is reported as unverified.
+tests:
+- command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_directory_artifact.py tests/test_code_execution_toolset.py
+  type: behavioral
+  covers:
+  - A1
+  - A2
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentLargeResultTransfer)$'
+  type: behavioral
+  covers:
+  - A1
+  - A2
+  - A3
+- command: python3 scripts/check_release_verify_graph.py
+  type: structural
+  covers:
+  - A3
+- command: Review docs/guides/agent-file-transfer.md against the fixture, stated limits and expected outcomes.
+  type: manual
+  covers:
+  - A3
+assignee: codex/agent-mechanisms
+completion:
+  summary: Verified explicit file and directory publication into a fresh offline allocation, including preview-only failure and cleanup.
+  verified_at: '2026-12-23'
+  tests:
+  - command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_directory_artifact.py tests/test_code_execution_toolset.py
+    result: passed
+    evidence: 53 passed. Additional focused tests covered cancellation and joined reads for both writers (2) and unavailable sources (5).
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentLargeResultTransfer)$'
+    result: passed
+    evidence: Passed on authorized gw-home with rootless Podman math@2, PostgreSQL 17 and a scripted Gateway. Two Workers recovered row 129 in 9 turns from 65548 bytes with a 32768-byte preview. Control failed in 3 turns without a result. Used resident test helpers and excluded unrelated capacity suites from the temporary build. Removed the test database, container and temporary copy.
+  - command: python3 scripts/check_release_verify_graph.py
+    result: passed
+    evidence: Local release inventory recognized 169 tagged roots including 20 opt-in and the focused Podman target.
+  - command: Review docs/guides/agent-file-transfer.md against the fixture, stated limits and expected outcomes.
+    result: passed
+    evidence: Checked transport grants, readbacks, duplicate logical bytes, ownership and missing-result handling against the observed 9+3 turns.
+implementation_commit: f5a6a70b3126d99362e46df3eb72aab9790a80ac

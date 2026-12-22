@@ -194,6 +194,9 @@ func installEngagementFixture(t *testing.T, root string) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		if source == "model-policy.yaml" {
+			body = bytes.Replace(body, []byte(`"{{staged-worker-model}}"`), []byte(fmt.Sprintf("%q", stagedWorkerModel(t, root))), 1)
+		}
 		if err = os.WriteFile(filepath.Join(root, target), body, 0600); err != nil {
 			t.Fatal(err)
 		}

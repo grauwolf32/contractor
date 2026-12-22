@@ -1,0 +1,32 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: transfer-router, version: "1"}
+spec:
+  parameters: {}
+  inputs:
+    source: {required: true, mediaTypes: [text/plain]}
+  outputs:
+    result: {required: true, mediaTypes: [text/plain]}
+  executionConfig:
+    planner: {llmGateway: local-litellm@1, credential: development-planner, modelPolicy: planner@1}
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: route
+  stages:
+    route:
+      objective: Assign a single follow-up to the reader
+      instructions: {ref: instructions/action-fixture.md}
+      planner: router@1
+      agents:
+        reader: {template: handoff_reader@1, namespace: reader}
+        editor: {template: note_editor@1, namespace: editor}
+      context:
+        artifacts:
+          notes: {namespace: inputs, name: source, required: true}
+      result:
+        artifacts:
+          summary: {required: true, mediaTypes: [text/plain], from: {namespace: reader, name: summary}}
+      workflowOutputs: {result: summary}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: handoff_writer, version: "1"}
+spec:
+  description: Inspect a current draft and reconcile concurrent changes
+  runtime: adk@1
+  instructions: {ref: instructions/handoff.md}
+  toolsets:
+    - {ref: run-artifacts@1, tools: [list_artifacts, read_artifact]}
+    - {ref: text-artifacts@1, tools: [write_text_artifact]}
+  sandboxProfile: local-workdir@1

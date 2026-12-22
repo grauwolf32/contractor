@@ -1,0 +1,57 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: agent-transfer, version: "1"}
+spec:
+  parameters: {}
+  inputs:
+    seed: {required: true, mediaTypes: [application/zip]}
+  outputs:
+    report: {required: true, primary: true, projectMaterial: true, mediaTypes: [text/plain]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: producer
+  stages:
+    producer:
+      objective: Compute and save the table and the folder
+      instructions: {ref: instructions/transfer.md}
+      planner: passthrough@1
+      sandboxEnvironment: math@2
+      agents:
+        worker: {template: transfer_producer@1, namespace: producer}
+      context:
+        artifacts:
+          seed: {namespace: inputs, name: seed, required: true}
+        workspace: {mode: direct, sources: [{artifact: seed, target: original}]}
+      result:
+        artifacts:
+          table: {required: true, mediaTypes: [text/plain], from: {namespace: producer, name: table}}
+          bundle: {required: true, mediaTypes: [application/zip], from: {namespace: producer, name: bundle}}
+      on:
+        succeeded: {next: reader}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    reader:
+      objective: Verify the last row from both saved sources
+      instructions: {ref: instructions/transfer.md}
+      planner: passthrough@1
+      sandboxEnvironment: math@2
+      agents:
+        worker: {template: transfer_reader@1, namespace: reader}
+      context:
+        artifacts:
+          seed: {namespace: inputs, name: seed, required: true}
+          table: {namespace: producer, name: table, required: true}
+          bundle: {namespace: producer, name: bundle, required: true}
+        workspace:
+          mode: direct
+          sources:
+            - {artifact: seed, target: original}
+            - {artifact: bundle, target: saved}
+      result:
+        artifacts:
+          report: {required: true, mediaTypes: [text/plain], from: {namespace: reader, name: report}}
+      workflowOutputs: {report: report}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
