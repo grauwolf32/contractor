@@ -121,10 +121,14 @@ test-release-process-e2e-b: require-database runtime-venv
 	python3 scripts/test-engagement-http-process.py --verify-process-report "$(RELEASE_REPORTS)/go-process-b.jsonl"
 	python3 scripts/release_test_reports.py verify-capacity-smoke --report "$(RELEASE_REPORTS)/go-process-b.jsonl"
 
+# Give the seven agent handoff roots an independent cumulative timeout.
+RELEASE_AGENT_HANDOFFS := TestAgentDocumentHandoff|TestAgentArtifactRevisionHandoff|TestAgentMemoryGrounding|TestAgentProjectMaterialReuse|TestAgentRoutingContracts|TestAgentDisputedHandoff|TestAgentCompositionTransfer
 test-release-process-e2e-c: require-database runtime-venv
 	python3 scripts/release_test_reports.py run --report "$(RELEASE_REPORTS)/go-process-c.jsonl" -- go test -json -tags=e2e -count=1 -timeout=50m ./tests/e2e -run '^($(RELEASE_E2E_TESTS_C))$$'
 	python3 scripts/release_test_reports.py verify-compaction-process --report "$(RELEASE_REPORTS)/go-process-c.jsonl" --scope '^($(RELEASE_E2E_TESTS_C))$$'
 	python3 scripts/release_test_reports.py verify-findings --report "$(RELEASE_REPORTS)/go-process-c.jsonl"
+	python3 scripts/release_test_reports.py run --report "$(RELEASE_REPORTS)/go-agent-handoffs.jsonl" -- go test -json -tags=e2e -count=1 -timeout=40m ./tests/e2e -run '^($(RELEASE_AGENT_HANDOFFS))$$'
+	python3 tests/e2e/testdata/agent-composition/report.py --go-report "$(RELEASE_REPORTS)/go-agent-handoffs.jsonl" --roots '$(RELEASE_AGENT_HANDOFFS)'
 
 # The two browser stages run independently in CI. Each tagged stack test runs
 # once. Keep the small helper tests in the first shard too.

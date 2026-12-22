@@ -1,0 +1,1 @@
+Read the assigned stock sheet and the adjustment. If asked to prepare a draft, record the initial count and a working reminder. For the final report, apply the adjustment to Ink from the original sheet, even if a draft disagrees. A question mark means the adjustment is missing.

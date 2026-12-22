@@ -9,7 +9,10 @@
 | Generate OpenAPI or LikeC4 and reuse Project outputs | [Project Workflows](project-workflows.md) |
 | Ask a question about uploaded files and let agents design and run tests | [Independent data research (Russian)](independent-data-research.md) |
 | Choose a Server operation and check which Workflows use it | [Server operations (Russian)](server-operations.md) |
-| Pass a reviewed document between agents and verify delivery | [Agent handoff](agent-handoff.md) |
+| Trace a decision from assigned material to the next Run | [Agent handoff and comparison](agent-handoff.md) |
+| Check grants, aliases and which Worker has control | [Role menus](agent-role-tools.md) · [Routing](agent-routing.md) |
+| Choose notes, versioned materials or prepared files | [Memory](agent-memory.md) · [Artifact reads](agent-artifact-reads.md) · [Files and folders](agent-file-transfer.md) |
+| Resume a decision, share a review or reproduce a Project selection | [Continuation](agent-continuation.md) · [Project reuse](agent-material-reuse.md) |
 | Run an Audit and review findings | [Audits](audits.md) |
 | Attach exact source paths and HTTP evidence to a finding | [Structured finding analysis](finding-analysis.md) |
 | Configure and compare Workflow/Audit experiments | [Managed Evals](evals.md) |

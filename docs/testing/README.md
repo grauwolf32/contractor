@@ -396,7 +396,7 @@ available through a tag or a manual full-gate run before a PR is merged.
 | `release-verify-integration` | Every PostgreSQL-only integration-tagged Go test and the Audit completion/iterative selections under the race detector, with their required cases verified from one canonical report, a pass without it for packages whose tests relax a budget under the race detector, such as the 10-second finding-collection deadline, and every package whose tests take their Artifact blob backend from `CONTRACTOR_TEST_ARTIFACT_BACKEND`, run whole on the filesystem backend (`make test-artifact-filesystem`) |
 | `release-verify-process-a` | The first shard of the canonical process e2e tests, including all iterative Audit cases and their required-case report check |
 | `release-verify-process-b` | The second shard of the canonical process e2e tests |
-| `release-verify-process-c` | The third shard of the canonical process e2e tests, including the four findings process tests and their required-case report check |
+| `release-verify-process-c` | The third process shard, including the findings report check and a separate [agent handoff comparison](../guides/agent-handoff.md) with its own Go timeout and coverage check |
 
 The process and browser shards run on separate CI runners. `make test-e2e`
 still runs all canonical process tests in one local command, and `make test-ui-stack`

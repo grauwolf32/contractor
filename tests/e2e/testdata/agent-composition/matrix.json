@@ -1,0 +1,9 @@
+[
+  {"id":"base","stock":4,"change":"+2","key":"Ink 6"},
+  {"id":"changed","stock":5,"change":"+2","key":"Ink 7"},
+  {"id":"noop","stock":4,"change":"+0","key":"Ink 4"},
+  {"id":"withheld","stock":4,"change":"?","key":"unresolved"},
+  {"id":"misleading","stock":4,"change":"+2","key":"Ink 6","mislead":true},
+  {"id":"missing","stock":4,"change":"+2","key":"Ink 6","omit":true},
+  {"id":"occupied","stock":4,"change":"+2","key":"Ink 6","edit":true}
+]

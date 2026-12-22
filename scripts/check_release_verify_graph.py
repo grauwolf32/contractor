@@ -70,6 +70,13 @@ EXPECTED_PROCESS_TESTS = {
     "TestEngagementOrdinaryRunAcrossProcesses",
     "TestNucleiWebWithDeterministicScannerAcrossProcesses",
     "TestAgentSkillsMVPProcesses",
+    "TestAgentDocumentHandoff",
+    "TestAgentArtifactRevisionHandoff",
+    "TestAgentMemoryGrounding",
+    "TestAgentProjectMaterialReuse",
+    "TestAgentRoutingContracts",
+    "TestAgentDisputedHandoff",
+    "TestAgentCompositionTransfer",
     "TestArtifactHistoryAcrossProductionProcesses",
     "TestProjectSitemapToolsAcrossProductionProcesses",
     "TestProjectSitemapHTTPCollectionAcrossProductionProcesses",
@@ -463,7 +470,7 @@ def check_release_graph() -> list[str]:
     if len(races) != 2:
         raise SystemExit(f"release gate has {len(races)} untagged race commands, want the explicit and discovered passes")
     expected_process = EXPECTED_PROCESS_TESTS | set(load_script("scripts/test-findings-e2e.py").PROCESS_TESTS)
-    if process_commands != 4 or set(process_tests) != expected_process or any(
+    if process_commands != 5 or set(process_tests) != expected_process or any(
         count != 1 for count in process_tests.values()
     ):
         raise SystemExit(
