@@ -10,7 +10,7 @@ milestone: agent-mechanisms-2026-12
 epic: planner-worker
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on:
 - V588-003
 - V588-007
@@ -82,3 +82,4 @@ tests:
   type: manual
   covers:
   - A3
+assignee: codex/agent-mechanisms
