@@ -6,7 +6,8 @@ epic: quality
 kind: chore
 introduced_by: V572-001
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: b96ddbede19ffd4255a875b2fd67a7f5085be1c5
 depends_on:
 - V586-005
 languages:
@@ -40,3 +41,8 @@ tests:
   - A1
   - A2
   - A3
+verification: >-
+  Ran the listed tagged Go selection with -json through scripts/release_test_reports.py run and
+  verify-capacity-smoke on disposable PostgreSQL 17 with Server, two Runtimes and a local fixture
+  Gateway. All seven create response cases and three ten-Run scenarios passed without skips. This
+  verifies the smoke report only, leaving V572-001 and V572-002 unchanged.

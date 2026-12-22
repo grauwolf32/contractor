@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-142 open tasks: 26 in progress, 103 pending, 4 partial, 9 deferred. 2515 finished: 2490 completed, 25 archived.
+141 open tasks: 26 in progress, 102 pending, 4 partial, 9 deferred. 2516 finished: 2491 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V586-006](v586-006-capacity-create-retry.yml) | quality | chore | P2 | Reconcile transient capacity fixture failures before replay |
+| [V586-007](v586-007-repeat-binding-batch.yml) | execution-core | chore | P2 | Batch Runtime binding reads for a repeat draft |
 
 ## Pending
 
@@ -53,7 +53,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
-| [V586-007](v586-007-repeat-binding-batch.yml) | chore | P2 | V586-006 | Batch Runtime binding reads for a repeat draft |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -279,4 +278,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 58 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 49 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |
-| Quality, CI and process (`quality`) | 16 | 2 | 49 | 192 | 36 |
+| Quality, CI and process (`quality`) | 15 | 2 | 49 | 192 | 36 |
