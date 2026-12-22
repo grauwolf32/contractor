@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V586-003
+title: Preserve transport failures while reading MCP discovery responses
+milestone: toolset-runtime-configuration
+epic: runtime-config
+kind: defect
+introduced_by: V61-005
+priority: P1
+status: pending
+depends_on:
+- V586-002
+languages:
+- python
+goal: Classify interrupted discovery as retryable even after response headers.
+context:
+  authority: User request 2026-12-23 to implement seven review findings in order, step 3.
+  review: Local review of a5fa14638
+  severity: high
+  finding: runtime/src/contractor_runtime/mcp_client/transport.py:37,120 handles network errors before headers
+    only. An interrupted discovery body becomes a permanent protocol error.
+  siblings: Share classification for opening and streaming JSON and SSE. Keep TLS trust rejection, malformed
+    payloads and limits permanent. Preserve unknown invocation outcomes under FAIL-MCP-1.
+scope:
+  in:
+  - Share classification for opening and streaming JSON and SSE. Keep TLS trust rejection, malformed payloads
+    and limits permanent. Preserve unknown invocation outcomes under FAIL-MCP-1.
+  - Add regression coverage on the affected path.
+  out:
+  - No new retry loop, protocol extension or live Gateway.
+acceptance_criteria:
+- id: A1
+  text: SDK discovery over an interrupted body or read timeout yields a safe retryable preparation error.
+- id: A2
+  text: Malformed replies remain permanent and a potentially dispatched tool is never replayed.
+- id: A3
+  text: Exercise the original failure with a regression test that distinguishes the reviewed code.
+tests:
+- command: cd runtime && .venv/bin/python -m pytest -q tests/test_mcp_session.py tests/test_mcp_bounds.py
+    tests/test_mcp_lifecycle.py
+  covers:
+  - A1
+  - A2
+  - A3

@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V586-002
+title: Validate Run request files against their selected scope
+milestone: cli-reliability-2026-10
+epic: api-contracts
+kind: defect
+introduced_by: V583-001
+priority: P1
+status: pending
+depends_on:
+- V586-001
+languages:
+- go
+goal: Reject invalid Run requests locally without dropping Project materials.
+context:
+  authority: User request 2026-12-23 to implement seven review findings in order, step 2.
+  review: Local review of a5fa14638
+  severity: high
+  finding: internal/cli/run_commands.go:154,231,493 decodes every request as a Project request and drops
+    materialSets on standalone creation. Duplicate keys, aliases and illegal nulls can change intent.
+  siblings: Apply strict JSON decoding for both endpoints, stdin and regular files. Keep flag construction,
+    nullable maps, generated API models and retry keys intact.
+scope:
+  in:
+  - Apply strict JSON decoding for both endpoints, stdin and regular files. Keep flag construction, nullable
+    maps, generated API models and retry keys intact.
+  - Add regression coverage on the affected path.
+  out:
+  - No public schema changes or extra client-side policy on Workflow inputs.
+acceptance_criteria:
+- id: A1
+  text: No HTTP request is sent for wrong scope, ambiguous JSON or forbidden nulls.
+- id: A2
+  text: Exact Project material revisions, valid standalone inputs and supported nulls survive on the wire.
+- id: A3
+  text: Exercise the original failure with a regression test that distinguishes the reviewed code.
+tests:
+- command: go test -count=1 ./internal/cli -run '^Test(RunCreate|CreateFailure|ExplicitCreate|SharedIdempotency|OpenRegularInput)'
+  covers:
+  - A1
+  - A2
+  - A3

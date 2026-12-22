@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-140 open tasks: 25 in progress, 102 pending, 4 partial, 9 deferred. 2510 finished: 2485 completed, 25 archived.
+147 open tasks: 26 in progress, 108 pending, 4 partial, 9 deferred. 2510 finished: 2485 completed, 25 archived.
 
 ## In progress
 
@@ -36,6 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
+| [V586-001](v586-001-lease-during-shutdown.yml) | execution-core | defect | P1 | Keep lease loss observable throughout Server shutdown |
 
 ## Pending
 
@@ -52,6 +53,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
+| [V586-007](v586-007-repeat-binding-batch.yml) | chore | P2 | V586-006 | Batch Runtime binding reads for a repeat draft |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -69,6 +71,7 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V564-032](v564-032-reproduce-offline-worker-admission.yml) | chore | P2 | — | Isolate the pre-admission rejection of the 65536-token math profile |
+| [V586-003](v586-003-mcp-discovery-transport.yml) | defect | P1 | V586-002 | Preserve transport failures while reading MCP discovery responses |
 
 ### Run workspaces and project filesystem (`workspaces`)
 
@@ -188,6 +191,8 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-018](v411-018-pentest-ui-journey.yml) | feature | P1 | V411-017 | Build the ordinary HTTP Audit setup and evidence UI journey |
+| [V586-004](v586-004-pending-run-draft.yml) | defect | P2 | V586-003 | Protect pending Run drafts from unsubmitted edits |
+| [V586-005](v586-005-mcp-label-pages.yml) | defect | P2 | V586-004 | Bound and validate complete Runtime label reads in MCP setup |
 
 ### Operations, authentication, CLI and deployment (`operations`)
 
@@ -203,6 +208,7 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-017](v411-017-pentest-api-cli.yml) | feature | P1 | V411-016 | Expose HTTP engagement setup and results through existing API and CLI |
+| [V586-002](v586-002-cli-run-request.yml) | defect | P1 | V586-001 | Validate Run request files against their selected scope |
 
 ### PostgreSQL persistence and schema (`persistence`)
 
@@ -225,6 +231,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
+| [V586-006](v586-006-capacity-create-retry.yml) | chore | P2 | V586-005 | Reconcile transient capacity fixture failures before replay |
 
 ## Partial (non-blocking)
 
@@ -258,9 +265,9 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 11 | 76 | 114 | 73 | 157 |
+| Run execution core (`execution-core`) | 13 | 76 | 115 | 74 | 158 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 150 |
-| Runtime labels, configuration and credentials (`runtime-config`) | 1 | 28 | 22 | 6 | 53 |
+| Runtime labels, configuration and credentials (`runtime-config`) | 2 | 28 | 23 | 6 | 55 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
@@ -269,12 +276,12 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 96 | 50 | 43 | 76 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 56 | 32 | 105 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 56 | 32 | 106 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 67 | 74 | 150 | 103 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
-| Web UI (`ui`) | 2 | 98 | 108 | 58 | 119 |
+| Web UI (`ui`) | 4 | 98 | 110 | 58 | 121 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 58 |
-| Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
+| Public API and wire contracts (`api-contracts`) | 2 | 3 | 49 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |
-| Quality, CI and process (`quality`) | 15 | 2 | 49 | 191 | 35 |
+| Quality, CI and process (`quality`) | 16 | 2 | 49 | 192 | 36 |

@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V586-007
+title: Batch Runtime binding reads for a repeat draft
+milestone: run-recovery-ui-2026-10
+epic: execution-core
+kind: chore
+introduced_by: V37-008
+priority: P2
+status: pending
+depends_on:
+- V586-006
+languages:
+- go
+goal: Read default and selected Runtime bindings in one snapshot for a repeat draft.
+context:
+  authority: User request 2026-12-23 to implement seven review findings in order, step 7.
+  review: Local review of a5fa14638
+  severity: medium
+  finding: internal/runservice/repeat.go:345 and internal/runtimeconfig/repository.go:211 perform 33 sequential
+    SELECTs at the 32-label maximum.
+  siblings: Share the bounded set query with strict resolution. Let Repeat handle missing labels independently
+    in retained order and propagate database failures.
+scope:
+  in:
+  - Share the bounded set query with strict resolution. Let Repeat handle missing labels independently in
+    retained order and propagate database failures.
+  - Add regression coverage on the affected path.
+  out:
+  - No caching, snapshot rewrites or changes to admission or immutable pins.
+acceptance_criteria:
+- id: A1
+  text: PostgreSQL repeat reads issue one binding statement for 0, 1, 16 and 32 explicit labels.
+- id: A2
+  text: Missing and changed labels keep individual notices. Strict resolution still rejects absent labels.
+- id: A3
+  text: Exercise the original failure with a regression test that distinguishes the reviewed code.
+tests:
+- command: go test -count=1 ./internal/httpapi/public -run '^Test(PostgresRunRepeat|PostgresRepeat|RunRepeatDraft)'
+  covers:
+  - A1
+  - A2
+  - A3

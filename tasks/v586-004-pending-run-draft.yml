@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V586-004
+title: Protect pending Run drafts from unsubmitted edits
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V46-001
+priority: P2
+status: pending
+depends_on:
+- V586-003
+languages:
+- typescript
+goal: Prevent edits during a pending submission from being silently lost on success.
+context:
+  authority: User request 2026-12-23 to implement seven review findings in order, step 4.
+  review: Local review of a5fa14638
+  severity: medium
+  finding: ui/src/routes/workflows/run-form.tsx:385 and ui/src/run-drafts/memory.ts:292 allow a new value
+    in the submitted draft generation and discard it after HTTP 202.
+  siblings: Freeze editable controls and state mutations for the pending draft, including late selections
+    and reopened forms. Preserve exact replay and replacement draft isolation under UI-R80.
+scope:
+  in:
+  - Freeze editable controls and state mutations for the pending draft, including late selections and reopened
+    forms. Preserve exact replay and replacement draft isolation under UI-R80.
+  - Add regression coverage on the affected path.
+  out:
+  - No persistent draft storage or change to Server idempotency.
+acceptance_criteria:
+- id: A1
+  text: A delayed POST preserves the submitted values through resolution for standalone and Project setup.
+- id: A2
+  text: Definite failure restores editing. Confirmed and ambiguous responses retain their existing key and
+    navigation rules.
+- id: A3
+  text: Exercise the original failure with a regression test that distinguishes the reviewed code.
+tests:
+- command: cd ui && corepack pnpm exec vitest run src/routes/workflows/workflows.test.tsx src/run-drafts/validation.test.ts
+  covers:
+  - A1
+  - A2
+  - A3

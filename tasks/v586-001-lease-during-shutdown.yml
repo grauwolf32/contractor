@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V586-001
+title: Keep lease loss observable throughout Server shutdown
+milestone: server-runtime-review-2026-10
+epic: execution-core
+kind: defect
+introduced_by: V107-001
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Stop the previous Scheduler and HTTP connections on lease loss during a signal-driven drain.
+context:
+  authority: User request 2026-12-23 to implement seven review findings in order, step 1.
+  review: Local review of a5fa14638
+  severity: high
+  finding: internal/app/app.go:165 stops the lease watcher when the process context ends. internal/app/system.go:78
+    keeps the Scheduler live while the public handler drains, even after a successor acquires the PostgreSQL
+    lease.
+  siblings: Separate process shutdown from ownership loss through final runner shutdown. Preserve ordinary
+    listener exit, startup cancellation and existing lease handover (PER-R4, PER-R34).
+scope:
+  in:
+  - Separate process shutdown from ownership loss through final runner shutdown. Preserve ordinary listener
+    exit, startup cancellation and existing lease handover (PER-R4, PER-R34).
+  - Add regression coverage on the affected path.
+  out:
+  - No changes to advisory keys, admission, recovery fences or lease budgets.
+acceptance_criteria:
+- id: A1
+  text: Hold a public request, cancel the process, terminate its PostgreSQL lease session and verify cancellation
+    and connection closure before releasing the handler.
+- id: A2
+  text: Keep normal ordered shutdown and existing listener-first loss semantics.
+- id: A3
+  text: Exercise the original failure with a regression test that distinguishes the reviewed code.
+tests:
+- command: go test -count=1 ./internal/app -run '^Test(ServeSystem|PostgresControlPlaneLease|ControlPlaneLease)'
+  covers:
+  - A1
+  - A2
+  - A3
