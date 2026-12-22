@@ -301,9 +301,22 @@ func (f *fakeRuntimeConfigManagement) ListBindings(
 	return items, nil
 }
 
-func (f *fakeRuntimeConfigManagement) GetBinding(ctx context.Context, label string) (runtimeconfig.Binding, error) {
-	view, err := f.GetBindingView(ctx, label)
-	return view.Binding, err
+func (f *fakeRuntimeConfigManagement) LookupBindings(ctx context.Context, labels []string) (map[string]runtimeconfig.Binding, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	result := make(map[string]runtimeconfig.Binding, len(labels))
+	for _, label := range labels {
+		if err := runtimeconfig.ValidateLabel(label); err != nil {
+			return nil, err
+		}
+		if binding, ok := f.bindings[label]; ok {
+			result[label] = binding
+		}
+	}
+	return result, nil
 }
 
 func (f *fakeRuntimeConfigManagement) GetBindingView(_ context.Context, label string) (runtimeconfig.BindingView, error) {

@@ -76,8 +76,8 @@ func (s *ManagementService) ListBindings(
 	return s.repository.ListBindingViews(ctx, afterLabel, limit)
 }
 
-func (s *ManagementService) GetBinding(ctx context.Context, label string) (Binding, error) {
-	return s.repository.GetBinding(ctx, label)
+func (s *ManagementService) LookupBindings(ctx context.Context, labels []string) (map[string]Binding, error) {
+	return s.repository.LookupBindings(ctx, labels)
 }
 
 func (s *ManagementService) GetBindingView(ctx context.Context, label string) (BindingView, error) {

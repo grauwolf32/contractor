@@ -994,6 +994,11 @@ mutation of execution history.
 
 **RUN-R97.** `GET /v1/runs/{run_id}/repeat-draft` is an owner-only, read-only projection of the stored Run settings and its original input-fork lineage. For an ordinary Run it returns the exact Workflow ref, Project membership, string parameters, requested Runtime labels, placement labels, user metadata labels and each verified original UserScope or ProjectScope input ref. It rechecks authorization and source scopes on every read.
 
+Repeat checks the default and all retained Runtime labels in one binding
+query. Each missing binding yields a blocking notice and each changed
+binding a warning. A failed read fails the projection without reporting
+the labels as missing.
+
 **RUN-R98.** The projection never returns the frozen RunScope
 input fork as a reusable source and never resolves a missing revision to the
 current binding. A repeat Run uses authorized exact source refs rather than

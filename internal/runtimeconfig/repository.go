@@ -215,18 +215,31 @@ func (r *Repository) GetBinding(ctx context.Context, label string) (Binding, err
 	return scanBinding(r.db.QueryRow(ctx, bindingSelect+` WHERE label = $1`, label))
 }
 
-// GetBindingsByLabels reads distinct label bindings with one query.
+// GetBindingsByLabels requires every requested label to be bound.
 func (r *Repository) GetBindingsByLabels(ctx context.Context, labels []string) (map[string]Binding, error) {
+	bindings, err := r.LookupBindings(ctx, labels)
+	if err != nil {
+		return nil, err
+	}
+	for _, label := range labels {
+		if _, ok := bindings[label]; !ok {
+			return nil, ErrUnknownLabel
+		}
+	}
+	return bindings, nil
+}
+
+// LookupBindings reads the requested bindings in one statement. Missing labels
+// have no entry, so a reviewer can report each one alongside changed bindings.
+func (r *Repository) LookupBindings(ctx context.Context, labels []string) (map[string]Binding, error) {
 	result := make(map[string]Binding, len(labels))
 	if len(labels) == 0 {
 		return result, nil
 	}
-	requested := make(map[string]struct{}, len(labels))
 	for _, label := range labels {
 		if err := ValidateLabel(label); err != nil {
 			return nil, err
 		}
-		requested[label] = struct{}{}
 	}
 	rows, err := r.db.Query(ctx, bindingSelect+` WHERE label = ANY($1::text[])`, labels)
 	if err != nil {
@@ -242,9 +255,6 @@ func (r *Repository) GetBindingsByLabels(ctx context.Context, labels []string) (
 	}
 	if err := rows.Err(); err != nil {
 		return nil, persistencepostgres.WrapError("iterate RuntimeConfig label bindings", err)
-	}
-	if len(result) != len(requested) {
-		return nil, ErrUnknownLabel
 	}
 	return result, nil
 }

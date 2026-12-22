@@ -40,9 +40,9 @@ type RepeatArtifacts interface {
 	Project(string) (artifacts.ScopedStore, error)
 }
 
-// RuntimeBindingReader reads the current binding of a Runtime label.
+// RuntimeBindingReader returns only labels still bound at the time of the read.
 type RuntimeBindingReader interface {
-	GetBinding(context.Context, string) (runtimeconfig.Binding, error)
+	LookupBindings(context.Context, []string) (map[string]runtimeconfig.Binding, error)
 }
 
 type RepeatRunReader interface {
@@ -343,18 +343,23 @@ func (h *RepeatReader) appendRuntimeBindingNotices(
 	ctx context.Context, run runstore.WorkflowRun, notices *[]RepeatNotice,
 ) error {
 	pins := append([]runtimeconfig.PinnedLabel{run.RuntimeConfig.Default}, run.RuntimeConfig.Labels...)
+	labels := make([]string, len(pins))
+	for i, pin := range pins {
+		labels[i] = pin.Label
+	}
+	bindings, err := h.RuntimeConfigs.LookupBindings(ctx, labels)
+	if err != nil {
+		return err
+	}
 	for _, pin := range pins {
-		binding, err := h.RuntimeConfigs.GetBinding(ctx, pin.Label)
+		binding, ok := bindings[pin.Label]
 		field := "runtimeLabels." + pin.Label
-		if errors.Is(err, runtimeconfig.ErrNotFound) {
+		if !ok {
 			*notices = append(*notices, RepeatNotice{
 				Code: "runtime_binding_unavailable", Severity: "blocking", Field: field,
 				Message: fmt.Sprintf("Runtime label %q is no longer bound. Remove it or restore its binding before submitting.", pin.Label),
 			})
 			continue
-		}
-		if err != nil {
-			return err
 		}
 		if binding.Revision != pin.BindingRevision || binding.Ref != pin.Config {
 			*notices = append(*notices, RepeatNotice{

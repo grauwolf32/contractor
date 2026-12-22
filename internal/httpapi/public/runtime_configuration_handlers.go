@@ -25,7 +25,6 @@ type RuntimeConfigManagement interface {
 	ListVersions(context.Context, string, string, int) ([]runtimeconfig.Version, error)
 	GetVersion(context.Context, string, string) (runtimeconfig.Version, error)
 	ListBindings(context.Context, string, int) ([]runtimeconfig.BindingView, error)
-	GetBinding(context.Context, string) (runtimeconfig.Binding, error)
 	GetBindingView(context.Context, string) (runtimeconfig.BindingView, error)
 	CreateBinding(context.Context, string, runtimeconfig.Ref, string, string, time.Time) (runtimeconfig.BindingMutationResult, error)
 	Rebind(context.Context, string, uint64, runtimeconfig.Ref, string, string, time.Time) (runtimeconfig.BindingMutationResult, error)

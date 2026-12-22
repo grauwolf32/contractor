@@ -55,7 +55,7 @@ func TestPostgresKeyedMutationPilotBindingLostReply(t *testing.T) {
 	if err := lostCreate(); !errors.Is(err, io.ErrUnexpectedEOF) {
 		t.Fatalf("lost create: %v", err)
 	}
-	original, err := management.GetBinding(ctx, "pilot")
+	original, err := management.GetBindingView(ctx, "pilot")
 	if err != nil || original.Revision != 1 {
 		t.Fatalf("committed original: %+v %v", original, err)
 	}
@@ -70,15 +70,15 @@ func TestPostgresKeyedMutationPilotBindingLostReply(t *testing.T) {
 	}
 	for range 2 {
 		replay, err := fresh.CreateBinding(ctx, "pilot", refs[0], "pilot-create", "retry-operator", now.Add(2*time.Minute))
-		if err != nil || !replay.Replayed || replay.Binding == nil || !samePilotBinding(*replay.Binding, original) {
+		if err != nil || !replay.Replayed || replay.Binding == nil || !samePilotBinding(*replay.Binding, original.Binding) {
 			t.Fatalf("original result replay: %+v %v", replay, err)
 		}
 	}
 	if _, err := fresh.CreateBinding(ctx, "pilot", refs[1], "pilot-create", "operator", now); !errors.Is(err, contracts.ErrIdempotencyConflict) {
 		t.Fatalf("changed request: %v", err)
 	}
-	live, err := fresh.GetBinding(ctx, "pilot")
-	if err != nil || !samePilotBinding(live, *changed.Binding) {
+	live, err := fresh.GetBindingView(ctx, "pilot")
+	if err != nil || !samePilotBinding(live.Binding, *changed.Binding) {
 		t.Fatalf("old replay rewrote current binding: %+v %v", live, err)
 	}
 }
