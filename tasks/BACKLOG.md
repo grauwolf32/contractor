@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-145 open tasks: 26 in progress, 106 pending, 4 partial, 9 deferred. 2525 finished: 2500 completed, 25 archived.
+145 open tasks: 28 in progress, 104 pending, 4 partial, 9 deferred. 2525 finished: 2500 completed, 25 archived.
 
 ## In progress
 
@@ -37,6 +37,8 @@ the epics are in [epics.yml](epics.yml).
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
 | [V588-005](v588-005-carry-large-tool-results-to-a-fresh-workspace.yml) | workspaces | chore | P1 | Carry large tool results to a fresh workspace |
+| [V588-006](v588-006-reuse-exact-project-materials-across-runs.yml) | projects-artifacts | chore | P2 | Reuse exact Project materials across Runs |
+| [V588-007](v588-007-route-work-without-losing-required-inputs-or-control.yml) | execution-core | chore | P1 | Route work without losing required inputs or control |
 
 ## Pending
 
@@ -53,7 +55,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
-| [V588-007](v588-007-route-work-without-losing-required-inputs-or-control.yml) | chore | P1 | — | Route work without losing required inputs or control |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -118,7 +119,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
-| [V588-006](v588-006-reuse-exact-project-materials-across-runs.yml) | chore | P2 | — | Reuse exact Project materials across Runs |
 
 ### Audits (`audits`)
 
