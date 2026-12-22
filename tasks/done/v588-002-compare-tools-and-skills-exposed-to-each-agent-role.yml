@@ -10,7 +10,7 @@ milestone: agent-mechanisms-2026-12
 epic: planner-worker
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V61-009
 - V580-008
@@ -77,3 +77,17 @@ tests:
   covers:
   - A3
 assignee: codex/agent-mechanisms
+completion:
+  summary: Compared five real serialized role menus with offline adapters and documented a minimal reader and wider Worker.
+  verified_at: '2026-12-23'
+  tests:
+  - command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_agent_role_tools.py tests/test_agent_skill_toolset.py tests/test_mcp_adk.py tests/test_tool_input_errors.py
+    result: passed
+    evidence: 80 targeted Runtime tests passed. Reproduced 2324 reader and 5534 Worker declaration bytes. The missing reader had only three Skill functions. The invalid nested MCP call dispatched nothing and the corrected call ran once.
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestRuntimeGuidanceAcrossProductionProcesses|TestAgentSkillsMVPProcesses)$'
+    result: passed
+    evidence: Both process roots passed on disposable PostgreSQL after the V588-011 fixture repair. All three Runtime guidance scenarios and the Skills journey ran without skips.
+  - command: Review docs/guides/agent-role-tools.md against the fixture, stated limits and expected outcomes.
+    result: passed
+    evidence: Manually matched all five byte counts, argument differences, error indicators and owner guidance against the captured declaration summaries. No provider token estimate was inferred.
+implementation_commit: 1f9d984c64d57eed8b633607d78ecab2a60fbb58

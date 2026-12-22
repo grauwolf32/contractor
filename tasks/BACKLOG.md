@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 26 in progress, 109 pending, 4 partial, 9 deferred. 2522 finished: 2497 completed, 25 archived.
+147 open tasks: 25 in progress, 109 pending, 4 partial, 9 deferred. 2523 finished: 2498 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V588-002](v588-002-compare-tools-and-skills-exposed-to-each-agent-role.yml) | planner-worker | chore | P1 | Compare tools and Skills exposed to each agent role |
 
 ## Pending
 
@@ -53,7 +52,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
-| [V588-007](v588-007-route-work-without-losing-required-inputs-or-control.yml) | chore | P1 | V588-002 | Route work without losing required inputs or control |
+| [V588-007](v588-007-route-work-without-losing-required-inputs-or-control.yml) | chore | P1 | — | Route work without losing required inputs or control |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -237,7 +236,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-002, V588-003, V588-004, V588-005, V588-006, V588-007, V588-008 | Verify agent composition and identify missing capabilities |
+| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-003, V588-004, V588-005, V588-006, V588-007, V588-008 | Verify agent composition and identify missing capabilities |
 
 ## Partial (non-blocking)
 
@@ -272,7 +271,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 12 | 76 | 115 | 75 | 158 |
-| Planners and the Worker model boundary (`planner-worker`) | 15 | 73 | 90 | 73 | 151 |
+| Planners and the Worker model boundary (`planner-worker`) | 14 | 73 | 90 | 73 | 151 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 1 | 28 | 23 | 6 | 55 |
 | Shared Memory tools (`memory`) | 1 | 8 | 10 | 4 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
