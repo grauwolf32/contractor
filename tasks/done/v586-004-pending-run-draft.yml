@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V46-001
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 180d503f682ed386d42181b5be3e1ef0dc4deba2
 depends_on:
 - V586-003
 languages:
@@ -41,3 +42,8 @@ tests:
   - A1
   - A2
   - A3
+verification: >-
+  Six regression scenarios failed before the change. Vitest passed 73 cases across workflows,
+  validation, memory, idempotency and provider. ESLint, TypeScript and 15 mocked Chromium tests
+  in run-drafts and mcp-connections passed, including 390 px and three themes. A temporary lock
+  preserves the existing replacement and retry identities without creating another draft.

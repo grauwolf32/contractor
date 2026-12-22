@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-144 open tasks: 26 in progress, 105 pending, 4 partial, 9 deferred. 2513 finished: 2488 completed, 25 archived.
+143 open tasks: 26 in progress, 104 pending, 4 partial, 9 deferred. 2514 finished: 2489 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V586-004](v586-004-pending-run-draft.yml) | ui | defect | P2 | Protect pending Run drafts from unsubmitted edits |
+| [V586-005](v586-005-mcp-label-pages.yml) | ui | defect | P2 | Bound and validate complete Runtime label reads in MCP setup |
 
 ## Pending
 
@@ -190,7 +190,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-018](v411-018-pentest-ui-journey.yml) | feature | P1 | V411-017 | Build the ordinary HTTP Audit setup and evidence UI journey |
-| [V586-005](v586-005-mcp-label-pages.yml) | defect | P2 | V586-004 | Bound and validate complete Runtime label reads in MCP setup |
 
 ### Operations, authentication, CLI and deployment (`operations`)
 
@@ -277,7 +276,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 67 | 74 | 150 | 103 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
-| Web UI (`ui`) | 4 | 98 | 110 | 58 | 121 |
+| Web UI (`ui`) | 3 | 98 | 110 | 58 | 121 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 74 | 25 | 58 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 49 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |
