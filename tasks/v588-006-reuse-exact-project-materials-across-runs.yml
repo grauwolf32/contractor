@@ -63,7 +63,7 @@ acceptance_criteria:
   when: A new owner follows the example
   then: The public readback and guide identify which inputs actually crossed Runs, which must be reselected and which state was lost.
 tests:
-- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentProjectMaterialReuse|TestWorkflowMaterialSetsAcrossProductionProcesses|TestDocumentMergeAcrossProjectRuns)$'
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentProjectMaterialReuse|TestWorkflowMaterialSetsAcrossProductionProcesses|TestDocumentMergeAcrossProjectRuns|TestMaterialSelectionConsumer)$/^material-set$'
   type: behavioral
   covers:
   - A1
