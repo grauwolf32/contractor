@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-144 open tasks: 27 in progress, 104 pending, 4 partial, 9 deferred. 2526 finished: 2501 completed, 25 archived.
+143 open tasks: 26 in progress, 104 pending, 4 partial, 9 deferred. 2527 finished: 2502 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V588-006](v588-006-reuse-exact-project-materials-across-runs.yml) | projects-artifacts | chore | P2 | Reuse exact Project materials across Runs |
 | [V588-007](v588-007-route-work-without-losing-required-inputs-or-control.yml) | execution-core | chore | P1 | Route work without losing required inputs or control |
 
 ## Pending
@@ -228,7 +227,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-006, V588-007, V588-008 | Verify agent composition and identify missing capabilities |
+| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-007, V588-008 | Verify agent composition and identify missing capabilities |
 
 ## Partial (non-blocking)
 
@@ -273,7 +272,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 96 | 50 | 44 | 76 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 57 | 56 | 34 | 106 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 56 | 34 | 106 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 67 | 74 | 150 | 103 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
