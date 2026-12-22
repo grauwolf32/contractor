@@ -162,13 +162,8 @@ func runCLI(
 		return err
 	}
 	defer lease.Close()
-	activeContext, cancelActive := context.WithCancelCause(ctx)
-	watchDone := lease.watch(activeContext, cancelActive)
-	defer func() {
-		cancelActive(nil)
-		<-watchDone
-	}()
-	ctx = activeContext
+	ctx, ownership, stopMonitor := lease.monitor(ctx)
+	defer stopMonitor()
 	backend, blobStore, err := backends.Open(ctx, cfg.ArtifactBlobBackend, cfg.ArtifactBlobPath, cfg.ArtifactBlobInlineMaxBytes)
 	if err != nil {
 		return err
@@ -266,7 +261,7 @@ func runCLI(
 		return err
 	}
 	err = ServeSystem(
-		ctx,
+		ctx, ownership,
 		publicListener,
 		privateListener,
 		cfg.ShutdownTimeout,
@@ -275,6 +270,9 @@ func runCLI(
 		handlers.private,
 		runners,
 	)
+	if cause := context.Cause(ownership); cause != nil {
+		return errors.Join(err, cause)
+	}
 	if cause := context.Cause(ctx); cause != nil && !errors.Is(cause, context.Canceled) {
 		return errors.Join(err, cause)
 	}

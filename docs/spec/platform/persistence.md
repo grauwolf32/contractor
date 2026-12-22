@@ -244,7 +244,8 @@ dependency check is [OPS-R115](../operations/operations.md).
 **PER-R4.** When the active Server detects lease-session loss, it stops both
 HTTP servers, closes their active connections and cancels the Scheduler without
 waiting for the normal public-request drain. This also applies if a listener
-has already stopped and the active Server is already draining. The standby
+has already stopped or a process signal initiated the drain. The lease probe
+remains active until the Scheduler and both HTTP servers stop. The standby
 takes over after the lease handover (FAIL-PER-1, PER-R34).
 
 **PER-R11.** Multiple active Control Plane replicas, shared fleet coordination

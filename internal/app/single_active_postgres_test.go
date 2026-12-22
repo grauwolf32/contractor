@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -290,6 +291,117 @@ func assertStandbyPublicAPI(t *testing.T, client *http.Client, baseURL string) {
 			envelope.Code != "server_standby" || !envelope.Retryable || envelope.Message == "" ||
 			!requestid.Valid(requestID) || envelope.RequestID != requestID {
 			t.Fatalf("standby %s = %d headers=%v body=%s", request.URL.Path, response.StatusCode, response.Header, body)
+		}
+	}
+}
+
+type drainListener struct {
+	net.Listener
+	draining chan struct{}
+}
+
+func (l *drainListener) Close() error {
+	err := l.Listener.Close()
+	close(l.draining)
+	return err
+}
+
+func TestPostgresControlPlaneLeaseLostAfterProcessStop(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	pool := isolatedAppPool(t, ctx)
+	lease, err := openControlPlaneLease(ctx, pool)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer lease.Close()
+	if ok, err := lease.tryAcquire(ctx); err != nil || !ok {
+		t.Fatalf("acquire lease = %v, %v", ok, err)
+	}
+	pid := lease.conn.PgConn().PID()
+	lease.poll = 10 * time.Millisecond
+	process, signal := context.WithCancel(ctx)
+	defer signal()
+	active, ownership, stop := lease.monitor(process)
+	defer stop()
+	listen := func() net.Listener {
+		l, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = l.Close() })
+		return l
+	}
+	public := &drainListener{listen(), make(chan struct{})}
+	private := listen()
+	if err := lease.attachPrivate(private); err != nil {
+		t.Fatal(err)
+	}
+	entered, finished := make(chan struct{}, 2), make(chan error, 2)
+	release := make(chan struct{})
+	defer close(release)
+	hold := http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		entered <- struct{}{}
+		<-release
+	})
+	stopped, result := make(chan struct{}), make(chan error, 1)
+	go func() {
+		result <- ServeSystem(active, ownership, public, private, time.Minute,
+			slog.New(slog.NewTextHandler(io.Discard, nil)), hold, hold, &cancellationProbeRunner{stopped: stopped})
+	}()
+	for _, l := range []net.Listener{public, private} {
+		go func() {
+			req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+l.Addr().String()+"/hold", nil)
+			if err == nil {
+				var resp *http.Response
+				resp, err = http.DefaultClient.Do(req)
+				if resp != nil {
+					_ = resp.Body.Close()
+				}
+			}
+			finished <- err
+		}()
+		select {
+		case <-entered:
+		case err := <-finished:
+			t.Fatalf("request ended before drain: %v", err)
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
+	}
+	signal()
+	select {
+	case <-public.draining:
+	case <-ctx.Done():
+		t.Fatal(ctx.Err())
+	}
+	if ownership.Err() != nil {
+		t.Fatal("process shutdown stopped lease monitoring")
+	}
+	if _, err := pool.Exec(ctx, "SELECT pg_terminate_backend($1)", pid); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case err := <-result:
+		if !errors.Is(context.Cause(ownership), errControlPlaneLeaseLost) {
+			t.Fatalf("ownership loss not reported: %v, %v", context.Cause(ownership), err)
+		}
+	case <-ctx.Done():
+		t.Fatal("shutdown waited for held requests after lease loss")
+	}
+	select {
+	case <-stopped:
+	default:
+		t.Fatal("Scheduler still running")
+	}
+	for range 2 {
+		select {
+		case err := <-finished:
+			if err == nil || ctx.Err() != nil {
+				t.Fatalf("expected forced connection close: %v", err)
+			}
+		case <-ctx.Done():
+			t.Fatal("active connection survived lease loss")
 		}
 	}
 }

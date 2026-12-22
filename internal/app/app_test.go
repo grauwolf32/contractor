@@ -68,7 +68,7 @@ func TestServeStopsAfterContextCancellation(t *testing.T) {
 	stopped := make(chan struct{})
 	go func() {
 		result <- ServeSystem(
-			ctx, listener, privateListener, time.Second, logger,
+			ctx, ctx, listener, privateListener, time.Second, logger,
 			NewReadyHandler(func(context.Context) error { return nil }, nil),
 			http.HandlerFunc(writeHealthy), &cancellationProbeRunner{stopped: stopped},
 		)
@@ -119,7 +119,7 @@ func TestServeSystemStopsPublicThenSchedulerThenPrivate(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	go func() {
 		result <- ServeSystem(
-			ctx, publicListener, privateListener, 2*time.Second, logger,
+			ctx, ctx, publicListener, privateListener, 2*time.Second, logger,
 			http.HandlerFunc(writeHealthy), http.HandlerFunc(writeHealthy), runner,
 		)
 	}()
@@ -164,7 +164,7 @@ func TestServeSystemStopsSchedulerImmediatelyWhenLeaseIsLost(t *testing.T) {
 	result := make(chan error, 1)
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	go func() {
-		result <- ServeSystem(ctx, publicListener, privateListener, 2*time.Second, logger,
+		result <- ServeSystem(ctx, ctx, publicListener, privateListener, 2*time.Second, logger,
 			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				close(started)
 				<-release
@@ -224,7 +224,7 @@ func TestServeSystemStopsSchedulerWhenLeaseLossArrivesDuringPublicDrain(t *testi
 	result := make(chan error, 1)
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	go func() {
-		result <- ServeSystem(ctx, publicListener, privateListener, 5*time.Second, logger,
+		result <- ServeSystem(ctx, ctx, publicListener, privateListener, 5*time.Second, logger,
 			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				close(started)
 				<-release
@@ -301,7 +301,7 @@ func TestServeSystemGivesSchedulerItsOwnShutdownBudget(t *testing.T) {
 	result := make(chan error, 1)
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	go func() {
-		result <- ServeSystem(ctx, publicListener, privateListener, 150*time.Millisecond, logger,
+		result <- ServeSystem(ctx, ctx, publicListener, privateListener, 150*time.Millisecond, logger,
 			http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				close(started)
 				<-release
@@ -365,7 +365,7 @@ func TestServeSystemWaitsForSchedulerAfterBudgetExpires(t *testing.T) {
 	result := make(chan error, 1)
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	go func() {
-		result <- ServeSystem(ctx, publicListener, privateListener, 75*time.Millisecond, logger,
+		result <- ServeSystem(ctx, ctx, publicListener, privateListener, 75*time.Millisecond, logger,
 			http.HandlerFunc(writeHealthy), http.HandlerFunc(writeHealthy),
 			&gatedShutdownRunner{canceled: canceled, release: release})
 	}()
