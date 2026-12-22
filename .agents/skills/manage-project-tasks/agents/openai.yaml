@@ -1,0 +1,4 @@
+interface:
+  display_name: "Taskline"
+  short_description: "Manage YAML tasks, agent claims and verified delivery"
+  default_prompt: "Use $manage-project-tasks to inspect the Taskline queue, coordinate work and record verified results."

@@ -53,9 +53,25 @@ ui-gates:
 	cd ui && node scripts/check-exports.mjs
 	cd ui && corepack pnpm exec eslint .
 
-# Regenerates tasks/BACKLOG.md from the task files; make lint fails when it is stale.
+# Use the locked Runtime environment for the project-local Taskline skill.
+TASK_PYTHON ?= $(if $(wildcard runtime/.venv/bin/python),runtime/.venv/bin/python,uv run --locked --project runtime python)
+TASKCTL = $(TASK_PYTHON) -B .agents/skills/manage-project-tasks/scripts/taskctl.py
+
+.PHONY: tasks-check tasks-active tasks-ready tasks-next tasks-blocked tasks-stats tasks-critical-path tasks-explain tasks-resume
 tasks-backlog:
-	cd runtime && uv run python ../scripts/check_tasks.py --write-backlog
+	$(TASK_PYTHON) -B scripts/check_tasks.py --write-backlog
+
+tasks-check:
+	$(TASK_PYTHON) -B scripts/check_tasks.py
+
+tasks-active:
+	$(TASKCTL) active --all-worktrees
+
+tasks-ready tasks-next tasks-blocked tasks-stats tasks-critical-path:
+	$(TASKCTL) $(@:tasks-%=%)
+
+tasks-explain tasks-resume:
+	$(TASKCTL) $(@:tasks-%=%) "$(ID)"
 
 # Explicit developer maintenance; never run database deletion from a test gate.
 .PHONY: test-storage-report test-cache-prune test-podman-storage-report
