@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V61-008
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 23f6892f6e4e3c6808fa5e3cbe32668ca2c38b06
 depends_on:
 - V586-004
 languages:
@@ -42,3 +43,9 @@ tests:
   - A1
   - A2
   - A3
+verification: >-
+  The original form failed all three invalid continuation cases. Vitest passed 158 cases over
+  nine files including Operations consumers, cancellation, reload, exact replay and the 20-page
+  boundary. Updated stale Operations label fixtures to include the required summary. TypeScript,
+  ESLint and all six mocked MCP Chromium journeys passed in light, dark and black at 390 and 1440
+  px.
