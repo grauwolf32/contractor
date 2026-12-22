@@ -1,0 +1,102 @@
+schema_version: "1.0"
+id: V587-004
+title: "Keep working notes useful when source artifacts change or context is compacted"
+milestone: agent-mechanisms-2026-12
+epic: memory
+kind: chore
+priority: P1
+status: pending
+depends_on: [V587-001, V564-203]
+languages: [go, python, yaml, markdown]
+goal: >-
+  Let agents recover unfinished work from a small notebook while grounding the final decision in the
+  assigned material, including when a newer note repeats an obsolete value.
+demonstration: >-
+  A second Worker receives a timetable correction, an unfinished item and a recently refreshed note
+  referring to the original timetable. It can identify the pending step and reopen the correct source.
+  A later reviewer receives a frozen subset without access to the live notebook.
+context:
+  authority: >-
+    On 2026-12-23 the user requested backlog tasks for reusable agent tools, memory, artifacts and
+    control transfer, including how they work together and where support is missing. An opt-in writing
+    convention, a stale-note control and a comparison with explicit inputs alone are proposals. No
+    automatic memory injection or cross-Run sharing was requested.
+  proposal: docs/proposals/0074-agent-mechanisms.md
+  specification:
+    - docs/spec/tools/memory.md#MEM-R13
+    - docs/spec/tools/memory.md#MEM-R32
+    - docs/spec/tools/memory.md#MEM-R38
+    - docs/spec/tools/memory.md#MEM-R43
+    - docs/spec/tools/memory.md#MEM-R53
+    - docs/spec/tools/memory.md#MEM-R100
+    - docs/spec/execution/worker.md#WRK-R191
+  finding: >-
+    Recency orders previews and tag search matches any supplied tag. Neither makes a note
+    authoritative. The opt-in memoryNamespace in repeat persists across iterations and a frozen
+    memory-snapshot@1 has its own independent lifetime.
+  decision: >-
+    Use existing tags and note content with a logical source role, a pending check and a statement of
+    what needs confirmation. Logical names never resolve across assignments without a new binding. A
+    direct pinned source is simpler for short steps. Reopen retrieval changes only for measured misses.
+scope:
+  in:
+    - "A reusable example for writing, finding, correcting and selectively exporting notes. Include a direct-input control and unrelated same-tag notes."
+    - "Check retrieval separately from the downstream action. Use distinct fixtures for repeat and an eligible isolated compacted session."
+  out:
+    - "New Memory fields, physical revisions in note projections, embeddings, automatic deletion, cross-Run recall, new shared-session compaction or changes to V417-004."
+requirements:
+  - id: R1
+    text: >-
+      Use one writer and a read-only consumer sharing only an explicit notebook. Compare correct,
+      missing, misleading and superseded notes. Include a more recently edited obsolete note.
+      Demonstrate verification against an assigned input before a consequential choice.
+  - id: R2
+    text: >-
+      Compare preview and targeted reads, including 128 active notes and overlapping tags. Count
+      returned bytes, calls and redundant reads. Check bounded behaviour when a note is absent or at
+      quota. Never invent a fallback fact.
+  - id: R3
+    text: >-
+      After a committed compaction recover a required detail from the original exact assignment or
+      permitted history. Record whether the detail was offered, read and reflected in the scripted
+      result. Do not equate scripted use with autonomous judgement.
+  - id: R4
+    text: >-
+      Export only selected names. Verify unchanged snapshot bytes after note replacement, distinct
+      Planner and Worker permissions where applicable, a second namespace and a clean new Run.
+cardinality:
+  - collection: "Working notes per namespace"
+    expected: "Three related notes and distractors"
+    maximum: "128 notes, 32 KiB per validated note and 1–16 selected snapshot names"
+    bound: "Keep the canonical export within 512 KiB. No full-body notebook scan or implicit prompt injection."
+acceptance_criteria:
+  - id: A1
+    given: "A conflicting recent note and a pinned amendment"
+    when: "A fresh role continues the work"
+    then: >-
+      The demonstration identifies the unfinished item, records the source check and follows the
+      amendment. Removing that source yields a named unresolved condition, not a guessed value.
+  - id: A2
+    given: "Overlapping tags, full notebook and a committed compaction on a separate supported path"
+    when: "Consumers recover the pending item"
+    then: >-
+      Results identify the relevant note, actual read and final decision separately. The guide
+      quantifies call and byte costs and explains quota outcomes.
+  - id: A3
+    given: "A snapshot followed by note replacement"
+    when: "A reviewer, another namespace and another Run try to read it"
+    then: >-
+      The explicitly assigned snapshot stays exact. No hidden note binding or mutable notebook state
+      crosses the boundary.
+tests:
+  - command: >-
+      go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run
+      '^(TestAgentMemoryGrounding|TestRepeatMemoryAcrossProcesses|TestMemorySnapshotAcrossProcesses|TestWorkerCompactionContinuesIsolatedWorker)$'
+    covers: [A1, A2, A3]
+  - command: >-
+      cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_memory_toolset.py
+      tests/test_worker_compaction.py
+    covers: [A2, A3]
+  - command: >-
+      python3 scripts/check_release_verify_graph.py
+    covers: [A3]

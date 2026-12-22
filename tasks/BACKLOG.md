@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-140 open tasks: 25 in progress, 102 pending, 4 partial, 9 deferred. 2517 finished: 2492 completed, 25 archived.
+150 open tasks: 25 in progress, 112 pending, 4 partial, 9 deferred. 2517 finished: 2492 completed, 25 archived.
 
 ## In progress
 
@@ -52,6 +52,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
+| [V587-007](v587-007-route-work-by-contract.yml) | chore | P1 | V587-001, V587-002 | Choose a tool, a Planner dispatch or a Workflow handoff without losing required inputs |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -63,6 +64,8 @@ the epics are in [epics.yml](epics.yml).
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
+| [V587-002](v587-002-compare-role-tools.yml) | chore | P1 | — | Compare the actual tool menus and correction guidance available to each agent role |
+| [V587-008](v587-008-resolve-disputed-handoffs.yml) | chore | P2 | V587-003, V587-007 | Compare a fresh reviewer, a resumed author and a human clarification on the same disputed material |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
 
@@ -70,11 +73,18 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V564-032](v564-032-reproduce-offline-worker-admission.yml) | chore | P2 | — | Isolate the pre-admission rejection of the 65536-token math profile |
 
+### Shared Memory tools (`memory`)
+
+| Task | Kind | Priority | Waiting for | Title |
+| --- | --- | --- | --- | --- |
+| [V587-004](v587-004-ground-shared-memory.yml) | chore | P1 | V587-001 | Keep working notes useful when source artifacts change or context is compacted |
+
 ### Run workspaces and project filesystem (`workspaces`)
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V572-003](v572-003-workspace-source-reuse.yml) | feature | P1 | V572-002 | Reuse validated source trees across isolated local overlay workspaces |
+| [V587-005](v587-005-carry-large-tool-results.yml) | chore | P1 | V587-001 | Carry a large tool result into a fresh workspace without copying it through the model |
 
 ### Code analysis and taint annotations (`code-analysis`)
 
@@ -105,6 +115,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V563-112](v563-112-compare-full-document-passes.yml) | chore | P2 | — | Separate one-pass quality from stopping and handoff quality on new documentation projects |
+| [V587-001](v587-001-compose-agent-handoff.yml) | chore | P1 | — | Demonstrate a reviewed document from assigned source through Memory to a Project result |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -115,6 +126,8 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
+| [V587-003](v587-003-separate-artifact-reads-and-edits.yml) | chore | P1 | V587-001 | Keep assigned sources and editable drafts distinct across reads, retries and publication |
+| [V587-006](v587-006-reuse-project-materials.yml) | chore | P2 | V587-003, V587-004 | Demonstrate exact Project material reuse across Runs without inheriting a conversation |
 
 ### Audits (`audits`)
 
@@ -188,6 +201,7 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-018](v411-018-pentest-ui-journey.yml) | feature | P1 | V411-017 | Build the ordinary HTTP Audit setup and evidence UI journey |
+| [V587-009](v587-009-show-workflow-data-flow.yml) | feature | P2 | — | Show how each Workflow stage receives materials, shares Memory and returns results |
 
 ### Operations, authentication, CLI and deployment (`operations`)
 
@@ -225,6 +239,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
+| [V587-010](v587-010-qualify-agent-composition.yml) | chore | P2 | V587-001, V587-002, V587-003, V587-004, V587-005, V587-006, V587-007, V587-008, V587-009 | Identify missing capabilities and publish verified combinations for Workflow authors |
 
 ## Partial (non-blocking)
 
@@ -258,23 +273,23 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 11 | 76 | 115 | 74 | 158 |
-| Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 150 |
+| Run execution core (`execution-core`) | 12 | 76 | 115 | 75 | 158 |
+| Planners and the Worker model boundary (`planner-worker`) | 15 | 73 | 90 | 73 | 150 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 1 | 28 | 23 | 6 | 55 |
-| Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
+| Shared Memory tools (`memory`) | 1 | 8 | 10 | 4 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
-| Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
+| Run workspaces and project filesystem (`workspaces`) | 3 | 18 | 32 | 9 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 4 | 26 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 96 | 50 | 43 | 76 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 56 | 32 | 106 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 96 | 50 | 44 | 76 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 7 | 57 | 56 | 34 | 106 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 67 | 74 | 150 | 103 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
-| Web UI (`ui`) | 2 | 98 | 110 | 58 | 121 |
+| Web UI (`ui`) | 3 | 99 | 110 | 58 | 121 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 75 | 25 | 58 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |
-| Quality, CI and process (`quality`) | 15 | 2 | 49 | 192 | 36 |
+| Quality, CI and process (`quality`) | 16 | 2 | 49 | 193 | 36 |

@@ -494,6 +494,13 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: agent-mechanisms-2026-12
+    exit_task: V587-010
+    outcome: >-
+      Workflow authors can follow an assigned material through tool use,
+      working notes, delegation and publication into another Run. Verified
+      examples distinguish supported combinations, missing context, incorrect
+      bindings and gaps that need a product decision.
   - id: independent-data-research-2026-12
     exit_task: V585-001
     outcome: >-

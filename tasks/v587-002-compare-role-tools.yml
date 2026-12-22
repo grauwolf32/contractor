@@ -1,0 +1,93 @@
+schema_version: "1.0"
+id: V587-002
+title: "Compare the actual tool menus and correction guidance available to each agent role"
+milestone: agent-mechanisms-2026-12
+epic: planner-worker
+kind: chore
+priority: P1
+status: pending
+depends_on: [V61-009, V580-008]
+languages: [python, go, markdown]
+goal: >-
+  Help authors choose the smallest tool and Skill set that still lets each role read, act, recover from
+  invalid input and finish.
+demonstration: >-
+  Use a neutral timetable lookup with one assigned document, a test-only Skill and an optional
+  read-only MCP lookup. Compare the prepared Worker request with the Planner, a reader and the action
+  selector on separate legal paths.
+context:
+  authority: >-
+    On 2026-12-23 the user requested backlog tasks for reusable agent tools, memory, artifacts and
+    control transfer, including how they work together and where support is missing. The proposed scope
+    is a reusable offline comparison based on the actual ADK declarations. There is no decision to add
+    dynamic discovery or a second MCP registry.
+  proposal: docs/proposals/0074-agent-mechanisms.md
+  specification:
+    - docs/spec/tools/toolsets.md#TLS-R29
+    - docs/spec/tools/toolsets.md#TLS-R39
+    - docs/spec/tools/toolsets.md#TLS-R50
+    - docs/spec/tools/toolsets.md#TLS-R55
+    - docs/spec/tools/skills.md#SKL-R11
+    - docs/spec/execution/planners.md#PLN-R44
+  finding: >-
+    Toolset selections, model functions and allocation grants have different cardinalities. A single
+    read_artifact choice exposes two readers. A Skill introduces native loaders, a selector expands
+    aliases and a Planner only mirrors its permitted subset.
+  decision: >-
+    Compare existing prepared declarations and request bytes against an explicit role checklist.
+    Counting YAML references alone is cheaper but misses generated functions. Consider a new search or
+    disclosure mechanism only after observing real choice errors with all required tools present.
+scope:
+  in:
+    - "An author-facing example of a minimal and a broad legal role and a test-only report built from the serialized request."
+    - "Selected local functions, pseudo-Skill discovery and resource loads, exact stub MCP functions and model-facing error recovery."
+  out:
+    - "Changing callable names or published descriptions, enabling extra tools, executing external MCP calls, loading production Skills or treating scripted choices as model performance."
+requirements:
+  - id: R1
+    text: >-
+      Use the actual Runtime adapters. Compare selected operations with the emitted names, argument
+      keys, examples and result indicators. Measure UTF-8 declaration bytes and duplicate descriptions
+      per role, reporting token counts only when measured.
+  - id: R2
+    text: >-
+      Separate absent, not selected, invalid input, denied, truncated and successful results. Include a
+      confusing pair of lookups, omitted tool, invalid nested key and one corrected call. Verify no
+      side effect before valid dispatch and no supplied values in diagnostics.
+  - id: R3
+    text: >-
+      Keep role combinations legal. Skill text cannot grant an operation. Neither the action selector
+      nor the Planner inherits MCP tools. Compare with a narrow role that intentionally lacks a
+      necessary operation and report the unmet need.
+  - id: R4
+    text: >-
+      Provide an actionable recipe for trimming declarations, choosing an existing named reader or
+      offering a selected Skill. Record where a choice requires model-quality evidence.
+acceptance_criteria:
+  - id: A1
+    given: "A broad Worker, a reader and their narrow alternatives"
+    when: "Their prepared requests are captured"
+    then: >-
+      The report reproduces exact callable differences and byte counts. An intentionally missing
+      capability fails the checklist even when its description appears in the Skill.
+  - id: A2
+    given: "An invalid nested key followed by a valid argument"
+    when: "The adapter sees both attempts"
+    then: >-
+      The first returns bounded correction guidance, the second executes once. No unrelated functions,
+      prompt content, private connection data or supplied values enter the report.
+  - id: A3
+    given: "A Planner, an action selector and an MCP-enabled Worker"
+    when: "The role selection is changed"
+    then: >-
+      Only permitted functions change and the guide identifies the configuration owner for each.
+      Existing isolated Skill and MCP checks still pass.
+tests:
+  - command: >-
+      cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_agent_role_tools.py
+      tests/test_agent_skill_toolset.py tests/test_mcp_adk.py tests/test_tool_input_errors.py
+    covers: [A1, A2, A3]
+  - command: >-
+      go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run
+      '^(TestRuntimeGuidanceAcrossProductionProcesses|TestAgentSkillsMVPProcesses)$'
+    covers: [A2, A3]
