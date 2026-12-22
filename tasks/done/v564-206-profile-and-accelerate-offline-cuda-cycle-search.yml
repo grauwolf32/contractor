@@ -9,7 +9,7 @@ epic: evals
 kind: chore
 introduced_by: V564-204
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V564-204
 languages:
@@ -70,3 +70,20 @@ progress:
   artifacts:
   - .local/research-cycles/cuda-x39-profile
   updated_at: '2026-12-22T23:06:15.443638+00:00'
+completion:
+  summary: CUPTI profiled all X39 device stages. Grouping routes, tabulating likelihoods and reusing evidence reduced GPU operation time from 427.58 ms to 45.35 ms on 972 policies. The complete 4860-policy command on four plus four projects took 1.01 to 1.02 seconds versus 3.35 seconds. Combined checks confirm unchanged selection and results. The 72 plus 72 estimate remains a projection.
+  verified_at: '2026-12-23'
+  tests:
+  - command: CUPTI kernel profile and unprofiled search on gw-home
+    result: passed
+    evidence: Four CUPTI traces on RTX 5090 with no reported losses. Each matched 124416 CPU count triples. All nine unprofiled small and wide runs matched their reference scores, rankings, summaries, choices and per-project transfer counts. Results stored in .local/research-cycles/cuda-x39-profile.
+  - command: python3 -B -m unittest -q test_search.Ranking test_search.Replay
+    result: passed
+    evidence: All 16 targeted tests passed without skips, including irregular groups, exact ranking and pipeline failure handling. Ruff checks and formatting passed. CPU sanitizers passed pilot replay.
+  - command: python3 -B study.py replay pilot && python3 -B study.py recount result
+    result: passed
+    evidence: CUDA matched all 196608 pilot decisions with a maximum absolute risk error below 9e-15. CPU matched 589824 additional historical decisions. Offline recount verified both archived grids and both fresh runs. Grouping was bounded to nine paths with one device project per request.
+  - command: make tasks-check
+    result: passed
+    evidence: All 2661 branch-local records and the generated backlog passed.
+implementation_commit: 5a4e10f8663ceb32083bebd4e381efad992db8b7
