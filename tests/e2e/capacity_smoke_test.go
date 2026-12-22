@@ -23,6 +23,8 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	publicapi "github.com/grauwolf32/contractor/internal/publicclient/generated"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/tests/internal/capacitysmoke"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -35,6 +37,9 @@ func TestCapacitySmokeProcess(t *testing.T) {
 	}
 	if os.Getenv("CONTRACTOR_CAPACITY_REPORT_DIR") == "" {
 		t.Fatal("CONTRACTOR_CAPACITY_REPORT_DIR is required")
+	}
+	if !t.Run("create-response", checkCapacityCreateResponses) {
+		return
 	}
 	runSchedulerConcurrency(t, capacitySmoke)
 }
@@ -267,55 +272,69 @@ func createCapacityRun(t *testing.T, ctx context.Context, h poolSpec, workflow, 
 	if err != nil {
 		t.Fatal(err)
 	}
-	for attempt := 0; attempt < 3; attempt++ {
+	id, err := submitCapacityRun(ctx, h, key, body, simulateLostReply)
+	if err != nil {
+		t.Fatalf("fixture create %s: %v", key, err)
+	}
+	*ids = append(*ids, id)
+	return id
+}
+
+// Reuse the exact body and key across both definite rejections and ambiguous
+// replies. Only a discarded acceptance establishes the replay expectation.
+func submitCapacityRun(ctx context.Context, h poolSpec, key string, body []byte, simulateLostReply bool) (string, error) {
+	const attempts = 3
+	const responseLimit = 64 << 10
+	lost := false
+	for attempt := 1; attempt <= attempts; attempt++ {
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost, h.baseURL+"/v1/runs", bytes.NewReader(body))
 		if err != nil {
-			t.Fatal(err)
+			return "", err
 		}
 		req.Header.Set("Authorization", "Bearer "+publicToken)
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Idempotency-Key", key)
+		delay := time.Duration(attempt) * 25 * time.Millisecond
 		resp, err := h.client.Do(req)
 		if err == nil {
-			if resp.StatusCode == http.StatusAccepted || resp.StatusCode == http.StatusOK {
-				if attempt == 0 && simulateLostReply {
-					_ = resp.Body.Close()
-					continue
-				}
-				if simulateLostReply && resp.Header.Get("Idempotency-Replayed") != "true" {
-					_ = resp.Body.Close()
-					t.Fatalf("fixture create %s did not replay the lost response", key)
-				}
-				var reply runCreateResponse
-				err = json.NewDecoder(io.LimitReader(resp.Body, 65536)).Decode(&reply)
+			accepted := resp.StatusCode == http.StatusAccepted || resp.StatusCode == http.StatusOK
+			if accepted && simulateLostReply && !lost {
 				_ = resp.Body.Close()
-				if err == nil && reply.RunID != "" {
-					*ids = append(*ids, reply.RunID)
-					return reply.RunID
+				lost = true
+				continue
+			}
+			data, readErr := io.ReadAll(io.LimitReader(resp.Body, responseLimit+1))
+			_ = resp.Body.Close()
+			if !accepted {
+				var reply publicapi.Error
+				if readErr != nil || len(data) > responseLimit || strictjson.DecodeNonNull(data, &reply) != nil ||
+					reply.Code == "" || reply.Message == "" || reply.RequestId == "" {
+					return "", fmt.Errorf("invalid error response (HTTP %d)", resp.StatusCode)
+				}
+				if !reply.Retryable {
+					return "", fmt.Errorf("rejected: HTTP %d %s", resp.StatusCode, reply.Code)
+				}
+				if after, ok := capacityRetryAfter(resp.Header.Get("Retry-After"), time.Now()); ok {
+					delay = max(delay, after)
 				}
 			} else {
-				var reply struct {
-					Error struct {
-						Code      string
-						Retryable bool
-					}
+				if lost && resp.Header.Get("Idempotency-Replayed") != "true" {
+					return "", fmt.Errorf("missing replay acknowledgement")
 				}
-				_ = json.NewDecoder(io.LimitReader(resp.Body, 65536)).Decode(&reply)
-				_ = resp.Body.Close()
-				if !reply.Error.Retryable {
-					t.Fatalf("fixture create %s rejected: HTTP %d %s", key, resp.StatusCode, reply.Error.Code)
-				}
-				if delay, ok := capacityRetryAfter(resp.Header.Get("Retry-After"), time.Now()); ok && !waitCapacityRetry(ctx, delay) {
-					break
+				var reply runCreateResponse
+				if readErr == nil && len(data) <= responseLimit && json.Unmarshal(data, &reply) == nil && reply.RunID != "" {
+					return reply.RunID, nil
 				}
 			}
 		}
-		if !waitCapacityRetry(ctx, time.Duration(attempt+1)*25*time.Millisecond) {
-			break
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
+		if attempt < attempts && !waitCapacityRetry(ctx, delay) {
+			return "", ctx.Err()
 		}
 	}
-	t.Fatalf("could not reconcile fixture create %s", key)
-	return ""
+	return "", fmt.Errorf("could not reconcile after %d attempts", attempts)
 }
 
 func verifyMixedCapacityBlock(t *testing.T, ctx context.Context, pool *pgxpool.Pool, store *runstore.PostgresStore, h poolSpec) {
