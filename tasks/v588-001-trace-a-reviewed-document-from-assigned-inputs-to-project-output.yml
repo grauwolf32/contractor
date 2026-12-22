@@ -11,7 +11,7 @@ milestone: agent-mechanisms-2026-12
 epic: workflows
 kind: chore
 priority: P1
-status: pending
+status: in_progress
 depends_on:
 - V471-002
 - V580-009
@@ -81,3 +81,4 @@ tests:
   type: manual
   covers:
   - A3
+assignee: codex/agent-mechanisms

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-150 open tasks: 25 in progress, 112 pending, 4 partial, 9 deferred. 2519 finished: 2494 completed, 25 archived.
+151 open tasks: 29 in progress, 109 pending, 4 partial, 9 deferred. 2519 finished: 2494 completed, 25 archived.
 
 ## In progress
 
@@ -36,6 +36,10 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
+| [V588-001](v588-001-trace-a-reviewed-document-from-assigned-inputs-to-project-output.yml) | workflows | chore | P1 | Trace a reviewed document from assigned inputs to Project output |
+| [V588-002](v588-002-compare-tools-and-skills-exposed-to-each-agent-role.yml) | planner-worker | chore | P1 | Compare tools and Skills exposed to each agent role |
+| [V588-009](v588-009-show-workflow-materials-and-shared-memory-between-stages.yml) | ui | feature | P2 | Show Workflow materials and shared Memory between stages |
+| [V588-011](v588-011-bind-the-local-argument-fixture-to-the-staged-worker-route.yml) | quality | defect | P1 | Bind the local argument fixture to the staged Worker route |
 
 ## Pending
 
@@ -64,7 +68,6 @@ the epics are in [epics.yml](epics.yml).
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
-| [V588-002](v588-002-compare-tools-and-skills-exposed-to-each-agent-role.yml) | chore | P1 | — | Compare tools and Skills exposed to each agent role |
 | [V588-008](v588-008-resolve-disputed-handoffs-with-an-independent-reader-or-owner.yml) | chore | P2 | V588-003, V588-007 | Resolve disputed handoffs with an independent reader or owner |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
@@ -115,7 +118,6 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V563-112](v563-112-compare-full-document-passes.yml) | chore | P2 | — | Separate one-pass quality from stopping and handoff quality on new documentation projects |
-| [V588-001](v588-001-trace-a-reviewed-document-from-assigned-inputs-to-project-output.yml) | chore | P1 | — | Trace a reviewed document from assigned inputs to Project output |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -201,7 +203,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-018](v411-018-pentest-ui-journey.yml) | feature | P1 | V411-017 | Build the ordinary HTTP Audit setup and evidence UI journey |
-| [V588-009](v588-009-show-workflow-materials-and-shared-memory-between-stages.yml) | feature | P2 | — | Show Workflow materials and shared Memory between stages |
 
 ### Operations, authentication, CLI and deployment (`operations`)
 
@@ -274,7 +275,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 12 | 76 | 115 | 75 | 158 |
-| Planners and the Worker model boundary (`planner-worker`) | 15 | 73 | 90 | 73 | 150 |
+| Planners and the Worker model boundary (`planner-worker`) | 15 | 73 | 90 | 73 | 151 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 1 | 28 | 23 | 6 | 55 |
 | Shared Memory tools (`memory`) | 1 | 8 | 10 | 4 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
@@ -292,4 +293,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 75 | 25 | 58 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |
-| Quality, CI and process (`quality`) | 16 | 3 | 50 | 193 | 37 |
+| Quality, CI and process (`quality`) | 17 | 3 | 51 | 193 | 37 |

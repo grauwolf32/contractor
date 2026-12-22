@@ -11,7 +11,7 @@ milestone: agent-mechanisms-2026-12
 epic: ui
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on:
 - V564-203
 languages:
@@ -88,3 +88,4 @@ tests:
   covers:
   - A2
   - A3
+assignee: codex/agent-mechanisms
