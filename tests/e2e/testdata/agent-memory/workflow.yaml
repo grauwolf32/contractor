@@ -1,0 +1,86 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: journal-grounding, version: "1"}
+spec:
+  parameters: {}
+  inputs:
+    correction: {required: false, mediaTypes: [text/plain]}
+  outputs:
+    report: {required: true, projectMaterial: true, mediaTypes: [text/plain]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: record
+  stages:
+    record:
+      objective: Record a pending check and a first suggestion
+      instructions: {ref: instructions/handoff.md}
+      planner: passthrough@1
+      agents:
+        author: {template: handoff_writer@1, namespace: author, memoryNamespace: journal}
+      context: {artifacts: {}}
+      result: {artifacts: {}}
+      on:
+        succeeded: {next: freeze}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    freeze:
+      objective: Keep the original suggestion
+      operation:
+        ref: memory-snapshot@1
+        arguments:
+          namespace: {source: literal, value: journal}
+          notes: {source: literal, value: advice}
+      context: {artifacts: {}}
+      result:
+        artifacts:
+          snapshot: {required: true, mediaTypes: [application/json], from: {namespace: frozen, name: advice}}
+      on:
+        succeeded: {next: refresh}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    refresh:
+      objective: Replace advice with a newer observation from an older source
+      instructions: {ref: instructions/handoff.md}
+      planner: passthrough@1
+      agents:
+        author: {template: handoff_writer@1, namespace: refresh, memoryNamespace: journal}
+      context: {artifacts: {}}
+      result: {artifacts: {}}
+      on:
+        succeeded: {next: verify}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    verify:
+      objective: Verify the pending item or report what is missing
+      instructions: {ref: instructions/handoff.md}
+      planner: passthrough@1
+      agents:
+        checker: {template: journal_reader@1, namespace: checker, memoryNamespace: journal}
+      context:
+        artifacts:
+          correction: {namespace: inputs, name: correction, required: false}
+      result:
+        artifacts:
+          decision: {required: true, mediaTypes: [text/plain], from: {namespace: checker, name: decision}}
+      on:
+        succeeded: {next: review}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    review:
+      objective: Verify the selected snapshot and return the decision
+      instructions: {ref: instructions/handoff.md}
+      planner: passthrough@1
+      agents:
+        reviewer: {template: journal_reader@1, namespace: reviewer, memoryNamespace: independent}
+      context:
+        artifacts:
+          snapshot: {namespace: frozen, name: advice, required: true}
+          decision: {namespace: checker, name: decision, required: true}
+      result:
+        artifacts:
+          report: {required: true, mediaTypes: [text/plain], from: {namespace: reviewer, name: report}}
+      workflowOutputs: {report: report}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

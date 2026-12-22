@@ -2298,3 +2298,57 @@ def test_history_before_first_checkpoint_explains_empty_archive(tmp_path: Path) 
             await finish(runtime)
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("room", ["B", "C"])
+def test_checkpoint_reopens_assigned_amendment_before_answer(tmp_path: Path, room: str) -> None:
+    from test_text_artifacts_toolset import MemoryArtifactClient, make_tools
+
+    class Reader(CapturingScriptedLlm):
+        async def generate_content_async(self, llm_request, stream=False):
+            if len(self.payloads) == 4:
+                reply = next(
+                    part.function_response.response
+                    for message in reversed(llm_request.contents)
+                    for part in message.parts
+                    if part.function_response and part.function_response.name == "read_input"
+                )
+                self.responses.append(usage(text_result(reply["text"]), 120))
+            async for response in super().generate_content_async(llm_request, stream=stream):
+                yield response
+
+    async def scenario():
+        client, state = MemoryArtifactClient(), WorkerState()
+        ref = client.seed("inputs", "change", "text/plain", room.encode())
+        client.seed("inputs", "change", "text/plain", b"unassigned")
+        read = (await make_tools(tmp_path, client, state))["read_artifact"]
+        model = Reader(
+            model="worker-model",
+            responses=[
+                step("a", 100),
+                step("b", 200),
+                step("c", 600),
+                usage(tool_call("read_input", {"name": "amendment"}, call_id="verify"), 150),
+            ],
+        )
+        compactor = scripted_model(
+            [summary("Verify amendment. Old room A.")], model=COMPACTOR_MODEL
+        )
+        runtime = await compact_runtime(
+            tmp_path, state, {"step": recording_step([]), "read_artifact": read}, model, compactor
+        )
+        try:
+            result = await runtime.invoke(
+                stage_request().model_copy(
+                    update={"artifacts": {"amendment": ref}, "result_artifacts": {}}
+                )
+            )
+            assert result.failure is None, result.failure
+            assert len(compactor.requests) == 1
+            assert "Context checkpoint 1" in json.dumps(model.payloads[3])
+            assert "read_input" in model.requests[3]["toolNames"]
+            assert client.read_calls == 1 and result.result.result == room
+        finally:
+            await finish(runtime)
+
+    asyncio.run(scenario())

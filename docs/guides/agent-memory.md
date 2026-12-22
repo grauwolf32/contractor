@@ -1,0 +1,54 @@
+# Resume from a notebook and check a source
+
+For a short decision, pass the amendment directly as a named input. Add
+a notebook when another role must recover an unfinished step. Give the
+author and checker distinct material namespaces and the same explicit
+`memoryNamespace`. Grant writing to the author and only `read_memory`
+to the checker. A Planner can only mirror selected operations for the
+eligible `worker_name` values. A passthrough stage does not need a model
+for planning. Use [Workflow details](agent-handoff.md) to inspect the
+declarations and inspect the pinned Agent to verify tool selection.
+
+The [fixture](../../tests/e2e/testdata/agent-memory/workflow.yaml) uses
+`pending` for the instruction to check the correction and `advice` for a
+working value. The author freezes only the latter, then replaces it with a
+newer observation from the older schedule. The checker reads both notes,
+then the assigned source. It returns C even though the current suggestion is
+A. Without the amendment it names the missing input. The reviewer has its
+own notebook, gets `memory_not_found` there and can still read the selected
+snapshot containing B. No physical note address or automatic cross-Run
+memory transfer is needed. A new Run starts a new notebook.
+
+## Retrieval cost
+
+With 128 active notes the [Runtime example](../../runtime/tests/test_memory_toolset.py)
+measured the following sizes for compact JSON with the fixture clock. Each
+row is one tool call. Neither preview includes the body. Search matches
+either tag, so even the two-tag search includes an unrelated entry.
+
+| Operation | Returned items | Bytes |
+| --- | ---: | ---: |
+| List | 128 | 18,747 |
+| Search for `pending` or `room` | 3 | 467 |
+| Read `pending` | 1 | 203 |
+
+The comparison makes three calls with zero duplicate body reads. When the
+name is known, the single targeted read suffices. Recency ranks previews.
+A recently edited value can be obsolete. At capacity creation returns
+`memory_namespace_full`, replacement of an existing name remains possible.
+Read a missing note as a gap. Do not copy a suggestion into the answer just
+because the source is missing.
+
+## Reproduce
+
+Use the [disposable setup](agent-handoff.md). The two process cases use
+29 scripted turns, including one source read only when assigned. The
+separate compacted Worker checks the original exact assignment after its
+first committed checkpoint with a changed current binding. Switching the
+pinned value from B to C switches the scripted answer. These checks cover
+availability and scripted use. Autonomous source selection remains unmeasured.
+
+```sh
+go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentMemoryGrounding|TestRepeatMemoryAcrossProcesses|TestMemorySnapshotAcrossProcesses|TestWorkerCompactionContinuesIsolatedWorker)$'
+(cd runtime && uv run python -m pytest -qs -o addopts="" tests/test_memory_toolset.py tests/test_worker_compaction.py)
+```

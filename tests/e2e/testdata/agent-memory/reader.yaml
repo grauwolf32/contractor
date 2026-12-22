@@ -1,0 +1,12 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: journal_reader, version: "1"}
+spec:
+  description: Read a specified working note and verify the source
+  runtime: adk@1
+  instructions: {ref: instructions/handoff.md}
+  toolsets:
+    - {ref: run-artifacts@1, tools: [read_artifact]}
+    - {ref: memory-tools@1, tools: [read_memory]}
+    - {ref: text-artifacts@1, tools: [write_text_artifact]}
+  sandboxProfile: local-workdir@1
