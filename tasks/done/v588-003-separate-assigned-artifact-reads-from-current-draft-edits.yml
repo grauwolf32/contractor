@@ -11,7 +11,7 @@ milestone: agent-mechanisms-2026-12
 epic: projects-artifacts
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V588-001
 languages:
@@ -81,3 +81,20 @@ tests:
   covers:
   - A3
 assignee: codex/agent-mechanisms
+completion:
+  summary: Added a two-version UTF-8 comparison and a real competing writer. The downstream reader and Project see the reconciled text.
+  verified_at: '2026-12-23'
+  tests:
+  - command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_named_artifact_reads.py tests/test_tool_repeats.py tests/test_run_artifacts_toolset.py
+    result: passed
+    evidence: 47 Runtime tests passed including split input, missing exact version, repeat guards and lost file acknowledgements.
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentArtifactRevisionHandoff|TestRuntimeManagedArtifactWritesAcrossProcesses)$'
+    result: passed
+    evidence: Both PostgreSQL process tests passed. The two competing writes conflicted as expected. The three stored revisions included just one reconciliation.
+  - command: python3 scripts/check_release_verify_graph.py
+    result: passed
+    evidence: Release graph accepted 117 process tests and 449 existing selections.
+  - command: Review docs/guides/agent-artifact-reads.md against the fixture, stated limits and expected outcomes.
+    result: passed
+    evidence: Matched the documented offsets, correction, create-only and reread cases to the test evidence. The guide separates the injected transport fault from the real-store test.
+implementation_commit: 5b2bff5e07195039daf005ad0a30ff634dbf385b

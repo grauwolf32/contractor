@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 28 in progress, 106 pending, 4 partial, 9 deferred. 2523 finished: 2498 completed, 25 archived.
+146 open tasks: 27 in progress, 106 pending, 4 partial, 9 deferred. 2524 finished: 2499 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V588-003](v588-003-separate-assigned-artifact-reads-from-current-draft-edits.yml) | projects-artifacts | chore | P1 | Separate assigned artifact reads from current draft edits |
 | [V588-004](v588-004-ground-shared-memory-in-the-assigned-source-after-changes.yml) | memory | chore | P1 | Ground shared Memory in the assigned source after changes |
 | [V588-005](v588-005-carry-large-tool-results-to-a-fresh-workspace.yml) | workspaces | chore | P1 | Carry large tool results to a fresh workspace |
 
@@ -67,7 +66,7 @@ the epics are in [epics.yml](epics.yml).
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
-| [V588-008](v588-008-resolve-disputed-handoffs-with-an-independent-reader-or-owner.yml) | chore | P2 | V588-003, V588-007 | Resolve disputed handoffs with an independent reader or owner |
+| [V588-008](v588-008-resolve-disputed-handoffs-with-an-independent-reader-or-owner.yml) | chore | P2 | V588-007 | Resolve disputed handoffs with an independent reader or owner |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
 
@@ -120,7 +119,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
-| [V588-006](v588-006-reuse-exact-project-materials-across-runs.yml) | chore | P2 | V588-003, V588-004 | Reuse exact Project materials across Runs |
+| [V588-006](v588-006-reuse-exact-project-materials-across-runs.yml) | chore | P2 | V588-004 | Reuse exact Project materials across Runs |
 
 ### Audits (`audits`)
 
@@ -231,7 +230,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-003, V588-004, V588-005, V588-006, V588-007, V588-008 | Verify agent composition and identify missing capabilities |
+| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-004, V588-005, V588-006, V588-007, V588-008 | Verify agent composition and identify missing capabilities |
 
 ## Partial (non-blocking)
 
@@ -276,7 +275,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 96 | 50 | 44 | 76 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 7 | 57 | 56 | 34 | 106 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 57 | 56 | 34 | 106 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 67 | 74 | 150 | 103 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
