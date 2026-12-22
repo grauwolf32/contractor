@@ -1,0 +1,23 @@
+# State what changes and what observable behavior must remain true.
+schema_version: "1.0"
+id: ""
+title: ""
+epic: ""
+kind: chore
+priority: P3
+status: pending
+depends_on: []
+affected_paths: []  # Relative paths or patterns such as ui/**. Claim sets assignee.
+goal: ""
+context:
+  specification: []
+scope:
+  in: []
+  out: []
+acceptance_criteria:
+  - id: A1
+    text: ""
+tests:
+  - command: ""
+    type: behavioral
+    covers: [A1]

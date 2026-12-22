@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: V588-007
+taskline: true
+affected_paths:
+- docs/guides/agent-routing.md
+- tests/e2e/agent_routing_contracts_test.go
+- tests/e2e/testdata/agent-routing/**
+- runtime/tests/test_action_completion.py
+title: Route work without losing required inputs or control
+milestone: agent-mechanisms-2026-12
+epic: execution-core
+kind: chore
+priority: P1
+status: pending
+depends_on:
+- V588-001
+- V588-002
+- V580-012
+languages:
+- go
+- python
+- yaml
+- markdown
+goal: Give authors a working delegation pattern in which the successor can perform the assigned job from its own allowed inputs, including after correction of a rejected selection.
+demonstration: Compare a known document copy performed directly by the Server with a pinned choice between copying an assigned document and asking a Worker to summarize it. In a separate Router example, dispatch a bounded follow-up within one prepared Stage.
+context:
+  authority: On 2026-12-23 the user requested backlog tasks for reusable agent tools, memory, artifacts and control transfer, including how they work together and where support is missing. The proposed examples use existing routing modes. The 2026-12-15 decision selected terminal handoff to the Scheduler. This task does not add general nested agents or arbitrary continuation.
+  proposal: docs/proposals/0074-agent-mechanisms.md
+  specification:
+  - docs/spec/configuration/workflows.md#WFL-R108
+  - docs/spec/configuration/workflows.md#WFL-R113
+  - docs/spec/tools/toolsets.md#TLS-R50
+  - docs/spec/execution/planners.md#PLN-R9
+  - docs/spec/execution/server-operations.md#SOP-R13
+  - docs/spec/execution/worker.md#WRK-R210
+  - docs/spec/execution/scheduler.md#SCH-R114
+  finding: A local tool returns to its caller, a Router selects a prepared Worker within a Stage and a terminal call saves a decision before the Scheduler advances. The closed selector delegates strings and declared inputs, not an arbitrary previous conversation. V580-012 already handles bounded argument correction.
+  decision: Use the direct operation when there is no meaningful choice. Keep the agent choice only when the caller can name multiple admissible outcomes. Convey durable content through fixed input mappings, short intent through the open task argument and recovery through the existing decision revision.
+scope:
+  in:
+  - A runnable routing comparison on fixed neutral inputs, a minimal author checklist and diagnostics for the first unsatisfied prerequisite.
+  - Direct tool and operation, Router scope and a legal model-selected agent or Workflow call with its ordinary join.
+  out:
+  - New selector kinds, implicit transfer of caller tools, arbitrary private outputs as child inputs, keeping a parent slot waiting or reactivating proposals for general resume.
+requirements:
+- id: R1
+  text: Document who receives the result and who may continue on each route. For each child input link the caller alias to the pinned original. Test a caller-only decoy and a child missing a required capability even when the objective mentions it.
+- id: R2
+  text: Use an actual persisted decision, with different outcomes for an unknown alias, an oversized open field corrected within the existing allowance and a response mixing a read and a terminal action. Reject invalid selections before child effects.
+- id: R3
+  text: Test a duplicate delivery after decision storage. Reconcile by the existing receipt and scheduled transition, preserving the original child and arguments. Distinguish tool acceptance, Stage acceptance, child execution and joined publication.
+- id: R4
+  text: Use equal neutral source data. Compare model and tool call counts, duplicated payload bytes and slot occupancy by observed transitions. Do not equate scripted routing with learned routing quality.
+acceptance_criteria:
+- id: A1
+  given: The same document under each legal route
+  when: A fixed copy or delegated summary is requested
+  then: The direct operation needs no model. The intended child gets the exact declared material and task. No unselected tool or private caller instruction is inherited.
+- id: A2
+  given: A malformed, mixed, corrected or redelivered choice
+  when: The system handles the decision at the Worker and Scheduler boundaries
+  then: Invalid choices cause no child work. The corrected accepted choice reaches one joined result. Recovery keeps the recorded revision instead of selecting again.
+- id: A3
+  given: A child without an indispensable capability
+  when: The example is checked and compared with Router dispatch
+  then: The report distinguishes an unmet permission, missing input and an unsuccessful child. The guide identifies the least complex legal route and where control returns.
+tests:
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentRoutingContracts|TestWorkflowActionAcrossProductionProcesses|TestWorkflowCallAcrossProductionProcesses)$'
+  type: behavioral
+  covers:
+  - A1
+  - A2
+  - A3
+- command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_action_completion.py tests/test_tool_arguments.py
+  type: behavioral
+  covers:
+  - A2
+- command: python3 scripts/check_release_verify_graph.py
+  type: structural
+  covers:
+  - A3
+- command: Review docs/guides/agent-routing.md against the fixture, stated limits and expected outcomes.
+  type: manual
+  covers:
+  - A3

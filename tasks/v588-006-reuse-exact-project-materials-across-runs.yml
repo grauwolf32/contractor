@@ -1,0 +1,79 @@
+schema_version: '1.0'
+id: V588-006
+taskline: true
+affected_paths:
+- docs/guides/agent-material-reuse.md
+- tests/e2e/agent_project_material_reuse_test.go
+- tests/e2e/testdata/agent-material-reuse/**
+title: Reuse exact Project materials across Runs
+milestone: agent-mechanisms-2026-12
+epic: projects-artifacts
+kind: chore
+priority: P2
+status: pending
+depends_on:
+- V588-003
+- V588-004
+- V583-001
+languages:
+- go
+- yaml
+- markdown
+goal: Let an owner hand a completed document and selected working context to another Run, reproduce an older decision and deliberately compare it with a newer version.
+demonstration: Run A publishes the reviewed timetable. Run B receives an explicit selection of its retained output and an approved context file. After a later Project edit, B reproduces the original decision and a newly selected Run C uses the correction.
+context:
+  authority: On 2026-12-23 the user requested backlog tasks for reusable agent tools, memory, artifacts and control transfer, including how they work together and where support is missing. The three-Run example and small manifest are proposals to qualify existing Project material paths. No implicit Project memory or automatic publication of notes is approved.
+  proposal: docs/proposals/0074-agent-mechanisms.md
+  specification:
+  - docs/spec/artifacts/artifact-store.md#ART-R75
+  - docs/spec/artifacts/artifact-store.md#ART-R77
+  - docs/spec/artifacts/artifact-store.md#ART-R99
+  - docs/spec/artifacts/artifact-store.md#ART-R143
+  - docs/spec/tools/memory.md#MEM-R103
+  - docs/spec/execution/server-operations.md#SOP-R18
+  - docs/spec/execution/server-operations.md#SOP-R44
+  finding: A Run artifact, a Project material, a Run-local fork and an explicitly exported Memory snapshot can contain identical text with different identity and retention. Content equality alone cannot establish provenance or authorization.
+  decision: Prepare ordinary exact inputs for known roles and a material set only for a variable selection. Use the existing manifest on the named path to check content, preserving the original Project reference separately. Prefer one declared input for a single document.
+scope:
+  in:
+  - A reproducible example of Project publication, explicit selection and readback after Project head changes using ordinary Runs.
+  - Compare named slots with the existing material-set consumer document-compose@3. Verify retained owner relationships under the documented deletion rules.
+  out:
+  - Silent latest reads, privileged cross-Run lookups, an automatic Memory archive, new manifests, retention changes or access to unrelated Project materials.
+requirements:
+- id: R1
+  text: Use an ordinary disposable Project with a third unassigned decoy. Separate what the owner explicitly published from a private draft and an optional intentionally exported note snapshot. Prove a new Run has no access to the prior live notebook.
+- id: R2
+  text: Capture original selection, Project revision, local fork, digest, type and length from the existing authorized APIs. Keep identical content with distinct provenance distinct. Exercise exact and subset checks on named inputs separately from material sets.
+- id: R3
+  text: Move a head after admission and exercise the real retained-source deletion or documented hold. A missing required revision, altered manifest or unauthorized selection cannot silently select a replacement. Demonstrate cleanup only in the fixture Project.
+- id: R4
+  text: Provide a decision table for what to keep as mutable notes, frozen working artifacts or explicitly reusable Project materials. Document how to start a new Run on the old or the new inputs.
+acceptance_criteria:
+- id: A1
+  given: A retained output and later Project revision
+  when: B uses its prepared selection and C starts with an explicit replacement
+  then: B reads the original bytes and C the corrected bytes. Neither inherits hidden notes or the decoy. Provenance remains reconstructible independently of content equality.
+- id: A2
+  given: A malformed comparison, absent mandatory source and a source deletion attempt
+  when: Admission, verification and retention checks run
+  then: Each response follows the owning contract. No changed version is substituted, no digest is treated as authority and existing holds remain effective.
+- id: A3
+  given: One named input path and one material-set path
+  when: A new owner follows the example
+  then: The public readback and guide identify which inputs actually crossed Runs, which must be reselected and which state was lost.
+tests:
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentProjectMaterialReuse|TestWorkflowMaterialSetsAcrossProductionProcesses|TestDocumentMergeAcrossProjectRuns)$'
+  type: behavioral
+  covers:
+  - A1
+  - A2
+  - A3
+- command: python3 scripts/check_release_verify_graph.py
+  type: structural
+  covers:
+  - A3
+- command: Review docs/guides/agent-material-reuse.md against the fixture, stated limits and expected outcomes.
+  type: manual
+  covers:
+  - A3

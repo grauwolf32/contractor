@@ -1,4 +1,5 @@
 schema_version: "1.0"
+tracker_format: versioned-tasks-v1
 
 project:
   name: contractor-v2
@@ -8,6 +9,13 @@ project:
     Python.
 
 execution_policy:
+  require_implementation_commit: true
+  taskline: >-
+    Follow .agents/skills/manage-project-tasks/SKILL.md and the project templates.
+    Check make tasks-active and make tasks-explain ID=<id> before claiming work.
+    Resolve open decisions before starting. Taskline manages assignees, checkpoints
+    and structured completion evidence. Use make tasks-check to validate the records
+    and the generated backlog.
   current_delivery_focus: >-
     User decision 2026-12-19 resumes V61-001 through V61-009 at P2. First prove a test-only
     Workflow mixing one local function and read-only docs-lookup through the pinned LiteLLM
@@ -495,12 +503,15 @@ execution_policy:
 
 milestones:
   - id: agent-mechanisms-2026-12
-    exit_task: V587-010
+    exit_task: V588-010
     outcome: >-
       Workflow authors can follow an assigned material through tool use,
       working notes, delegation and publication into another Run. Verified
       examples distinguish supported combinations, missing context, incorrect
       bindings and gaps that need a product decision.
+  - id: agent-task-coordination
+    exit_task: V587-001
+    outcome: Agents coordinate task claims, handoffs and verification across linked worktrees.
   - id: independent-data-research-2026-12
     exit_task: V585-001
     outcome: >-

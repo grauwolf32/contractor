@@ -113,6 +113,21 @@ through [Stage completion and recovery](docs/spec/overview.md#stage-completion).
 [Configuration catalog](configs/README.md) · [Specification](docs/spec/README.md) ·
 [Testing](docs/testing/README.md) · [All documentation](docs/README.md)
 
+## Taskline
+
+Use the repository's [Taskline skill](.agents/skills/manage-project-tasks/SKILL.md) with
+[Contractor conventions](.agents/skills/manage-project-tasks/references/versioned.md).
+Run `make tasks-active`, `make tasks-ready` or `make tasks-stats` to inspect linked
+worktrees and `make tasks-explain ID=V587-001` to inspect a task. `make tasks-check`
+validates the tracker and generated backlog. After manual edits run `make tasks-backlog`.
+
+For writes, use the locked Runtime Python environment and a filled
+[Contractor template](tasks/templates/). From the repository root run
+`runtime/.venv/bin/python .agents/skills/manage-project-tasks/scripts/taskctl.py --help`.
+See the [command guide](.agents/skills/manage-project-tasks/references/commands.md) for
+claims, checkpoints, handoff and completion evidence. Follow [AGENTS.md](AGENTS.md)
+for test scope and delivery.
+
 ## Repository map
 
 | Path | Contents |

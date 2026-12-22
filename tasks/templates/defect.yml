@@ -4,7 +4,9 @@
 # a quarter of the fixes in the 2026-10 review were partial because only the
 # reported path was changed.
 schema_version: "1.0"
-id: VNN-NNN
+id: VNN-NNN  # For taskctl new --from-file, leave this field empty.
+taskline: true
+affected_paths: []  # Relative paths or globs such as internal/example/**.
 title: "<Imperative fix, e.g. Collect co-batched verification checks of one finding proposal>"
 # Reuse the epic's open milestone; do not declare a milestone per defect.
 milestone: "<delivery slice>"
@@ -42,7 +44,7 @@ acceptance_criteria:
   - id: A3
     text: "<the regression test fails on the unfixed code>"
 tests:
+  # Record the observed failure and fix in completion.regression.before and after.
   - command: "CONTRACTOR_TEST_DATABASE_URL=<disposable-db> go test -count=1 ./internal/<package>"
-    covers: [A1, A2, A3]
-  - command: make lint
+    type: behavioral
     covers: [A1, A2, A3]
