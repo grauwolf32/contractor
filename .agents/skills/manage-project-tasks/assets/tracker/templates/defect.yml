@@ -1,0 +1,36 @@
+# Describe the observed failure and every sibling path in scope.
+# At completion include regression.before and regression.after in the evidence file.
+schema_version: "1.0"
+id: ""
+title: ""
+epic: ""
+kind: defect
+priority: P2
+status: pending
+depends_on: []
+affected_paths: []  # Relative paths or patterns such as ui/**. Claim sets assignee.
+# Add introduced_by: KNOWN-TASK-ID when history establishes the cause.
+goal: ""
+context:
+  specification: []
+  finding: ""
+  reproduction: ""
+  siblings: []
+  provenance: ""
+scope:
+  in: []
+  out: []
+requirements:
+  - id: R1
+    text: ""
+acceptance_criteria:
+  - id: A1
+    given: ""
+    when: ""
+    then: ""
+  - id: A2
+    text: "A regression check fails before the fix and passes after it on the failing boundary."
+tests:
+  - command: ""
+    type: behavioral
+    covers: [A1, A2]
