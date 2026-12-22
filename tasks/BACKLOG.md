@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-150 open tasks: 28 in progress, 109 pending, 4 partial, 9 deferred. 2520 finished: 2495 completed, 25 archived.
+149 open tasks: 27 in progress, 109 pending, 4 partial, 9 deferred. 2521 finished: 2496 completed, 25 archived.
 
 ## In progress
 
@@ -38,7 +38,6 @@ the epics are in [epics.yml](epics.yml).
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
 | [V588-001](v588-001-trace-a-reviewed-document-from-assigned-inputs-to-project-output.yml) | workflows | chore | P1 | Trace a reviewed document from assigned inputs to Project output |
 | [V588-002](v588-002-compare-tools-and-skills-exposed-to-each-agent-role.yml) | planner-worker | chore | P1 | Compare tools and Skills exposed to each agent role |
-| [V588-009](v588-009-show-workflow-materials-and-shared-memory-between-stages.yml) | ui | feature | P2 | Show Workflow materials and shared Memory between stages |
 
 ## Pending
 
@@ -239,7 +238,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-001, V588-002, V588-003, V588-004, V588-005, V588-006, V588-007, V588-008, V588-009 | Verify agent composition and identify missing capabilities |
+| [V588-010](v588-010-verify-agent-composition-and-identify-missing-capabilities.yml) | chore | P2 | V588-001, V588-002, V588-003, V588-004, V588-005, V588-006, V588-007, V588-008 | Verify agent composition and identify missing capabilities |
 
 ## Partial (non-blocking)
 
@@ -288,7 +287,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 67 | 74 | 150 | 103 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
-| Web UI (`ui`) | 3 | 99 | 110 | 58 | 121 |
+| Web UI (`ui`) | 2 | 99 | 110 | 58 | 121 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 75 | 25 | 58 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |

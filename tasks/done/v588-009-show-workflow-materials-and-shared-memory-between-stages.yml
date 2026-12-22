@@ -11,7 +11,7 @@ milestone: agent-mechanisms-2026-12
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V564-203
 languages:
@@ -89,3 +89,14 @@ tests:
   - A2
   - A3
 assignee: codex/agent-mechanisms
+completion:
+  summary: Exact Workflow details show the resolved session, material and Memory namespaces, input aliases, results and Project eligibility. Closed stages defer rendering. UI 1.34.3. TypeScript, focused ESLint and specification checks passed.
+  verified_at: '2026-12-23'
+  tests:
+  - command: cd ui && corepack pnpm exec vitest run src/routes/workflows/workflows.test.tsx src/routes/workflows/data-flow.test.tsx
+    result: passed
+    evidence: 49 Vitest checks passed across the two named files, covering 145 stages, unavailable inventory, late navigation, default names and explicit aliases.
+  - command: cd ui && corepack pnpm exec playwright test e2e/workflow-data-flow.spec.ts
+    result: passed
+    evidence: The repository browser gate built the UI in a temporary directory and ran the named Playwright file. All six Chromium combinations passed at 390 and 1440 px in light, dark and black themes. No extra reads on expansion.
+implementation_commit: a0be9fc6a80a444fa20cf03fc21dc1c230f29f83
