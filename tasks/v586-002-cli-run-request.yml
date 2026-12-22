@@ -6,7 +6,7 @@ epic: api-contracts
 kind: defect
 introduced_by: V583-001
 priority: P1
-status: pending
+status: in_progress
 depends_on:
 - V586-001
 languages:

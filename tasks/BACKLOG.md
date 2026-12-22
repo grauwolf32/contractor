@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 26 in progress, 108 pending, 4 partial, 9 deferred. 2510 finished: 2485 completed, 25 archived.
+146 open tasks: 26 in progress, 107 pending, 4 partial, 9 deferred. 2511 finished: 2486 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V586-001](v586-001-lease-during-shutdown.yml) | execution-core | defect | P1 | Keep lease loss observable throughout Server shutdown |
+| [V586-002](v586-002-cli-run-request.yml) | api-contracts | defect | P1 | Validate Run request files against their selected scope |
 
 ## Pending
 
@@ -208,7 +208,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-017](v411-017-pentest-api-cli.yml) | feature | P1 | V411-016 | Expose HTTP engagement setup and results through existing API and CLI |
-| [V586-002](v586-002-cli-run-request.yml) | defect | P1 | V586-001 | Validate Run request files against their selected scope |
 
 ### PostgreSQL persistence and schema (`persistence`)
 
@@ -265,7 +264,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 13 | 76 | 115 | 74 | 158 |
+| Run execution core (`execution-core`) | 12 | 76 | 115 | 74 | 158 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 71 | 150 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 2 | 28 | 23 | 6 | 55 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |

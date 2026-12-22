@@ -6,7 +6,8 @@ epic: execution-core
 kind: defect
 introduced_by: V107-001
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 3c81cf66d235a7599e63f7aa54772638c165bd8d
 depends_on: []
 languages:
 - go
@@ -41,3 +42,7 @@ tests:
   - A1
   - A2
   - A3
+verification: >-
+  The listed Go selection passed with -v and no skips on a disposable PostgreSQL 17.11 database.
+  The test holds both connections through signal cancellation and ends the owning database
+  session. A separate ownership context preserves the second cause until shutdown is joined.
