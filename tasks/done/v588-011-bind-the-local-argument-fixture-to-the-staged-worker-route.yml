@@ -9,7 +9,7 @@ milestone: agent-mechanisms-2026-12
 epic: quality
 kind: defect
 introduced_by: V577-001
-status: in_progress
+status: completed
 priority: P1
 depends_on: []
 languages:
@@ -41,3 +41,14 @@ tests:
   covers:
   - A1
 assignee: codex/agent-mechanisms
+completion:
+  summary: The offline argument fixture now uses the staged Worker route and retains its dedicated limits.
+  verified_at: '2026-12-23'
+  tests:
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^TestRuntimeGuidanceAcrossProductionProcesses$/^http-and-audit-argument-contracts$'
+    result: passed
+    evidence: One process root and the selected local HTTP argument case passed on disposable PostgreSQL without skips.
+  regression:
+    before: TestRuntimeGuidanceAcrossProductionProcesses/http-and-audit-argument-contracts stopped during initial catalog loading because engagement_fixture_worker@1 had no deployed inference route.
+    after: The identical subtest reached the local observer and passed the structured and exact payload checks.
+implementation_commit: f4078dc31ee76c6dab4717da02fff0e46da619d4

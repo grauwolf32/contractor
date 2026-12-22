@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-151 open tasks: 29 in progress, 109 pending, 4 partial, 9 deferred. 2519 finished: 2494 completed, 25 archived.
+150 open tasks: 28 in progress, 109 pending, 4 partial, 9 deferred. 2520 finished: 2495 completed, 25 archived.
 
 ## In progress
 
@@ -39,7 +39,6 @@ the epics are in [epics.yml](epics.yml).
 | [V588-001](v588-001-trace-a-reviewed-document-from-assigned-inputs-to-project-output.yml) | workflows | chore | P1 | Trace a reviewed document from assigned inputs to Project output |
 | [V588-002](v588-002-compare-tools-and-skills-exposed-to-each-agent-role.yml) | planner-worker | chore | P1 | Compare tools and Skills exposed to each agent role |
 | [V588-009](v588-009-show-workflow-materials-and-shared-memory-between-stages.yml) | ui | feature | P2 | Show Workflow materials and shared Memory between stages |
-| [V588-011](v588-011-bind-the-local-argument-fixture-to-the-staged-worker-route.yml) | quality | defect | P1 | Bind the local argument fixture to the staged Worker route |
 
 ## Pending
 
@@ -293,4 +292,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 75 | 25 | 58 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |
-| Quality, CI and process (`quality`) | 17 | 3 | 51 | 193 | 37 |
+| Quality, CI and process (`quality`) | 16 | 3 | 51 | 193 | 37 |
