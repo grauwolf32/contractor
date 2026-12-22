@@ -7,7 +7,7 @@ kind: defect
 introduced_by: V587-001
 taskline: true
 priority: P3
-status: in_progress
+status: completed
 depends_on:
 - V587-001
 languages:
@@ -49,3 +49,17 @@ progress:
   - Both render paths failed the reproduction before the fix and passed afterward.
   next_action: Check the final task diff and verify recorded delivery.
   updated_at: '2026-12-22T22:11:49.923058+00:00'
+completion:
+  summary: Both YAML writers avoid automatic wrapping within the supported file size. Taskline commit 5cd34a9910f61bb81c1b6b4e842fe3758c90ca4c passed 40 local server tests and 44 UI tests without skips. The two skill trees match.
+  verified_at: '2026-12-23'
+  regression:
+    before: Both new and edited long plain values failed the trailing whitespace test with ruamel.yaml 0.19.1.
+    after: The same test passed both paths and preserved comments and two significant spaces in a literal block.
+  tests:
+  - command: python -m unittest discover -s .agents/skills/manage-project-tasks/scripts
+    result: passed
+    evidence: All 29 tests passed in the Runtime environment with no skips including both YAML writers.
+  - command: make tasks-check
+    result: passed
+    evidence: The checker verified all 2659 task records and the generated backlog. All 11 native checker tests passed.
+implementation_commit: 4b76be6bcfe79c284906c3de13d50e08110526c6
