@@ -553,6 +553,24 @@ describe("Workflow overview and Run drawer", () => {
     expect(screen.getByRole("dialog", { name: "Configure Run" })).toBeVisible();
   });
 
+  it("restores editing after a definite Run rejection", async () => {
+    const reply = deferred<Response>();
+    const { user } = renderRunForm(
+      <WorkflowRunForm workflow={{ ...workflow, inputs: {} }} />,
+      { [CREATE_RUN]: () => reply.promise },
+    );
+    const field = screen.getByLabelText(/^objective/i);
+    await user.type(field, "first");
+    await user.click(
+      screen.getByRole("button", { name: "Start Workflow Run" }),
+    );
+    await waitFor(() => expect(field).toBeDisabled());
+    await act(async () => reply.resolve(failure(400, "invalid_request")));
+    await waitFor(() => expect(field).toBeEnabled());
+    await user.type(field, " edited");
+    expect(field).toHaveValue("first edited");
+  });
+
   it("protects pending submission and preserves the exact retry identity after reopening", async () => {
     const noInputs = { ...first, parameters: {}, inputs: {} };
     let rejectSubmission: (error: Error) => void = () => {};
@@ -780,6 +798,8 @@ describe("Workflow routes", () => {
         expect(
           screen.getByRole("button", { name: "Starting Project Run…" }),
         ).toBeDisabled();
+        expect(await screen.findByLabelText(/^objective/i)).toBeDisabled();
+        expect(screen.getByLabelText(/^source/i)).toBeDisabled();
         await act(async () =>
           firstResponse.reject(new TypeError("response lost after reopening")),
         );
@@ -932,6 +952,11 @@ describe("Workflow routes", () => {
         screen.getByRole("button", { name: /^Start (Project )?Workflow Run$/ }),
       );
       await waitFor(() => expect(submissions).toHaveLength(1));
+      const sent = screen.getByLabelText(/^objective/i);
+      expect(sent).toBeDisabled();
+      expect(screen.getByLabelText(/^source/i)).toBeDisabled();
+      await user.type(sent, " changed");
+      expect(sent).toHaveValue("Original request");
       const success = () =>
         resolveSubmission(
           json(

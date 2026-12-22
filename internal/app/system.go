@@ -43,7 +43,7 @@ func (g backgroundRunnerGroup) Run(ctx context.Context) error {
 // stops and the Scheduler drains. This lets in-flight allocation cleanup finish
 // before Runtime Agent control and Artifact routes disappear.
 func ServeSystem(
-	ctx context.Context,
+	ctx, ownership context.Context,
 	publicListener net.Listener,
 	privateListener net.Listener,
 	shutdownTimeout time.Duration,
@@ -82,9 +82,9 @@ func ServeSystem(
 	// reported its exit first. Close servers, not only their listen sockets:
 	// the former also retire already accepted connections.
 	leaseLossDone := make(chan struct{})
-	stopLeaseLoss := context.AfterFunc(ctx, func() {
+	stopLeaseLoss := context.AfterFunc(ownership, func() {
 		defer close(leaseLossDone)
-		if errors.Is(context.Cause(ctx), errControlPlaneLeaseLost) {
+		if errors.Is(context.Cause(ownership), errControlPlaneLeaseLost) {
 			cancelScheduler()
 			_ = publicServer.Close()
 			_ = privateServer.Close()

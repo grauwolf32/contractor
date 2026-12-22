@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import ssl
 from pathlib import Path
@@ -317,5 +318,63 @@ def test_cancelled_client_does_not_close_a_neighbor_using_the_same_tls_proxy(tmp
                     first.close(deadline=deadline()), second.close(deadline=deadline())
                 )
                 await adapter.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("sse", [False, True])
+@pytest.mark.parametrize("phase", ["initialize", "tools/list", "tools/call"])
+@pytest.mark.parametrize("failure", [httpx.ReadError, httpx.ReadTimeout])
+def test_interrupted_response_preserves_discovery_and_dispatch_outcomes(sse, phase, failure):
+    class Interrupted(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b'data: {"jsonrpc":' if sse else b'{"jsonrpc":'
+            raise failure(SECRET)
+
+    class InterruptResponse(httpx.AsyncHTTPTransport):
+        async def handle_async_request(self, request):
+            response = await super().handle_async_request(request)
+            if request.method == "POST" and json.loads(request.content)["method"] == phase:
+                await response.aclose()
+                return httpx.Response(200, headers=response.headers, stream=Interrupted())
+            return response
+
+    async def scenario() -> None:
+        async with MCPFixture(sse=sse, stateful=False) as server:
+            owner = create_owner(
+                configuration(server.url), ["search"], transport=InterruptResponse(trust_env=False)
+            )
+            dispatched = phase == "tools/call"
+            try:
+                if dispatched:
+                    await owner.prepare(deadline=deadline())
+                with pytest.raises(MCPError) as caught:
+                    if dispatched:
+                        await owner.call("search", {"query": "once"}, deadline=deadline())
+                    else:
+                        await owner.prepare(deadline=deadline())
+                assert caught.value.code == ("outcome_unknown" if dispatched else "transport_error")
+                assert caught.value.retryable == (not dispatched)
+                assert sum(r["rpc"] == phase for r in server.requests) == 1
+            finally:
+                await owner.close(deadline=deadline())
+            assert owner.closed
+
+    asyncio.run(scenario())
+
+
+def test_malformed_discovery_body_remains_permanent() -> None:
+    async def scenario() -> None:
+        async with MCPFixture(stateful=False) as server:
+            server.raw_response = b'{"jsonrpc":'
+            owner = create_owner(configuration(server.url), ["search"])
+            try:
+                with pytest.raises(MCPError) as caught:
+                    await owner.prepare(deadline=deadline())
+                assert caught.value.code == "protocol_error"
+                assert not caught.value.retryable
+            finally:
+                await owner.close(deadline=deadline())
+            assert owner.closed
 
     asyncio.run(scenario())

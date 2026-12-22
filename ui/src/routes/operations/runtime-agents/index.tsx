@@ -34,7 +34,7 @@ export function RuntimeAgentListRoute() {
   });
   const bindings = useQuery({
     queryKey: queryKeys.operations.runtimeLabels.list(),
-    queryFn: () => listAllRuntimeLabels(api),
+    queryFn: ({ signal }) => listAllRuntimeLabels(api, { signal }),
   });
   const items = principals.data?.items ?? [];
   const allOnline = items

@@ -34,29 +34,33 @@ class _BoundedStream(httpx.AsyncByteStream):
     async def __aiter__(self) -> AsyncIterator[bytes]:
         size = 0
         tail = b""
-        async for chunk in self._stream:
-            self._owner.observe_bytes(len(chunk))
-            # Account for event boundaries before passing any bytes to the SSE
-            # decoder. A single unterminated line/event cannot grow its buffer.
-            if self._sse:
-                data = tail + chunk
-                size -= len(tail)
-                previous = 0
-                for boundary in re.finditer(rb"\r\n\r\n|\n\n|\r\r", data):
-                    size += boundary.end() - previous
+        try:
+            async for chunk in self._stream:
+                self._owner.observe_bytes(len(chunk))
+                # Account for event boundaries before passing any bytes to the SSE
+                # decoder. A single unterminated line/event cannot grow its buffer.
+                if self._sse:
+                    data = tail + chunk
+                    size -= len(tail)
+                    previous = 0
+                    for boundary in re.finditer(rb"\r\n\r\n|\n\n|\r\r", data):
+                        size += boundary.end() - previous
+                        if size > MAX_MESSAGE_BYTES:
+                            self._owner.reject("message_too_large")
+                        previous = boundary.end()
+                        size = 0
+                    size += len(data) - previous
                     if size > MAX_MESSAGE_BYTES:
                         self._owner.reject("message_too_large")
-                    previous = boundary.end()
-                    size = 0
-                size += len(data) - previous
-                if size > MAX_MESSAGE_BYTES:
-                    self._owner.reject("message_too_large")
-                tail = data[max(previous, len(data) - 3) :]
-            else:
-                size += len(chunk)
-                if size > MAX_MESSAGE_BYTES:
-                    self._owner.reject("message_too_large")
-            yield chunk
+                    tail = data[max(previous, len(data) - 3) :]
+                else:
+                    size += len(chunk)
+                    if size > MAX_MESSAGE_BYTES:
+                        self._owner.reject("message_too_large")
+                yield chunk
+        except HTTP_TRANSPORT_ERRORS as error:
+            # The SDK reads the body after handle_async_request has returned.
+            raise self._owner.transport_failure(error) from None
 
     async def aclose(self) -> None:
         await self._stream.aclose()
@@ -124,19 +128,25 @@ class MCPHTTPTransport(httpx.AsyncBaseTransport):
             self.failure = MCPError(error.code, retryable=error.retryable)
             raise self.failure from None
         except HTTP_TRANSPORT_ERRORS as error:
-            cause = error
-            tls_rejection = False
-            for _ in range(8):
-                tls_rejection = tls_rejection or isinstance(cause, ssl.SSLCertVerificationError)
-                if cause.__cause__ is None:
-                    break
-                cause = cause.__cause__
-            self.failure = MCPError(
-                "tls_rejected" if tls_rejection else "transport_error", retryable=not tls_rejection
-            )
-            raise self.failure from None
+            raise self.transport_failure(error) from None
         except Exception:
             self.reject("protocol_error")
+
+    def transport_failure(self, error: Exception) -> MCPError:
+        if not self.discovery:
+            self.failure = MCPError("outcome_unknown")
+            return self.failure
+        cause = error
+        tls_rejection = False
+        for _ in range(8):
+            tls_rejection = tls_rejection or isinstance(cause, ssl.SSLCertVerificationError)
+            if cause.__cause__ is None:
+                break
+            cause = cause.__cause__
+        self.failure = MCPError(
+            "tls_rejected" if tls_rejection else "transport_error", retryable=not tls_rejection
+        )
+        return self.failure
 
     async def _send(self, request: httpx.Request) -> httpx.Response:
         if (

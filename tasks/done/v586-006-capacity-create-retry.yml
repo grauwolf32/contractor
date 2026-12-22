@@ -1,0 +1,50 @@
+schema_version: '1.0'
+id: V586-006
+title: Reconcile transient capacity fixture failures before replay
+milestone: contractor-single-server-scale
+epic: quality
+kind: chore
+introduced_by: V572-001
+priority: P2
+status: completed
+implementation_commit: b96ddbede19ffd4255a875b2fd67a7f5085be1c5
+depends_on:
+- V586-005
+languages:
+- go
+goal: Keep the capacity smoke test accurate across retryable create errors and a lost successful reply.
+context:
+  authority: User request 2026-12-23 to implement seven review findings in order, step 6.
+  environment: Disposable loopback PostgreSQL and a task-owned CONTRACTOR_CAPACITY_REPORT_DIR.
+  review: Local review of a5fa14638
+  severity: medium
+  finding: tests/e2e/capacity_smoke_test.go:281,297 expects nested errors unlike internal/httpapi/public/errors.go:99
+    and simulates loss only on attempt zero.
+  siblings: >-
+    The capacity fixture creates held, mixed and independent Runs with the same helper. Ordinary
+    API clients already use the public error shape. Only the smoke driver injects lost replies.
+scope:
+  in:
+  - Decode the public error shape, reject malformed or permanent errors and respect retry bounds. Simulate
+    loss on first acceptance with one request body and key.
+  - Add regression coverage on the affected path.
+  out:
+  - No throughput baseline or changes to pending V572 acceptance.
+acceptance_criteria:
+- id: A1
+  text: HTTP 503 then 202 then replay succeeds with one Run ID. Invalid or permanent responses stop immediately.
+- id: A2
+  text: The real process capacity smoke path still produces a valid report.
+- id: A3
+  text: Exercise the original failure with a regression test that distinguishes the reviewed code.
+tests:
+- command: go test -count=1 -tags=e2e -timeout=10m ./tests/e2e -run '^TestCapacity(SmokeProcess|Create)'
+  covers:
+  - A1
+  - A2
+  - A3
+verification: >-
+  Ran the listed tagged Go selection with -json through scripts/release_test_reports.py run and
+  verify-capacity-smoke on disposable PostgreSQL 17 with Server, two Runtimes and a local fixture
+  Gateway. All seven create response cases and three ten-Run scenarios passed without skips. This
+  verifies the smoke report only, leaving V572-001 and V572-002 unchanged.

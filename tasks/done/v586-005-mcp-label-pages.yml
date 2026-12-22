@@ -1,0 +1,61 @@
+schema_version: '1.0'
+id: V586-005
+title: Bound and validate complete Runtime label reads in MCP setup
+milestone: toolset-runtime-configuration
+epic: ui
+kind: defect
+introduced_by: V61-008
+priority: P2
+status: completed
+implementation_commit: 23f6892f6e4e3c6808fa5e3cbe32668ca2c38b06
+depends_on:
+- V586-004
+languages:
+- typescript
+goal: Report incomplete MCP coverage when Runtime labels cannot be read in full.
+context:
+  authority: User request 2026-12-23 to implement seven review findings in order, step 5.
+  review: Local review of a5fa14638
+  severity: medium
+  finding: ui/src/routes/workflows/run-form-inventories.ts:101 bypasses the common page limit. run-form.tsx:312
+    treats a missing continuation as complete.
+  siblings: >-
+    Operations and MCP setup require complete Runtime label inventories. Ordinary Runtime pickers
+    page on demand. A lost-response replay must retain its original request even if current labels
+    change.
+scope:
+  in:
+  - Use the shared complete reader with cancellation for required MCP. Preserve ordinary incremental picking,
+    retained values, reload and exact replay under UI-R197 and UI-R265.
+  - Add regression coverage on the affected path.
+  out:
+  - No changes to Server limits, label resolution or MCP authority.
+acceptance_criteria:
+- id: A1
+  text: Missing or repeated cursors and remaining pages after page 20 block new submission and show unavailable
+    coverage.
+- id: A2
+  text: A valid final page, retry after failure and ordinary manual paging still work.
+- id: A3
+  text: Exercise the original failure with a regression test that distinguishes the reviewed code.
+tests:
+- command: cd ui && corepack pnpm exec vitest run src/api/pages.test.ts src/routes/workflows/mcp-connections.test.tsx
+    src/routes/workflows/mcp-return.test.tsx src/routes/workflows/workflows.test.tsx
+  covers:
+  - A1
+  - A2
+  - A3
+- command: >-
+    cd ui && corepack pnpm exec vitest run src/api/pages.test.ts
+    src/routes/workflows/mcp-connections.test.tsx src/routes/workflows/mcp-return.test.tsx
+    src/routes/workflows/workflows.test.tsx src/api/runtime-labels.test.ts
+    src/api/operations.test.ts src/routes/operations/operations.test.tsx
+    src/routes/operations/runtime-configs/configuration.test.tsx
+    src/routes/operations/runtime-configs/mcp-setup.test.tsx
+  covers: [A1, A2, A3]
+verification: >-
+  The original form failed all three invalid continuation cases. Vitest passed 158 cases over
+  nine files including Operations consumers, cancellation, reload, exact replay and the 20-page
+  boundary. Updated stale Operations label fixtures to include the required summary. TypeScript,
+  ESLint and all six mocked MCP Chromium journeys passed in light, dark and black at 390 and 1440
+  px.

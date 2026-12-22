@@ -176,6 +176,23 @@ func (lease *controlPlaneLease) attachPrivate(listener net.Listener) error {
 	return nil
 }
 
+// A process signal cancels startup and initiates a graceful drain. Keep the
+// lease probe and its cause independent until the last active component stops.
+// The first cancellation of the process context would mask a later lease loss.
+func (lease *controlPlaneLease) monitor(process context.Context) (active, ownership context.Context, stop func()) {
+	active, cancelActive := context.WithCancelCause(process)
+	ownership, cancelOwnership := context.WithCancelCause(context.WithoutCancel(process))
+	done := lease.watch(ownership, func(err error) {
+		cancelOwnership(err)
+		cancelActive(err)
+	})
+	return active, ownership, func() {
+		cancelOwnership(nil)
+		cancelActive(nil)
+		<-done
+	}
+}
+
 func (lease *controlPlaneLease) watch(ctx context.Context, cancel context.CancelCauseFunc) <-chan struct{} {
 	done := make(chan struct{})
 	go func() {

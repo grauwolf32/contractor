@@ -291,7 +291,9 @@ export class RunDraftMemoryStore {
 
   replaceState(entry: RunDraftEntry, state: RunDraftState): boolean {
     const internal = this.#entries.get(entry.key);
-    if (internal !== entry || !entry.current) return false;
+    // A pending form is read-only even for selections started before submit.
+    if (internal !== entry || !entry.current || entry.submission === "pending")
+      return false;
     entry.state = cloneState(state);
     entry.meaningful =
       entry.submission !== "idle" ||

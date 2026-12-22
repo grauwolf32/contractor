@@ -288,9 +288,12 @@ async function collectAllPages<T>(
     page: { hasMore: boolean; nextCursor?: string };
   }>,
   what: string,
+  options: Pick<CursorPageRequest, "signal"> = {},
 ): Promise<{ items: T[]; page: { hasMore: false } }> {
-  const items = await loadCompletePages(what, (cursor) =>
-    load(cursor === undefined ? {} : { cursor }),
+  const items = await loadCompletePages(
+    what,
+    (cursor) => load(cursor === undefined ? options : { ...options, cursor }),
+    options,
   );
   return { items, page: { hasMore: false } };
 }
@@ -797,10 +800,12 @@ export async function listRuntimeLabels(
 
 export function listAllRuntimeLabels(
   api: PublicAPI,
+  options: Pick<CursorPageRequest, "signal"> = {},
 ): Promise<RuntimeLabelPage> {
   return collectAllPages(
     (request) => listRuntimeLabels(api, request),
     "The Runtime label list",
+    options,
   );
 }
 

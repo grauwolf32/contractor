@@ -51,6 +51,11 @@ type testProjects interface {
 	projectstore.EditStore
 }
 
+type testRuntimeConfigs interface {
+	RuntimeConfigManagement
+	runservice.RuntimeBindingReader
+}
+
 type testRuntimeCredentials interface {
 	RuntimeCredentialManagement
 	projectstore.EditCredentialGuard
@@ -79,7 +84,7 @@ type testServices struct {
 	ConfigurationPublisher ConfigurationPublisher
 	Credentials            resolved.CredentialLookup
 	ManagedCredentials     testManagedCredentials
-	RuntimeConfigs         RuntimeConfigManagement
+	RuntimeConfigs         testRuntimeConfigs
 	RuntimeCredentials     testRuntimeCredentials
 	RuntimeAgentPrincipals RuntimeAgentPrincipalManagement
 

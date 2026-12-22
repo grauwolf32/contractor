@@ -1,0 +1,56 @@
+schema_version: '1.0'
+id: V586-004
+title: Protect pending Run drafts from unsubmitted edits
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V46-001
+priority: P2
+status: completed
+implementation_commit: 180d503f682ed386d42181b5be3e1ef0dc4deba2
+depends_on:
+- V586-003
+languages:
+- typescript
+goal: Prevent edits during a pending submission from being silently lost on success.
+context:
+  authority: User request 2026-12-23 to implement seven review findings in order, step 4.
+  review: Local review of a5fa14638
+  severity: medium
+  finding: ui/src/routes/workflows/run-form.tsx:385 and ui/src/run-drafts/memory.ts:292 allow a new value
+    in the submitted draft generation and discard it after HTTP 202.
+  siblings: >-
+    Standalone and Project forms share their in-memory store across navigation. Late selection
+    callbacks must obey the same lock as visible controls. An explicit replacement owns a new
+    generation.
+scope:
+  in:
+  - Freeze editable controls and state mutations for the pending draft, including late selections and reopened
+    forms. Preserve exact replay and replacement draft isolation under UI-R80.
+  - Add regression coverage on the affected path.
+  out:
+  - No persistent draft storage or change to Server idempotency.
+acceptance_criteria:
+- id: A1
+  text: A delayed POST preserves the submitted values through resolution for standalone and Project setup.
+- id: A2
+  text: Definite failure restores editing. Confirmed and ambiguous responses retain their existing key and
+    navigation rules.
+- id: A3
+  text: Exercise the original failure with a regression test that distinguishes the reviewed code.
+tests:
+- command: cd ui && corepack pnpm exec vitest run src/routes/workflows/workflows.test.tsx src/run-drafts/validation.test.ts
+  covers:
+  - A1
+  - A2
+  - A3
+- command: >-
+    cd ui && corepack pnpm exec vitest run src/routes/workflows/workflows.test.tsx
+    src/run-drafts/validation.test.ts src/run-drafts/memory.test.ts
+    src/run-drafts/idempotency.test.ts src/run-drafts/provider.test.tsx
+  covers: [A1, A2, A3]
+verification: >-
+  Six regression scenarios failed before the change. Vitest passed 73 cases across workflows,
+  validation, memory, idempotency and provider. ESLint, TypeScript and 15 mocked Chromium tests
+  in run-drafts and mcp-connections passed, including 390 px and three themes. A temporary lock
+  preserves the existing replacement and retry identities without creating another draft.

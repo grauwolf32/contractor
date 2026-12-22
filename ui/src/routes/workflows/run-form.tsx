@@ -310,8 +310,8 @@ function WorkflowRunFormBody({
     selected: draft.runtimeLabels,
     bindings: mcpBindings,
     complete:
-      !inventories.runtimeLabelInventory.isPending &&
-      !inventories.runtimeLabelInventory.hasNextPage,
+      inventories.runtimeLabelInventory.isSuccess &&
+      !inventories.runtimeLabelInventory.isFetching,
     failed: inventories.runtimeLabelInventory.isError,
   });
   const preview = useModelPreview(
@@ -578,124 +578,135 @@ function WorkflowRunFormBody({
         </p>
       )}
 
-      {launchMaterial &&
-        Object.entries(initialArtifactSelections ?? {}).map(([name, value]) =>
-          value === artifactOptionKey(launchMaterial.artifact) &&
-          draft.artifactSelections[name] !== value &&
-          !draft.materialSets[name]?.some((m) => m.key === value) ? (
-            <div key={name} className="run-draft-notice" role="status">
-              <p>This draft uses a different selection for {name}.</p>
-              <Button
-                size="sm"
-                disabled={pending || unresolvedStored.has(name)}
-                onClick={() =>
-                  workflow.inputs[name]?.materialSet
-                    ? state.selectMembers(
-                        name,
-                        [{ key: value, reviewed: false }],
-                        [launchMaterial],
-                      )
-                    : state.selectArtifact(name, value, launchMaterial, false)
-                }
-              >
-                Use {value}
-              </Button>
-            </div>
-          ) : null,
+      <fieldset className="run-draft-fields" disabled={pending} inert={pending}>
+        {launchMaterial &&
+          Object.entries(initialArtifactSelections ?? {}).map(
+            ([name, value]) =>
+              value === artifactOptionKey(launchMaterial.artifact) &&
+              draft.artifactSelections[name] !== value &&
+              !draft.materialSets[name]?.some((m) => m.key === value) ? (
+                <div key={name} className="run-draft-notice" role="status">
+                  <p>This draft uses a different selection for {name}.</p>
+                  <Button
+                    size="sm"
+                    disabled={pending || unresolvedStored.has(name)}
+                    onClick={() =>
+                      workflow.inputs[name]?.materialSet
+                        ? state.selectMembers(
+                            name,
+                            [{ key: value, reviewed: false }],
+                            [launchMaterial],
+                          )
+                        : state.selectArtifact(
+                            name,
+                            value,
+                            launchMaterial,
+                            false,
+                          )
+                    }
+                  >
+                    Use {value}
+                  </Button>
+                </div>
+              ) : null,
+          )}
+        {draft.repeat === undefined ? null : (
+          <RepeatRunReview
+            repeat={draft.repeat}
+            error={errors.repeatReview}
+            onReviewed={state.setRepeatReviewed}
+          />
         )}
-      {draft.repeat === undefined ? null : (
-        <RepeatRunReview
-          repeat={draft.repeat}
-          error={errors.repeatReview}
-          onReviewed={state.setRepeatReviewed}
-        />
-      )}
 
-      <InputFields
-        workflow={workflow}
-        presentation={presentation}
-        projectId={projectId}
-        draft={draft}
-        errors={errors}
-        inventories={inventories}
-        isCurrent={() => draftStore.isCurrent(draftEntry)}
-        onSelect={state.selectArtifact}
-        onMembers={state.selectMembers}
-        unresolvedStored={unresolvedStored}
-        onStoredSelectionChanged={storedSelectionChanged}
-        onConfirm={state.confirmArtifact}
-      />
-      {requiredParameters.length > 0
-        ? parameterFields(requiredParameters, "Required parameters")
-        : null}
-      {optionalParameters.length > 0 ? (
-        <details
-          className="run-draft-disclosure workflow-optional-parameters"
-          open={optionalParametersOpen}
-          onToggle={(event) =>
-            setOptionalParametersOpen(event.currentTarget.open)
+        <InputFields
+          workflow={workflow}
+          presentation={presentation}
+          projectId={projectId}
+          draft={draft}
+          errors={errors}
+          inventories={inventories}
+          isCurrent={() =>
+            draftStore.isCurrent(draftEntry) &&
+            draftEntry.submission !== "pending"
           }
-        >
-          <summary>
-            <span className="run-draft-disclosure-title">
-              <strong>Optional parameters</strong>
-              <small>Keep omitted unless needed</small>
-            </span>
-            <span className="run-draft-disclosure-status">
-              {optionalParameters.length}
-            </span>
-          </summary>
-          {parameterFields(optionalParameters, "Optional strings")}
-        </details>
-      ) : null}
+          onSelect={state.selectArtifact}
+          onMembers={state.selectMembers}
+          unresolvedStored={unresolvedStored}
+          onStoredSelectionChanged={storedSelectionChanged}
+          onConfirm={state.confirmArtifact}
+        />
+        {requiredParameters.length > 0
+          ? parameterFields(requiredParameters, "Required parameters")
+          : null}
+        {optionalParameters.length > 0 ? (
+          <details
+            className="run-draft-disclosure workflow-optional-parameters"
+            open={optionalParametersOpen}
+            onToggle={(event) =>
+              setOptionalParametersOpen(event.currentTarget.open)
+            }
+          >
+            <summary>
+              <span className="run-draft-disclosure-title">
+                <strong>Optional parameters</strong>
+                <small>Keep omitted unless needed</small>
+              </span>
+              <span className="run-draft-disclosure-status">
+                {optionalParameters.length}
+              </span>
+            </summary>
+            {parameterFields(optionalParameters, "Optional strings")}
+          </details>
+        ) : null}
 
-      <MCPConnections
-        draftIdentity={draftEntry.identity}
-        requirements={workflow.mcpRequirements}
-        selected={draft.runtimeLabels}
-        bindings={mcpBindings}
-        coverage={mcpCoverage}
-        onRetry={() => {
-          void inventories.runtimeLabelInventory.refetch();
-        }}
-        onChange={(update) => {
-          change("runtimeLabels", update);
-          clearError("runtimeLabels");
-        }}
-      />
+        <MCPConnections
+          draftIdentity={draftEntry.identity}
+          requirements={workflow.mcpRequirements}
+          selected={draft.runtimeLabels}
+          bindings={mcpBindings}
+          coverage={mcpCoverage}
+          onRetry={() => {
+            void inventories.runtimeLabelInventory.refetch();
+          }}
+          onChange={(update) => {
+            change("runtimeLabels", update);
+            clearError("runtimeLabels");
+          }}
+        />
 
-      <div className="run-draft-advanced-heading">
-        <div>
-          <p className="eyebrow">Optional setup</p>
-          <h4>Advanced settings</h4>
+        <div className="run-draft-advanced-heading">
+          <div>
+            <p className="eyebrow">Optional setup</p>
+            <h4>Advanced settings</h4>
+          </div>
+          <p>
+            Keep these collapsed to use the published Workflow and Runtime
+            defaults.
+          </p>
         </div>
-        <p>
-          Keep these collapsed to use the published Workflow and Runtime
-          defaults.
-        </p>
-      </div>
 
-      <RuntimePlacement
-        selected={draft.runtimeLabels}
-        errors={errors}
-        inventories={inventories}
-        open={runtimeOptionsOpen}
-        onOpenChange={setRuntimeOptionsOpen}
-        onChange={(update) => {
-          change("runtimeLabels", update);
-          clearError("runtimeLabels");
-        }}
-      />
-      <RunMetadata
-        labels={draft.metadataLabels}
-        labelInput={draft.metadataLabelInput}
-        errors={errors}
-        editor={state.metadataLabels}
-        open={metadataOptionsOpen}
-        onOpenChange={setMetadataOptionsOpen}
-      />
+        <RuntimePlacement
+          selected={draft.runtimeLabels}
+          errors={errors}
+          inventories={inventories}
+          open={runtimeOptionsOpen}
+          onOpenChange={setRuntimeOptionsOpen}
+          onChange={(update) => {
+            change("runtimeLabels", update);
+            clearError("runtimeLabels");
+          }}
+        />
+        <RunMetadata
+          labels={draft.metadataLabels}
+          labelInput={draft.metadataLabelInput}
+          errors={errors}
+          editor={state.metadataLabels}
+          open={metadataOptionsOpen}
+          onOpenChange={setMetadataOptionsOpen}
+        />
 
-      {!retryRequest && <ModelPreview preview={preview} />}
+        {!retryRequest && <ModelPreview preview={preview} />}
+      </fieldset>
       {mutation.error === null ||
       (mutation.error instanceof PublicAPIError &&
         mutation.error.status === 412) ? null : (
