@@ -3,7 +3,7 @@
 import csv
 
 from panels import ENV
-from selection import CONTROLS, FIELDS, PRIMARY, ROUTES, budget, passed, quality
+from selection import CONTROLS, FIELDS, PRIMARY, ROUTES, budget, passed, quality, worst
 
 
 def tag(p):
@@ -38,13 +38,7 @@ def leaderboard(path, policies, totals, frozen):
         )
         for rank, i in enumerate(frozen["order"], 1):
             p, rows = policies[i], totals[i]
-            metrics = [quality(row, frozen["worlds"]) for row in rows[: len(PRIMARY)]]
-            r = min(k[0] for k in metrics)
-            q = (
-                min(k[1] for k in metrics)
-                if all(k[1] is not None for k in metrics)
-                else None
-            )
+            r, q = worst(rows, frozen["worlds"])
             writer.writerow(
                 [
                     rank,

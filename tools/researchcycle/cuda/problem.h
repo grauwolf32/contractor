@@ -112,11 +112,6 @@ struct Start {
     DEVICE bool blocked(int x) const { return excluded[x / 32] & (1u << (x % 32)); }
 };
 
-struct Prefix {
-    Event log[11];
-    int length;
-    double initialError;
-};
 struct Context { double clash, known, error; };
 
 struct Prediction {

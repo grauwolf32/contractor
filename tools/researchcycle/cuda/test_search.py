@@ -20,6 +20,7 @@ from panels import (
     digest,
     read_json,
     save_json,
+    simulate,
 )
 from prepare import encode
 from sampling import DEVELOP, TRANSFER, project
@@ -33,6 +34,7 @@ from selection import (
     order_key,
     passed,
     quality,
+    worst,
 )
 from study import (
     HERE,
@@ -70,13 +72,29 @@ class Ranking(unittest.TestCase):
         high = [[90, 2, 36, 1]] * 8
         weak = high.copy()
         weak[5] = [76, 0, 52, 0]
-        self.assertEqual(choose([BASE, FLOW], [weak, high], 1)[0], 1)
+        self.assertEqual(choose([BASE, FLOW], [weak, high], 1), ([1, 0], 1))
         weak[5], weak[6] = weak[6], weak[5]
-        self.assertEqual(choose([BASE, FLOW], [weak, high], 1)[0], 0)
+        self.assertEqual(choose([BASE, FLOW], [weak, high], 1), ([0, 1], 2))
         short = (4, *BASE[1:])
-        self.assertEqual(choose([BASE, short], [high, high], 1)[0], 1)
+        self.assertEqual(choose([BASE, short], [high, high], 1), ([1, 0], 2))
         self.assertEqual(budget(BASE), 648568)
         self.assertEqual(budget(short), 414208)
+
+    def test_exact_minima_with_empty_publications_and_invalid_stress(self):
+        strong = [95, 4, 29, 1]
+        low_recall = [78, 0, 50, 1]
+        low_precision = [80, 9, 39, 0]
+        rows = [strong, low_precision, low_recall] + [strong] * 5
+        self.assertEqual(
+            worst(rows, 1), (quality(low_recall, 1)[0], quality(low_precision, 1)[1])
+        )
+        for i in range(6):
+            empty = rows.copy()
+            empty[i] = [0, 0, 128, 0]
+            self.assertEqual(worst(empty, 1), (0, None))
+        rows[-1] = [95, 4, 29, 2]
+        with self.assertRaises(ValueError):
+            worst(rows, 1)
 
     def test_world_grouping(self):
         rows = [[0, 0, 0, 0] for _ in range(8)]
@@ -268,6 +286,55 @@ class Replay(unittest.TestCase):
         self.assertTrue((stats[1, :, 0] > 0).all())
         self.assertEqual(len({s.tobytes() for s in stats}), len(rows))
         self.assertEqual(self.evaluate([rows[1]]), stats[1].tobytes())
+
+    def test_all_paths_and_irregular_batches(self):
+        # Nine paths are active at once. Exercise repeated paths after a
+        # group boundary, uneven cut counts and a final different prefix.
+        rows = [
+            (4, 2, route, replan, 1, 1, 50)
+            for route in range(5)
+            for replan in range(2)
+            if (route, replan) != (1, 1)
+        ]
+        rows.insert(1, (*rows[0][:-1], 49))
+        rows += [rows[0], rows[3], (8, -1, 4, 1, 0, 1, 50)]
+        single = {row: self.evaluate([row]) for row in set(rows)}
+        self.assertEqual(self.evaluate(rows), b"".join(single[row] for row in rows))
+
+    def test_pipeline_preserves_order_and_closes_on_consumer_error(self):
+        data = [
+            self.data,
+            encode("alternate", 92, *project(TRANSFER[1], 92)),
+            self.data,
+        ]
+        policy = [(0, 2, 0, 1, 1, 1, 50)]
+        expected = [self.evaluate(policy, item) for item in data]
+        self.assertNotEqual(expected[0], expected[1])
+        calls, observed = [], []
+
+        def load(i):
+            calls.append(("request", i))
+            return data[i]
+
+        def consume(i, raw, trace):
+            calls.append(("result", i))
+            self.assertEqual(i, len(observed))
+            self.assertFalse(trace)
+            observed.append(raw)
+
+        panel = SimpleNamespace(models=self.weights, projects=data, load=load)
+        for pause in (0, 1):
+            calls.clear()
+            observed.clear()
+            simulate(self.binary, panel, policy, consume, pause_ms=pause)
+            self.assertEqual(observed, expected)
+            self.assertEqual(calls[1], ("result", 0) if pause else ("request", 1))
+
+        def stop(*_):
+            raise RuntimeError("cancelled")
+
+        with self.assertRaisesRegex(RuntimeError, "cancelled"):
+            simulate(self.binary, panel, policy, stop)
 
 
 if __name__ == "__main__":

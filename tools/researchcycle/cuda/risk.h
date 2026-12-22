@@ -79,10 +79,11 @@ DEVICE inline double jointRisk(const Models &models, const Summary &summary, con
     return d.n == 160 ? models.joint.score(d.x) : -1;
 }
 
-DEVICE inline Prediction score(const Models &models, const Menu &m, const Start &s, const Context &ctx,
+DEVICE inline Prediction score(const Models &models, const Likelihood &likelihood,
+                               const Menu &m, const Start &s, const Context &ctx,
                                const Cells &c, const Event *h, int t, Leaders lead, const Prior &prior) {
     Summary summary{};
-    summarize(m,s,c,h,t,lead,summary);
+    summarize(m,s,c,h,t,lead,likelihood,summary);
     double old = splitRisk(models,s,summary,prior,h[t-2],h[t-1],t);
     double risk = jointRisk(models,summary,prior,h[t-2],h[t-1],ctx);
     return {lead.a,lead.b,lead.gap,old,risk};

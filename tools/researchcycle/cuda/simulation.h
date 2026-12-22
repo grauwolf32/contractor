@@ -2,16 +2,31 @@
 #include "risk.h"
 
 namespace cycles {
+// Immutable after the prefix kernel. Each route continues from its own copy.
+struct Prefix {
+    Event log[11];
+    int length;
+    double initialError;
+    Cells cells;
+    Votes votes;
+    Pair rank;
+    Snapshot observations;
+};
+
 DEVICE inline bool makePrefix(const Menu &m, const Source &src, const Start &s, int length, int margin,
-                              Cells &cells, Prefix &out) {
+                              Prefix &out) {
     out.length = length;
     for (int j = 0; j < length; ++j) {
         auto &e = out.log[j];
         e = next(m,s,out.log,j,margin,false);
         if (!answer(src,out.log,j,false) || s.blocked(e.point)) return false;
     }
-    cells.build(m,s,out.log,length,length);
-    auto top = leaders(m,s,cells).normal.a;
+    out.cells.build(m,s,out.log,length);
+    out.votes={};
+    out.votes.build(m,s,out.cells);
+    out.rank=leaders(s,out.votes);
+    out.observations=snapshot(m,out.cells,out.rank.normal);
+    auto top=out.rank.normal.a;
     for (int k = 0; k < s.distinct; ++k)
         if (s.id[k] == top) {
             out.initialError = double(s.loss[k]) / (64-s.skipped);
@@ -35,34 +50,34 @@ DEVICE inline Context context(const Start *s, const Prefix *p) {
 
 DEVICE inline bool finish(const Menu &m, const Source &src, const Start &s, const Prefix &p,
                           const Policy &path, const Context &ctx, const Models &models,
-                          Cells &cells, End &out) {
+                          const Likelihood &likelihood, Cells &cells, End &out) {
     Event history[13];
     const int n = p.length;
     for (int j = 0; j < n; ++j) history[j] = p.log[j];
-    Prior prior{};
+    Prior prior{p.rank.normal,p.observations,{}};
+    Votes votes=p.votes;
+    Pair rank=p.rank;
+    cells.n=p.cells.n;
+    for (int j=0; j<cells.n; ++j) cells.data[j]=p.cells.data[j];
     for (int step = 0; step < 2; ++step) {
         int t = n + step;
-        cells.build(m,s,history,t,n);
-        const auto rank = leaders(m,s,cells);
-        if (step == 0) {
-            prior.lead = rank.normal;
-            prior.observations = snapshot(m,cells,rank.normal);
-        } else prior.middle = rank.normal;
         history[t] = follow(m,s,cells,history,t,step,path.replan ? rank.robust : rank.normal,path);
         if (!answer(src,history,t,true)) return false;
         for (int k = 0; k < 8; ++k) if (history[t].point == m.held[k]) return false;
+        if (step && history[t].point == history[n].point) return false;
+        cells.add(history[t],true);
+        votes.certify(m,s,history[t]);
+        rank=leaders(s,votes);
+        if (!step) prior.middle=rank.normal;
     }
     out.first = history[n];
     out.second = history[n+1];
-    if (out.first.point == out.second.point) return false;
-    cells.build(m,s,history,n+2,n);
-    auto rank = leaders(m,s,cells);
-    out.normal = score(models,m,s,ctx,cells,history,n+2,rank.normal,prior);
+    out.normal = score(models,likelihood,m,s,ctx,cells,history,n+2,rank.normal,prior);
     if (rank.normal.a == rank.robust.a && rank.normal.b == rank.robust.b) {
         out.robust = out.normal;
         out.robust.gap = rank.robust.gap;
     } else {
-        out.robust = score(models,m,s,ctx,cells,history,n+2,rank.robust,prior);
+        out.robust = score(models,likelihood,m,s,ctx,cells,history,n+2,rank.robust,prior);
     }
     return out.normal.oldRisk >= 0 && out.normal.oldRisk <= 1 && out.normal.risk >= 0 &&
            out.normal.risk <= 1 && out.robust.oldRisk >= 0 && out.robust.oldRisk <= 1 &&

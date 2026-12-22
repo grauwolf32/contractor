@@ -63,7 +63,7 @@ def passed(t, w, worlds):
     return 5 * t > 4 * 96 * worlds and 7 * t > 93 * w
 
 
-def quality(row, worlds):
+def check_row(row, worlds):
     t, w, u, success = row
     require(
         all(type(x) is int and x >= 0 for x in row)
@@ -72,7 +72,29 @@ def quality(row, worlds):
         and success <= worlds,
         "invalid denominators",
     )
+
+
+def quality(row, worlds):
+    check_row(row, worlds)
+    t, w, *_ = row
     return (Fraction(t, 96 * worlds), Fraction(t, t + w) if t + w else None)
+
+
+def worst(rows, worlds):
+    # All environments share the recall denominator. Cross-multiply to
+    # compare precision exactly and construct just the two final fractions.
+    require(len(rows) == len(ENV), "missing environment")
+    for row in rows:
+        check_row(row, worlds)
+    fewest = 96 * worlds
+    right, published = 1, 1
+    for t, w, _, _ in rows[: len(PRIMARY)]:
+        fewest = min(fewest, t)
+        if t + w == 0 or t * published < right * (t + w):
+            right, published = t, t + w
+    return Fraction(fewest, 96 * worlds), (
+        Fraction(right, published) if published else None
+    )
 
 
 def inspect(rows, worlds):
@@ -95,11 +117,8 @@ def inspect(rows, worlds):
 
 def order_key(policy, rows, worlds):
     # Reject all rounded threshold comparisons. Empty publications cannot qualify.
-    require(len(rows) == len(ENV), "missing environment")
-    values = [quality(row, worlds) for row in rows]
-    main = values[: len(PRIMARY)]
-    r = min(v[0] for v in main)
-    p = min(v[1] or Fraction(0) for v in main)
+    r, precision = worst(rows, worlds)
+    p = precision or Fraction(0)
     tier = (
         2 if r > Fraction(4, 5) and p > Fraction(93, 100) else int(r > Fraction(4, 5))
     )
@@ -110,9 +129,10 @@ def order_key(policy, rows, worlds):
 
 def choose(policies, totals, worlds):
     require(len(totals) == len(policies) > 0 and worlds > 0, "selection size")
-    return sorted(
-        range(len(policies)), key=lambda i: order_key(policies[i], totals[i], worlds)
-    )
+    keys = [
+        order_key(p, rows, worlds) for p, rows in zip(policies, totals, strict=True)
+    ]
+    return sorted(range(len(keys)), key=keys.__getitem__), sum(k[0] == -2 for k in keys)
 
 
 def independent(development, transfer):
@@ -133,12 +153,10 @@ def add_counts(totals, rows):
     """Combine four linked worlds for each environment without changing the denominator."""
     require(len(rows) == 32, "wrong world count")
     for index, (t, w, u) in enumerate(rows):
-        require(
-            0 <= t <= 96 and w >= 0 and u >= 0 and t + w + u == 128,
-            "invalid project counts",
-        )
+        if not (0 <= t <= 96 and w >= 0 and u >= 0 and t + w + u == 128):
+            raise ValueError("invalid project counts")
         row = totals[index % 8]
         row[0] += t
         row[1] += w
         row[2] += u
-        row[3] += int(passed(t, w, 1))
+        row[3] += passed(t, w, 1)

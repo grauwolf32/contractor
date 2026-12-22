@@ -19,35 +19,54 @@ struct Point {
 struct Cells {
     Point data[45];
     int n;
-    DEVICE void build(const Menu &m, const Start &s, const Event *h, int t, int ordinary) {
+    DEVICE void add(const Event &r, bool independent) {
+        int j = 0;
+        while (j < n && data[j].x != r.point) ++j;
+        if (j == n) data[n++] = {0, r.point, Missing, Missing, Missing};
+        if (independent) data[j].fresh = Byte(r.y);
+        else data[j].later += Seed(1) << (4*r.y);
+    }
+    DEVICE void build(const Menu &m, const Start &s, const Event *h, int t) {
         n = 0;
         for (int j : s.order)
             data[n++] = {0, m.initial[j], s.first[j], s.known[j] ? Missing : s.second[j], Missing};
-        for (int i = 0; i < t; ++i) if (h[i].origin == i) {
-            const Event &r = h[i];
-            int j = 0;
-            while (j < n && data[j].x != r.point) ++j;
-            if (j == n) data[n++] = {0, r.point, Missing, Missing, Missing};
-            if (i < ordinary) data[j].later += Seed(1) << (4*r.y);
-            else data[j].fresh = Byte(r.y);
-        }
+        for (int i = 0; i < t; ++i) if (h[i].origin == i) add(h[i],false);
     }
 };
 
 struct Leaders { int a, b, gap, rawGap; };
 struct Pair { Leaders normal, robust; };
-DEVICE inline Pair leaders(const Menu &m, const Start &s, const Cells &c) {
-    int raw[8] = {}, weighted[8] = {};
-    for (int i = 0; i < s.distinct; ++i)
-        for (int j = 0; j < c.n; ++j) {
-            const Point &p = c.data[j];
-            int v = m.predict(s.id[i], p.x);
-            raw[i] += p.count(v);
-            weighted[i] += p.weight(v);
+
+struct Votes {
+    int raw[8], weighted[8];
+    DEVICE void build(const Menu &m, const Start &s, const Cells &c) {
+        for (int i = 0; i < s.distinct; ++i) {
+            int votes=0, weight=0;
+            for (int j = 0; j < c.n; ++j) {
+                const Point &p = c.data[j];
+                int v = m.predict(s.id[i], p.x);
+                votes += p.count(v);
+                weight += p.weight(v);
+            }
+            raw[i]=votes;
+            weighted[i]=weight;
         }
+    }
+    // The two certified measurements are independent, on distinct points.
+    // Their votes are outside the ordinary per-value cap even on a reread.
+    DEVICE void certify(const Menu &m, const Start &s, const Event &e) {
+        for (int i = 0; i < s.distinct; ++i) {
+            int hit = m.predict(s.id[i], e.point) == e.y;
+            raw[i] += hit;
+            weighted[i] += 4*hit;
+        }
+    }
+};
+
+DEVICE inline Pair leaders(const Start &s, const Votes &votes) {
     Pair result{};
     for (int mode = 0; mode < 2; ++mode) {
-        const int *scores = mode ? weighted : raw;
+        const int *scores = mode ? votes.weighted : votes.raw;
         int a = 0, b = 1;
         if (scores[b] > scores[a]) { a = 1; b = 0; }
         for (int j = 2; j < s.distinct; ++j) {
@@ -158,6 +177,22 @@ struct Summary {
     float extra[42];
 };
 
+// For fixed alphabet m the two exponents depend only on the differences
+// of counts at one point. There are two initial readings and at most
+// thirteen later readings. Preserve the original double operations.
+struct Likelihood {
+    static constexpr int Initial=2, Later=13, Width=2*Later+1;
+    static constexpr int Size=(2*Initial+1)*Width;
+    double terms[Size];
+    DEVICE void build(int i, int m) {
+        int a=i/Width-Initial, b=i%Width-Later;
+        terms[i]=pow(.85*(m-1)/.15,double(a))*pow(.94*(m-1)/.06,double(b))/(m-1);
+    }
+    DEVICE double term(int a, int b) const {
+        return terms[(a+Initial)*Width+b+Later];
+    }
+};
+
 // Likelihood ratios for three assumed rates of concealed copying. Only the
 // observed multiset enters this calculation. No true labels or noise rates.
 DEVICE inline void evidence(const Point &p, int y, int z, int m, Summary &s,
@@ -214,7 +249,7 @@ DEVICE inline void evidence(const Point &p, int y, int z, int m, Summary &s,
 }
 
 DEVICE inline void summarize(const Menu &m, const Start &s, const Cells &c, const Event *h,
-                             int t, Leaders lead, Summary &out) {
+                             int t, Leaders lead, const Likelihood &likelihood, Summary &out) {
     int *r = out.r;
     r[0] = lead.a; r[1] = lead.b; r[2] = lead.rawGap;
     r[5] = c.n - 32;
@@ -268,7 +303,7 @@ DEVICE inline void summarize(const Menu &m, const Start &s, const Cells &c, cons
             miss += p.count(v);
             int a = p.initial(v)-p.initial(y);
             int b = p.probes(v)+(p.fresh==v)-p.probes(y)-(p.fresh==y);
-            lr += pow(.85*(m.m-1)/.15,double(a))*pow(.94*(m.m-1)/.06,double(b))/(m.m-1);
+            lr += likelihood.term(a,b);
         }
         logp += log(.95+.05*lr);
         high = fmax(high,log(lr));

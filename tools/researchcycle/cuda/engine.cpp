@@ -16,6 +16,14 @@ namespace cycles {
 static_assert(sizeof(Case) == 411184 && sizeof(Models) == 9672 && sizeof(Policy) == 28);
 static_assert(sizeof(Counts) == 12);
 
+// Simple has no replan variant. A sorted search has at most nine paths
+// sharing a prefix, regardless of how many admission cuts are requested.
+constexpr int Paths = 2*Routes-1;
+struct Batch {
+    int size;
+    int begin[Paths+1]; // half-open policy intervals per path
+};
+
 struct Input {
     Case problem;
     Models models;
@@ -23,24 +31,29 @@ struct Input {
 };
 struct Workspace {
     Input in;
+    Likelihood likelihood;
     Start start[Rows];
     Prefix prefix[Rows];
     Context ctx[Groups];
-    Cells cells[Rows];
-    End result[Rows], reference[3*Rows];
+    Cells cells[Paths*Rows];
+    End result[Paths*Rows];
     Counts counts[MaxPolicies*Groups];
     Check checks[Rows];
-    int failure[Rows];
+    // Keep prefix and completion errors separate, with one writer per entry.
+    int failure[(Paths+1)*Rows];
 };
 
 KERNEL void init(Workspace *w) {
+    static_assert(Likelihood::Size<=Rows);
     ROWS(i, Rows) {
         const auto &c=w->in.problem;
+        if (i<Likelihood::Size) w->likelihood.build(i,c.alphabet);
         const auto m=menu(c,i);
         auto &s=w->start[i];
         observeStart(m,source(c,m,i),s);
         draft(m,s);
         w->failure[i] = s.distinct < 2;
+        for (int j=1;j<=Paths;++j) w->failure[j*Rows+i]=0;
     }
 }
 
@@ -50,7 +63,7 @@ KERNEL void prefix(Workspace *w, Policy policy) {
         const auto &c=w->in.problem;
         const auto m=menu(c,i);
         int n=policy.depth ? policy.depth : 10 + (c.priority[i%Goals] < 100);
-        if (!makePrefix(m,source(c,m,i),w->start[i],n,policy.margin,w->cells[i],w->prefix[i]))
+        if (!makePrefix(m,source(c,m,i),w->start[i],n,policy.margin,w->prefix[i]))
             w->failure[i] = 2;
     }
 }
@@ -61,28 +74,35 @@ KERNEL void contexts(Workspace *w) {
     }
 }
 
-KERNEL void complete(Workspace *w, Policy path, int record) {
-    ROWS(i, Rows) {
-        if (w->failure[i]) continue;
+KERNEL void complete(Workspace *w, Batch batch) {
+    ROWS(slot, batch.size*Rows) {
+        const int i=slot%Rows;
+        if (w->failure[i]) { w->result[slot]={}; continue; }
+        const Policy path=w->in.policies[batch.begin[slot/Rows]];
         const auto &c=w->in.problem;
         const auto m=menu(c,i);
         if (!finish(m,source(c,m,i),w->start[i],w->prefix[i],path,w->ctx[i/Goals],
-                    w->in.models,w->cells[i],w->result[i])) w->failure[i]=3;
-        if (record >= 0) w->reference[record*Rows+i]=w->result[i];
+                    w->in.models,w->likelihood,w->cells[slot],w->result[slot])) {
+            w->failure[Rows+slot]=3;
+            w->result[slot]={};
+        }
     }
 }
 
-KERNEL void reduce(Workspace *w, int first, int size) {
-    ROWS(i, size*Groups) {
-        w->counts[first*Groups+i] = count(w->in.problem.label,w->result+(i%Groups)*Goals,
-                                         w->in.policies[first+i/Groups]);
+KERNEL void reduce(Workspace *w, Batch batch) {
+    ROWS(i, (batch.begin[batch.size]-batch.begin[0])*Groups) {
+        const int index=batch.begin[0]+i/Groups;
+        int path=0;
+        while (index>=batch.begin[path+1]) ++path;
+        w->counts[index*Groups+i%Groups] = count(w->in.problem.label,
+            w->result+path*Rows+(i%Groups)*Goals,w->in.policies[index]);
     }
 }
 
 KERNEL void inspect(Workspace *w) {
     ROWS(i, Rows) {
         if (!w->failure[i])
-            trace(w->start[i],w->prefix[i],w->reference,w->in.problem.randomRank,i,w->checks[i]);
+            trace(w->start[i],w->prefix[i],w->result,w->in.problem.randomRank,i,w->checks[i]);
     }
 }
 
@@ -185,12 +205,17 @@ static int evaluate(const Input &in,int n,bool replay,Workspace &host,Session &s
             LAUNCH(Rows,prefix,w,path);
             LAUNCH(Groups,contexts,w);
         }
-        int j=i+1;
-        while (j<n && samePath(path,in.policies[j])) ++j;
-        if (j-i>MaxPathPolicies) return 1;
-        LAUNCH(Rows,complete,w,path,replay ? i : -1);
-        LAUNCH((j-i)*Groups,reduce,w,i,j-i);
-        i=j;
+        Batch batch{};
+        batch.begin[0]=i;
+        do {
+            int j=i+1;
+            while (j<n && samePath(in.policies[i],in.policies[j])) ++j;
+            if (j-i>MaxPathPolicies) return 1;
+            batch.begin[++batch.size]=j;
+            i=j;
+        } while (i<n && batch.size<Paths && samePrefix(path,in.policies[i]));
+        LAUNCH(batch.size*Rows,complete,w,batch);
+        LAUNCH((i-batch.begin[0])*Groups,reduce,w,batch);
     }
     if (replay) { LAUNCH(Rows,inspect,w); }
 #ifdef __CUDACC__
@@ -199,8 +224,8 @@ static int evaluate(const Input &in,int n,bool replay,Workspace &host,Session &s
     if (replay) REQUIRE_CUDA(cudaMemcpyAsync(host.checks,w->checks,sizeof(host.checks),cudaMemcpyDeviceToHost,session.stream));
     REQUIRE_CUDA(cudaStreamSynchronize(session.stream));
 #endif
-    for (int i=0;i<Rows;++i) if (host.failure[i]) {
-        fprintf(stderr,"trajectory %d failed at stage %d\n",i,host.failure[i]);
+    for (int i=0;i<(Paths+1)*Rows;++i) if (host.failure[i]) {
+        fprintf(stderr,"trajectory %d failed at stage %d\n",i%Rows,host.failure[i]);
         return 3;
     }
     return 0;

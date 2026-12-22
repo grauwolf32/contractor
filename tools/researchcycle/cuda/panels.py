@@ -129,11 +129,17 @@ def simulate(binary, panel, policies, consume, replay=False, pause_ms=0):
     ) as proc:
         try:
             proc.stdin.write(request)
+            # Only overlap host reduction with device work. The previous
+            # response is fully read before another case enters the engine.
+            pending = None
             for i in range(len(panel.projects)):
                 if i and pause_ms:
                     time.sleep(pause_ms / 1000)
                 proc.stdin.write(panel.load(i))
                 proc.stdin.flush()
+                if pending is not None:
+                    consume(i - 1, pending, b"")
+                    pending = None
                 size = len(policies) * 32 * 12
                 counts = proc.stdout.read(size)
                 check = proc.stdout.read(CHECK_BYTES) if replay else b""
@@ -141,7 +147,10 @@ def simulate(binary, panel, policies, consume, replay=False, pause_ms=0):
                     len(counts) == size and (not replay or len(check) == CHECK_BYTES),
                     f"incomplete simulation for basis {i}",
                 )
-                consume(i, counts, check)
+                if replay or pause_ms or i + 1 == len(panel.projects):
+                    consume(i, counts, check)
+                else:
+                    pending = counts
             proc.stdin.close()
             require(not proc.stdout.read(1) and proc.wait() == 0, "engine failure")
         finally:

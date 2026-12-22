@@ -30,7 +30,6 @@ from selection import (
     grid,
     independent,
     inspect,
-    order_key,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -106,11 +105,8 @@ def make_plan(dev, other, spec, tool):
 
 def selection(plan, totals, worlds):
     policies = grid(plan["grid"])
-    ordered = choose(policies, totals, worlds)
+    ordered, qualifying = choose(policies, totals, worlds)
     i = ordered[0]
-    qualifying = sum(
-        order_key(p, rows, worlds)[0] == -2 for p, rows in zip(policies, totals)
-    )
     return {
         "plan": digest(canonical(plan)),
         "scores": digest(canonical(totals)),
