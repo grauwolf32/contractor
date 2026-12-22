@@ -55,6 +55,18 @@ describe("RunDraftMemoryStore", () => {
     expect(otherVersion.kind).toBe("acquired");
   });
 
+  it("ignores a late selection until the pending request settles", () => {
+    const store = new RunDraftMemoryStore("owner-a");
+    const entry = acquired(store, "inspect");
+    const late = { ...entry.state, runtimeLabels: ["later"] };
+    store.setSubmission(entry, "pending");
+    expect(store.replaceState(entry, late)).toBe(false);
+    expect(entry.state.runtimeLabels).toEqual([]);
+    store.setSubmission(entry, "idle");
+    expect(store.replaceState(entry, late)).toBe(true);
+    expect(entry.state.runtimeLabels).toEqual(["later"]);
+  });
+
   it("releases pristine forms without retaining an empty draft", async () => {
     const store = new RunDraftMemoryStore("owner-a");
     const first = acquired(store, "inspect");

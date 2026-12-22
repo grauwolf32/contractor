@@ -45,6 +45,10 @@
   container-type: inline-size;
 }
 
+.run-draft .run-draft-fields {
+  display: contents;
+}
+
 .workflow-run-drawer .run-draft {
   padding: 0;
   border: 0;
