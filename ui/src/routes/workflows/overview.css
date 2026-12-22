@@ -79,6 +79,12 @@
   font-size: var(--text-md);
   line-height: 1.55;
 }
+.workflow-stage-facts,
+.workflow-agent-list li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .workflow-stage-facts dd {
   display: grid;
   gap: var(--space-0-5);
