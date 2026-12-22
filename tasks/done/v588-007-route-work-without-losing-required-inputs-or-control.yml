@@ -11,7 +11,7 @@ milestone: agent-mechanisms-2026-12
 epic: execution-core
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V588-001
 - V588-002
@@ -84,3 +84,20 @@ tests:
   covers:
   - A3
 assignee: codex/agent-mechanisms
+completion:
+  summary: Compared direct copy, terminal selection, a corrected child task and a Router subtask with persisted decisions and measured allocations.
+  verified_at: '2026-12-23'
+  tests:
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run '^(TestAgentRoutingContracts|TestWorkflowActionAcrossProductionProcesses|TestWorkflowCallAcrossProductionProcesses)$'
+    result: passed
+    evidence: Three selected process roots passed in focused invocations on disposable PostgreSQL. Routing used 0, 1, 2 and 3 allocations respectively. A duplicate request preserved child and decision. TestPostgresActionRecovery additionally passed before and after commit with a replaced decision head.
+  - command: cd runtime && uv run python -m pytest -q -ra -o addopts="" tests/test_action_completion.py tests/test_tool_arguments.py
+    result: passed
+    evidence: 88 passed, including fail-closed unknown action, mixed read and action suppression before execution and the bounded field correction.
+  - command: python3 scripts/check_release_verify_graph.py
+    result: passed
+    evidence: Release inventory covered 171 e2e roots with 120 process tests.
+  - command: Review docs/guides/agent-routing.md against the fixture, stated limits and expected outcomes.
+    result: passed
+    evidence: Compared the case table and permissions to the 0/1/7/6 scripted turns. Checked the distinction between an absent reader grant and an injected failure, and the Router capacity requirement.
+implementation_commit: 758ca0cafb503a2f1e7539bf77cea2c7a31a86ef
