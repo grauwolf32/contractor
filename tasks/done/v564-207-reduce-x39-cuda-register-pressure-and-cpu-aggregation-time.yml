@@ -9,7 +9,7 @@ epic: evals
 kind: chore
 introduced_by: V564-206
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V564-206
 languages:
@@ -73,3 +73,23 @@ progress:
   artifacts:
   - .local/research-cycles/cuda-x39-reduce
   updated_at: '2026-12-22T23:25:25.244135+00:00'
+completion:
+  summary: Isolated X39 model scoring, kept the scalar product loop bounded, tabulated common evidence ratios and aggregated validated development counts in the native host. Complete uses 144 registers per thread with zero reported spills, with a larger 2160-byte stack frame. Three paired 4860-policy comparisons on the same four development and four transfer projects measured a median 0.672 s versus 0.996 s. Timings and limitations are archived at .local/research-cycles/cuda-x39-reduce.
+  verified_at: '2026-12-23'
+  tests:
+  - command: CUPTI, ptxas and unprofiled small search comparison on gw-home
+    result: passed
+    evidence: Eight focused CUPTI traces on RTX 5090 with identical counts and no drops. Complete 35.35 to 15.50 ms for 972 policies. Total GPU 45.36 to 25.73 ms. Ten unprofiled commands verified identical results on 144 and 4860 policies. No 72 plus 72 run. Remote scratch removed.
+  - command: Local CPU aggregation benchmark on saved search results
+    result: passed
+    evidence: Five pairs on macOS using the same archived 622080 triples. Host input, aggregation and compression fell from 171.92 to 22.76 ms by median. Every replay reproduced the original scores, choice, packed counts and ranking.
+  - command: python3 -B -m unittest -q test_search.Ranking test_search.Replay
+    result: passed
+    evidence: All 19 targeted tests passed without skips, including 35610 table entries, maximum batch, invalid triples, all one-world thresholds, exact rational order, pipeline and offline recount. Ruff check and format passed.
+  - command: python3 -B study.py replay pilot && python3 -B study.py recount result
+    result: passed
+    evidence: CUDA and sanitized CPU matched 196608 pilot decisions. CPU matched 589824 additional decisions. Native tests and CPU small search passed ASan/UBSan. Both stored widths matched independent CPU results and recount.
+  - command: make tasks-check
+    result: passed
+    evidence: All 2662 task records and the generated backlog passed validation.
+implementation_commit: 0124c3259f9fa7423bd1d75cf6a61960c46f64e8
