@@ -164,3 +164,43 @@ it("collects all 201 safe connection summaries without fetching documents", asyn
   expect(page.items[200]?.label).toBe("docs-200");
   expect(requests).toHaveLength(5);
 });
+
+it("propagates cancellation through the last Runtime label page", async () => {
+  const controller = new AbortController();
+  const cause = new Error("picker closed");
+  let pages = 0;
+  let cancelled = false;
+  const api = new TestPublicAPI(
+    runtimeConfig,
+    vi.fn(async (input) => {
+      const request = input instanceof Request ? input : new Request(input);
+      pages++;
+      if (pages === 2) {
+        request.signal.addEventListener("abort", () => {
+          cancelled = true;
+        });
+        controller.abort(cause);
+      }
+      return new Response(
+        JSON.stringify({
+          items: [],
+          page:
+            pages === 1
+              ? { hasMore: true, nextCursor: "next" }
+              : { hasMore: false },
+        }),
+        {
+          headers: {
+            "content-type": "application/json",
+            "X-Contractor-API-Version": "contractor.public.v1",
+          },
+        },
+      );
+    }),
+  );
+  await expect(
+    listAllRuntimeLabels(api, { signal: controller.signal }),
+  ).rejects.toBe(cause);
+  expect(pages).toBe(2);
+  expect(cancelled).toBe(true);
+});

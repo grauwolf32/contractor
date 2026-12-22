@@ -197,12 +197,14 @@ export function RuntimePlacement({
             {errors.runtimeLabels}
           </p>
         )}
-        <LoadMoreButton
-          size="sm"
-          query={runtimeLabelInventory}
-          label="Load more Runtime labels"
-          pendingLabel="Loading Runtime labels…"
-        />
+        {"hasNextPage" in runtimeLabelInventory && (
+          <LoadMoreButton
+            size="sm"
+            query={runtimeLabelInventory}
+            label="Load more Runtime labels"
+            pendingLabel="Loading Runtime labels…"
+          />
+        )}
       </fieldset>
     </SettingsDisclosure>
   );

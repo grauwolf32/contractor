@@ -310,8 +310,8 @@ function WorkflowRunFormBody({
     selected: draft.runtimeLabels,
     bindings: mcpBindings,
     complete:
-      !inventories.runtimeLabelInventory.isPending &&
-      !inventories.runtimeLabelInventory.hasNextPage,
+      inventories.runtimeLabelInventory.isSuccess &&
+      !inventories.runtimeLabelInventory.isFetching,
     failed: inventories.runtimeLabelInventory.isError,
   });
   const preview = useModelPreview(

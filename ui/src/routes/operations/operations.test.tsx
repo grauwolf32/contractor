@@ -6,6 +6,7 @@ import type {
   RuntimeAgentPrincipal,
   RuntimeConfigAuthorDocument,
   RuntimeConfigResource,
+  RuntimeLabelBinding,
 } from "../../api/operations";
 import { createApplicationQueryClient } from "../../app/query-client";
 import { FakeEventSocket, renderApplication } from "../../test/application";
@@ -870,7 +871,8 @@ describe("Operations routes", () => {
       createdBy: "system",
       createdAt: "2026-08-31T12:00:00Z",
     };
-    const defaultBinding = {
+    const defaultBinding: RuntimeLabelBinding = {
+      summary: { mcp: { state: "absent" }, otherSections: [] },
       label: "default",
       config: baseResource.ref,
       revision: "1",
@@ -969,6 +971,10 @@ describe("Operations routes", () => {
           return preconditionFailed("Runtime label revision changed");
         }
         debugBinding = {
+          summary: {
+            mcp: { state: "absent" },
+            otherSections: ["worker.llmGateway.gateway", "worker.telemetry"],
+          },
           label: "debug",
           config: publishedResource!.ref,
           revision: "1",
@@ -1173,6 +1179,7 @@ describe("Operations routes", () => {
           items: [
             {
               label: "debug",
+              summary: { mcp: { state: "absent" }, otherSections: [] },
               config: { name: "debug", version: "1", digest },
               revision: "1",
               createdBy: "user_local",
@@ -1430,15 +1437,18 @@ describe("Runtime Agent cards", () => {
       state: "idle",
     },
   };
-  const bindings = ["default", "caido", "debug"].map((label) => ({
-    label,
-    config: { name: label, version: "1", digest },
-    revision: "1",
-    createdBy: "user_local",
-    createdAt: "2026-08-31T12:00:00Z",
-    updatedBy: "user_local",
-    updatedAt: "2026-08-31T12:00:00Z",
-  }));
+  const bindings = ["default", "caido", "debug"].map(
+    (label): RuntimeLabelBinding => ({
+      summary: { mcp: { state: "absent" }, otherSections: [] },
+      label,
+      config: { name: label, version: "1", digest },
+      revision: "1",
+      createdBy: "user_local",
+      createdAt: "2026-08-31T12:00:00Z",
+      updatedBy: "user_local",
+      updatedAt: "2026-08-31T12:00:00Z",
+    }),
+  );
 
   function readResponse(
     request: Request,

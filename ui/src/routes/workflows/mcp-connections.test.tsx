@@ -205,16 +205,12 @@ it("loads the 201st choice, preserves other labels and replays an ambiguous Run 
   });
   expect(Object.keys(submissions[0]!.body as object)).not.toContain("mcp");
   act(() => {
-    view.queryClient.setQueryData(queryKeys.operations.runtimeLabels.picker, {
-      pages: [
-        {
-          items: [binding("default", { state: "absent" })],
-          page: { hasMore: false },
-        },
-      ],
-      pageParams: [null],
-    });
+    view.queryClient.setQueryData(
+      queryKeys.operations.runtimeLabels.list(),
+      page([binding("default", { state: "absent" })]),
+    );
   });
+  await screen.findByText(/retained label is unavailable/i);
   await view.user.click(
     screen.getByRole("button", { name: "Retry same request" }),
   );
@@ -229,4 +225,101 @@ it("loads the 201st choice, preserves other labels and replays an ambiguous Run 
       (path) => path.includes("runtime-configs") || path.includes("/mcp"),
     ),
   ).toBe(false);
+});
+
+it.each([
+  ["missing", 1],
+  ["repeated", 2],
+  ["over limit", 20],
+  ["complete", 20],
+] as const)(
+  "checks MCP label pages before enabling start (%s)",
+  async (mode, expectedReads) => {
+    let reads = 0;
+    let recovered = false;
+    const view = renderWithAPI(
+      <RunDraftStoreContext.Provider value={new RunDraftMemoryStore("fixture")}>
+        <WorkflowRunForm
+          workflow={workflowResource("fixture", "1", {
+            mcpRequirements: requirements,
+          })}
+        />
+      </RunDraftStoreContext.Provider>,
+      {
+        server: fakeServer({
+          "GET /v1/operations/runtime-labels": ({ url }) => {
+            reads++;
+            if (recovered) {
+              expect(url.searchParams.has("cursor")).toBe(false);
+              return json(page([binding("default")]));
+            }
+            const items =
+              reads === 1
+                ? [binding("default")]
+                : [
+                    binding("item" + String(reads).padStart(3, "0"), {
+                      state: "absent",
+                    }),
+                  ];
+            if (mode === "missing")
+              return json({ items, page: { hasMore: true } });
+            const last = mode === "complete" ? 20 : 21;
+            return json(
+              page(
+                items,
+                reads === last
+                  ? undefined
+                  : mode === "repeated"
+                    ? "again"
+                    : String(reads),
+              ),
+            );
+          },
+        }),
+      },
+    );
+    const start = screen.getByRole("button", { name: "Start Workflow Run" });
+    expect(start).toBeDisabled();
+    if (mode !== "complete") {
+      const reload = await screen.findByRole("button", {
+        name: "Reload connection choices",
+      });
+      expect(reads).toBe(expectedReads);
+      expect(start).toBeDisabled();
+      recovered = true;
+      await view.user.click(reload);
+    }
+    await waitFor(() => expect(start).toBeEnabled());
+    expect(reads).toBe(expectedReads + Number(recovered));
+  },
+);
+
+it("keeps ordinary Runtime selection lazy and incremental", async () => {
+  let reads = 0;
+  const view = renderWithAPI(
+    <RunDraftStoreContext.Provider value={new RunDraftMemoryStore("fixture")}>
+      <WorkflowRunForm workflow={workflowResource("fixture", "1")} />
+    </RunDraftStoreContext.Provider>,
+    {
+      server: fakeServer({
+        "GET /v1/operations/runtime-labels": ({ url }) => {
+          reads++;
+          return url.searchParams.has("cursor")
+            ? json(page([binding("second")]))
+            : json(page([binding("default")], "next"));
+        },
+      }),
+    },
+  );
+  expect(reads).toBe(0);
+  await view.user.click(
+    screen.getByText("Runtime configuration", { selector: "strong" }),
+  );
+  const more = await screen.findByRole("button", {
+    name: "Load more Runtime labels",
+  });
+  expect(reads).toBe(1);
+  await view.user.click(more);
+  await screen.findByRole("checkbox", { name: /second/ });
+  expect(reads).toBe(2);
 });

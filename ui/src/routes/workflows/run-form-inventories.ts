@@ -1,11 +1,15 @@
 import { useProjectArtifactInventory } from "../projects/inventory";
-import { useInfiniteQuery, type QueryKey } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import {
+  useInfiniteQuery,
+  useQuery,
+  type QueryKey,
+} from "@tanstack/react-query";
+import { useMemo } from "react";
 
 import { listArtifacts, type ArtifactMetadata } from "../../api/artifacts";
 import { usePublicAPI } from "../../api/context";
 import type { components } from "../../api/generated/public";
-import { listRuntimeLabels } from "../../api/operations";
+import { listAllRuntimeLabels, listRuntimeLabels } from "../../api/operations";
 import { listProjectArtifacts } from "../../api/project-artifacts";
 import { queryKeys } from "../../api/query-keys";
 import type { WorkflowResource } from "../../api/workflows";
@@ -93,21 +97,19 @@ export function useRunFormInventories({
         query: inventory,
       }
     : pagedProjectArtifacts;
-  const runtimeLabels = usePickerPages(
+  const pagedLabels = usePickerPages(
     queryKeys.operations.runtimeLabels.picker,
     (request) => listRuntimeLabels(api, request),
-    runtimeOptionsOpen || requireMCP,
+    runtimeOptionsOpen && !requireMCP,
   );
-  useEffect(() => {
-    if (
-      requireMCP &&
-      runtimeLabels.query.hasNextPage &&
-      !runtimeLabels.query.isFetchingNextPage &&
-      !runtimeLabels.query.isError
-    ) {
-      void runtimeLabels.query.fetchNextPage();
-    }
-  }, [requireMCP, runtimeLabels.query]);
+  // MCP needs the complete label set. Only an ordinary picker can use
+  // incremental pages, which live under a different cache key.
+  const completeLabels = useQuery({
+    queryKey: queryKeys.operations.runtimeLabels.list(),
+    queryFn: ({ signal }) => listAllRuntimeLabels(api, { signal }),
+    enabled: requireMCP,
+  });
+  const labels = requireMCP ? completeLabels.data?.items : pagedLabels.items;
 
   // Retained metadata belongs to the input's scope, even if another scope
   // contains the same exact ref key. A missing loaded page does not drop it.
@@ -162,14 +164,14 @@ export function useRunFormInventories({
   ]);
   const explicitRuntimeLabels = useMemo(
     () =>
-      runtimeLabels.items
+      (labels ?? [])
         .filter((binding) => binding.label !== "default")
         .sort((left, right) => left.label.localeCompare(right.label)),
-    [runtimeLabels.items],
+    [labels],
   );
   const defaultRuntimeConfig = useMemo(
-    () => runtimeLabels.items.find((binding) => binding.label === "default"),
-    [runtimeLabels.items],
+    () => labels?.find((binding) => binding.label === "default"),
+    [labels],
   );
 
   return {
@@ -186,7 +188,7 @@ export function useRunFormInventories({
       (hasProjectInputs &&
         (projectArtifacts.query.isPending || (full && inventory.isError))) ||
       (hasUserInputs && userArtifacts.query.isPending),
-    runtimeLabelInventory: runtimeLabels.query,
+    runtimeLabelInventory: requireMCP ? completeLabels : pagedLabels.query,
     runtimeLabels: explicitRuntimeLabels,
     defaultRuntimeConfig,
   };

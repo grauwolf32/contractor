@@ -48,7 +48,7 @@ export function RuntimeConfigurationRoute() {
   });
   const labels = useQuery({
     queryKey: queryKeys.operations.runtimeLabels.list(),
-    queryFn: () => listAllRuntimeLabels(api),
+    queryFn: ({ signal }) => listAllRuntimeLabels(api, { signal }),
   });
   const credentials = useQuery({
     queryKey: queryKeys.operations.runtimeCredentials.list(credentialCursor),
