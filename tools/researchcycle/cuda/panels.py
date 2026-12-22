@@ -120,16 +120,28 @@ class Panel:
         )
 
 
-def simulate(binary, panel, policies, consume, replay=False, pause_ms=0):
+def simulate(
+    binary, panel, policies, consume, replay=False, pause_ms=0, min_right=None
+):
     require(1 <= len(policies) <= 16384, "policy count")
-    request = struct.pack("<ii", len(policies), replay) + panel.models
+    require(type(replay) is bool, "invalid replay mode")
+    development = min_right is not None
+    mode = 2 if development else int(replay)
+    request = struct.pack("<ii", len(policies), mode) + panel.models
     request += b"".join(struct.pack("<7i", *row) for row in policies)
+    if development:
+        require(
+            not replay and type(min_right) is bytes and len(min_right) == 129,
+            "invalid development request",
+        )
+        request += min_right
+    size = len(policies) * 32 * (2 if development else 12)
     with subprocess.Popen(
         [str(Path(binary).resolve())], stdin=subprocess.PIPE, stdout=subprocess.PIPE
     ) as proc:
         try:
             proc.stdin.write(request)
-            # Only overlap host reduction with device work. The previous
+            # Only overlap host processing with device work. The previous
             # response is fully read before another case enters the engine.
             pending = None
             for i in range(len(panel.projects)):
@@ -140,7 +152,6 @@ def simulate(binary, panel, policies, consume, replay=False, pause_ms=0):
                 if pending is not None:
                     consume(i - 1, pending, b"")
                     pending = None
-                size = len(policies) * 32 * 12
                 counts = proc.stdout.read(size)
                 check = proc.stdout.read(CHECK_BYTES) if replay else b""
                 require(
@@ -152,7 +163,13 @@ def simulate(binary, panel, policies, consume, replay=False, pause_ms=0):
                 else:
                     pending = counts
             proc.stdin.close()
+            totals = None
+            if development:
+                length = len(policies) * len(ENV) * 16
+                totals = proc.stdout.read(length)
+                require(len(totals) == length, "incomplete development totals")
             require(not proc.stdout.read(1) and proc.wait() == 0, "engine failure")
+            return totals
         finally:
             if proc.poll() is None:
                 proc.kill()

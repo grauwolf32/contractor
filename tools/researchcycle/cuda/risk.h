@@ -18,7 +18,7 @@ struct Design {
 
 // The 121-column risk model combines hidden and otherwise incorrect leaders.
 // Encode in the exact fitted order. No hidden data enter either design.
-DEVICE inline double splitRisk(const Models &models, const Start &s, const Summary &summary,
+MODEL_STAGE double splitRisk(const Models &models, const Start &s, const Summary &summary,
                                const Prior &prior, const Event &e, const Event &f, int length) {
     const auto *r = summary.r;
     const int gap=r[2], u=r[4], n=r[6], diff=r[14], twice=r[15], full=r[21];
@@ -52,7 +52,7 @@ DEVICE inline double splitRisk(const Models &models, const Start &s, const Summa
     return h + (1-h)*models.other.score(d.x);
 }
 
-DEVICE inline double jointRisk(const Models &models, const Summary &summary, const Prior &prior,
+MODEL_STAGE double jointRisk(const Models &models, const Summary &summary, const Prior &prior,
                                const Event &e, const Event &f, const Context &ctx) {
     const auto *r=summary.r;
     const auto *x=summary.extra;

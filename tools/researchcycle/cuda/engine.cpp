@@ -6,6 +6,7 @@
 #define KERNEL
 #define ROWS(i, n) for (int i = 0; i < (n); ++i)
 #endif
+#include "aggregation.h"
 #include "simulation.h"
 #include <cstddef>
 #include <cstdio>
@@ -47,6 +48,7 @@ KERNEL void init(Workspace *w) {
     static_assert(Likelihood::Size<=Rows);
     ROWS(i, Rows) {
         const auto &c=w->in.problem;
+        w->likelihood.buildRatios(i,c.alphabet);
         if (i<Likelihood::Size) w->likelihood.build(i,c.alphabet);
         const auto m=menu(c,i);
         auto &s=w->start[i];
@@ -107,7 +109,7 @@ KERNEL void inspect(Workspace *w) {
 }
 
 static bool valid(const Case &c) {
-    if ((c.size!=512 && c.size!=729) || c.alphabet<2 || c.alphabet>10) return false;
+    if ((c.size!=512 && c.size!=729) || c.alphabet<2 || c.alphabet>MaxAlphabet) return false;
     bool priorities[Goals]={};
     int solvable=0;
     for (const auto &row:c.table)
@@ -249,19 +251,38 @@ int main(int argc, char **argv) {
     int header[2];
     if (fread(header,sizeof(int),2,stdin)!=2) return 1;
     int n=header[0];
-    if (n<1 || n>MaxPolicies || unsigned(header[1])>1 ||
+    if (n<1 || n>MaxPolicies || unsigned(header[1])>2 ||
         fread(&in.models,sizeof(Models),1,stdin)!=1 ||
         fread(in.policies,sizeof(Policy),n,stdin)!=size_t(n)) return 1;
+    const bool replay=header[1]==1;
+    std::unique_ptr<Development> dev;
+    if (header[1]==2) {
+        dev=std::make_unique<Development>();
+        if (fread(dev->minRight,sizeof(dev->minRight),1,stdin)!=1) return 1;
+        for (auto minimum:dev->minRight) if (minimum>97) return 1;
+    }
     Session session;
     int projects=0;
     while (true) {
         auto got=fread(&in.problem,1,sizeof(Case),stdin);
-        if (!got && feof(stdin) && projects) return 0;
+        if (!got && feof(stdin) && !ferror(stdin) && projects) {
+            if (dev) {
+                size_t rows=n*Development::Environments;
+                if (fwrite(dev->totals,sizeof(Development::Total),rows,stdout)!=rows ||
+                    fflush(stdout)!=0) return 4;
+            }
+            return 0;
+        }
         if (got!=sizeof(Case) || ++projects>4096) return 1;
-        int code=evaluate(in,n,header[1],*host,session);
+        int code=evaluate(in,n,replay,*host,session);
         if (code) return code;
-        if (fwrite(host->counts,sizeof(Counts),n*Groups,stdout)!=size_t(n*Groups)) return 4;
-        if (header[1] && fwrite(host->checks,sizeof(Check),Rows,stdout)!=Rows) return 4;
+        if (dev) {
+            if (!dev->collect(host->counts,n)) return 3;
+            if (fwrite(dev->packed,2*Groups,n,stdout)!=size_t(n)) return 4;
+        } else {
+            if (fwrite(host->counts,sizeof(Counts),n*Groups,stdout)!=size_t(n*Groups)) return 4;
+            if (replay && fwrite(host->checks,sizeof(Check),Rows,stdout)!=Rows) return 4;
+        }
         if (fflush(stdout)!=0) return 4;
     }
 }

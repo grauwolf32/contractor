@@ -4,8 +4,11 @@
 
 #ifdef __CUDACC__
 #define DEVICE __device__
+// Keep each model's design buffer out of the caller's live register set.
+#define MODEL_STAGE __device__ __noinline__
 #else
 #define DEVICE
+#define MODEL_STAGE inline
 #endif
 
 namespace cycles {
@@ -13,6 +16,7 @@ using Byte = uint8_t;
 using Seed = uint64_t;
 using Short = int16_t;
 constexpr int Goals = 128, Groups = 4 * 8, Rows = Groups * Goals, Width = 729;
+constexpr int MaxAlphabet = 10;
 constexpr int MaxPolicies = 16384, MaxPathPolicies = 400;
 constexpr Byte Missing = 255;
 
@@ -28,6 +32,10 @@ template<int N> struct Model {
     double center[N], scale[N], coef[N], bias;
     DEVICE double score(const double *v) const {
         double z = 0;
+#ifdef __CUDACC__
+// Full unrolling keeps hundreds of double intermediates live in complete.
+#pragma unroll 1
+#endif
         for (int i = 0; i < N; ++i) z += (v[i] - center[i]) / scale[i] * coef[i];
         return 1 / (1 + exp(-fmin(40., fmax(-40., z + bias))));
     }

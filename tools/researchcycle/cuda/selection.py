@@ -2,6 +2,7 @@
 
 import itertools
 from fractions import Fraction
+from functools import lru_cache
 
 from panels import BASE, ENV, FLOW, SIMPLE, require
 
@@ -43,7 +44,14 @@ def grid(spec):
         require(all(type(x) is int for x in axis) and len(set(axis)) == len(axis), name)
         size *= len(axis)
         require(size <= MAX_POLICIES, "grid limit")
-        axes.append(axis)
+        axes.append(tuple(axis))
+    return list(_policies(tuple(axes)))
+
+
+# The plan, selection and independent transfer check all expand the same grid.
+# Check input types above before keying the cache (True compares equal to 1).
+@lru_cache(maxsize=1)
+def _policies(axes):
     result = set(CONTROLS)
     for p in itertools.product(*axes):
         if p[2] == 1 and p[3] == 1:
@@ -52,24 +60,41 @@ def grid(spec):
         result.add(p)
     require(len(result) <= MAX_POLICIES, "grid with controls exceeds limit")
     require(any(p not in CONTROLS for p in result), "no alternative")
-    return sorted(result)
+    return tuple(sorted(result))
 
 
 def describe(p):
     return dict(zip(FIELDS, p), route_name=ROUTES[p[2]], cost=budget(p))
 
 
+def passes_recall(t, worlds):
+    return 5 * t > 4 * 96 * worlds
+
+
+def passes_precision(t, w):
+    return 7 * t > 93 * w
+
+
 def passed(t, w, worlds):
-    return 5 * t > 4 * 96 * worlds and 7 * t > 93 * w
+    return passes_recall(t, worlds) and passes_precision(t, w)
+
+
+def passing_thresholds():
+    """First qualifying T for each W. 97 is unreachable in a single world."""
+    return bytes(
+        next((t for t in range(97) if passed(t, w, 1)), 97) for w in range(129)
+    )
 
 
 def check_row(row, worlds):
     t, w, u, success = row
     require(
-        all(type(x) is int and x >= 0 for x in row)
+        type(t) is type(w) is type(u) is type(success) is int
+        and 0 <= t <= 96 * worlds
+        and w >= 0
+        and u >= 0
         and t + w + u == worlds * 128
-        and t <= 96 * worlds
-        and success <= worlds,
+        and 0 <= success <= worlds,
         "invalid denominators",
     )
 
@@ -80,9 +105,9 @@ def quality(row, worlds):
     return (Fraction(t, 96 * worlds), Fraction(t, t + w) if t + w else None)
 
 
-def worst(rows, worlds):
+def minima(rows, worlds):
     # All environments share the recall denominator. Cross-multiply to
-    # compare precision exactly and construct just the two final fractions.
+    # compare precision exactly, even when a row has no publications.
     require(len(rows) == len(ENV), "missing environment")
     for row in rows:
         check_row(row, worlds)
@@ -92,6 +117,11 @@ def worst(rows, worlds):
         fewest = min(fewest, t)
         if t + w == 0 or t * published < right * (t + w):
             right, published = t, t + w
+    return fewest, right, published
+
+
+def worst(rows, worlds):
+    fewest, right, published = minima(rows, worlds)
     return Fraction(fewest, 96 * worlds), (
         Fraction(right, published) if published else None
     )
@@ -116,12 +146,16 @@ def inspect(rows, worlds):
 
 
 def order_key(policy, rows, worlds):
-    # Reject all rounded threshold comparisons. Empty publications cannot qualify.
-    r, precision = worst(rows, worlds)
-    p = precision or Fraction(0)
+    r, right, published = minima(rows, worlds)
+    recall_ok = passes_recall(r, worlds)
     tier = (
-        2 if r > Fraction(4, 5) and p > Fraction(93, 100) else int(r > Fraction(4, 5))
+        2
+        if recall_ok and passes_precision(right, published - right)
+        else int(recall_ok)
     )
+    # Unequal fractions with denominators <= D differ by at least 1/D².
+    # Scaling by D² gives an exact integer sort key, including rational ties.
+    p = right * (128 * worlds) ** 2 // published if published else 0
     a, b = (p, r) if tier == 1 else (r, p)
     simple = CONTROLS.index(policy) if policy in CONTROLS else len(CONTROLS)
     return (-tier, -a, -b, budget(policy), simple, policy)
@@ -153,7 +187,13 @@ def add_counts(totals, rows):
     """Combine four linked worlds for each environment without changing the denominator."""
     require(len(rows) == 32, "wrong world count")
     for index, (t, w, u) in enumerate(rows):
-        if not (0 <= t <= 96 and w >= 0 and u >= 0 and t + w + u == 128):
+        if not (
+            type(t) is type(w) is type(u) is int
+            and 0 <= t <= 96
+            and w >= 0
+            and u >= 0
+            and t + w + u == 128
+        ):
             raise ValueError("invalid project counts")
         row = totals[index % 8]
         row[0] += t

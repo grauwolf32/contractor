@@ -177,6 +177,33 @@ struct Summary {
     float extra[42];
 };
 
+// Keep the summation order for every alphabet, including absent values.
+struct Ratios { double values[3]; };
+DEVICE inline Ratios copyRatios(const Point &p, int y, int m) {
+    Ratios result;
+    for (int l = 0; l < 3; ++l) {
+        const double rho = l == 0 ? 0 : (l == 1 ? .45 : .85);
+        const double e = p.first != Missing ? .16 : .08;
+        double own = 0, alt = 0;
+        for (int v = 0; v < m; ++v) {
+            double prob = 1;
+            for (int u = 0; u < m; ++u) {
+                int count = p.initial(u) + p.probes(u);
+                if (count) {
+                    const double q = v == u ? 1-e : e/(m-1);
+                    prob *= q;
+                    for (int k = 1; k < count; ++k) prob *= rho + (1-rho)*q;
+                }
+                if (p.fresh == u) prob *= v == u ? .92 : .08/(m-1);
+            }
+            if (v == y) own = prob;
+            else alt += prob;
+        }
+        result.values[l] = log(.95 + .05 * (alt / ((m-1)*own)));
+    }
+    return result;
+}
+
 // For fixed alphabet m the two exponents depend only on the differences
 // of counts at one point. There are two initial readings and at most
 // thirteen later readings. Preserve the original double operations.
@@ -184,6 +211,32 @@ struct Likelihood {
     static constexpr int Initial=2, Later=13, Width=2*Later+1;
     static constexpr int Size=(2*Initial+1)*Width;
     double terms[Size];
+
+    // The prefix never probes an initial point. Each can get at most one
+    // certified reread, so first, second, fresh and the prediction suffice.
+    // Code missing values as m. A missing first denotes a later point
+    // with at most one ordinary probe (stored in the second slot).
+    Ratios table[(MaxAlphabet+1)*(MaxAlphabet+1)*(MaxAlphabet+1)*MaxAlphabet];
+    DEVICE Ratios lookup(const Point &p, int y, int m, int probe) const {
+        const int first = p.first == Missing ? m : p.first;
+        const int second = p.first == Missing ? probe : (p.second == Missing ? m : p.second);
+        const int fresh = p.fresh == Missing ? m : p.fresh;
+        return table[((first*(m+1)+second)*(m+1)+fresh)*m+y];
+    }
+    DEVICE void buildRatios(int i, int m) {
+        for (; i < (m+1)*(m+1)*(m+1)*m; i+=Rows) {
+            int a=i/m;
+            Byte fresh=Byte(a%(m+1)), second=Byte(a/(m+1)%(m+1));
+            Byte first=Byte(a/(m+1)/(m+1));
+            Point p{0,0,first,second == m ? Missing : second,fresh == m ? Missing : fresh};
+            if (first == m) {
+                p.first=p.second=Missing;
+                if (second != m) p.later = Seed(1) << (4*second);
+            }
+            table[i]=copyRatios(p,i%m,m);
+        }
+    }
+
     DEVICE void build(int i, int m) {
         int a=i/Width-Initial, b=i%Width-Later;
         terms[i]=pow(.85*(m-1)/.15,double(a))*pow(.94*(m-1)/.06,double(b))/(m-1);
@@ -195,12 +248,14 @@ struct Likelihood {
 
 // Likelihood ratios for three assumed rates of concealed copying. Only the
 // observed multiset enters this calculation. No true labels or noise rates.
-DEVICE inline void evidence(const Point &p, int y, int z, int m, Summary &s,
-                            double *sum, double *peak, double *tail) {
+DEVICE inline void evidence(const Point &p, int y, int z, int m, const Likelihood &likelihood,
+                            Summary &s, double *sum, double *peak, double *tail) {
     int first = 0, follow = 0, miss = 0, dominant = 0, ny = 0, supported = 0;
+    int probe = m;
     const int last = p.fresh != Missing;
     for (int v = 0; v < m; ++v) {
         first += p.initial(v);
+        if (p.probes(v)) probe = v;
         follow += p.probes(v);
         int k = p.count(v);
         ny += k > 0;
@@ -223,25 +278,9 @@ DEVICE inline void evidence(const Point &p, int y, int z, int m, Summary &s,
     };
     for (int i = 0; i < 33; ++i) s.extra[i] += values[i];
     if (!miss) return;
+    const Ratios ratios = follow > 1 ? copyRatios(p,y,m) : likelihood.lookup(p,y,m,probe);
     for (int l = 0; l < 3; ++l) {
-        const double rho = l == 0 ? 0 : (l == 1 ? .45 : .85);
-        const double e = first ? .16 : .08;
-        double own = 0, alt = 0;
-        for (int v = 0; v < m; ++v) {
-            double prob = 1;
-            for (int u = 0; u < m; ++u) {
-                int count = p.initial(u) + p.probes(u);
-                if (count) {
-                    const double q = v == u ? 1-e : e/(m-1);
-                    prob *= q;
-                    for (int k = 1; k < count; ++k) prob *= rho + (1-rho)*q;
-                }
-                if (p.fresh == u) prob *= v == u ? .92 : .08/(m-1);
-            }
-            if (v == y) own = prob;
-            else alt += prob;
-        }
-        const double value = log(.95 + .05 * (alt / ((m-1)*own)));
+        const double value = ratios.values[l];
         sum[l] += value;
         peak[l] = fmax(peak[l],value);
         tail[l] += last ? value : 0;
@@ -259,7 +298,7 @@ DEVICE inline void summarize(const Menu &m, const Start &s, const Cells &c, cons
         if (s.id[j] == lead.a) r[9] = s.loss[j];
     }
     // Count distinct probes, including certified rereadings on initial inputs.
-    int freq[10] = {};
+    int freq[MaxAlphabet] = {};
     for (int j = 0; j < t; ++j) {
         const Event &e = h[j];
         bool seen = false;
@@ -315,7 +354,7 @@ DEVICE inline void summarize(const Menu &m, const Start &s, const Cells &c, cons
         r[30] += miss > 0;
         r[33] = larger(r[33],biggest);
         r[34] += y != z;
-        evidence(p,y,z,m.m,out,sums,peaks,tails);
+        evidence(p,y,z,m.m,likelihood,out,sums,peaks,tails);
     }
     int maxfreq = 0;
     for (int v : freq) { r[10] += v > 0; maxfreq = larger(maxfreq,v); }

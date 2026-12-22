@@ -33,6 +33,7 @@ from selection import (
     independent,
     order_key,
     passed,
+    passing_thresholds,
     quality,
     worst,
 )
@@ -40,6 +41,7 @@ from study import (
     HERE,
     freeze,
     make_plan,
+    measure,
     read_grid,
     recount,
     selection,
@@ -59,6 +61,27 @@ def split(mode, name):
 
 
 class Ranking(unittest.TestCase):
+    def test_native_pass_table_and_close_precision_keys(self):
+        thresholds = passing_thresholds()
+        self.assertEqual(len(thresholds), 129)
+        for w, minimum in enumerate(thresholds):
+            for t in range(97):
+                self.assertEqual(t >= minimum, passed(t, w, 1))
+
+        # Equal recall. A difference of one in the cross-product must beat
+        # the simpler control. Equal ratios with different counts stay tied.
+        worlds = 4 * 4096
+
+        def rows(t, w):
+            return [[t, w, 128 * worlds - t - w, 0]] + [
+                [1_300_000, 0, 128 * worlds - 1_300_000, 0]
+            ] * 7
+
+        almost = [rows(1_499_999, 1), rows(1_500_000, 1)]
+        equal = [rows(1_350_000, 27_000), rows(1_450_000, 29_000)]
+        self.assertEqual(choose([BASE, FLOW], almost, worlds), ([1, 0], 2))
+        self.assertEqual(choose([BASE, FLOW], equal, worlds), ([0, 1], 2))
+
     def test_strict_bounds(self):
         self.assertFalse(passed(384, 1, 5))
         self.assertFalse(passed(93, 7, 1))
@@ -102,6 +125,8 @@ class Ranking(unittest.TestCase):
         self.assertEqual(rows[7], [321, 23, 168, 1])
         with self.assertRaises(ValueError):
             add_counts(rows, [(100, 1, 27)] * 32)
+        with self.assertRaises(ValueError):
+            add_counts(rows, [(True, 1, 126)] * 32)
 
     def test_grid(self):
         spec = read_grid(HERE / "wide.json")
@@ -110,6 +135,10 @@ class Ranking(unittest.TestCase):
         self.assertEqual(len({p[:4] for p in policies}), 135)
         self.assertIn(SIMPLE, policies)
         self.assertIn(FLOW, policies)
+        policies.clear()
+        self.assertEqual(len(grid(spec)), 4860)
+        with self.assertRaises(ValueError):
+            grid({**spec, "joint": [False, 1]})
         for key, values in [
             ("margin", [-2]),
             ("depth", [11]),
@@ -218,6 +247,43 @@ class Replay(unittest.TestCase):
         self.assertFalse(self.evaluate([BASE], bad, expect=1))
         self.assertFalse(self.evaluate([BASE], self.data[:-1], expect=1))
         self.assertFalse(self.evaluate([(11, *BASE[1:])], expect=1))
+        self.assertFalse(self.evaluate([BASE], bytes(128), trace=2, expect=1))
+        self.assertFalse(
+            self.evaluate([BASE], bytes([98]) * 129 + self.data, trace=2, expect=1)
+        )
+
+    def test_precomputed_likelihoods_and_native_count_bounds(self):
+        subprocess.run(
+            ["make", "test-native", f"OUT={self.binary.parent}"], cwd=HERE, check=True
+        )
+
+    def test_native_development_totals_and_compact_stream(self):
+        cases = [self.data, encode("alternate", 92, *project(TRANSFER[1], 92))]
+        policies = grid(read_grid(HERE / "small.json"))
+        panel = SimpleNamespace(
+            models=self.weights, projects=cases, load=cases.__getitem__
+        )
+        expected, _, _ = measure(self.binary, panel, policies, 0)
+        for pause in (0, 1):
+            compact = io.BytesIO()
+            totals, projects, _ = measure(
+                self.binary, panel, policies, pause, compact=compact
+            )
+            self.assertEqual(projects, [])
+            self.assertEqual(totals, expected)
+            compact.seek(0)
+            self.assertEqual(
+                unpack_counts(compact, len(policies), len(cases)), expected
+            )
+        with self.assertRaisesRegex(ValueError, "development request"):
+            simulate(
+                self.binary,
+                panel,
+                policies,
+                None,
+                replay=True,
+                min_right=passing_thresholds(),
+            )
 
     def test_frozen_search_and_offline_recount(self):
         with tempfile.TemporaryDirectory() as temp:

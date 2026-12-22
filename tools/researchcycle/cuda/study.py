@@ -30,6 +30,7 @@ from selection import (
     grid,
     independent,
     inspect,
+    passing_thresholds,
 )
 
 HERE = Path(__file__).resolve().parent
@@ -60,9 +61,23 @@ def identity(engine):
 
 
 def measure(engine, panel, policies, pause, details=False, compact=None):
+    start = time.monotonic()
+    if compact is not None:
+        require(not details, "compact development has no transfer details")
+        raw = simulate(
+            engine,
+            panel,
+            policies,
+            lambda i, data, trace: compact.write(data),
+            pause_ms=pause,
+            min_right=passing_thresholds(),
+        )
+        rows = struct.iter_unpack("<4i", raw)
+        totals = [[list(next(rows)) for _ in ENV] for _ in policies]
+        return totals, [], round(time.monotonic() - start, 6)
+
     totals = [[[0] * 4 for _ in ENV] for _ in policies]
     projects = []
-    start = time.monotonic()
 
     def collect(i, raw, _):
         per_project = []
@@ -71,11 +86,6 @@ def measure(engine, panel, policies, pause, details=False, compact=None):
             add_counts(total, worlds)
             if details:
                 per_project.append(worlds)
-        if compact is not None:
-            # Each validated counter fits one byte. Keep T and W, infer U from 128.
-            packed = bytearray(len(policies) * 64)
-            packed[::2], packed[1::2] = raw[::12], raw[4::12]
-            compact.write(packed)
         if details:
             p = panel.projects[i]
             projects.append(
