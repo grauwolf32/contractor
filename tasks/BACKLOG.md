@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-144 open tasks: 25 in progress, 103 pending, 4 partial, 12 deferred. 2539 finished: 2514 completed, 25 archived.
+144 open tasks: 26 in progress, 102 pending, 4 partial, 12 deferred. 2539 finished: 2514 completed, 25 archived.
 
 ## In progress
 
@@ -36,6 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
+| [V591-006](v591-006-link-working-notes-to-observed-materials.yml) | memory | feature | P2 | Link working notes to observed materials |
 
 ## Pending
 
@@ -69,12 +70,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V564-032](v564-032-reproduce-offline-worker-admission.yml) | chore | P2 | — | Isolate the pre-admission rejection of the 65536-token math profile |
-
-### Shared Memory tools (`memory`)
-
-| Task | Kind | Priority | Waiting for | Title |
-| --- | --- | --- | --- | --- |
-| [V591-006](v591-006-link-working-notes-to-observed-materials.yml) | feature | P2 | — | Link working notes to observed materials |
 
 ### Run workspaces and project filesystem (`workspaces`)
 

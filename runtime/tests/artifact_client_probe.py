@@ -91,7 +91,7 @@ async def probe(
     if args.mode == "memory":
         from contractor_runtime.toolsets.memory.tools import MemoryToolError, _MemorySession
 
-        session = _MemorySession(client, "builder")
+        session = _MemorySession(client, "builder", WorkerState().resources)
         try:
             records = await session.search_memory(["batch"])
         except MemoryToolError as error:

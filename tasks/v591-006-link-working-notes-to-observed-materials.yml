@@ -3,16 +3,17 @@ id: V591-006
 taskline: true
 affected_paths:
 - runtime/**
-- internal/**
+- internal/memory/**
+- tests/e2e/agent_checked_memory_facts_test.go
 - api/testdata/**
 - docs/spec/**
-- configs/**
+- docs/guides/agent-memory.md
 title: Link working notes to observed materials
 milestone: agent-cooperation-2026-12
 epic: memory
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on:
 - V591-007
 languages:
@@ -26,8 +27,16 @@ context:
   authority: User 2026-12-23 selected V591-005, V591-009, V591-007 and simplified V591-006 in that order. V591-008 and V591-010 are deferred.
   specification:
   - docs/spec/tools/memory.md#MEM-R17
+  - docs/spec/tools/memory.md#MEM-R104
+  - docs/spec/tools/memory.md#MEM-R105
   finding: An edited note can still refer to an obsolete material.
-  decision: Optional note metadata only. Compare exact references where observable without granting any new read access. Retain the existing note lifecycle and bounds.
+  decision: >-
+    Optional note metadata only. Compare exact references where observable without
+    granting any new read access. Keep the existing note lifecycle and bounds.
+    Only Workers can cite their prior read operations. Keep Stage execution IDs
+    private. Appending or replacing without new sources clears links on the new
+    revision so changed text cannot inherit a review claim. Reconsider remote
+    freshness checks only when a consumer can authorize them.
 scope:
   in:
   - Bind selected notes to exact sources, author and stage. Distinguish assumptions, measurements and reviewed conclusions.
@@ -68,8 +77,15 @@ acceptance_criteria:
   when: The same operation runs under its declared bounds
   then: Missing or stale evidence stays distinct from a current match. Ordinary notes still work.
 tests:
+- command: go test ./internal/memory -run 'TestSharedCodecFixtures|TestSharedMemoryProjectionJSON|TestSharedFindingMemorySources|TestNamespace'
+  type: behavioral
+  covers: [A1, A2]
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run ^TestAgentCheckedMemoryFacts$
+  type: behavioral
+  covers: [A1, A2]
 - command: cd runtime && python -m pytest -q -o addopts="" tests/test_memory_links.py tests/test_memory_toolset.py
   type: behavioral
   covers:
   - A1
   - A2
+assignee: codex/agent-cooperation

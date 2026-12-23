@@ -37,6 +37,7 @@ from contractor_runtime.toolsets.common.memory_codec import (
     MAXIMUM_PAYLOAD_BYTES,
     MEDIA_TYPE,
     SCHEMA_VERSION,
+    MemoryProvenance,
     StoredMemoryNote,
     encode_note,
 )
@@ -92,6 +93,8 @@ def test_factory_probe_selection_and_model_schemas_are_exact() -> None:
             "content",
             "description",
             "tags",
+            "kind",
+            "source_operations",
         }
         assert set(parameters["write_memory"]["required"]) == {"name", "content"}
         for name in ("write_memory", "search_memory"):
@@ -206,6 +209,9 @@ def test_shared_memory_projection_json() -> None:
             description=raw["description"],
             tags=tuple(raw["tags"]),
             ordinal=raw["ordinal"],
+            provenance=MemoryProvenance.model_validate(raw["provenance"])
+            if "provenance" in raw
+            else None,
         )
         loaded = _LoadedNote(note, EPOCH, EPOCH + timedelta(seconds=1), "hidden")
         assert _full(loaded) == fixture["full"]

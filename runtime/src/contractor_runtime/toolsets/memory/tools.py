@@ -22,6 +22,7 @@ from contractor_runtime.artifacts import (
 )
 from contractor_runtime.contracts.artifacts import PURPOSE_RESERVED_NAMESPACES, ArtifactRef
 from contractor_runtime.contracts.settings import RuntimeSettings
+from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.core.tool_metrics import RecordedToolCall, ToolMetrics
 from contractor_runtime.threads import to_thread_until_done
@@ -38,6 +39,7 @@ from contractor_runtime.toolsets.common.memory_codec import (
     MAXIMUM_EXACT_ORDINAL,
     MAXIMUM_NAME_BYTES,
     MAXIMUM_PAYLOAD_BYTES,
+    MAXIMUM_SOURCES,
     MAXIMUM_TAG_BYTES,
     MAXIMUM_TAGS,
     MEDIA_TYPE,
@@ -48,6 +50,7 @@ from contractor_runtime.toolsets.common.memory_codec import (
     REASON_TAGS,
     SCHEMA_VERSION,
     MemoryCodecError,
+    MemoryProvenance,
     StoredMemoryNote,
     artifact_name,
     decode_note,
@@ -88,6 +91,10 @@ _INPUT_HINTS = MappingProxyType(
         REASON_DESCRIPTION: f"Keep description within {MAXIMUM_DESCRIPTION_BYTES} UTF-8 bytes.",
         REASON_TAGS: _WRITE_TAGS,
         "search_tags": _SEARCH_TAGS,
+        "provenance": (
+            "Select assumption, measurement or reviewed and 1 to 4 distinct operationId "
+            "values from previous document reads, or omit both fields."
+        ),
     }
 )
 
@@ -145,7 +152,9 @@ class MemoryToolsetFactory:
             raise ValueError("MemoryTools requires a non-purpose Agent Namespace")
         require_selected_tools(selected, self.exported_tools)
         metrics = require_metrics(resources, "memory-tools@1")
-        session = _MemorySession(self._client_factory(allocation_id, runtime_settings), namespace)
+        session = _MemorySession(
+            self._client_factory(allocation_id, runtime_settings), namespace, resources
+        )
         constructors = {
             "list_memories": ListMemoriesTool,
             "read_memory": ReadMemoryTool,
@@ -166,7 +175,8 @@ class _LoadedNote:
 
 
 class _MemorySession:
-    def __init__(self, client: ArtifactClient, namespace: str) -> None:
+    def __init__(self, client: ArtifactClient, namespace: str, resources: ToolResources) -> None:
+        self._resources = resources
         self._client = client
         self._namespace = namespace
         self._lock = asyncio.Lock()
@@ -180,7 +190,30 @@ class _MemorySession:
         binding_name = _validated_artifact_name(name)
         async with self._lock:
             loaded = await self._read_required(binding_name)
-            return _full(loaded)
+            return _full(loaded, self._resources)
+
+    def _link(self, kind: str | None, operations: list[int] | None) -> MemoryProvenance | None:
+        if kind is None and operations is None:
+            return None
+        if not kind or type(operations) is not list or not 1 <= len(operations) <= MAXIMUM_SOURCES:
+            raise MemoryToolError("memory_invalid", reason="provenance")
+        sources = []
+        for number in operations:
+            obs = self._resources.operation_sources.lookup(number) if type(number) is int else None
+            if obs is None or not isinstance(obs.source, ArtifactRef):
+                raise MemoryToolError("memory_invalid", reason="provenance")
+            sources.append(obs.source)
+        try:
+            return MemoryProvenance.model_validate(
+                {
+                    "author": self._resources.logical_agent_name,
+                    "stageExecutionId": self._resources.stage_execution_id,
+                    "kind": kind,
+                    "sources": sources,
+                }
+            )
+        except ValueError:
+            raise MemoryToolError("memory_invalid", reason="provenance") from None
 
     async def write_memory(
         self,
@@ -188,11 +221,14 @@ class _MemorySession:
         content: str,
         description: str,
         tags: Sequence[str],
+        kind: str | None,
+        source_operations: list[int] | None,
     ) -> dict[str, Any]:
         binding_name = _validated_artifact_name(name)
         # Reject all caller-controlled fields before an Artifact mutation. The
         # final payload is checked again after the trusted ordinal is known.
-        _encode_input(name, content, description, tags, 0)
+        provenance = self._link(kind, source_operations)
+        _encode_input(name, content, description, tags, 0, provenance)
         async with self._lock:
             existing = await self._read_optional(binding_name)
             if existing is None:
@@ -211,11 +247,11 @@ class _MemorySession:
             else:
                 ordinal = existing.note.ordinal
                 expected_revision = existing.revision
-            note, payload = _encode_input(name, content, description, tags, ordinal)
+            note, payload = _encode_input(name, content, description, tags, ordinal, provenance)
             metadata = await self._write_exact(
                 binding_name, payload, expected_revision=expected_revision
             )
-            return _full_from_metadata(note, metadata)
+            return _full_from_metadata(note, metadata, self._resources)
 
     async def append_memory(self, name: str, content: str) -> dict[str, Any]:
         binding_name = _validated_artifact_name(name)
@@ -232,7 +268,7 @@ class _MemorySession:
             metadata = await self._write_exact(
                 binding_name, payload, expected_revision=existing.revision
             )
-            return _full_from_metadata(note, metadata)
+            return _full_from_metadata(note, metadata, self._resources)
 
     async def search_memory(self, tags: Sequence[str]) -> list[dict[str, Any]]:
         normalized = _validate_search_tags(tags)
@@ -389,7 +425,9 @@ class ReadMemoryTool(_BaseMemoryTool):
 
     Returns:
         The full note, including content, description, tags, ordinal, created_at
-        and updated_at.
+        and updated_at. A linked note also shows its author, kind and source_states.
+        States compare local observations or assignments only. Recheck changed or
+        unavailable sources before relying on the text.
     """
 
     async def __call__(self, name: str) -> dict[str, Any]:
@@ -404,8 +442,8 @@ class WriteMemoryTool(_BaseMemoryTool):
     name = "write_memory"
     description = f"""Create or replace a shared memory note.
 
-    Replacement overwrites content, description and tags. Use append_memory to
-    extend a note while preserving metadata. Check existing notes to avoid duplicates.
+    Replacing or appending text clears old source links. For a linked note supply
+    both kind and source_operations. Omit both for ordinary notes.
     The original creation time and ordinal are preserved.
 
     Args:
@@ -414,6 +452,9 @@ class WriteMemoryTool(_BaseMemoryTool):
         description: Preview summary, at most 512 UTF-8 bytes; defaults to empty.
         tags: {_WRITE_TAGS} Defaults to an empty list. Use list_memory_tags
             to reuse existing tags.
+        kind: Optional assumption, measurement or reviewed. The author's classification.
+        source_operations: Optional 1 to 4 operationId values from prior successful
+            document reads. Select distinct sources in the order used in the note.
 
     Returns:
         The full stored note with tags, description, ordinal, created_at and updated_at.
@@ -425,10 +466,14 @@ class WriteMemoryTool(_BaseMemoryTool):
         content: str,
         description: str = "",
         tags: list[str] = [],  # noqa: B006 - schema requires an optional array default
+        kind: str | None = None,
+        source_operations: list[int] | None = None,
     ) -> dict[str, Any]:
         arguments = _mutation_metric(name, content, description, tags)
         with self._recorded(arguments) as call:
-            result = await self._session.write_memory(name, content, description, tags)
+            result = await self._session.write_memory(
+                name, content, description, tags, kind, source_operations
+            )
             _succeed(call, arguments, _note_metric(result))
             return result
 
@@ -437,7 +482,8 @@ class AppendMemoryTool(_BaseMemoryTool):
     name = "append_memory"
     description = """Append a newline and text to an existing shared memory note.
 
-    Preserves the note description, tags, creation time and ordinal.
+    Preserves description, tags, creation time and ordinal. Clears source links
+    because the added text was outside the original review.
 
     Args:
         name: Exact logical name of an existing note.
@@ -527,6 +573,7 @@ def _encode_input(
     description: str,
     tags: Sequence[str],
     ordinal: int,
+    provenance: MemoryProvenance | None = None,
 ) -> tuple[StoredMemoryNote, bytes]:
     if not isinstance(tags, (list, tuple)):
         raise MemoryToolError("memory_invalid", reason=REASON_TAGS)
@@ -539,6 +586,7 @@ def _encode_input(
                 description=description,
                 tags=tuple(tags),
                 ordinal=ordinal,
+                provenance=provenance,
             )
         )
         return note, encode_note(note)
@@ -608,7 +656,12 @@ _RAW_ARGUMENT_FIELDS = MappingProxyType(
         "read_memory": ({"name": "string"}, {}),
         "write_memory": (
             {"name": "string", "content": "string"},
-            {"description": "string", "tags": "string_list"},
+            {
+                "description": "string",
+                "tags": "string_list",
+                "kind": "string",
+                "source_operations": "operations",
+            },
         ),
         "append_memory": ({"name": "string", "content": "string"}, {}),
         "search_memory": ({"tags": "string_list"}, {}),
@@ -628,6 +681,12 @@ def _valid_raw_arguments(tool_name: str, args: object) -> bool:
     for name, value in args.items():
         expected = fields[name]
         if expected == "string" and type(value) is not str:
+            return False
+        if expected == "operations" and (
+            type(value) is not list
+            or not 1 <= len(value) <= MAXIMUM_SOURCES
+            or any(type(n) is not int for n in value)
+        ):
             return False
         if expected == "string_list" and (
             type(value) is not list or any(type(item) is not str for item in value)
@@ -658,9 +717,26 @@ def _raw_argument_metric(tool_name: str, args: object) -> dict[str, Any]:
     return {}
 
 
-def _full(note: _LoadedNote) -> dict[str, Any]:
+def _source_state(source: ArtifactRef, resources: ToolResources | None) -> str:
+    if resources is None:
+        return "unavailable"
+    # No store probes. Check the latest confirmed local version first, then
+    # an unambiguous exact assignment. A link is never a read grant.
+    versions = resources.selected_versions
+    try:
+        known = versions.current(source.namespace, source.name) or versions.selected(
+            source.namespace, source.name
+        )
+    except ToolInputError:
+        return "unavailable"
+    if known is None:
+        return "unavailable"
+    return "matches" if known == source else "changed"
+
+
+def _full(note: _LoadedNote, resources: ToolResources | None = None) -> dict[str, Any]:
     projection = full_projection(note.note, note.binding_created_at, note.revision_created_at)
-    return {
+    result: dict[str, Any] = {
         "name": projection.name,
         "content": projection.content,
         "description": projection.description,
@@ -669,6 +745,13 @@ def _full(note: _LoadedNote) -> dict[str, Any]:
         "created_at": _timestamp(projection.created_at),
         "updated_at": _timestamp(projection.updated_at),
     }
+    if origin := note.note.provenance:
+        result["provenance"] = {
+            "author": origin.author,
+            "kind": origin.kind,
+            "source_states": [_source_state(source, resources) for source in origin.sources],
+        }
+    return result
 
 
 def _preview(note: _LoadedNote) -> dict[str, Any]:
@@ -684,7 +767,7 @@ def _preview(note: _LoadedNote) -> dict[str, Any]:
 
 
 def _full_from_metadata(
-    note: StoredMemoryNote, metadata: ArtifactWriteValue | ArtifactValue
+    note: StoredMemoryNote, metadata: ArtifactWriteValue | ArtifactValue, resources: ToolResources
 ) -> dict[str, Any]:
     if (
         not _valid_server_time(metadata.binding_created_at)
@@ -701,7 +784,8 @@ def _full_from_metadata(
             binding_created_at=metadata.binding_created_at,
             revision_created_at=metadata.revision_created_at,
             revision=revision,
-        )
+        ),
+        resources,
     )
 
 

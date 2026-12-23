@@ -20,6 +20,7 @@ from contractor_runtime.toolsets.common.memory_codec import (
     REASON_PAYLOAD_TOO_LARGE,
     SCHEMA_VERSION,
     MemoryCodecError,
+    MemoryProvenance,
     StoredMemoryNote,
     artifact_name,
     decode_note,
@@ -109,6 +110,9 @@ def _note_from_input(raw: dict[str, object]) -> StoredMemoryNote:
         description=str(raw["description"]),
         tags=tuple(str(tag) for tag in raw["tags"]),
         ordinal=int(raw["ordinal"]),
+        provenance=MemoryProvenance.model_validate(raw["provenance"])
+        if "provenance" in raw
+        else None,
     )
 
 

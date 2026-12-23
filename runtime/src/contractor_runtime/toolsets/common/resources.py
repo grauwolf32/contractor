@@ -42,6 +42,8 @@ class ProposalCollector(Protocol):
 
 @dataclass(slots=True)
 class ToolResources:
+    logical_agent_name: str = ""
+    stage_execution_id: str = ""
     mcp: MCPSessionOwner | None = field(default=None, repr=False)
     assistant_trace: AssistantTrace = field(default_factory=AssistantTrace)
     source_evidence: Callable[[str, int, int], Awaitable[dict]] | None = None

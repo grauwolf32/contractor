@@ -15,10 +15,29 @@ const candidateObservation = "The handover is on Monday."
 
 func noteSelection(omit bool) domainGatewayStage {
 	steps := []domainGatewayStep{agentRead("source"), agentNote("private", "excluded-draft")}
+	done := finalGatewayStep("Recorded", nil)
 	if !omit {
-		steps = append(steps, agentNote("candidate", candidateObservation))
+		steps = append(steps, toolGatewayStep("write_memory", func(req map[string]any) (map[string]any, error) {
+			reads := findingsToolResponses(req, "read_input")
+			if len(reads) != 1 {
+				return nil, fmt.Errorf("missing primary read")
+			}
+			return map[string]any{"name": "candidate", "content": candidateObservation, "kind": "assumption", "source_operations": []any{reads[0]["operationId"]}}, nil
+		}))
+		done.validate = func(req map[string]any) error {
+			writes := findingsToolResponses(req, "write_memory")
+			if len(writes) != 2 {
+				return fmt.Errorf("missing recorded notes")
+			}
+			origin, _ := writes[1]["provenance"].(map[string]any)
+			states, _ := origin["source_states"].([]any)
+			if writes[0]["provenance"] != nil || origin["kind"] != "assumption" || origin["author"] != "author" || len(states) != 1 || states[0] != "matches" || len(origin) != 3 {
+				return fmt.Errorf("incorrect linked note projection")
+			}
+			return nil
+		}
 	}
-	steps = append(steps, finalGatewayStep("Recorded", nil))
+	steps = append(steps, done)
 	return domainGatewayStage{name: "record", tools: []string{"read_artifact", "write_memory"}, steps: steps}
 }
 
@@ -46,7 +65,7 @@ func checkedObservation(publish bool) domainGatewayStage {
 			Notes []struct{ Name, Content string }
 		}
 		raw, _ := json.Marshal(req["messages"])
-		if json.Unmarshal([]byte(data["memories"]), &snapshot) != nil || len(snapshot.Notes) != 1 || snapshot.Notes[0].Name != "candidate" || snapshot.Notes[0].Content != candidateObservation || bytes.Contains(raw, []byte("excluded-draft")) {
+		if json.Unmarshal([]byte(data["memories"]), &snapshot) != nil || len(snapshot.Notes) != 1 || snapshot.Notes[0].Name != "candidate" || snapshot.Notes[0].Content != candidateObservation || bytes.Contains(raw, []byte("excluded-draft")) || bytes.Contains([]byte(data["memories"]), []byte("provenance")) {
 			return nil, fmt.Errorf("wrong note selection or private disclosure")
 		}
 		attempts := findingsToolResponses(req, "checked_fact")
