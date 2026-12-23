@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-145 open tasks: 25 in progress, 104 pending, 4 partial, 12 deferred. 2538 finished: 2513 completed, 25 archived.
+145 open tasks: 26 in progress, 103 pending, 4 partial, 12 deferred. 2538 finished: 2513 completed, 25 archived.
 
 ## In progress
 
@@ -36,6 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
+| [V591-007](v591-007-turn-selected-notes-into-checked-project-facts.yml) | findings | feature | P2 | Turn selected notes into checked Project facts |
 
 ## Pending
 
@@ -101,12 +102,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V55-009](v55-009-scan-candidate-ranking.yml) | feature | P2 | — | Optionally rank existing scan candidates with an LLM |
 | [V410-026](v410-026-sitemap-source-comparison.yml) | chore | P2 | — | Compare transport observations and scanner report projections for sitemap |
-
-### Findings tools and collections (`findings`)
-
-| Task | Kind | Priority | Waiting for | Title |
-| --- | --- | --- | --- | --- |
-| [V591-007](v591-007-turn-selected-notes-into-checked-project-facts.yml) | feature | P2 | — | Turn selected notes into checked Project facts |
 
 ### Workflow catalog and document workflows (`workflows`)
 

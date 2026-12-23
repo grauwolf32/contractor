@@ -151,8 +151,8 @@ func builtInDescriptors() descriptorTable {
 				Tools: []string{ReadAuditTaskTool, SubmitResultTool, SubmitResultsTool, EvidenceTool},
 			},
 			"security-findings@1": {
-				Tools:                []string{"finding", "fact", "list_findings", "list_project_findings", "read_project_finding", "select_project_findings", "read_finding_selection"},
-				FindingProposalTools: []string{"finding", "fact"},
+				Tools:                []string{"finding", "fact", "checked_fact", "list_findings", "list_project_findings", "read_project_finding", "select_project_findings", "read_finding_selection"},
+				FindingProposalTools: []string{"finding", "fact", "checked_fact"},
 				RequiredWorkflowInputs: map[string]workflowInputRequirement{
 					"list_findings": {Input: "findings", MediaType: FindingCollectionMediaType},
 				},

@@ -1,0 +1,12 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: note_verifier, version: "1"}
+spec:
+  description: Compare a selected note to its primary source and report supported observations
+  runtime: adk@1
+  instructions: {ref: instructions/note-verifier.md}
+  toolsets:
+    - {ref: run-artifacts@1, tools: [read_artifact]}
+    - {ref: security-findings@1, tools: [checked_fact]}
+    - {ref: text-artifacts@1, tools: [write_text_artifact]}
+  sandboxProfile: local-workdir@1

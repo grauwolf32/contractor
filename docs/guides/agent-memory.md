@@ -19,6 +19,23 @@ own notebook, gets `memory_not_found` there and can still read the selected
 snapshot containing B. No physical note address or automatic cross-Run
 memory transfer is needed. A new Run starts a new notebook.
 
+## Check a note against the original in one Project Run
+
+[checked-memory-facts@1](../../configs/workflows/checked_memory_facts.yaml)
+accepts a text or Markdown `source`. The author saves `candidate`. A Server
+operation freezes only this note. An omitted candidate stops the Run before
+review. A separate Worker reads the snapshot and original. Its only fact
+tool, `checked_fact`, requires the selected note name and the operation ID
+of a prior read of the assigned original. A read of the note alone fails.
+The ordinary `fact` tool in other templates keeps its own contract.
+
+The reviewer decides whether the passage actually supports the statement.
+It can publish zero facts and explain why. Inspect the Finding receipt for
+the note and original. Inspect the separate Project publication outcome for
+`report`. The snapshot stays in the Run. An accepted fact survives a later
+failure to publish the report. The [process test](../../tests/e2e/agent_checked_memory_facts_test.go)
+uses a scripted reviewer and checks the actual evidence bytes.
+
 ## Retrieval cost
 
 With 128 active notes the [Runtime example](../../runtime/tests/test_memory_toolset.py)

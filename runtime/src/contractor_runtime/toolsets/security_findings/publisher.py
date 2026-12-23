@@ -43,6 +43,8 @@ from contractor_runtime.toolsets.security_findings.submission import (
     validate_informational_payload,
 )
 
+_FACT_TOOLS = {"fact", "checked_fact"}
+
 
 class FindingPublisher:
     def __init__(
@@ -91,7 +93,7 @@ class FindingPublisher:
             refs, request_ids, operations = await self.source_preparer.prepare_for_finding(
                 selected,
                 context.invocation_id,
-                max_sources=4 if kwargs.get("_tool_name") == "fact" else 256,
+                max_sources=4 if kwargs.get("_tool_name") in _FACT_TOOLS else 256,
                 additional_sources=int(kwargs.get("memory_name") is not None),
                 notices=notices,
             )
@@ -106,7 +108,7 @@ class FindingPublisher:
         return kwargs
 
     def _admit_fact_call(self, tool_name, context):
-        if tool_name == "fact" and "memories" in self.resources.invocation_artifacts:
+        if tool_name in _FACT_TOOLS and "memories" in self.resources.invocation_artifacts:
             if self._fact_invocation != context.invocation_id:
                 self._fact_invocation = context.invocation_id
                 self._fact_calls.clear()
@@ -114,6 +116,25 @@ class FindingPublisher:
             if key not in self._fact_calls and len(self._fact_calls) >= MAX_MEMORY_FACT_CALLS:
                 raise ToolInputError("Fact extraction permits at most eight calls per invocation")
             self._fact_calls.add(key)
+
+    def _checked_sources(self, memory_name: str, operation_id: int) -> list[dict[str, int]]:
+        assigned = self.resources.invocation_artifacts
+        snapshot = assigned.get("memories")
+        if not isinstance(memory_name, str) or not memory_name.strip() or snapshot is None:
+            raise ToolInputError("Select a note by name from the assigned memories snapshot.")
+        observed = (
+            self.resources.operation_sources.lookup(operation_id)
+            if type(operation_id) is int
+            else None
+        )
+        if (
+            observed is None
+            or not isinstance(observed.source, ArtifactRef)
+            or observed.source == snapshot
+            or observed.source not in assigned.values()
+        ):
+            raise ToolInputError("Use operationId from reading a different assigned original.")
+        return [{"operationId": operation_id}]
 
     async def submit(self, **kwargs):
         with RecordedToolCall(
@@ -124,6 +145,10 @@ class FindingPublisher:
             bound_error=_bounded_finding_error,
         ) as call:
             self._admit_fact_call(kwargs.get("_tool_name", "finding"), kwargs["context"])
+            if kwargs.get("_tool_name") == "checked_fact":
+                kwargs["source_selection"] = self._checked_sources(
+                    kwargs["memory_name"], kwargs.pop("operation_id")
+                )
             if (
                 kwargs.get("_tool_name") == "fact"
                 and kwargs.get("memory_name") is None

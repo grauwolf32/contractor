@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: note_author, version: "1"}
+spec:
+  description: Read a document and select a candidate observation for independent review
+  runtime: adk@1
+  instructions: {ref: instructions/note-author.md}
+  toolsets:
+    - {ref: run-artifacts@1, tools: [read_artifact]}
+    - {ref: memory-tools@1, tools: [write_memory]}
+  sandboxProfile: local-workdir@1

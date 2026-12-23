@@ -122,7 +122,7 @@ test-release-process-e2e-b: require-database runtime-venv
 	python3 scripts/release_test_reports.py verify-capacity-smoke --report "$(RELEASE_REPORTS)/go-process-b.jsonl"
 
 # Give the seven agent handoff roots an independent cumulative timeout.
-RELEASE_AGENT_HANDOFFS := TestAgentDocumentHandoff|TestAgentArtifactRevisionHandoff|TestAgentMemoryGrounding|TestAgentProjectMaterialReuse|TestAgentRoutingContracts|TestAgentDisputedHandoff|TestAgentCompositionTransfer|TestAgentIndependentReview
+RELEASE_AGENT_HANDOFFS := TestAgentDocumentHandoff|TestAgentArtifactRevisionHandoff|TestAgentMemoryGrounding|TestAgentProjectMaterialReuse|TestAgentRoutingContracts|TestAgentDisputedHandoff|TestAgentCompositionTransfer|TestAgentIndependentReview|TestAgentCheckedMemoryFacts
 test-release-process-e2e-c: require-database runtime-venv
 	python3 scripts/release_test_reports.py run --report "$(RELEASE_REPORTS)/go-process-c.jsonl" -- go test -json -tags=e2e -count=1 -timeout=50m ./tests/e2e -run '^($(RELEASE_E2E_TESTS_C))$$'
 	python3 scripts/release_test_reports.py verify-compaction-process --report "$(RELEASE_REPORTS)/go-process-c.jsonl" --scope '^($(RELEASE_E2E_TESTS_C))$$'

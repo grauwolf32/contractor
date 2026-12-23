@@ -7,13 +7,15 @@ affected_paths:
 - make/release.mk
 - scripts/check_release_verify_graph.py
 - runtime/**
+- internal/config/resolved/descriptors.go
+- api/testdata/toolset-descriptors.json
 - docs/**
 title: Turn selected notes into checked Project facts
 milestone: agent-cooperation-2026-12
 epic: findings
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on:
 - V591-009
 languages:
@@ -28,7 +30,7 @@ context:
   specification:
   - docs/spec/findings/findings.md#FND-R238
   finding: The shipped fact extractor requires an external snapshot and cannot examine the original in that assignment.
-  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+  decision: Select checked_fact for this role. General fact intentionally accepts a note alone. The narrow facade reuses the publisher, limits and receipts and requires a distinct assigned original observed in this invocation. The verifier judges support.
 scope:
   in:
   - Ship an explicit snapshot to verification to Project fact path with primary evidence in one ordinary Project Run.
@@ -68,8 +70,15 @@ acceptance_criteria:
   when: The same operation runs under its declared bounds
   then: An omitted selection stops publication. Private notes stay out of the snapshot and zero supported facts is valid.
 tests:
+- command: go test ./internal/config/resolved -run TestSharedToolsetDescriptorParity
+  type: behavioral
+  covers: [A1]
+- command: cd runtime && python -m pytest -q -o addopts="" tests/test_memory_fact_sources.py tests/test_finding_tool_contracts.py tests/test_capabilities.py::test_shared_toolset_descriptor_parity
+  type: behavioral
+  covers: [A1, A2]
 - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run ^TestAgentCheckedMemoryFacts$
   type: behavioral
   covers:
   - A1
   - A2
+assignee: codex/agent-cooperation

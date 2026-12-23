@@ -198,6 +198,42 @@ class FactTool(_FindingFacade):
         )
 
 
+class CheckedFactTool(_FindingFacade):
+    name = "checked_fact"
+    description = """Save an informational Project observation supported by a note and an original.
+
+    Read the assigned memories snapshot and the primary material separately.
+    Check the statement against the original. Skip unsupported or disputed claims.
+
+    Args:
+        title: Concise observation.
+        description: What the original establishes, its scope and limitations.
+        memory_name: Exact note name in the assigned memories snapshot.
+        operation_id: Copy operationId from a read of a different assigned original.
+    """
+
+    async def __call__(
+        self,
+        title: str,
+        description: str,
+        memory_name: str,
+        operation_id: int,
+        tool_context: ToolContext,
+    ) -> dict[str, Any]:
+        return await self._publisher.submit(
+            title=title,
+            description=description,
+            locations=[],
+            context=tool_context,
+            cwe=None,
+            memory_name=memory_name,
+            operation_id=operation_id,
+            severity_suggestion="informational",
+            _tool_name=self.name,
+            incidental=True,
+        )
+
+
 class CodeFindingTool(_FindingFacade):
     description = """Record one code finding at an explicit source file.
 
@@ -464,8 +500,7 @@ class ProbeFindingTool(_FindingFacade):
         for ref in refs:
             self._publisher.resources.selected_versions.observe(ref)
         return [
-            ArtifactSource(kind="artifact", namespace=ref.namespace, name=ref.name)
-            for ref in refs
+            ArtifactSource(kind="artifact", namespace=ref.namespace, name=ref.name) for ref in refs
         ]
 
 
@@ -475,6 +510,7 @@ class GeneralFindingsToolsetFactory:
     exported_tools = frozenset(
         {
             "fact",
+            "checked_fact",
             "finding",
             "list_findings",
             "list_project_findings",
@@ -532,6 +568,8 @@ class GeneralFindingsToolsetFactory:
             result["finding"] = self.tool_class(publisher)
         if "fact" in selected:
             result["fact"] = FactTool(publisher)
+        if "checked_fact" in selected:
+            result["checked_fact"] = CheckedFactTool(publisher)
         if "list_findings" in selected:
             result["list_findings"] = await prepare_reader(
                 client, metrics, runtime_secrets(runtime_settings)

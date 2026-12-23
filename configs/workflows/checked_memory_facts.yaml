@@ -1,0 +1,63 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: checked-memory-facts, version: "1"}
+spec:
+  description: Review one selected note against a document and save supported Project observations
+  parameters: {}
+  inputs:
+    source: {required: true, mediaTypes: [text/plain, text/markdown]}
+  outputs:
+    report: {required: true, primary: true, projectMaterial: true, mediaTypes: [text/plain]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: record
+  stages:
+    record:
+      objective: Record one candidate observation or a gap for review
+      instructions: {ref: instructions/note-author.md}
+      planner: passthrough@1
+      session: isolated
+      agents:
+        author: {template: note_author@1, namespace: author}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+      result: {artifacts: {}}
+      on:
+        succeeded: {next: freeze}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    freeze:
+      objective: Freeze only the selected candidate
+      operation:
+        ref: memory-snapshot@1
+        arguments:
+          namespace: {source: literal, value: author}
+          notes: {source: literal, value: candidate}
+      context: {artifacts: {}}
+      result:
+        artifacts:
+          snapshot: {required: true, mediaTypes: [application/json], from: {namespace: frozen, name: candidate}}
+      on:
+        succeeded: {next: verify}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    verify:
+      objective: Check the selected note against the original and report the decision
+      instructions: {ref: instructions/note-verifier.md}
+      planner: passthrough@1
+      session: isolated
+      agents:
+        reviewer: {template: note_verifier@1, namespace: reviewer}
+      context:
+        artifacts:
+          memories: {namespace: frozen, name: candidate, required: true}
+          source: {namespace: inputs, name: source, required: true}
+      result:
+        artifacts:
+          report: {required: true, mediaTypes: [text/plain], from: {namespace: reviewer, name: report}}
+      workflowOutputs: {report: report}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

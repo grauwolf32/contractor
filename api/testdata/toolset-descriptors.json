@@ -658,6 +658,7 @@
     },
     "security-findings@1": {
       "tools": [
+        "checked_fact",
         "fact",
         "finding",
         "list_findings",
@@ -673,6 +674,7 @@
       "activeCheckTools": [],
       "sandboxActiveCheckTools": {},
       "findingProposalTools": [
+        "checked_fact",
         "fact",
         "finding"
       ],
