@@ -1,0 +1,120 @@
+schema_version: '1.0'
+id: V590-001
+taskline: true
+affected_paths:
+- Makefile
+- make/core.mk
+- make/release.mk
+- .github/workflows/ci.yml
+- make/features.mk
+- make/platform.mk
+- scripts/*select_ci_stages.py
+- scripts/*check_release_verify_graph.py
+- tests/e2e/*matrix*test.go
+- docs/development.md
+- docs/testing/README.md
+title: Deduplicate release tests and focus tracker checks on PRs
+milestone: test-gate-cost-2026-10
+epic: quality
+kind: chore
+introduced_by: V155-001
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+- python
+- make
+goal: Execute each affected test once per required mode and keep every product scenario and coverage check available, including focused direct commands.
+context:
+  authority:
+  - date: '2026-12-23'
+    decision: Implement all four items from the test review without reducing coverage.
+  review: Repository test review in this conversation.
+  finding: The V155-001 family consolidation and V408-005 kept four repeated Vitest commands (20 file selections). V369-003 put test-config alongside the whole Go pass. Eight independent matrix validators repeat common checks including V18-003. The path fallback from f0ef8b030 (no task in the original commit) treats tracker records like an unknown product. Task state also feeds the SQL ownership check.
+  decision: Keep direct selections and strict matrix-specific rules. Validate canonical ownership in the release graph and keep checks consuming task metadata in lint. A blanket tasks/ exception could miss code or evidence. Revisit when another consumer or test mode needs a distinct execution.
+scope:
+  in:
+  - Release and direct test ownership, common matrix rules, path selection and guard regressions.
+  out:
+  - Product changes, reduced failure or scale coverage, removal of race or backend modes, full runs.
+acceptance_criteria:
+- id: A1
+  text: Consolidated release runs Vitest once. Each of the four direct families retains its selected files.
+- id: A2
+  text: Config and configload are covered by the canonical Go unit run. Direct test-config and locked catalog validation still work.
+- id: A3
+  text: Eight real matrices share validation and common negative probes with all feature-specific requirements, identities and failure cases retained.
+- id: A4
+  text: Tracker records add only relevant checks. Preserve SQL task references, other changed paths, unknown inputs and full tag and manual selection.
+tests:
+- command: python3 -m unittest discover -s scripts -p 'test_select_ci_stages.py'
+  type: behavioral
+  covers:
+  - A4
+- command: python3 -m unittest discover -s scripts -p 'test_check_release_verify_graph.py'
+  type: behavioral
+  covers:
+  - A1
+  - A2
+  - A4
+- command: python3 scripts/check_release_verify_graph.py
+  type: behavioral
+  covers:
+  - A1
+  - A2
+  - A3
+  - A4
+- command: make test-config
+  type: behavioral
+  covers:
+  - A2
+- command: go test -count=1 ./tests/e2e -run Matrix
+  type: behavioral
+  covers:
+  - A3
+- command: go test -count=1 ./internal/persistence -run '^TestSQLAccessFollowsTableOwnership$'
+  type: behavioral
+  covers:
+  - A4
+- command: Run the union of the four direct Vitest file selections once in ui with corepack pnpm test --run.
+  type: manual
+  covers:
+  - A1
+- command: Compare dry runs, PR stage selection and matrix requirements with the branch base.
+  type: manual
+  covers:
+  - A1
+  - A2
+  - A3
+  - A4
+assignee: codex/deduplicate-test-coverage
+completion:
+  summary: Consolidated release UI and configuration checks. Kept direct test commands, all matrix requirements and subtest names, and SQL task ownership. Only known tracker metadata stops adding broad PR jobs. No full component or release suites were run.
+  verified_at: '2026-12-23'
+  tests:
+  - command: python3 -m unittest discover -s scripts -p 'test_select_ci_stages.py'
+    result: passed
+    evidence: 12 tests passed. Checked records, moves, metadata-only changes, UI and server changes, unknown paths and full manual/tag selection.
+  - command: python3 -m unittest discover -s scripts -p 'test_check_release_verify_graph.py'
+    result: passed
+    evidence: 64 tests passed, including repeated or filtered suites, missed UI discovery, PR command wiring and the real tracker-only dry run.
+  - command: python3 scripts/check_release_verify_graph.py
+    result: passed
+    evidence: Release graph passed on Go 1.26.10, Python 3.13 and Node 24.20. The inventory includes 12 stages, 159 race packages, 122 process roots, 13 fixture roots, 456 run selections, 173 tagged e2e roots (20 opt-in), 186 integration selections and both blob backends. This checks discovery without executing the release suites.
+  - command: make test-config
+    result: passed
+    evidence: On macOS, 322 roots passed and six skipped without PostgreSQL. Repeated uncached with a disposable PostgreSQL 17 database. All 328 passed without skips and locked catalog validation succeeded. Dropped the database and removed the private cluster.
+  - command: go test -count=1 ./tests/e2e -run Matrix
+    result: passed
+    evidence: With JSON reporting, the same 17 roots and 54 subtests passed before and after without skips. The race run also included TestPerformanceReleaseEvidenceIsComplete and passed all 72 results. For three YAML shapes the test binary accepted three controls and rejected 24 malformed temporary copies, covering extra policy keys, wrong category/group or owner fields, duplicate case and fault, unknown acceptance, empty gate command and missing owner.
+  - command: go test -count=1 ./internal/persistence -run '^TestSQLAccessFollowsTableOwnership$'
+    result: passed
+    evidence: One root passed with no skips. The actual tracker-only PR matrix keeps this check in the lint job when unit is absent.
+  - command: Run the union of the four direct Vitest file selections once in ui with corepack pnpm test --run.
+    result: passed
+    evidence: Initially 204 of 205 passed. V590-002 repaired the failing WorkflowResource fixture. Repeated with corepack pnpm test --run on the sorted union from make -n release-verify-families RELEASE_CONSOLIDATED=0, 205 passed in 14 files, no skips. Vitest listed all 14 among 266 discovered files.
+  - command: Compare dry runs, PR stage selection and matrix requirements with the branch base.
+    result: passed
+    evidence: Compared with d876b502f. The direct family and test-config commands are identical. In verify and release-verify the 20 extra Vitest file runs and separate untagged config command are gone. The locked catalog, Go and Vitest each run once in their ordinary mode. Compared policy fields, categories, acceptance IDs, faults, gates, negative probes and all eight root names. Across 100 first-parent merges through d876b502f the PR selector would schedule 566 jobs instead of 655, changing 40 selections. No timing or complete CI result inferred.
+implementation_commit: 4575057c12b894fcf99e085a2992ef41ed2778f9
