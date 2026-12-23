@@ -13,7 +13,7 @@ milestone: agent-cooperation-2026-12
 epic: memory
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V591-007
 languages:
@@ -89,3 +89,17 @@ tests:
   - A1
   - A2
 assignee: codex/agent-cooperation
+completion:
+  verified_at: '2026-12-23'
+  summary: 73 link and memory tool tests, 101 related Runtime cases, 16 Go memory roots, eight planner, codec and architecture checks and eight PostgreSQL integration roots passed. TestAgentCheckedMemoryFacts and TestMemoryMVPProcesses passed on disposable PostgreSQL with real Server, Runtime and scripted Gateway. Verified private attribution, changed and unavailable local sources, ordinary notes, exact replay and snapshot exclusion. Ruff and spec checks passed.
+  tests:
+  - command: go test ./internal/memory -run 'TestSharedCodecFixtures|TestSharedMemoryProjectionJSON|TestSharedFindingMemorySources|TestNamespace'
+    result: passed
+    evidence: 73 link and memory tool tests, 101 related Runtime cases, 16 Go memory roots, eight planner, codec and architecture checks and eight PostgreSQL integration roots passed. TestAgentCheckedMemoryFacts and TestMemoryMVPProcesses passed on disposable PostgreSQL with real Server, Runtime and scripted Gateway. Verified private attribution, changed and unavailable local sources, ordinary notes, exact replay and snapshot exclusion. Ruff and spec checks passed.
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run ^TestAgentCheckedMemoryFacts$
+    result: passed
+    evidence: 73 link and memory tool tests, 101 related Runtime cases, 16 Go memory roots, eight planner, codec and architecture checks and eight PostgreSQL integration roots passed. TestAgentCheckedMemoryFacts and TestMemoryMVPProcesses passed on disposable PostgreSQL with real Server, Runtime and scripted Gateway. Verified private attribution, changed and unavailable local sources, ordinary notes, exact replay and snapshot exclusion. Ruff and spec checks passed.
+  - command: cd runtime && python -m pytest -q -o addopts="" tests/test_memory_links.py tests/test_memory_toolset.py
+    result: passed
+    evidence: 73 link and memory tool tests, 101 related Runtime cases, 16 Go memory roots, eight planner, codec and architecture checks and eight PostgreSQL integration roots passed. TestAgentCheckedMemoryFacts and TestMemoryMVPProcesses passed on disposable PostgreSQL with real Server, Runtime and scripted Gateway. Verified private attribution, changed and unavailable local sources, ordinary notes, exact replay and snapshot exclusion. Ruff and spec checks passed.
+implementation_commit: d929c297f09ceaf1458748fb3369b52ee549a05e
