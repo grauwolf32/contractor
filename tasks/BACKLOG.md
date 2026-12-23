@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-140 open tasks: 25 in progress, 102 pending, 4 partial, 9 deferred. 2533 finished: 2508 completed, 25 archived.
+150 open tasks: 25 in progress, 112 pending, 4 partial, 9 deferred. 2533 finished: 2508 completed, 25 archived.
 
 ## In progress
 
@@ -63,12 +63,20 @@ the epics are in [epics.yml](epics.yml).
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
+| [V591-005](v591-005-remove-duplicate-instructions-from-worker-requests.yml) | feature | P1 | V591-004 | Remove duplicate instructions from worker requests |
+| [V591-010](v591-010-delegate-a-consultation-and-resume-the-author.yml) | feature | P2 | V591-009 | Delegate a consultation and resume the author |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V564-032](v564-032-reproduce-offline-worker-admission.yml) | chore | P2 | — | Isolate the pre-admission rejection of the 65536-token math profile |
+
+### Shared Memory tools (`memory`)
+
+| Task | Kind | Priority | Waiting for | Title |
+| --- | --- | --- | --- | --- |
+| [V591-006](v591-006-link-working-notes-to-observed-materials.yml) | feature | P2 | V591-005 | Link working notes to observed materials |
 
 ### Run workspaces and project filesystem (`workspaces`)
 
@@ -96,6 +104,13 @@ the epics are in [epics.yml](epics.yml).
 | [V55-009](v55-009-scan-candidate-ranking.yml) | feature | P2 | — | Optionally rank existing scan candidates with an LLM |
 | [V410-026](v410-026-sitemap-source-comparison.yml) | chore | P2 | — | Compare transport observations and scanner report projections for sitemap |
 
+### Findings tools and collections (`findings`)
+
+| Task | Kind | Priority | Waiting for | Title |
+| --- | --- | --- | --- | --- |
+| [V591-003](v591-003-disambiguate-evidence-against-the-observed-revision.yml) | defect | P1 | V591-002 | Disambiguate evidence against the observed revision |
+| [V591-007](v591-007-turn-selected-notes-into-checked-project-facts.yml) | feature | P2 | V591-006 | Turn selected notes into checked Project facts |
+
 ### Workflow catalog and document workflows (`workflows`)
 
 | Task | Kind | Priority | Waiting for | Title |
@@ -105,6 +120,9 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V563-112](v563-112-compare-full-document-passes.yml) | chore | P2 | — | Separate one-pass quality from stopping and handoff quality on new documentation projects |
+| [V591-001](v591-001-align-agent-instructions-with-named-input-readers.yml) | defect | P1 | — | Align agent instructions with named input readers |
+| [V591-004](v591-004-check-role-readiness-before-dispatch.yml) | feature | P1 | V591-003 | Check role readiness before dispatch |
+| [V591-009](v591-009-verify-independently-against-original-inputs.yml) | feature | P2 | V591-008 | Verify independently against original inputs |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -115,6 +133,7 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
+| [V591-002](v591-002-fence-mixed-page-revisions-before-artifact-replacement.yml) | defect | P1 | V591-001 | Fence mixed page revisions before artifact replacement |
 
 ### Audits (`audits`)
 
@@ -188,6 +207,7 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-018](v411-018-pentest-ui-journey.yml) | feature | P1 | V411-017 | Build the ordinary HTTP Audit setup and evidence UI journey |
+| [V591-008](v591-008-trace-material-delivery-across-roles-and-runs.yml) | feature | P2 | V591-007 | Trace material delivery across roles and Runs |
 
 ### Operations, authentication, CLI and deployment (`operations`)
 
@@ -259,21 +279,21 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 76 | 115 | 75 | 158 |
-| Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 73 | 151 |
+| Planners and the Worker model boundary (`planner-worker`) | 15 | 75 | 90 | 73 | 151 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 1 | 28 | 23 | 6 | 55 |
-| Shared Memory tools (`memory`) | 0 | 8 | 10 | 4 | 16 |
+| Shared Memory tools (`memory`) | 1 | 9 | 10 | 4 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 9 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 4 | 26 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
-| Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 96 | 50 | 44 | 76 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 56 | 34 | 106 |
+| Findings tools and collections (`findings`) | 2 | 33 | 27 | 19 | 49 |
+| Workflow catalog and document workflows (`workflows`) | 12 | 98 | 51 | 44 | 78 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 57 | 57 | 34 | 106 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 68 | 74 | 152 | 105 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
-| Web UI (`ui`) | 2 | 99 | 110 | 58 | 121 |
+| Web UI (`ui`) | 3 | 100 | 110 | 58 | 121 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 75 | 25 | 58 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |

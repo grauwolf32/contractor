@@ -1,0 +1,73 @@
+schema_version: '1.0'
+id: V591-004
+taskline: true
+affected_paths:
+- internal/config/**
+- ui/src/routes/workflows/**
+- configs/**
+- docs/spec/**
+title: Check role readiness before dispatch
+milestone: agent-cooperation-2026-12
+epic: workflows
+kind: feature
+priority: P1
+status: pending
+depends_on:
+- V591-003
+languages:
+- go
+- typescript
+- yaml
+- markdown
+goal: Check explicit role needs against selected tools during resolution and show effective role capabilities in Workflow details.
+demonstration: An impossible reader or writer is diagnosed before allocating.
+context:
+  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  specification:
+  - docs/spec/configuration/workflows.md#WFL-R113
+  finding: A route can bind notes to a writer-only role. A Skill cannot confer access.
+  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+scope:
+  in:
+  - Check explicit role needs against selected tools during resolution and show effective role capabilities in Workflow details.
+  - An impossible reader or writer is diagnosed before allocating.
+  - A supported specialized reader or mount works without generic access. Display role grants without assuming delivery.
+  out:
+  - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
+requirements:
+- id: R1
+  text: Check explicit role needs against selected tools during resolution and show effective role capabilities in Workflow details.
+- id: R2
+  text: A supported specialized reader or mount works without generic access. Display role grants without assuming delivery.
+failure_outcomes:
+- operation: Check role readiness before dispatch
+  permanent: Reject invalid bindings before effect. Preserve unknown evidence.
+  retryable: Use existing bounded owner retry policy only.
+  ambiguous: Recover through existing receipts. No repeated append.
+  cancelled: Join any in-flight call before release.
+  timeout: Respect originating Stage and request deadlines.
+cardinality:
+- collection: Inputs and roles per selected stage
+  expected: One role, a few named materials
+  maximum: Existing selected workflow, tool and artifact bounds
+  bound: Inspect only the current assignment and authorized metadata.
+lifecycle:
+- entity: Derived context
+  delete: Released with owning invocation or Run
+  cascade: Existing Artifact and Project policy
+  retention: No separate store or extended implicit authority
+acceptance_criteria:
+- id: A1
+  given: A route can bind notes to a writer-only role. A Skill cannot confer access.
+  when: Check explicit role needs against selected tools during resolution and show effective role capabilities in Workflow details.
+  then: An impossible reader or writer is diagnosed before allocating.
+- id: A2
+  given: An alternate input, authority or failure path
+  when: The same operation runs under its declared bounds
+  then: A supported specialized reader or mount works without generic access. Display role grants without assuming delivery.
+tests:
+- command: go test ./internal/config -run TestAgentReadiness
+  type: behavioral
+  covers:
+  - A1
+  - A2

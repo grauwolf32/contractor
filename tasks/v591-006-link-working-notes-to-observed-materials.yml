@@ -1,0 +1,73 @@
+schema_version: '1.0'
+id: V591-006
+taskline: true
+affected_paths:
+- runtime/**
+- internal/memory/**
+- docs/spec/**
+- configs/**
+title: Link working notes to observed materials
+milestone: agent-cooperation-2026-12
+epic: memory
+kind: feature
+priority: P2
+status: pending
+depends_on:
+- V591-005
+languages:
+- python
+- go
+- yaml
+- markdown
+goal: Bind selected notes to exact sources, author and stage. Distinguish assumptions, measurements and reviewed conclusions.
+demonstration: The same named note tracks a changed source and retains historical attribution.
+context:
+  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  specification:
+  - docs/spec/tools/memory.md#MEM-R17
+  finding: An edited note can still refer to an obsolete material.
+  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+scope:
+  in:
+  - Bind selected notes to exact sources, author and stage. Distinguish assumptions, measurements and reviewed conclusions.
+  - The same named note tracks a changed source and retains historical attribution.
+  - Missing or stale evidence stays distinct from a current match. Ordinary notes still work.
+  out:
+  - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
+requirements:
+- id: R1
+  text: Bind selected notes to exact sources, author and stage. Distinguish assumptions, measurements and reviewed conclusions.
+- id: R2
+  text: Missing or stale evidence stays distinct from a current match. Ordinary notes still work.
+failure_outcomes:
+- operation: Link working notes to observed materials
+  permanent: Reject invalid bindings before effect. Preserve unknown evidence.
+  retryable: Use existing bounded owner retry policy only.
+  ambiguous: Recover through existing receipts. No repeated append.
+  cancelled: Join any in-flight call before release.
+  timeout: Respect originating Stage and request deadlines.
+cardinality:
+- collection: Inputs and roles per selected stage
+  expected: One role, a few named materials
+  maximum: Existing selected workflow, tool and artifact bounds
+  bound: Inspect only the current assignment and authorized metadata.
+lifecycle:
+- entity: Derived context
+  delete: Released with owning invocation or Run
+  cascade: Existing Artifact and Project policy
+  retention: No separate store or extended implicit authority
+acceptance_criteria:
+- id: A1
+  given: An edited note can still refer to an obsolete material.
+  when: Bind selected notes to exact sources, author and stage. Distinguish assumptions, measurements and reviewed conclusions.
+  then: The same named note tracks a changed source and retains historical attribution.
+- id: A2
+  given: An alternate input, authority or failure path
+  when: The same operation runs under its declared bounds
+  then: Missing or stale evidence stays distinct from a current match. Ordinary notes still work.
+tests:
+- command: cd runtime && python -m pytest -q -o addopts="" tests/test_memory_links.py tests/test_memory_toolset.py
+  type: behavioral
+  covers:
+  - A1
+  - A2

@@ -1,0 +1,73 @@
+schema_version: '1.0'
+id: V591-007
+taskline: true
+affected_paths:
+- configs/**
+- tests/e2e/**
+- runtime/**
+- docs/**
+title: Turn selected notes into checked Project facts
+milestone: agent-cooperation-2026-12
+epic: findings
+kind: feature
+priority: P2
+status: pending
+depends_on:
+- V591-006
+languages:
+- python
+- go
+- yaml
+- markdown
+goal: Ship an explicit snapshot to verification to Project fact path with primary evidence in one ordinary Project Run.
+demonstration: A reviewer gets the chosen note and original material and can publish an attributed fact.
+context:
+  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  specification:
+  - docs/spec/findings/findings.md#FND-R238
+  finding: The shipped fact extractor requires an external snapshot and cannot examine the original in that assignment.
+  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+scope:
+  in:
+  - Ship an explicit snapshot to verification to Project fact path with primary evidence in one ordinary Project Run.
+  - A reviewer gets the chosen note and original material and can publish an attributed fact.
+  - An omitted selection stops publication. Private notes stay out of the snapshot and zero supported facts is valid.
+  out:
+  - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
+requirements:
+- id: R1
+  text: Ship an explicit snapshot to verification to Project fact path with primary evidence in one ordinary Project Run.
+- id: R2
+  text: An omitted selection stops publication. Private notes stay out of the snapshot and zero supported facts is valid.
+failure_outcomes:
+- operation: Turn selected notes into checked Project facts
+  permanent: Reject invalid bindings before effect. Preserve unknown evidence.
+  retryable: Use existing bounded owner retry policy only.
+  ambiguous: Recover through existing receipts. No repeated append.
+  cancelled: Join any in-flight call before release.
+  timeout: Respect originating Stage and request deadlines.
+cardinality:
+- collection: Inputs and roles per selected stage
+  expected: One role, a few named materials
+  maximum: Existing selected workflow, tool and artifact bounds
+  bound: Inspect only the current assignment and authorized metadata.
+lifecycle:
+- entity: Derived context
+  delete: Released with owning invocation or Run
+  cascade: Existing Artifact and Project policy
+  retention: No separate store or extended implicit authority
+acceptance_criteria:
+- id: A1
+  given: The shipped fact extractor requires an external snapshot and cannot examine the original in that assignment.
+  when: Ship an explicit snapshot to verification to Project fact path with primary evidence in one ordinary Project Run.
+  then: A reviewer gets the chosen note and original material and can publish an attributed fact.
+- id: A2
+  given: An alternate input, authority or failure path
+  when: The same operation runs under its declared bounds
+  then: An omitted selection stops publication. Private notes stay out of the snapshot and zero supported facts is valid.
+tests:
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run ^TestAgentCheckedMemoryFacts$
+  type: behavioral
+  covers:
+  - A1
+  - A2

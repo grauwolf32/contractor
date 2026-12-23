@@ -1,0 +1,51 @@
+schema_version: '1.0'
+id: V591-002
+taskline: true
+affected_paths:
+- runtime/**
+- tests/e2e/**
+- docs/spec/artifacts/**
+title: Fence mixed page revisions before artifact replacement
+milestone: agent-cooperation-2026-12
+epic: projects-artifacts
+kind: defect
+introduced_by: V580-009
+priority: P1
+status: pending
+depends_on:
+- V591-001
+languages:
+- python
+- go
+- markdown
+goal: Require a consistent reread after a changed continuation before any generic replacement.
+context:
+  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  specification:
+  - docs/spec/artifacts/artifact-store.md#ART-R147
+  finding: runtime/src/contractor_runtime/toolsets/run_artifacts/tools.py:440 promotes a moved continuation to an update base.
+  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+  severity: high
+  siblings: runtime/** tests/e2e/** docs/spec/artifacts/** Apply the same rule across every cited producer and consumer.
+scope:
+  in:
+  - Require a consistent reread after a changed continuation before any generic replacement.
+  - Pages from A and B cannot authorize an overwrite.
+  - An independent reread recovers. Pinned inputs and sibling calls cannot bypass the fence.
+  out:
+  - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
+acceptance_criteria:
+- id: A1
+  given: runtime/src/contractor_runtime/toolsets/run_artifacts/tools.py:440 promotes a moved continuation to an update base.
+  when: Require a consistent reread after a changed continuation before any generic replacement.
+  then: Pages from A and B cannot authorize an overwrite.
+- id: A2
+  given: An alternate input, authority or failure path
+  when: The same operation runs under its declared bounds
+  then: An independent reread recovers. Pinned inputs and sibling calls cannot bypass the fence.
+tests:
+- command: cd runtime && python -m pytest -q -o addopts="" tests/test_named_artifact_reads.py tests/test_text_artifacts_toolset.py
+  type: behavioral
+  covers:
+  - A1
+  - A2

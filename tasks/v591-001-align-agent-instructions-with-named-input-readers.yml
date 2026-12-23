@@ -1,0 +1,51 @@
+schema_version: '1.0'
+id: V591-001
+taskline: true
+affected_paths:
+- configs/**
+- scripts/**
+- docs/guides/**
+title: Align agent instructions with named input readers
+milestone: agent-cooperation-2026-12
+epic: workflows
+kind: defect
+introduced_by: V580-009
+priority: P1
+status: pending
+depends_on: []
+languages:
+- python
+- typescript
+- yaml
+- markdown
+goal: Publish successors and check references in instructions and Skills while preserving immutable selections.
+context:
+  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  specification:
+  - docs/spec/configuration/catalog.md#CAT-R74
+  finding: configs/instructions/fact-extractor-v3.md:21 and 14 siblings direct Workers to removed cursors.
+  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+  severity: high
+  siblings: configs/** scripts/** docs/guides/** Apply the same rule across every cited producer and consumer.
+scope:
+  in:
+  - Publish successors and check references in instructions and Skills while preserving immutable selections.
+  - A pinned reader uses read_input and current paging uses offsets.
+  - A new stale example fails validation. Historical digests and selected Audit and Eval pins are unchanged.
+  out:
+  - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
+acceptance_criteria:
+- id: A1
+  given: configs/instructions/fact-extractor-v3.md:21 and 14 siblings direct Workers to removed cursors.
+  when: Publish successors and check references in instructions and Skills while preserving immutable selections.
+  then: A pinned reader uses read_input and current paging uses offsets.
+- id: A2
+  given: An alternate input, authority or failure path
+  when: The same operation runs under its declared bounds
+  then: A new stale example fails validation. Historical digests and selected Audit and Eval pins are unchanged.
+tests:
+- command: python3 scripts/check_agent_instructions.py --root configs
+  type: behavioral
+  covers:
+  - A1
+  - A2

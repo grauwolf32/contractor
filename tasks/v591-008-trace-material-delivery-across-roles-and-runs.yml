@@ -1,0 +1,70 @@
+schema_version: '1.0'
+id: V591-008
+taskline: true
+affected_paths:
+- ui/src/**
+- docs/spec/ui/**
+- docs/guides/**
+title: Trace material delivery across roles and Runs
+milestone: agent-cooperation-2026-12
+epic: ui
+kind: feature
+priority: P2
+status: pending
+depends_on:
+- V591-007
+languages:
+- typescript
+- markdown
+goal: Join existing stage and output evidence in Run details. Show actual revisions, gaps, publication outcomes and downstream use when known.
+demonstration: An owner distinguishes accepted output, Project conflict and verified consumption.
+context:
+  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  specification:
+  - docs/spec/artifacts/artifact-store.md#ART-R83
+  finding: Owners must correlate assignments, attempts and publication receipts by hand.
+  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+scope:
+  in:
+  - Join existing stage and output evidence in Run details. Show actual revisions, gaps, publication outcomes and downstream use when known.
+  - An owner distinguishes accepted output, Project conflict and verified consumption.
+  - Unknown reads and use remain unknown. No inferred success or bulk payload reads.
+  out:
+  - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
+requirements:
+- id: R1
+  text: Join existing stage and output evidence in Run details. Show actual revisions, gaps, publication outcomes and downstream use when known.
+- id: R2
+  text: Unknown reads and use remain unknown. No inferred success or bulk payload reads.
+failure_outcomes:
+- operation: Trace material delivery across roles and Runs
+  permanent: Reject invalid bindings before effect. Preserve unknown evidence.
+  retryable: Use existing bounded owner retry policy only.
+  ambiguous: Recover through existing receipts. No repeated append.
+  cancelled: Join any in-flight call before release.
+  timeout: Respect originating Stage and request deadlines.
+cardinality:
+- collection: Inputs and roles per selected stage
+  expected: One role, a few named materials
+  maximum: Existing selected workflow, tool and artifact bounds
+  bound: Inspect only the current assignment and authorized metadata.
+lifecycle:
+- entity: Derived context
+  delete: Released with owning invocation or Run
+  cascade: Existing Artifact and Project policy
+  retention: No separate store or extended implicit authority
+acceptance_criteria:
+- id: A1
+  given: Owners must correlate assignments, attempts and publication receipts by hand.
+  when: Join existing stage and output evidence in Run details. Show actual revisions, gaps, publication outcomes and downstream use when known.
+  then: An owner distinguishes accepted output, Project conflict and verified consumption.
+- id: A2
+  given: An alternate input, authority or failure path
+  when: The same operation runs under its declared bounds
+  then: Unknown reads and use remain unknown. No inferred success or bulk payload reads.
+tests:
+- command: cd ui && node_modules/.bin/vitest run src/routes/runs/material-trail.test.tsx
+  type: behavioral
+  covers:
+  - A1
+  - A2

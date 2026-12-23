@@ -1,0 +1,69 @@
+schema_version: '1.0'
+id: V591-005
+taskline: true
+affected_paths:
+- runtime/**
+- docs/spec/execution/**
+title: Remove duplicate instructions from worker requests
+milestone: agent-cooperation-2026-12
+epic: planner-worker
+kind: feature
+priority: P1
+status: pending
+depends_on:
+- V591-004
+languages:
+- python
+- markdown
+goal: Send identical methodology once while retaining task, inputs and distinct instructions.
+demonstration: An ADK capture shows one copy and retains the objective.
+context:
+  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  specification:
+  - docs/spec/execution/worker.md#WRK-R3
+  finding: Both system and task messages repeat the same text in 107 passthrough stages.
+  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+scope:
+  in:
+  - Send identical methodology once while retaining task, inputs and distinct instructions.
+  - An ADK capture shows one copy and retains the objective.
+  - Similar but different instructions remain verbatim and compaction retains context.
+  out:
+  - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
+requirements:
+- id: R1
+  text: Send identical methodology once while retaining task, inputs and distinct instructions.
+- id: R2
+  text: Similar but different instructions remain verbatim and compaction retains context.
+failure_outcomes:
+- operation: Remove duplicate instructions from worker requests
+  permanent: Reject invalid bindings before effect. Preserve unknown evidence.
+  retryable: Use existing bounded owner retry policy only.
+  ambiguous: Recover through existing receipts. No repeated append.
+  cancelled: Join any in-flight call before release.
+  timeout: Respect originating Stage and request deadlines.
+cardinality:
+- collection: Inputs and roles per selected stage
+  expected: One role, a few named materials
+  maximum: Existing selected workflow, tool and artifact bounds
+  bound: Inspect only the current assignment and authorized metadata.
+lifecycle:
+- entity: Derived context
+  delete: Released with owning invocation or Run
+  cascade: Existing Artifact and Project policy
+  retention: No separate store or extended implicit authority
+acceptance_criteria:
+- id: A1
+  given: Both system and task messages repeat the same text in 107 passthrough stages.
+  when: Send identical methodology once while retaining task, inputs and distinct instructions.
+  then: An ADK capture shows one copy and retains the objective.
+- id: A2
+  given: An alternate input, authority or failure path
+  when: The same operation runs under its declared bounds
+  then: Similar but different instructions remain verbatim and compaction retains context.
+tests:
+- command: cd runtime && python -m pytest -q -o addopts="" tests/test_adk_runtime.py -k instruction
+  type: behavioral
+  covers:
+  - A1
+  - A2

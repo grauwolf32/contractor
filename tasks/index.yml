@@ -502,6 +502,9 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: agent-cooperation-2026-12
+    exit_task: V591-010
+    outcome: Workers carry exact observations and checked decisions across roles, memory, artifacts and bounded delegation.
   - id: agent-mechanisms-2026-12
     exit_task: V588-010
     outcome: >-

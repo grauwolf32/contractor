@@ -1,0 +1,75 @@
+schema_version: '1.0'
+id: V591-010
+taskline: true
+affected_paths:
+- runtime/**
+- internal/**
+- configs/**
+- tests/e2e/**
+- docs/**
+title: Delegate a consultation and resume the author
+milestone: agent-cooperation-2026-12
+epic: planner-worker
+kind: feature
+priority: P2
+status: pending
+depends_on:
+- V591-009
+languages:
+- python
+- go
+- go
+- yaml
+- markdown
+goal: Support bounded specialist consultation and Scheduler-managed delegation back to the author with one slot. Reuse existing checkpoint and result owners.
+demonstration: An author consults a distinct specialist and uses its result to finish. Verify the local and released-slot paths.
+context:
+  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  specification:
+  - docs/spec/execution/worker.md#WRK-R213
+  finding: A terminal choice ends the author. A Router reserves every prepared worker.
+  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+scope:
+  in:
+  - Support bounded specialist consultation and Scheduler-managed delegation back to the author with one slot. Reuse existing checkpoint and result owners.
+  - An author consults a distinct specialist and uses its result to finish. Verify the local and released-slot paths.
+  - Bound calls, preserve exact authority, prevent recursive delegation and stop on missing results or cancellation.
+  out:
+  - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
+requirements:
+- id: R1
+  text: Support bounded specialist consultation and Scheduler-managed delegation back to the author with one slot. Reuse existing checkpoint and result owners.
+- id: R2
+  text: Bound calls, preserve exact authority, prevent recursive delegation and stop on missing results or cancellation.
+failure_outcomes:
+- operation: Delegate a consultation and resume the author
+  permanent: Reject invalid bindings before effect. Preserve unknown evidence.
+  retryable: Use existing bounded owner retry policy only.
+  ambiguous: Recover through existing receipts. No repeated append.
+  cancelled: Join any in-flight call before release.
+  timeout: Respect originating Stage and request deadlines.
+cardinality:
+- collection: Inputs and roles per selected stage
+  expected: One role, a few named materials
+  maximum: Existing selected workflow, tool and artifact bounds
+  bound: Inspect only the current assignment and authorized metadata.
+lifecycle:
+- entity: Derived context
+  delete: Released with owning invocation or Run
+  cascade: Existing Artifact and Project policy
+  retention: No separate store or extended implicit authority
+acceptance_criteria:
+- id: A1
+  given: A terminal choice ends the author. A Router reserves every prepared worker.
+  when: Support bounded specialist consultation and Scheduler-managed delegation back to the author with one slot. Reuse existing checkpoint and result owners.
+  then: An author consults a distinct specialist and uses its result to finish. Verify the local and released-slot paths.
+- id: A2
+  given: An alternate input, authority or failure path
+  when: The same operation runs under its declared bounds
+  then: Bound calls, preserve exact authority, prevent recursive delegation and stop on missing results or cancellation.
+tests:
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run ^TestAgentConsultation$
+  type: behavioral
+  covers:
+  - A1
+  - A2
