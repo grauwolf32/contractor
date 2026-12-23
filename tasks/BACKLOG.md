@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 25 in progress, 109 pending, 4 partial, 9 deferred. 2536 finished: 2511 completed, 25 archived.
+147 open tasks: 25 in progress, 108 pending, 4 partial, 10 deferred. 2536 finished: 2511 completed, 25 archived.
 
 ## In progress
 
@@ -63,7 +63,7 @@ the epics are in [epics.yml](epics.yml).
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
-| [V591-005](v591-005-remove-duplicate-instructions-from-worker-requests.yml) | feature | P1 | V591-004 | Remove duplicate instructions from worker requests |
+| [V591-005](v591-005-remove-duplicate-instructions-from-worker-requests.yml) | feature | P1 | — | Remove duplicate instructions from worker requests |
 | [V591-010](v591-010-delegate-a-consultation-and-resume-the-author.yml) | feature | P2 | V591-009 | Delegate a consultation and resume the author |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
@@ -119,7 +119,6 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V563-112](v563-112-compare-full-document-passes.yml) | chore | P2 | — | Separate one-pass quality from stopping and handoff quality on new documentation projects |
-| [V591-004](v591-004-check-role-readiness-before-dispatch.yml) | feature | P1 | — | Check role readiness before dispatch |
 | [V591-009](v591-009-verify-independently-against-original-inputs.yml) | feature | P2 | V591-008 | Verify independently against original inputs |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
@@ -267,6 +266,7 @@ Accepted partial delivery; remaining gaps are recorded in each task.
 | [V425-002](v425-002-trailmark-mirror-path-max.yml) | code-analysis | 2026-11-02 | Explicit user decision to require separate macOS long-path support; first rescope its acceptance and dedicated coverage rather than treating this Linux fixture as a required macOS test. |
 | [V522-002](v522-002-deadlock-fixed-demo-comparison.yml) | evals | 2026-12-03 | The user explicitly resumes this comparison. Revalidate deployed source, configuration, model, debug delivery, network and capacity pins, then freeze the exact current closure before any new registration or dispatch. |
 | [V534-002](v534-002-controlled-sandbox-bridge-egress.yml) | sandbox | 2026-12-02 | Explicit user request to resume the separately scoped sandbox boundary, followed by the recorded ingress/profile decision and real Linux prerequisites. |
+| [V591-004](v591-004-check-role-readiness-before-dispatch.yml) | workflows | — | — |
 
 ## Epics
 

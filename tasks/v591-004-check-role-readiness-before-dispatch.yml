@@ -11,7 +11,7 @@ milestone: agent-cooperation-2026-12
 epic: workflows
 kind: feature
 priority: P1
-status: pending
+status: deferred
 depends_on:
 - V591-003
 languages:
@@ -22,7 +22,7 @@ languages:
 goal: Check explicit role needs against selected tools during resolution and show effective role capabilities in Workflow details.
 demonstration: An impossible reader or writer is diagnosed before allocating.
 context:
-  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  authority: User 2026-12-23 removed role readiness checking from this series due to the risk of false refusals. Resume only on explicit request. User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
   specification:
   - docs/spec/configuration/workflows.md#WFL-R113
   finding: A route can bind notes to a writer-only role. A Skill cannot confer access.
@@ -71,3 +71,8 @@ tests:
   covers:
   - A1
   - A2
+disposition:
+  reason: User removed this check because false refusals would block valid roles.
+  date: '2026-12-23'
+  previous_status: pending
+  reopen_when: The user explicitly requests reconsideration of role checks.
