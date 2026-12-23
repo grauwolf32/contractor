@@ -503,8 +503,8 @@ execution_policy:
 
 milestones:
   - id: agent-cooperation-2026-12
-    exit_task: V591-010
-    outcome: Workers carry exact observations and checked decisions across roles, memory, artifacts and bounded delegation.
+    exit_task: V591-006
+    outcome: Workers avoid duplicate instructions, review original materials independently, check selected notes against sources and retain optional note attribution.
   - id: agent-mechanisms-2026-12
     exit_task: V588-010
     outcome: >-

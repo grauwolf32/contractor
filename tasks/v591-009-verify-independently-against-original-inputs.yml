@@ -4,6 +4,8 @@ taskline: true
 affected_paths:
 - configs/**
 - tests/e2e/**
+- make/release.mk
+- scripts/check_release_verify_graph.py
 - docs/**
 title: Verify independently against original inputs
 milestone: agent-cooperation-2026-12
@@ -12,7 +14,7 @@ kind: feature
 priority: P2
 status: pending
 depends_on:
-- V591-008
+- V591-005
 languages:
 - go
 - yaml
@@ -20,7 +22,7 @@ languages:
 goal: Ship ordinary isolated readers with primary inputs and an adjudicator. Preserve the existing quote-only mode.
 demonstration: A second reader sees the decisive source row omitted from the first report.
 context:
-  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  authority: User 2026-12-23 selected V591-005, V591-009, V591-007 and simplified V591-006 in that order. V591-008 and V591-010 are deferred.
   specification:
   - docs/spec/configuration/workflows.md#WFL-R115
   finding: A conversation fork limits both reviewers to a common quotation.

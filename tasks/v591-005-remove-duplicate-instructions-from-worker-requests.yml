@@ -18,7 +18,7 @@ languages:
 goal: Send identical methodology once while retaining task, inputs and distinct instructions.
 demonstration: An ADK capture shows one copy and retains the objective.
 context:
-  authority: User 2026-12-23 removed V591-004 from the sequence. User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  authority: User 2026-12-23 selected V591-005, V591-009, V591-007 and simplified V591-006 in that order. V591-008 and V591-010 are deferred.
   specification:
   - docs/spec/execution/worker.md#WRK-R3
   finding: Both system and task messages repeat the same text in 107 passthrough stages.

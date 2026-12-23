@@ -3,7 +3,8 @@ id: V591-006
 taskline: true
 affected_paths:
 - runtime/**
-- internal/memory/**
+- internal/**
+- api/testdata/**
 - docs/spec/**
 - configs/**
 title: Link working notes to observed materials
@@ -13,7 +14,7 @@ kind: feature
 priority: P2
 status: pending
 depends_on:
-- V591-005
+- V591-007
 languages:
 - python
 - go
@@ -22,17 +23,18 @@ languages:
 goal: Bind selected notes to exact sources, author and stage. Distinguish assumptions, measurements and reviewed conclusions.
 demonstration: The same named note tracks a changed source and retains historical attribution.
 context:
-  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  authority: User 2026-12-23 selected V591-005, V591-009, V591-007 and simplified V591-006 in that order. V591-008 and V591-010 are deferred.
   specification:
   - docs/spec/tools/memory.md#MEM-R17
   finding: An edited note can still refer to an obsolete material.
-  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+  decision: Optional note metadata only. Compare exact references where observable without granting any new read access. Retain the existing note lifecycle and bounds.
 scope:
   in:
   - Bind selected notes to exact sources, author and stage. Distinguish assumptions, measurements and reviewed conclusions.
   - The same named note tracks a changed source and retains historical attribution.
   - Missing or stale evidence stays distinct from a current match. Ordinary notes still work.
   out:
+  - Dependency graphs, automatic invalidation or deletion, confidence scores and separate storage.
   - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
 requirements:
 - id: R1

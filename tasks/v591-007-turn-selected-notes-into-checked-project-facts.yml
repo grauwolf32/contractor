@@ -4,6 +4,8 @@ taskline: true
 affected_paths:
 - configs/**
 - tests/e2e/**
+- make/release.mk
+- scripts/check_release_verify_graph.py
 - runtime/**
 - docs/**
 title: Turn selected notes into checked Project facts
@@ -13,7 +15,7 @@ kind: feature
 priority: P2
 status: pending
 depends_on:
-- V591-006
+- V591-009
 languages:
 - python
 - go
@@ -22,7 +24,7 @@ languages:
 goal: Ship an explicit snapshot to verification to Project fact path with primary evidence in one ordinary Project Run.
 demonstration: A reviewer gets the chosen note and original material and can publish an attributed fact.
 context:
-  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  authority: User 2026-12-23 selected V591-005, V591-009, V591-007 and simplified V591-006 in that order. V591-008 and V591-010 are deferred.
   specification:
   - docs/spec/findings/findings.md#FND-R238
   finding: The shipped fact extractor requires an external snapshot and cannot examine the original in that assignment.
