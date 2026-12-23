@@ -3,6 +3,7 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -41,6 +42,14 @@ PROCESS_C = "release-verify-process-c"
 UI_STACK_OPERATIONS = "test-ui-stack-operations"
 CAPABILITY_E2E = "test-capability-e2e"
 
+# Only the tracker's own records can affect open SQL ownership exceptions.
+# Evidence, scripts and new subdirectories retain the unknown-tree checks.
+TASK_RECORD = re.compile(r"tasks/(?:done/)?(?:mvp|v[0-9]+)-[0-9]{3}[a-z]?-[^/]+\.yml")
+TRACKER_FILES = {
+    "tasks/BACKLOG.md", "tasks/index.yml", "tasks/epics.yml",
+    "tasks/templates/chore.yml", "tasks/templates/defect.yml", "tasks/templates/feature.yml",
+}
+
 
 def stages_for_paths(paths: list[str]) -> list[str]:
     """Each PR gets lint plus checks for every touched product boundary."""
@@ -71,6 +80,8 @@ def stages_for_paths(paths: list[str]) -> list[str]:
             selected.update((UNIT, UI, BROWSER_A, BROWSER_B, INTEGRATION, CAPABILITY_E2E))
         elif path in {"go.mod", "go.sum"}:
             selected.update((UNIT, INTEGRATION, PROCESS_A, PROCESS_B, PROCESS_C))
+        elif path in TRACKER_FILES or TASK_RECORD.fullmatch(path):
+            continue
         elif path.startswith(("docs/", ".github/", "make/", "scripts/", "deploy/")) or path in {
             "Makefile",
             ".gitignore",
@@ -86,7 +97,23 @@ def stages_for_paths(paths: list[str]) -> list[str]:
 
 def matrix_for_event(event: str, paths: list[str]) -> dict[str, list[dict[str, str | int]]]:
     stages = stages_for_paths(paths) if event == "pull_request" else list(RELEASE_STAGE_TIMEOUTS)
-    return {"include": [{"stage": stage, "timeout": STAGE_TIMEOUTS[stage]} for stage in stages]}
+    # Keep these checks in the existing lint job if the whole Go pass is absent.
+    # Only fixed Make targets are passed to CI, never file names from the PR.
+    extra = []
+    if UNIT not in stages:
+        extra.append("test-config-packages")
+        if any(TASK_RECORD.fullmatch(path) for path in paths):
+            extra.append("test-task-ownership")
+    return {
+        "include": [
+            {
+                "stage": stage,
+                "timeout": STAGE_TIMEOUTS[stage],
+                "extra_targets": " ".join(extra) if stage == LINT else "",
+            }
+            for stage in stages
+        ]
+    }
 
 
 def changed_paths(base: str, head: str) -> list[str]:

@@ -36,7 +36,7 @@ ifneq ($(CANONICAL_TMPDIR),)
 export TMPDIR := $(CANONICAL_TMPDIR)
 endif
 
-# Family targets retain their focused Go suites when invoked directly. The
+# Family targets retain their focused suites when invoked directly. The
 # release gate runs their union once through dedicated aggregate targets.
 run-family-test = $(if $(filter 1,$(RELEASE_CONSOLIDATED)),:,$(1))
 
@@ -50,7 +50,7 @@ build:
 	cd runtime && uv run python -m compileall -q src
 
 verify: RELEASE_CONSOLIDATED := 1
-verify: lint test test-release-config-fixtures test-release-shared-fixtures build ui-verify test-config
+verify: lint test test-release-config-fixtures test-release-shared-fixtures build ui-verify validate-config
 
 # release-verify runs verify first and then the heavier stages; its stages
 # and their order are defined in make/release.mk.

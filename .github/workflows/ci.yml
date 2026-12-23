@@ -153,7 +153,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p reports
-          make -k ${{ matrix.stage }} 2>&1 | tee "reports/${{ matrix.stage }}.log"
+          make -k ${{ matrix.stage }} ${{ matrix.extra_targets }} 2>&1 | tee "reports/${{ matrix.stage }}.log"
 
       - name: Run Linux Git container proof
         if: matrix.stage == 'release-verify-integration'

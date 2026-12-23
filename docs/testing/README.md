@@ -371,7 +371,15 @@ Every stage still runs `pnpm install --frozen-lockfile`, including cache hits;
 a cache miss downloads packages normally. A successful install saves a missing
 cache before tests, so later test failures do not discard those packages.
 
-PR selection always includes lint. Server and Runtime changes add unit,
+PR selection always includes lint. Task records, the generated backlog, the
+tracker index, epics and the three task templates add no jobs. Lint checks the
+tracker and backlog. When the PR omits the unit stage, the lint job also runs
+`test-config-packages` and, for changed task records, `test-task-ownership`.
+This keeps SQL ownership exceptions tied to open tasks, including moves to
+`tasks/done/`. Evidence and unknown files under `tasks/` keep the broad checks.
+Changes to other paths still select their usual jobs.
+
+Server and Runtime changes add unit,
 integration and focused cross-process capability checks; UI changes add UI
 checks and the affected browser stacks.
 Changes to `tests/e2e` add all three process shards. Changes to the shared
@@ -385,10 +393,10 @@ available through a tag or a manual full-gate run before a PR is merged.
 
 | Stage | Runs |
 | --- | --- |
-| `release-verify-lint` | `make lint build test-config`: the generated Go public client check, gofmt, vet, staticcheck, the test-only export check (`tools/testonlyexports`, with its vet and tests), the release-graph guard and its tests, the database ERD freshness check, Ruff, the Runtime import-layer contracts, the command builds, the configuration package tests and validation of the shipped catalog (`config validate --root ./configs --require-catalog-lock`) |
-| `release-verify-unit` | Every Go package (including untagged e2e gate tests), the seven tagged configuration fixtures, and one full Runtime run with `pytest -W error tests`; shared fixture reads and required Audit/findings cases are verified from these reports |
+| `release-verify-lint` | `make lint build validate-config` checks the generated Go public client, gofmt, vet, staticcheck, test-only exports (`tools/testonlyexports`, with its vet and tests), the release graph and its tests, database ERD freshness, Ruff, Runtime imports, command builds and the locked shipped catalog (`config validate --root ./configs --require-catalog-lock`) |
+| `release-verify-unit` | Every Go package (including `config`, `configload`, SQL ownership and untagged e2e matrices), the tagged configuration fixtures, and one full Runtime run with `pytest -W error tests`. The reports verify shared fixture reads and required Audit/findings cases. |
 | `release-verify-ui` | `make ui-verify`: generated-type check, lint, typecheck, unit and server tests, and the production build |
-| `release-verify-families` | The feature families' UI and matrix checks; Go and Runtime execution belongs to the canonical stages |
+| `release-verify-families` | Family prerequisites and architecture validation. The unit, UI, race, integration, process and browser stages run the suites. |
 | `release-verify-browser-a` | The API-mocked browser journeys, production operations browser stack, and native managed Evals |
 | `release-verify-browser-b` | External managed Evals in the production browser stack |
 | `release-verify-race` | The deduplicated Go race pass over the platform packages named in `make/release.mk` |
@@ -423,17 +431,23 @@ whole under the race detector, including concurrent writers, receipts, retention
 holds and lifecycle fences. The release graph requires its complete non-race
 owner pass as well.
 
-Inside the stages, family targets skip their own Go and Runtime suites and browser stack
-in favor of the race, integration, process and browser passes; running a
-family target directly still runs its focused suites. Every Go package with
+The release stages run Vitest once through `ui-verify`. Direct family commands
+keep their focused Go, Runtime, UI and browser selections. Direct `make test-config`
+still runs both configuration package tests and locked catalog validation.
+Each of the eight shared coverage matrices decodes its own YAML once, checks
+all referenced tests and exercises its negative cases on isolated copies.
+Every Go package with
 tests runs under the race detector in exactly one of the two race stages, or
 in the integration stage for tagged tests, unless
 [`scripts/release_race_packages.py`](../../scripts/release_race_packages.py)
 lists it as an exception with the reason. The graph guard compares every
 direct family Go selection with the canonical stages, using compiled test
 inventories to retain selected names, race coverage and backend modes. It
-rejects Go, pytest and test-script execution anywhere in the consolidated
-family dependency graph, and requires exactly one full Runtime run with
+checks focused UI files against `vitest list --filesOnly` in the locked UI
+environment without executing tests. The guard rejects Go, pytest, Vitest and
+test-script execution anywhere in the consolidated
+family dependency graph. It also checks for one unfiltered Vitest run, one
+ordinary Go pass covering configuration and one full Runtime run with
 warnings as errors. The Audit completion, iterative Audit, findings and shared-fixture validators
 consume canonical reports in `reports/`; direct family commands retain their
 focused runs. The shared read journal is initialized once before either language writes,

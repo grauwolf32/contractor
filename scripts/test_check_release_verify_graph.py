@@ -35,7 +35,7 @@ jobs:
       matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
     steps:
       - run: |
-          make -k ${{ matrix.stage }} 2>&1 | tee log
+          make -k ${{ matrix.stage }} ${{ matrix.extra_targets }} 2>&1 | tee log
       - name: Run Linux Git container proof
         if: matrix.stage == 'release-verify-integration'
         shell: bash
@@ -100,6 +100,10 @@ class WorkflowTest(unittest.TestCase):
 
     def test_complete_workflow_passes(self) -> None:
         guard.check_ci_workflow(CI_STAGES, WORKFLOW)
+
+    def test_missing_focused_pr_targets_are_rejected(self) -> None:
+        with self.assertRaisesRegex(SystemExit, "focused PR targets"):
+            guard.check_ci_workflow(CI_STAGES, WORKFLOW.replace(" ${{ matrix.extra_targets }}", ""))
 
     def test_cancelling_pushes_is_rejected(self) -> None:
         workflow = WORKFLOW.replace(
@@ -451,11 +455,47 @@ class IterativeGateSelectionTest(unittest.TestCase):
 
 
 class ConsolidatedFamilyTest(unittest.TestCase):
+    def test_direct_ui_filters_must_be_discovered_by_vitest(self) -> None:
+        commands = [guard.UI_UNIT + " src/a.test.ts src/b.test.tsx", guard.UI_UNIT + " src/b.test.tsx"]
+        with mock.patch.object(guard.subprocess, "run") as run:
+            run.return_value.stdout = "src/a.test.ts\nsrc/b.test.tsx\nsrc/c.test.ts\n"
+            guard.check_family_ui_coverage(commands)
+            run.return_value.stdout = "src/a.test.ts\n"
+            with self.assertRaisesRegex(SystemExit, "src/b.test.tsx"):
+                guard.check_family_ui_coverage(commands)
+        for invalid in ([], [guard.UI_UNIT]):
+            with self.subTest(commands=invalid), self.assertRaises(SystemExit):
+                guard.check_family_ui_coverage(invalid)
+
+    def test_config_and_ui_have_one_unfiltered_owner(self) -> None:
+        go = "python3 report.py -- go test -json -count=1 ./..."
+        ui = "cd ui && corepack pnpm test --run"
+        guard.check_unit_commands([
+            go, ui, "cd ui && corepack pnpm test:server", "go test -race ./internal/config/...",
+            "go test -tags=integration ./internal/configload", "go test ./internal/configstore",
+        ])
+        for commands in (
+            [ui], [go], [go, go, ui], [go, ui, ui], [go, ui + " src/a.test.ts"],
+            [go + " -run TestOne", ui], [go, ui, "go test ./internal/config/..."],
+            [go, ui, "go test ./internal/configload"], [go, ui, "pnpm exec vitest run src/a.test.ts"],
+        ):
+            with self.subTest(commands=commands), self.assertRaises(SystemExit):
+                guard.check_unit_commands(commands)
+
+    def test_tracker_only_job_keeps_real_config_and_ownership_commands(self) -> None:
+        (job,) = selector.matrix_for_event("pull_request", ["tasks/done/v1-001-x.yml"])["include"]
+        commands = guard.dry_run(job["stage"], *job["extra_targets"].split())
+        self.assertIn("go test ./internal/config/... ./internal/configload/...", commands)
+        self.assertTrue(any("TestSQLAccessFollowsTableOwnership" in line for line in commands))
+        self.assertTrue(any("scripts/check_tasks.py" in line for line in commands))
+        self.assertEqual(sum("config validate --root ./configs --require-catalog-lock" in line for line in commands), 1)
+
     def test_transitive_unwrapped_test_commands_are_rejected(self) -> None:
         recipes = (
             "go test ./...", "cd runtime && uv run pytest tests/test_allocation.py",
             "python3 scripts/test-findings-e2e.py", "python3 scripts/shared_fixture_gate.py",
             "cd runtime && uv run python -m unittest discover -s ../scripts",
+            "cd ui && corepack pnpm test --run src/api/projects.test.ts", "pnpm exec vitest run",
         )
         for recipe in recipes:
             with self.subTest(recipe=recipe), tempfile.TemporaryDirectory() as directory:

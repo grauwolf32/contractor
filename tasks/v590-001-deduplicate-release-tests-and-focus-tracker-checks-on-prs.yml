@@ -11,6 +11,7 @@ affected_paths:
 - scripts/*select_ci_stages.py
 - scripts/*check_release_verify_graph.py
 - tests/e2e/*matrix*test.go
+- docs/development.md
 - docs/testing/README.md
 title: Deduplicate release tests and focus tracker checks on PRs
 milestone: test-gate-cost-2026-10

@@ -73,7 +73,7 @@ Validation reads the sibling `managed-configs/` root without creating it;
 pass `--managed-root` to match a different Server path.
 
 `make verify` runs formatting/lint checks, Go and Python tests, builds the
-commands, validates the shipped `./configs` catalog (`make test-config`), and
+commands, validates the shipped `./configs` catalog (`make validate-config`), and
 generates, checks, tests and builds the UI. It does not require a
 running PostgreSQL database; database tests need the explicit test URL described
 in the [testing guide](testing/README.md). The CI gate, `make release-verify`,

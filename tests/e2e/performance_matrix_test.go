@@ -1,187 +1,36 @@
 package e2e
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 
 	"go.yaml.in/yaml/v4"
 )
 
-type performanceMetricsMatrix struct {
-	SchemaVersion string                         `yaml:"schema_version"`
-	Policy        performanceMetricsMatrixPolicy `yaml:"policy"`
-	Cases         []performanceMetricsMatrixCase `yaml:"cases"`
-	Gates         []matrixGate                   `yaml:"gates"`
-}
-
-type performanceMetricsMatrixPolicy struct {
-	Switches  string `yaml:"switches"`
-	Sampling  string `yaml:"sampling"`
-	Authority string `yaml:"authority"`
-	Evidence  string `yaml:"evidence"`
-}
-
-type performanceMetricsMatrixCase struct {
-	ID         string                     `yaml:"id"`
-	Group      string                     `yaml:"group"`
-	Acceptance []string                   `yaml:"acceptance"`
-	Faults     []string                   `yaml:"faults"`
-	Expected   string                     `yaml:"expected"`
-	Test       lifecycleControlsTestOwner `yaml:"test"`
-}
-
-var (
-	performanceMetricsAcceptance = []string{"A1", "A2", "A3", "A4"}
-	performanceMetricsGroups     = []string{
-		"startup_switches", "cadence_history", "http_accounting", "postgres_diagnostics",
-		"allocation_resources", "authenticated_operations", "profiling", "overhead_evidence",
-	}
-	performanceMetricsFaults = []string{
-		"F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08", "F09", "F10",
-		"F11", "F12", "F13", "F14", "F15", "F16", "F17", "F18", "F19", "F20",
-		"F21", "F22", "F23", "F24", "F25", "F26", "F27", "F28", "F29", "F30",
-		"F31", "F32", "F33", "F34", "F35",
-	}
-)
-
 func TestPerformanceMetricsMatrixIsComplete(t *testing.T) {
-	repositoryRoot := filepath.Join("..", "..")
-	data, err := os.ReadFile("performance_matrix.yml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	matrix, err := decodeStrictMatrix[performanceMetricsMatrix](data, "performance metrics")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := validatePerformanceMetricsMatrix(repositoryRoot, matrix); err != nil {
-		t.Fatal(err)
-	}
-
-	t.Run("missing policy", func(t *testing.T) {
-		broken := mustDecodeStrictMatrix[performanceMetricsMatrix](t, data, "performance metrics")
-		broken.Policy.Authority = ""
-		requirePerformanceMetricsMatrixError(t, repositoryRoot, broken, "policy")
+	matrix := checkCoverageMatrix[groupedCase](t, "performance_matrix.yml", coverageRules{
+		policy:     []string{"switches", "sampling", "authority", "evidence"},
+		acceptance: []string{"A1", "A2", "A3", "A4"},
+		categories: []string{
+			"startup_switches", "cadence_history", "http_accounting", "postgres_diagnostics",
+			"allocation_resources", "authenticated_operations", "profiling",
+			"overhead_evidence",
+		},
+		faults: []string{
+			"F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08", "F09", "F10", "F11", "F12",
+			"F13", "F14", "F15", "F16", "F17", "F18", "F19", "F20", "F21", "F22", "F23", "F24",
+			"F25", "F26", "F27", "F28", "F29", "F30", "F31", "F32", "F33", "F34", "F35",
+		},
+		gates: []string{"benchmark", "browser", "go", "matrix", "postgres", "release", "runtime"},
 	})
-	t.Run("missing acceptance", func(t *testing.T) {
-		broken := mustDecodeStrictMatrix[performanceMetricsMatrix](t, data, "performance metrics")
-		for index := range broken.Cases {
-			broken.Cases[index].Acceptance = slices.DeleteFunc(
-				broken.Cases[index].Acceptance, func(value string) bool { return value == "A3" },
-			)
-		}
-		requirePerformanceMetricsMatrixError(t, repositoryRoot, broken, "A3")
-	})
-	t.Run("missing group", func(t *testing.T) {
-		broken := mustDecodeStrictMatrix[performanceMetricsMatrix](t, data, "performance metrics")
-		broken.Cases = slices.DeleteFunc(
-			broken.Cases, func(value performanceMetricsMatrixCase) bool { return value.Group == "profiling" },
-		)
-		requirePerformanceMetricsMatrixError(t, repositoryRoot, broken, `group "profiling"`)
-	})
-	t.Run("missing fault", func(t *testing.T) {
-		broken := mustDecodeStrictMatrix[performanceMetricsMatrix](t, data, "performance metrics")
-		for index := range broken.Cases {
-			broken.Cases[index].Faults = slices.DeleteFunc(
-				broken.Cases[index].Faults, func(value string) bool { return value == "F34" },
-			)
-		}
-		requirePerformanceMetricsMatrixError(t, repositoryRoot, broken, "F34")
-	})
-	t.Run("renamed owner", func(t *testing.T) {
-		broken := mustDecodeStrictMatrix[performanceMetricsMatrix](t, data, "performance metrics")
-		broken.Cases[0].Test.Name += "Renamed"
-		requirePerformanceMetricsMatrixError(t, repositoryRoot, broken, "does not define")
-	})
-	t.Run("missing benchmark gate", func(t *testing.T) {
-		broken := mustDecodeStrictMatrix[performanceMetricsMatrix](t, data, "performance metrics")
-		broken.Gates = slices.DeleteFunc(broken.Gates, func(value matrixGate) bool {
-			return value.ID == "benchmark"
-		})
-		requirePerformanceMetricsMatrixError(t, repositoryRoot, broken, `gate "benchmark"`)
-	})
-}
-
-func requirePerformanceMetricsMatrixError(
-	t *testing.T,
-	repositoryRoot string,
-	matrix performanceMetricsMatrix,
-	want string,
-) {
-	t.Helper()
-	err := validatePerformanceMetricsMatrix(repositoryRoot, matrix)
-	if err == nil || !strings.Contains(err.Error(), want) {
-		t.Fatalf("matrix error = %v, want %q", err, want)
-	}
-}
-
-func validatePerformanceMetricsMatrix(repositoryRoot string, matrix performanceMetricsMatrix) error {
-	if matrix.SchemaVersion != "1.0" || strings.TrimSpace(matrix.Policy.Switches) == "" ||
-		strings.TrimSpace(matrix.Policy.Sampling) == "" || strings.TrimSpace(matrix.Policy.Authority) == "" ||
-		strings.TrimSpace(matrix.Policy.Evidence) == "" {
-		return fmt.Errorf("incomplete performance-metrics policy: %+v", matrix.Policy)
-	}
-	seenCases := map[string]bool{}
-	seenAcceptance := map[string]bool{}
-	seenGroups := map[string]bool{}
-	seenFaults := map[string]bool{}
-	seenOwners := map[string]string{}
-	for _, item := range matrix.Cases {
-		if item.ID == "" || item.Group == "" || strings.TrimSpace(item.Expected) == "" ||
-			seenCases[item.ID] || len(item.Acceptance) == 0 {
-			return fmt.Errorf("invalid or duplicate performance-metrics case: %+v", item)
-		}
-		if !slices.Contains(performanceMetricsGroups, item.Group) {
-			return fmt.Errorf("case %q has unknown group %q", item.ID, item.Group)
-		}
-		seenCases[item.ID] = true
-		seenGroups[item.Group] = true
-		for _, acceptance := range item.Acceptance {
-			if !slices.Contains(performanceMetricsAcceptance, acceptance) {
-				return fmt.Errorf("case %q has unknown acceptance %q", item.ID, acceptance)
-			}
-			seenAcceptance[acceptance] = true
-		}
-		for _, fault := range item.Faults {
-			if !slices.Contains(performanceMetricsFaults, fault) || seenFaults[fault] {
-				return fmt.Errorf("case %q has unknown or duplicate fault %q", item.ID, fault)
-			}
-			seenFaults[fault] = true
-		}
-		owner := item.Test.Source + "#" + item.Test.Kind + "#" + item.Test.Name
-		if previous, exists := seenOwners[owner]; exists {
-			return fmt.Errorf("duplicate test owner %q in cases %q and %q", owner, previous, item.ID)
-		}
-		seenOwners[owner] = item.ID
-		if err := validateMatrixNamedOwner(
-			repositoryRoot, item.Test.Source, item.Test.Kind, item.Test.Name,
-		); err != nil {
-			return fmt.Errorf("case %q: %w", item.ID, err)
-		}
-	}
-	for _, acceptance := range performanceMetricsAcceptance {
-		if !seenAcceptance[acceptance] {
-			return fmt.Errorf("required performance-metrics acceptance %q is absent", acceptance)
-		}
-	}
-	for _, group := range performanceMetricsGroups {
-		if !seenGroups[group] {
-			return fmt.Errorf("required performance-metrics group %q is absent", group)
-		}
-	}
-	for _, fault := range performanceMetricsFaults {
-		if !seenFaults[fault] {
-			return fmt.Errorf("required performance-metrics fault %q is absent", fault)
-		}
-	}
-	return validateMatrixGates(
-		"performance metrics", matrix.Gates,
-		[]string{"benchmark", "browser", "go", "matrix", "postgres", "release", "runtime"}, true,
-	)
+	matrix.missingPolicy("authority")
+	matrix.missingAcceptance("A3")
+	matrix.missingCategory("missing group", "profiling")
+	matrix.missingFault("F34")
+	matrix.renamedOwner("renamed owner")
+	matrix.missingGate("missing benchmark gate", "benchmark")
 }
 
 type performanceReleaseEvidence struct {
