@@ -10,7 +10,7 @@ epic: ui
 kind: defect
 introduced_by: V61-007
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - typescript
@@ -37,3 +37,14 @@ tests:
   - A1
   - A2
 assignee: codex/deduplicate-test-coverage
+completion:
+  summary: Project route fixtures now derive the list summary and exact response from a validated WorkflowResource, including required MCP data. The 404 branch and launch assertions are unchanged.
+  verified_at: '2026-12-23'
+  tests:
+  - command: cd ui && corepack pnpm test --run src/routes/projects/projects.test.tsx src/routes/projects/projects-v3b.test.tsx
+    result: passed
+    evidence: Both Project route files passed (70 tests and zero skips) on Node 24.20. Both also passed ESLint and the UI passed tsc --noEmit.
+  regression:
+    before: In the 14-file family selection, 204 of 205 tests passed. The fake Server rejected the recommended Project launch GET response, missing WorkflowResource.mcpRequirements.
+    after: The same recommended launch and its sibling route tests pass with schema checking enabled.
+implementation_commit: c5c85bb194b3b2dde9900cde988e592ca530dfff
