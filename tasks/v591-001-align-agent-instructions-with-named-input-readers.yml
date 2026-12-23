@@ -11,7 +11,7 @@ epic: workflows
 kind: defect
 introduced_by: V580-009
 priority: P1
-status: pending
+status: in_progress
 depends_on: []
 languages:
 - python
@@ -49,3 +49,4 @@ tests:
   covers:
   - A1
   - A2
+assignee: codex/agent-cooperation
