@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-149 open tasks: 26 in progress, 110 pending, 4 partial, 9 deferred. 2534 finished: 2509 completed, 25 archived.
+148 open tasks: 25 in progress, 110 pending, 4 partial, 9 deferred. 2535 finished: 2510 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V591-002](v591-002-fence-mixed-page-revisions-before-artifact-replacement.yml) | projects-artifacts | defect | P1 | Fence mixed page revisions before artifact replacement |
 
 ## Pending
 
@@ -109,7 +108,7 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V591-003](v591-003-disambiguate-evidence-against-the-observed-revision.yml) | defect | P1 | V591-002 | Disambiguate evidence against the observed revision |
+| [V591-003](v591-003-disambiguate-evidence-against-the-observed-revision.yml) | defect | P1 | — | Disambiguate evidence against the observed revision |
 | [V591-007](v591-007-turn-selected-notes-into-checked-project-facts.yml) | feature | P2 | V591-006 | Turn selected notes into checked Project facts |
 
 ### Workflow catalog and document workflows (`workflows`)
@@ -288,7 +287,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 2 | 33 | 27 | 19 | 49 |
 | Workflow catalog and document workflows (`workflows`) | 11 | 98 | 51 | 44 | 78 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 6 | 57 | 57 | 34 | 106 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 57 | 34 | 106 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 68 | 74 | 152 | 105 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |

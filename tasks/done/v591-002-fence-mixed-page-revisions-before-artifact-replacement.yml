@@ -11,7 +11,7 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V580-009
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V591-001
 languages:
@@ -50,3 +50,14 @@ tests:
   - A1
   - A2
 assignee: codex/agent-cooperation
+completion:
+  verified_at: '2026-12-23'
+  summary: 42 reader and text tests plus 40 version and artifact checks passed. TestAgentArtifactRevisionHandoff passed with PostgreSQL, actual Runtime and Server. A mixed write was rejected and only three revisions survived.
+  tests:
+  - command: cd runtime && python -m pytest -q -o addopts="" tests/test_named_artifact_reads.py tests/test_text_artifacts_toolset.py
+    result: passed
+    evidence: 42 reader and text tests plus 40 version and artifact checks passed. TestAgentArtifactRevisionHandoff passed with PostgreSQL, actual Runtime and Server. A mixed write was rejected and only three revisions survived.
+  regression:
+    before: The new mixed-page test failed to raise and overwrote C with A. The fixture reproduced the original lost update.
+    after: 42 reader and text tests plus 40 version and artifact checks passed. TestAgentArtifactRevisionHandoff passed with PostgreSQL, actual Runtime and Server. A mixed write was rejected and only three revisions survived.
+implementation_commit: 5e15d6d4b7c8ebc88b7b6c2f84a3cd8f1e1939d4
