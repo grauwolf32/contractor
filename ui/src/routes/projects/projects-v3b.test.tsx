@@ -14,10 +14,13 @@ import type { Audit, AuditProfile, ProjectFinding } from "../../api/audits";
 import type { Project } from "../../api/projects";
 import { queryKeys } from "../../api/query-keys";
 import type { RunSummary } from "../../api/runs";
-import type { WorkflowSummary } from "../../api/workflows";
 import { createApplicationQueryClient } from "../../app/query-client";
 import { renderApplication } from "../../test/application";
-import { stageContract } from "../../test/builders-execution";
+import {
+  stageContract,
+  workflowResource,
+  workflowSummary,
+} from "../../test/builders-execution";
 import { fakeServer } from "../../test/fake-server";
 import { renderWithAPI, testAPI, testSession } from "../../test/render";
 import {
@@ -111,10 +114,9 @@ const profileBase: Omit<AuditProfile, "ref" | "inputs"> = {
   policy: { active_operations: "prohibited" },
 };
 
-const workflow: WorkflowSummary = {
-  ref: { name: "openapi-from-source", version: "1" },
+const workflow = workflowResource("openapi-from-source", "1", {
   entryStage: "analyze",
-  parameters: {},
+  stages: { analyze: stageContract() },
   inputs: { source: { required: true, mediaTypes: ["application/zip"] } },
   outputs: {
     openapi: {
@@ -123,7 +125,7 @@ const workflow: WorkflowSummary = {
       primary: true,
     },
   },
-};
+});
 
 interface FakeServer {
   price?: (projectId: string) => Response;
@@ -323,11 +325,12 @@ function serve(server: FakeServer) {
           outputPublications: [],
         });
       }
-      if (path === "/v1/workflows") return json(page([workflow]));
+      if (path === "/v1/workflows")
+        return json(page([workflowSummary(workflow)]));
       if (path === "/v1/workflows/openapi-from-source/versions/1")
         return server.workflowUnavailable
           ? failure(404, "not_found", "Workflow unavailable")
-          : json({ ...workflow, stages: { analyze: stageContract() } });
+          : json(workflow);
       match = /^\/v1\/projects\/([^/]+)\/artifacts$/.exec(path);
       if (match !== null) {
         const namespace = query.get("namespace");
