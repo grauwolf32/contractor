@@ -12,7 +12,7 @@ milestone: agent-cooperation-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on:
 - V591-005
 languages:
@@ -71,3 +71,4 @@ tests:
   covers:
   - A1
   - A2
+assignee: codex/agent-cooperation

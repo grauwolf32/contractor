@@ -1,0 +1,73 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: independent-document-review, version: "1"}
+spec:
+  description: Compare two independent readings of a document and resolve discrepancies from the originals
+  parameters:
+    question: {required: true, description: Question the reviewers must answer, minLength: 1, maxLength: 2048}
+  inputs:
+    source: {required: true, mediaTypes: [text/plain, text/markdown]}
+    amendment: {required: false, mediaTypes: [text/plain, text/markdown]}
+  outputs:
+    report: {required: true, primary: true, mediaTypes: [text/plain]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: assess
+  stages:
+    assess:
+      objective: Read the source and any amendment. Give the best supported answer and its assumptions. Save as assessment.
+      instructions: {ref: instructions/document-reviewer.md}
+      planner: passthrough@1
+      session: isolated
+      agents:
+        assess: {template: document_reviewer@1, namespace: assess}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          amendment: {namespace: inputs, name: amendment, required: false}
+      result:
+        artifacts:
+          assessment: {required: true, mediaTypes: [text/plain], from: {namespace: assess, name: assessment}}
+      on:
+        succeeded: {next: verify}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    verify:
+      objective: Read the source and any amendment independently. Look for exceptions, decisive rows and missing premises. Save as verification.
+      instructions: {ref: instructions/document-reviewer.md}
+      planner: passthrough@1
+      session: isolated
+      agents:
+        verify: {template: document_reviewer@1, namespace: verify}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          amendment: {namespace: inputs, name: amendment, required: false}
+      result:
+        artifacts:
+          verification: {required: true, mediaTypes: [text/plain], from: {namespace: verify, name: verification}}
+      on:
+        succeeded: {next: decide}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    decide:
+      objective: Check the source and any amendment first. Compare assessment and verification against those originals. Explain disagreements and save the supported answer or unresolved question as report.
+      instructions: {ref: instructions/document-reviewer.md}
+      planner: passthrough@1
+      session: isolated
+      agents:
+        decide: {template: document_reviewer@1, namespace: decide}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          amendment: {namespace: inputs, name: amendment, required: false}
+          assessment: {namespace: assess, name: assessment, required: true}
+          verification: {namespace: verify, name: verification, required: true}
+      result:
+        artifacts:
+          report: {required: true, mediaTypes: [text/plain], from: {namespace: decide, name: report}}
+      workflowOutputs: {report: report}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
