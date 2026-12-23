@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-140 open tasks: 25 in progress, 102 pending, 4 partial, 9 deferred. 2533 finished: 2508 completed, 25 archived.
+141 open tasks: 26 in progress, 102 pending, 4 partial, 9 deferred. 2533 finished: 2508 completed, 25 archived.
 
 ## In progress
 
@@ -36,6 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
+| [V590-001](v590-001-deduplicate-release-tests-and-focus-tracker-checks-on-prs.yml) | quality | chore | P2 | Deduplicate release tests and focus tracker checks on PRs |
 
 ## Pending
 
@@ -277,4 +278,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 75 | 25 | 58 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |
-| Quality, CI and process (`quality`) | 15 | 3 | 51 | 193 | 37 |
+| Quality, CI and process (`quality`) | 16 | 3 | 51 | 194 | 38 |
