@@ -26,6 +26,7 @@ lint: runtime-wire-check shared-config-check generate-public-client-check docs-d
 	python3 scripts/check_release_verify_graph.py
 	cd runtime && uv run python ../scripts/check_tasks.py
 	python3 scripts/check_spec.py
+	cd runtime && uv run python ../scripts/check_agent_instructions.py --root ../configs
 	python3 scripts/shared_fixture_gate.py --sources-only
 	python3 scripts/check_database_erd.py
 	CONTRACTOR_ERD_USAGE_OUT= go test -count=1 -run '^(TestERDUsageMatchesTheSQLScan|TestRoutineInspectionsUseTheSharedBodyReader|TestRoutineSourceGuardRejectsDirectReaders)$$' ./internal/persistence

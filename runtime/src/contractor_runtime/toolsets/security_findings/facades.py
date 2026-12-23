@@ -9,7 +9,7 @@ from google.adk.tools.tool_context import ToolContext
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.artifacts import HTTP_EXCHANGE_NAMESPACE, ArtifactRef
 from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.finding_proposals import FindingProposalClient
@@ -81,7 +81,8 @@ class GeneralFindingTool(_FindingFacade):
         cwe: Optional CWE-NNN weakness identifier from the pinned catalog.
         sources: Select operationId, code, HTTP or artifact objects, native or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
-            the selected revision. Code selects file/start_line/end_line in the opened
+            the selected revision. For competing revisions cite the read operationId.
+            Code selects file/start_line/end_line in the opened
             pinned archive; workspace=true verifies current workspace coordinates.
             HTTP selects kind=http and a local request_id without replay; multiple
             exchanges may be selected within the total source limit. Retained sources
@@ -156,7 +157,8 @@ class FactTool(_FindingFacade):
         sources: Required without memory_name. Select operationId, code, HTTP or artifact
             objects, native array or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
-            the selected revision. Code selects file/start_line/end_line in the opened
+            the selected revision. For competing revisions cite the read operationId.
+            Code selects file/start_line/end_line in the opened
             pinned archive; workspace=true verifies current workspace coordinates.
             HTTP selects kind=http and a local request_id without replay; multiple
             exchanges may be selected within the total source limit. Retained sources
@@ -196,6 +198,42 @@ class FactTool(_FindingFacade):
         )
 
 
+class CheckedFactTool(_FindingFacade):
+    name = "checked_fact"
+    description = """Save an informational Project observation supported by a note and an original.
+
+    Read the assigned memories snapshot and the primary material separately.
+    Check the statement against the original. Skip unsupported or disputed claims.
+
+    Args:
+        title: Concise observation.
+        description: What the original establishes, its scope and limitations.
+        memory_name: Exact note name in the assigned memories snapshot.
+        operation_id: Copy operationId from a read of a different assigned original.
+    """
+
+    async def __call__(
+        self,
+        title: str,
+        description: str,
+        memory_name: str,
+        operation_id: int,
+        tool_context: ToolContext,
+    ) -> dict[str, Any]:
+        return await self._publisher.submit(
+            title=title,
+            description=description,
+            locations=[],
+            context=tool_context,
+            cwe=None,
+            memory_name=memory_name,
+            operation_id=operation_id,
+            severity_suggestion="informational",
+            _tool_name=self.name,
+            incidental=True,
+        )
+
+
 class CodeFindingTool(_FindingFacade):
     description = """Record one code finding at an explicit source file.
 
@@ -216,7 +254,8 @@ class CodeFindingTool(_FindingFacade):
         cwe: Optional CWE-NNN weakness identifier from the pinned catalog.
         sources: Select operationId, code, HTTP or artifact objects, native or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
-            the selected revision. Code selects file/start_line/end_line in the opened
+            the selected revision. For competing revisions cite the read operationId.
+            Code selects file/start_line/end_line in the opened
             pinned archive; workspace=true verifies current workspace coordinates.
             HTTP selects kind=http and a local request_id without replay; multiple
             exchanges may be selected within the total source limit. Retained sources
@@ -293,7 +332,8 @@ class HTTPFindingTool(_FindingFacade):
         cwe: Optional CWE-NNN weakness identifier from the pinned catalog.
         sources: Select operationId, code, HTTP or artifact objects, native or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
-            the selected revision. Code selects file/start_line/end_line in the opened
+            the selected revision. For competing revisions cite the read operationId.
+            Code selects file/start_line/end_line in the opened
             pinned archive; workspace=true verifies current workspace coordinates.
             HTTP selects kind=http and a local request_id without replay; multiple
             exchanges may be selected within the total source limit. Retained sources
@@ -440,7 +480,7 @@ class ProbeFindingTool(_FindingFacade):
                     raise ValueError("Probe evidence identity")
                 seen.add(request_id)
                 ref = ArtifactRef.model_validate(item["ref"]).require_exact()
-                if ref.namespace != "http-exchanges":
+                if ref.namespace != HTTP_EXCHANGE_NAMESPACE:
                     raise ValueError("Probe evidence namespace")
                 exchange_artifact = await artifacts.read_artifact(
                     ref, max_bytes=artifact_payload_max_bytes()
@@ -460,8 +500,7 @@ class ProbeFindingTool(_FindingFacade):
         for ref in refs:
             self._publisher.resources.selected_versions.observe(ref)
         return [
-            ArtifactSource(kind="artifact", namespace=ref.namespace, name=ref.name)
-            for ref in refs
+            ArtifactSource(kind="artifact", namespace=ref.namespace, name=ref.name) for ref in refs
         ]
 
 
@@ -471,6 +510,7 @@ class GeneralFindingsToolsetFactory:
     exported_tools = frozenset(
         {
             "fact",
+            "checked_fact",
             "finding",
             "list_findings",
             "list_project_findings",
@@ -528,6 +568,8 @@ class GeneralFindingsToolsetFactory:
             result["finding"] = self.tool_class(publisher)
         if "fact" in selected:
             result["fact"] = FactTool(publisher)
+        if "checked_fact" in selected:
+            result["checked_fact"] = CheckedFactTool(publisher)
         if "list_findings" in selected:
             result["list_findings"] = await prepare_reader(
                 client, metrics, runtime_secrets(runtime_settings)

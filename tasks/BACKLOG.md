@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-140 open tasks: 25 in progress, 102 pending, 4 partial, 9 deferred. 2535 finished: 2510 completed, 25 archived.
+143 open tasks: 25 in progress, 102 pending, 4 partial, 12 deferred. 2542 finished: 2517 completed, 25 archived.
 
 ## In progress
 
@@ -250,6 +250,9 @@ Accepted partial delivery; remaining gaps are recorded in each task.
 | [V425-002](v425-002-trailmark-mirror-path-max.yml) | code-analysis | 2026-11-02 | Explicit user decision to require separate macOS long-path support; first rescope its acceptance and dedicated coverage rather than treating this Linux fixture as a required macOS test. |
 | [V522-002](v522-002-deadlock-fixed-demo-comparison.yml) | evals | 2026-12-03 | The user explicitly resumes this comparison. Revalidate deployed source, configuration, model, debug delivery, network and capacity pins, then freeze the exact current closure before any new registration or dispatch. |
 | [V534-002](v534-002-controlled-sandbox-bridge-egress.yml) | sandbox | 2026-12-02 | Explicit user request to resume the separately scoped sandbox boundary, followed by the recorded ingress/profile decision and real Linux prerequisites. |
+| [V591-004](v591-004-check-role-readiness-before-dispatch.yml) | workflows | — | — |
+| [V591-008](v591-008-trace-material-delivery-across-roles-and-runs.yml) | ui | — | — |
+| [V591-010](v591-010-delegate-a-consultation-and-resume-the-author.yml) | planner-worker | — | — |
 
 ## Epics
 
@@ -259,21 +262,21 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 76 | 115 | 75 | 158 |
-| Planners and the Worker model boundary (`planner-worker`) | 13 | 73 | 90 | 73 | 151 |
+| Planners and the Worker model boundary (`planner-worker`) | 14 | 75 | 90 | 73 | 151 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 1 | 28 | 23 | 6 | 56 |
-| Shared Memory tools (`memory`) | 0 | 8 | 10 | 4 | 16 |
+| Shared Memory tools (`memory`) | 0 | 9 | 10 | 4 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 9 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 4 | 26 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
-| Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 96 | 50 | 44 | 76 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 56 | 34 | 106 |
+| Findings tools and collections (`findings`) | 0 | 33 | 27 | 19 | 49 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 98 | 51 | 44 | 78 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 57 | 34 | 106 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 44 | 68 | 74 | 152 | 105 |
 | Podman sandbox (`sandbox`) | 6 | 21 | 3 | 6 | 8 |
-| Web UI (`ui`) | 2 | 99 | 111 | 58 | 121 |
+| Web UI (`ui`) | 3 | 100 | 111 | 58 | 121 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 28 | 75 | 25 | 58 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 48 | 33 | 25 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 38 | 59 | 26 |

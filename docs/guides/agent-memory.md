@@ -19,6 +19,43 @@ own notebook, gets `memory_not_found` there and can still read the selected
 snapshot containing B. No physical note address or automatic cross-Run
 memory transfer is needed. A new Run starts a new notebook.
 
+## Remember which version supported a note
+
+A Worker with `write_memory` can link a note to one to four successful
+document reads in the current invocation. For example, if `read_input`
+returned `operationId` 3, a later turn can call
+
+```python
+write_memory(name="advice", content="The amendment mentions room B.",
+             kind="measurement", source_operations=[3])
+```
+
+Choose `assumption`, `measurement` or `reviewed`. Omit both optional fields
+for an ordinary note. A later `read_memory` returns the author's logical
+name, kind and source states in the supplied order. `matches` describes
+the reader's own version. For `changed` or `unavailable`, check the original
+before using the claim. An append or ordinary replacement clears attribution
+on the new text. Use a new linked write after checking the revised text.
+Only the internal note retains exact references and the Stage execution ID.
+The snapshot below still requires an independent read of the original.
+
+## Check a note against the original in one Project Run
+
+[checked-memory-facts@1](../../configs/workflows/checked_memory_facts.yaml)
+accepts a text or Markdown `source`. The author saves `candidate`. A Server
+operation freezes only this note. An omitted candidate stops the Run before
+review. A separate Worker reads the snapshot and original. Its only fact
+tool, `checked_fact`, requires the selected note name and the operation ID
+of a prior read of the assigned original. A read of the note alone fails.
+The ordinary `fact` tool in other templates keeps its own contract.
+
+The reviewer decides whether the passage actually supports the statement.
+It can publish zero facts and explain why. Inspect the Finding receipt for
+the note and original. Inspect the separate Project publication outcome for
+`report`. The snapshot stays in the Run. An accepted fact survives a later
+failure to publish the report. The [process test](../../tests/e2e/agent_checked_memory_facts_test.go)
+uses a scripted reviewer and checks the actual evidence bytes.
+
 ## Retrieval cost
 
 With 128 active notes the [Runtime example](../../runtime/tests/test_memory_toolset.py)

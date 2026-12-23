@@ -1,0 +1,11 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: document_reviewer, version: "1"}
+spec:
+  description: Review the original materials for a stated question and save one text assessment
+  runtime: adk@1
+  instructions: {ref: instructions/document-reviewer.md}
+  toolsets:
+    - {ref: run-artifacts@1, tools: [read_artifact]}
+    - {ref: text-artifacts@1, tools: [write_text_artifact]}
+  sandboxProfile: local-workdir@1

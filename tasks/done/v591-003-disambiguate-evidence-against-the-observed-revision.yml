@@ -1,0 +1,61 @@
+schema_version: '1.0'
+id: V591-003
+taskline: true
+affected_paths:
+- runtime/**
+- docs/spec/findings/**
+title: Disambiguate evidence against the observed revision
+milestone: agent-cooperation-2026-12
+epic: findings
+kind: defect
+introduced_by: V479-005
+priority: P1
+status: completed
+depends_on:
+- V591-002
+languages:
+- python
+- markdown
+goal: Reject conflicting typed evidence selectors and use the exact operation in claim tools.
+context:
+  authority: User 2026-12-23 requested all ten follow-up review items in order. The concrete design and checks are implementation choices.
+  specification:
+  - docs/spec/findings/findings.md#FND-R240
+  finding: runtime/src/contractor_runtime/toolsets/common/versions.py:53 silently prefers an assigned revision over a differing read.
+  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+  severity: high
+  siblings: runtime/** docs/spec/findings/** Apply the same rule across every cited producer and consumer.
+scope:
+  in:
+  - Reject conflicting typed evidence selectors and use the exact operation in claim tools.
+  - A current B read after assignment A cannot silently cite A.
+  - Citing the observed operation selects B. Single-version and unrelated seed operations still work.
+  out:
+  - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
+acceptance_criteria:
+- id: A1
+  given: runtime/src/contractor_runtime/toolsets/common/versions.py:53 silently prefers an assigned revision over a differing read.
+  when: Reject conflicting typed evidence selectors and use the exact operation in claim tools.
+  then: A current B read after assignment A cannot silently cite A.
+- id: A2
+  given: An alternate input, authority or failure path
+  when: The same operation runs under its declared bounds
+  then: Citing the observed operation selects B. Single-version and unrelated seed operations still work.
+tests:
+- command: cd runtime && python -m pytest -q -o addopts="" tests/test_operation_sources.py tests/test_memory_fact_sources.py
+  type: behavioral
+  covers:
+  - A1
+  - A2
+assignee: codex/agent-cooperation
+completion:
+  verified_at: '2026-12-23'
+  summary: 57 source and memory tests passed, 115 including version, preparation and finding facade coverage. Checked the canonical namespace constant on the same evidence path. Ruff passed.
+  tests:
+  - command: cd runtime && python -m pytest -q -o addopts="" tests/test_operation_sources.py tests/test_memory_fact_sources.py
+    result: passed
+    evidence: 57 source and memory tests passed, 115 including version, preparation and finding facade coverage. Checked the canonical namespace constant on the same evidence path. Ruff passed.
+  regression:
+    before: A selector silently used the assigned revision despite another observed revision. The new regression did not raise SourceArgumentError.
+    after: 57 source and memory tests passed, 115 including version, preparation and finding facade coverage. Checked the canonical namespace constant on the same evidence path. Ruff passed.
+implementation_commit: fdff7e9bf64c94060f9e9279004e27d93ca8ca7c

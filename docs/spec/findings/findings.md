@@ -2288,8 +2288,18 @@ Repeated selected original contents use the evidence correlation of FND-R236;
 provenance remains on the ordinary source receipt. Memory-derived evidence is a
 reported statement, never an independent verification badge.
 
+A role may instead select `security-findings@1.checked_fact`. It requires
+both an exact `memory_name` in the assigned snapshot and an `operation_id`
+from a prior successful read of a different assigned Artifact revision
+in this invocation. The Runtime validates both before intake and attaches
+the singleton note, original and operation record using the ordinary
+informational Finding path. Unknown, unassigned, wrong-revision and
+snapshot-only observations cannot satisfy the primary source requirement.
+This proves attribution. The reviewer judges support and may save zero facts.
+Selecting this tool never selects the less restrictive `fact`.
+
 **FND-R239.** When the exact `memories` input is selected, Runtime admits at most
-eight distinct `fact` call identities per invocation (LIM-FND-60). The
+eight distinct `fact` and `checked_fact` call identities combined per invocation (LIM-FND-60). The
 small private quota is checked before source work, counts repair attempts, lets
 an existing call reconcile without consuming a new slot and resets for a fresh
 invocation. It adds no durable receipt store. Accepted Finding receipts survive
@@ -2305,6 +2315,11 @@ replays accepted calls nor resets the eight-call ceiling.
 **FND-R240.** Finding/fact artifact selectors within `sources`, and
 read_finding_selection `collection_ref`, contain only namespace/name. Runtime resolves exact refs from
 trusted invocation inputs or successful content observations/selected collections.
+A plain claim address becomes ambiguous when an assignment differs from an
+observed revision or several versions were observed in the invocation, even
+after returning to the original. Require a specific read operation (TLS-R44)
+in that case. Seed selection and the write base are independent. Retain one
+ambiguity flag per admitted address through compaction and clear on exit.
 Unknown, ambiguous or hidden materials fail before publication; metadata-only
 listing is not evidence. Nested revision/unknown keys are rejected. Internal
 submission, private API and stored evidence remain exact; returned revisions

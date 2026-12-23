@@ -1,0 +1,51 @@
+{
+  "templates": {
+    "audit_hypothesis_generator@2": "audit_hypothesis_generator@3",
+    "audit_hypothesis_source_generator@2": "audit_hypothesis_source_generator@5",
+    "audit_hypothesis_source_generator@3": "audit_hypothesis_source_generator@6",
+    "audit_hypothesis_source_generator@4": "audit_hypothesis_source_generator@7",
+    "caido_analyst@3": "caido_analyst@4",
+    "fact_extractor@3": "fact_extractor@5",
+    "likec4_builder@1": "likec4_builder@2",
+    "openapi_builder@1": "openapi_builder@2",
+    "openapi_validator@1": "openapi_validator@2",
+    "workspace_source_graph_analyst@2": "workspace_source_graph_analyst@3",
+    "workspace_taint_analyst@2": "workspace_taint_analyst@3"
+  },
+  "workflows": {
+    "audit-hypothesis-generation@2": "audit-hypothesis-generation@3",
+    "audit-hypothesis-source-generation@2": "audit-hypothesis-source-generation@5",
+    "audit-hypothesis-source-generation@3": "audit-hypothesis-source-generation@6",
+    "audit-hypothesis-source-generation@4": "audit-hypothesis-source-generation@7",
+    "likec4-from-analysis@5": "likec4-from-analysis@6",
+    "likec4-from-workspace-streamline@4": "likec4-from-workspace-streamline@6",
+    "likec4-from-workspace-streamline@5": "likec4-from-workspace-streamline@7",
+    "likec4-from-workspace@5": "likec4-from-workspace@11",
+    "likec4-from-workspace@7": "likec4-from-workspace@12",
+    "openapi-from-analysis@5": "openapi-from-analysis@6",
+    "openapi-from-workspace-streamline@4": "openapi-from-workspace-streamline@6",
+    "openapi-from-workspace-streamline@5": "openapi-from-workspace-streamline@7",
+    "openapi-from-workspace@5": "openapi-from-workspace@12",
+    "openapi-from-workspace@8": "openapi-from-workspace@13",
+    "project-facts-extract@5": "project-facts-extract@7",
+    "project-facts-extract@6": "project-facts-extract@8",
+    "security-analysis@6": "security-analysis@8",
+    "security-analysis@7": "security-analysis@9",
+    "source-openapi-prepare-work@2": "source-openapi-prepare-work@5",
+    "source-openapi-prepare-work@3": "source-openapi-prepare-work@6",
+    "source-openapi-prepare-work@4": "source-openapi-prepare-work@7",
+    "taint-trace-from-workspace-compact@3": "taint-trace-from-workspace-compact@5",
+    "taint-trace-from-workspace-compact@4": "taint-trace-from-workspace-compact@6",
+    "taint-trace-from-workspace@3": "taint-trace-from-workspace@5",
+    "taint-trace-from-workspace@4": "taint-trace-from-workspace@6"
+  },
+  "historical": [
+    "audit_hypothesis_source_generator@1",
+    "caido_analyst@1",
+    "caido_analyst@2",
+    "fact_extractor@2",
+    "http_explorer@1",
+    "workspace_source_graph_analyst@1",
+    "workspace_taint_analyst@1"
+  ]
+}

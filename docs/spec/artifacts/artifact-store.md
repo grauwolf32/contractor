@@ -1871,6 +1871,12 @@ written revision to authorize an overwrite. Document mutations retain their
 lock and check the frozen base. Only accepted or exactly reconciled writes
 advance private bases; reconciliation reads of mismatching bytes grant no new
 write authority. Conflicts are never silently refreshed or semantically merged.
+A current text page differing from the previously observed revision fences
+replacement of that address until a complete current read starting at line one
+follows contiguous byte and line windows at one revision. A single whole read
+suffices. Pinned reads cannot lift the fence. Each fenced binding costs one
+restart position within the same bounded selection set. A frozen response
+cannot borrow a sibling's repair. Premature writes return a tool input error.
 Committed compaction preserves these bases; invocation end clears them. Model
 summaries and historical returned tokens cannot restore them. The bounded map
 holds at most 4,096 selections and 4 MiB of encoded reference metadata

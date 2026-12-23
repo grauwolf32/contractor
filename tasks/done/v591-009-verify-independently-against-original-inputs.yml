@@ -1,0 +1,82 @@
+schema_version: '1.0'
+id: V591-009
+taskline: true
+affected_paths:
+- configs/**
+- tests/e2e/**
+- make/release.mk
+- scripts/check_release_verify_graph.py
+- docs/**
+title: Verify independently against original inputs
+milestone: agent-cooperation-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: completed
+depends_on:
+- V591-005
+languages:
+- go
+- yaml
+- markdown
+goal: Ship ordinary isolated readers with primary inputs and an adjudicator. Preserve the existing quote-only mode.
+demonstration: A second reader sees the decisive source row omitted from the first report.
+context:
+  authority: User 2026-12-23 selected V591-005, V591-009, V591-007 and simplified V591-006 in that order. V591-008 and V591-010 are deferred.
+  specification:
+  - docs/spec/configuration/workflows.md#WFL-R115
+  finding: A conversation fork limits both reviewers to a common quotation.
+  decision: Use existing ownership and exact references. Reconsider additional state only if the stated scenario cannot be verified.
+scope:
+  in:
+  - Ship ordinary isolated readers with primary inputs and an adjudicator. Preserve the existing quote-only mode.
+  - A second reader sees the decisive source row omitted from the first report.
+  - Incomplete premises stay unresolved. The join receives original sources and independent reports.
+  out:
+  - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
+requirements:
+- id: R1
+  text: Ship ordinary isolated readers with primary inputs and an adjudicator. Preserve the existing quote-only mode.
+- id: R2
+  text: Incomplete premises stay unresolved. The join receives original sources and independent reports.
+failure_outcomes:
+- operation: Verify independently against original inputs
+  permanent: Reject invalid bindings before effect. Preserve unknown evidence.
+  retryable: Use existing bounded owner retry policy only.
+  ambiguous: Recover through existing receipts. No repeated append.
+  cancelled: Join any in-flight call before release.
+  timeout: Respect originating Stage and request deadlines.
+cardinality:
+- collection: Inputs and roles per selected stage
+  expected: One role, a few named materials
+  maximum: Existing selected workflow, tool and artifact bounds
+  bound: Inspect only the current assignment and authorized metadata.
+lifecycle:
+- entity: Derived context
+  delete: Released with owning invocation or Run
+  cascade: Existing Artifact and Project policy
+  retention: No separate store or extended implicit authority
+acceptance_criteria:
+- id: A1
+  given: A conversation fork limits both reviewers to a common quotation.
+  when: Ship ordinary isolated readers with primary inputs and an adjudicator. Preserve the existing quote-only mode.
+  then: A second reader sees the decisive source row omitted from the first report.
+- id: A2
+  given: An alternate input, authority or failure path
+  when: The same operation runs under its declared bounds
+  then: Incomplete premises stay unresolved. The join receives original sources and independent reports.
+tests:
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run ^TestAgentIndependentReview$
+  type: behavioral
+  covers:
+  - A1
+  - A2
+assignee: codex/agent-cooperation
+completion:
+  verified_at: '2026-12-23'
+  summary: TestAgentIndependentReview passed on disposable PostgreSQL with real Server, Runtime and a scripted Gateway. Three Runs and nine stages checked B, C and unresolved, identical exact inputs and independent assignments. Validated locked catalog, instructions, dependencies, release graph and specs. Live model judgment was not measured.
+  tests:
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run ^TestAgentIndependentReview$
+    result: passed
+    evidence: TestAgentIndependentReview passed on disposable PostgreSQL with real Server, Runtime and a scripted Gateway. Three Runs and nine stages checked B, C and unresolved, identical exact inputs and independent assignments. Validated locked catalog, instructions, dependencies, release graph and specs. Live model judgment was not measured.
+implementation_commit: 703b915edf0f9853a04a6545b5d21eaa1363df6c

@@ -6,12 +6,24 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Final
+from typing import Final, Literal
 
 import jcs
+from pydantic import Field, model_validator
 
-from contractor_runtime.contracts.artifacts import MEMORY_ARTIFACT_PREFIX
-from contractor_runtime.contracts.base import MAX_EXACT_INTEGER
+from contractor_runtime.contracts.artifacts import (
+    MEMORY_ARTIFACT_PREFIX,
+    ArtifactRef,
+    is_model_hidden_binding,
+)
+from contractor_runtime.contracts.base import (
+    MAX_EXACT_INTEGER,
+    RESOURCE_ID_PATTERN,
+    WireModel,
+)
+from contractor_runtime.contracts.base import (
+    NAME_PATTERN as AGENT_NAME_PATTERN,
+)
 from contractor_runtime.strict_json import DuplicateJSONKey, unique_json_object
 
 SCHEMA_VERSION: Final = "contractor.memory-note/v1"
@@ -23,6 +35,7 @@ MAXIMUM_PAYLOAD_BYTES: Final = 32 * 1024
 MAXIMUM_NAME_BYTES: Final = MAXIMUM_ARTIFACT_NAME_BYTES - len(ARTIFACT_NAME_PREFIX.encode("ascii"))
 MAXIMUM_DESCRIPTION_BYTES: Final = 512
 MAXIMUM_TAGS: Final = 3
+MAXIMUM_SOURCES: Final = 4
 MAXIMUM_TAG_BYTES: Final = 64
 MAXIMUM_EXACT_ORDINAL: Final = MAX_EXACT_INTEGER
 
@@ -66,6 +79,32 @@ class MemoryCodecError(ValueError):
         super().__init__(f"invalid memory note ({reason})")
 
 
+class MemoryProvenance(WireModel):
+    author: str
+    stage_execution_id: str
+    kind: Literal["assumption", "measurement", "reviewed"]
+    sources: list[ArtifactRef] = Field(min_length=1, max_length=MAXIMUM_SOURCES)
+
+    @model_validator(mode="after")
+    def check_sources(self) -> MemoryProvenance:
+        if not AGENT_NAME_PATTERN.fullmatch(self.author) or not RESOURCE_ID_PATTERN.fullmatch(
+            self.stage_execution_id
+        ):
+            raise ValueError("Invalid memory origin")
+        for i, ref in enumerate(self.sources):
+            ref.require_exact()
+            if is_model_hidden_binding(ref.namespace, ref.name) or ref in self.sources[:i]:
+                raise ValueError("Invalid memory source")
+        return self
+
+
+def _provenance(value: object) -> MemoryProvenance:
+    try:
+        return MemoryProvenance.model_validate(value, by_alias=True, by_name=False)
+    except ValueError:
+        raise MemoryCodecError(REASON_SCHEMA) from None
+
+
 @dataclass(frozen=True, slots=True)
 class StoredMemoryNote:
     schema_version: str
@@ -74,6 +113,7 @@ class StoredMemoryNote:
     description: str
     tags: tuple[str, ...]
     ordinal: int
+    provenance: MemoryProvenance | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,6 +192,9 @@ def normalize_note(note: StoredMemoryNote) -> StoredMemoryNote:
         description=note.description,
         tags=tags,
         ordinal=note.ordinal,
+        provenance=_provenance(note.provenance.model_dump(by_alias=True))
+        if note.provenance is not None
+        else None,
     )
 
 
@@ -183,7 +226,7 @@ def decode_note(artifact_binding_name: str, payload: bytes) -> StoredMemoryNote:
         raise MemoryCodecError(REASON_MALFORMED) from None
     if not isinstance(raw, dict):
         raise MemoryCodecError(REASON_MALFORMED)
-    if set(raw) != {
+    if set(raw) - {"provenance"} != {
         "schemaVersion",
         "name",
         "content",
@@ -215,6 +258,7 @@ def decode_note(artifact_binding_name: str, payload: bytes) -> StoredMemoryNote:
         description=raw["description"],
         tags=tuple(raw["tags"]),
         ordinal=ordinal,
+        provenance=_provenance(raw["provenance"]) if "provenance" in raw else None,
     )
     _validate_name(note.name)
     try:
@@ -302,6 +346,11 @@ def _stored_mapping(note: StoredMemoryNote) -> dict[str, object]:
         "description": note.description,
         "tags": list(note.tags),
         "ordinal": note.ordinal,
+        **(
+            {"provenance": note.provenance.model_dump(by_alias=True)}
+            if note.provenance is not None
+            else {}
+        ),
     }
 
 

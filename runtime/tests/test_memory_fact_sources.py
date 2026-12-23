@@ -18,8 +18,9 @@ from test_text_artifacts_toolset import MemoryArtifactClient
 from contractor_runtime.artifacts import ArtifactAPIError, ArtifactTransportError
 from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
+from contractor_runtime.toolsets.common.operations import Observation
 from contractor_runtime.toolsets.common.sources import SourcePreparer
-from contractor_runtime.toolsets.security_findings.facades import FactTool
+from contractor_runtime.toolsets.security_findings.facades import CheckedFactTool, FactTool
 from contractor_runtime.toolsets.security_findings.memories import select_memory
 from contractor_runtime.toolsets.security_findings.publisher import FindingPublisher
 
@@ -126,6 +127,42 @@ def make_tool(artifacts, source):
         source_preparer=SourcePreparer(artifacts, state.resources, "run-test", "facts", 10),
     )
     return FactTool(publisher), client, state
+
+
+def test_checked_fact_needs_a_prior_read_of_a_distinct_assigned_revision():
+    async def scenario():
+        artifacts = MemorySources()
+        source = artifacts.seed("inputs", "source", "text/plain", b"Original")
+        frozen = artifacts.seed(
+            "snapshot", "notes", "application/json", jcs.canonicalize(snapshot())
+        )
+        fact, client, state = make_tool(artifacts, frozen)
+        checked = CheckedFactTool(fact._publisher)
+        state.resources.invocation_artifacts = {"memories": frozen, "source": source}
+        operations = state.resources.operation_sources
+        for obs in (frozen, source.model_copy(update={"revision": "other"}), source):
+            number = operations.admit()
+            operations.remember(number, Observation(obs, b"{}", "operation-test"))
+        args = dict(title="Claim", description="Grounding", memory_name="technology")
+        with pytest.raises(ToolInputError, match="assigned original"):
+            await checked(**args, operation_id=3, tool_context=context("same-turn"))
+        operations.begin_response()
+        for bad in (1, 2, 4, True, "3"):
+            with pytest.raises(ToolInputError, match="assigned original"):
+                await checked(**args, operation_id=bad, tool_context=context(f"bad-{bad!r}"))
+        with pytest.raises(ToolInputError, match="note"):
+            await checked(
+                **{**args, "memory_name": ""}, operation_id=3, tool_context=context("blank")
+            )
+        assert not client.requests and not artifacts.write_calls
+        await checked(**args, operation_id=3, tool_context=context("accepted"))
+        (submitted,) = client.requests
+        assert len(submitted["evidenceRefs"]) == 2 and len(submitted["operationRefs"]) == 1
+        assert source.model_dump(exclude_none=True) in submitted["evidenceRefs"]
+        with pytest.raises(ToolInputError, match="eight"):
+            await fact(**args, tool_context=context("shared-quota"))
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("lose_reply", [False, True])

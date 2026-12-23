@@ -15,10 +15,10 @@ import (
 	"unicode/utf8"
 
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
+	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/memorycontract"
 	"github.com/grauwolf32/contractor/internal/helpers/exactinteger"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
-	"github.com/ucarion/jcs"
 )
 
 const (
@@ -68,28 +68,67 @@ func ErrorReasonOf(err error) (ErrorReason, bool) {
 
 func invalid(reason ErrorReason) error { return &CodecError{Reason: reason} }
 
+// noteProvenance is private to the Run. Workers bind references from
+// observed operations. Stored references never grant a new read.
+type noteProvenance struct {
+	Author           string                  `json:"author"`
+	StageExecutionID string                  `json:"stageExecutionId"`
+	Kind             string                  `json:"kind"`
+	Sources          []contracts.ArtifactRef `json:"sources"`
+}
+
+func (p *noteProvenance) valid() bool {
+	if !contracts.ValidName(p.Author) || !contracts.ValidResourceID(p.StageExecutionID) || len(p.Sources) < 1 || len(p.Sources) > 4 {
+		return false
+	}
+	switch p.Kind {
+	case "assumption", "measurement", "reviewed":
+	default:
+		return false
+	}
+	for i, ref := range p.Sources {
+		if ref.ValidateExact() != nil || !utf8.ValidString(*ref.Revision) || artifactpolicy.IsModelHiddenBinding(ref.Namespace, ref.Name) {
+			return false
+		}
+		for _, prev := range p.Sources[:i] {
+			if prev.SameExact(ref) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 // StoredNote is the exact timestamp-free Artifact payload. Tags may be
 // supplied in arbitrary order to Encode; the returned bytes always contain a
 // sorted unique array.
 type StoredNote struct {
-	SchemaVersion string   `json:"schemaVersion"`
-	Name          string   `json:"name"`
-	Content       string   `json:"content"`
-	Description   string   `json:"description"`
-	Tags          []string `json:"tags"`
-	Ordinal       uint64   `json:"ordinal"`
+	SchemaVersion string          `json:"schemaVersion"`
+	Name          string          `json:"name"`
+	Content       string          `json:"content"`
+	Description   string          `json:"description"`
+	Tags          []string        `json:"tags"`
+	Ordinal       uint64          `json:"ordinal"`
+	Provenance    *noteProvenance `json:"provenance,omitempty"`
+}
+
+type noteAttribution struct {
+	Author       string   `json:"author"`
+	Kind         string   `json:"kind"`
+	SourceStates []string `json:"source_states"`
 }
 
 // Note and Preview are model-facing projections. Storage identity and
 // revision are structurally unrepresentable.
 type Note struct {
-	Name        string    `json:"name"`
-	Content     string    `json:"content"`
-	Description string    `json:"description"`
-	Tags        []string  `json:"tags"`
-	Ordinal     uint64    `json:"ordinal"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	Provenance  *noteAttribution `json:"provenance,omitempty"`
+	Name        string           `json:"name"`
+	Content     string           `json:"content"`
+	Description string           `json:"description"`
+	Tags        []string         `json:"tags"`
+	Ordinal     uint64           `json:"ordinal"`
+	CreatedAt   time.Time        `json:"created_at"`
+	UpdatedAt   time.Time        `json:"updated_at"`
 }
 
 type Preview struct {
@@ -102,8 +141,18 @@ type Preview struct {
 }
 
 func FullProjection(note StoredNote, createdAt, updatedAt time.Time) Note {
+	var attribution *noteAttribution
+	if p := note.Provenance; p != nil {
+		// A Planner has no Worker observations or assigned read capability.
+		states := make([]string, len(p.Sources))
+		for i := range states {
+			states[i] = "unavailable"
+		}
+		attribution = &noteAttribution{Author: p.Author, Kind: p.Kind, SourceStates: states}
+	}
 	return Note{
-		Name: note.Name, Content: note.Content, Description: note.Description,
+		Provenance: attribution,
+		Name:       note.Name, Content: note.Content, Description: note.Description,
 		Tags: append([]string{}, note.Tags...), Ordinal: note.Ordinal,
 		CreatedAt: createdAt.UTC(), UpdatedAt: updatedAt.UTC(),
 	}
@@ -157,7 +206,20 @@ func Normalize(note StoredNote) (StoredNote, error) {
 	if err != nil {
 		return StoredNote{}, err
 	}
+	var provenance *noteProvenance
+	if p := note.Provenance; p != nil {
+		if !p.valid() {
+			return StoredNote{}, invalid(ReasonSchema)
+		}
+		cloned := *p
+		cloned.Sources = make([]contracts.ArtifactRef, len(p.Sources))
+		for i, ref := range p.Sources {
+			cloned.Sources[i] = ref.Clone()
+		}
+		provenance = &cloned
+	}
 	return StoredNote{
+		Provenance:    provenance,
 		SchemaVersion: SchemaVersion,
 		Name:          note.Name,
 		Content:       note.Content,
@@ -198,6 +260,13 @@ func Decode(artifactName string, payload []byte) (StoredNote, error) {
 		return StoredNote{}, invalid(ReasonSchema)
 	}
 	var note StoredNote
+	if raw, ok := fields["provenance"]; ok {
+		p := new(noteProvenance)
+		if strictjson.Decode(raw, p) != nil || !p.valid() {
+			return StoredNote{}, invalid(ReasonSchema)
+		}
+		note.Provenance = p
+	}
 	var validString bool
 	if note.SchemaVersion, validString = decodeString(fields["schemaVersion"]); !validString {
 		return StoredNote{}, invalid(ReasonMalformed)
@@ -289,30 +358,17 @@ func normalizeTags(tags []string) ([]string, error) {
 	return result, nil
 }
 
+// Normalize and Decode enforce exact-integer ordinals before canonicalization.
 func canonicalBytes(note StoredNote) ([]byte, error) {
-	// The float64 conversion is exact because Normalize/Decode enforce the JCS
-	// exact-integer range before this helper is reached.
-	tags := make([]any, len(note.Tags))
-	for index, tag := range note.Tags {
-		tags[index] = tag
-	}
-	formatted, err := jcs.Format(map[string]any{
-		"schemaVersion": note.SchemaVersion,
-		"name":          note.Name,
-		"content":       note.Content,
-		"description":   note.Description,
-		"tags":          tags,
-		"ordinal":       float64(note.Ordinal),
-	})
-	if err != nil {
-		return nil, err
-	}
-	return []byte(formatted), nil
+	return strictjson.Canonical(note)
 }
 
-// storedFields reports whether a stored note has exactly its six members.
 func storedFields(fields map[string]json.RawMessage) bool {
-	if len(fields) != 6 {
+	expected := 6
+	if _, ok := fields["provenance"]; ok {
+		expected++
+	}
+	if len(fields) != expected {
 		return false
 	}
 	for _, name := range []string{"schemaVersion", "name", "content", "description", "tags", "ordinal"} {

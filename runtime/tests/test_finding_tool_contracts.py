@@ -8,6 +8,7 @@ from google.genai import types
 
 from contractor_runtime.llm.request import _tools
 from contractor_runtime.toolsets.security_findings.facades import (
+    CheckedFactTool,
     CodeFindingTool,
     FactTool,
     GeneralFindingTool,
@@ -20,6 +21,7 @@ def provider_contracts() -> dict:
     tools = {
         "general": GeneralFindingTool(None),
         "fact": FactTool(None),
+        "checked_fact": CheckedFactTool(None),
         "code": CodeFindingTool(None),
         "http": HTTPFindingTool(None),
         "reader": ListFindingsTool((), "sha256:" + "a" * 64, None, ()),

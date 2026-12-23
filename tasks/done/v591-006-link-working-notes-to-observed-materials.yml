@@ -1,0 +1,105 @@
+schema_version: '1.0'
+id: V591-006
+taskline: true
+affected_paths:
+- runtime/**
+- internal/memory/**
+- tests/e2e/agent_checked_memory_facts_test.go
+- api/testdata/**
+- docs/spec/**
+- docs/guides/agent-memory.md
+title: Link working notes to observed materials
+milestone: agent-cooperation-2026-12
+epic: memory
+kind: feature
+priority: P2
+status: completed
+depends_on:
+- V591-007
+languages:
+- python
+- go
+- yaml
+- markdown
+goal: Bind selected notes to exact sources, author and stage. Distinguish assumptions, measurements and reviewed conclusions.
+demonstration: The same named note tracks a changed source and retains historical attribution.
+context:
+  authority: User 2026-12-23 selected V591-005, V591-009, V591-007 and simplified V591-006 in that order. V591-008 and V591-010 are deferred.
+  specification:
+  - docs/spec/tools/memory.md#MEM-R17
+  - docs/spec/tools/memory.md#MEM-R104
+  - docs/spec/tools/memory.md#MEM-R105
+  finding: An edited note can still refer to an obsolete material.
+  decision: >-
+    Optional note metadata only. Compare exact references where observable without
+    granting any new read access. Keep the existing note lifecycle and bounds.
+    Only Workers can cite their prior read operations. Keep Stage execution IDs
+    private. Appending or replacing without new sources clears links on the new
+    revision so changed text cannot inherit a review claim. Reconsider remote
+    freshness checks only when a consumer can authorize them.
+scope:
+  in:
+  - Bind selected notes to exact sources, author and stage. Distinguish assumptions, measurements and reviewed conclusions.
+  - The same named note tracks a changed source and retains historical attribution.
+  - Missing or stale evidence stays distinct from a current match. Ordinary notes still work.
+  out:
+  - Dependency graphs, automatic invalidation or deletion, confidence scores and separate storage.
+  - Deployment, model changes, live Eval campaigns and unrelated catalog migrations.
+requirements:
+- id: R1
+  text: Bind selected notes to exact sources, author and stage. Distinguish assumptions, measurements and reviewed conclusions.
+- id: R2
+  text: Missing or stale evidence stays distinct from a current match. Ordinary notes still work.
+failure_outcomes:
+- operation: Link working notes to observed materials
+  permanent: Reject invalid bindings before effect. Preserve unknown evidence.
+  retryable: Use existing bounded owner retry policy only.
+  ambiguous: Recover through existing receipts. No repeated append.
+  cancelled: Join any in-flight call before release.
+  timeout: Respect originating Stage and request deadlines.
+cardinality:
+- collection: Inputs and roles per selected stage
+  expected: One role, a few named materials
+  maximum: Existing selected workflow, tool and artifact bounds
+  bound: Inspect only the current assignment and authorized metadata.
+lifecycle:
+- entity: Derived context
+  delete: Released with owning invocation or Run
+  cascade: Existing Artifact and Project policy
+  retention: No separate store or extended implicit authority
+acceptance_criteria:
+- id: A1
+  given: An edited note can still refer to an obsolete material.
+  when: Bind selected notes to exact sources, author and stage. Distinguish assumptions, measurements and reviewed conclusions.
+  then: The same named note tracks a changed source and retains historical attribution.
+- id: A2
+  given: An alternate input, authority or failure path
+  when: The same operation runs under its declared bounds
+  then: Missing or stale evidence stays distinct from a current match. Ordinary notes still work.
+tests:
+- command: go test ./internal/memory -run 'TestSharedCodecFixtures|TestSharedMemoryProjectionJSON|TestSharedFindingMemorySources|TestNamespace'
+  type: behavioral
+  covers: [A1, A2]
+- command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run ^TestAgentCheckedMemoryFacts$
+  type: behavioral
+  covers: [A1, A2]
+- command: cd runtime && python -m pytest -q -o addopts="" tests/test_memory_links.py tests/test_memory_toolset.py
+  type: behavioral
+  covers:
+  - A1
+  - A2
+assignee: codex/agent-cooperation
+completion:
+  verified_at: '2026-12-23'
+  summary: 73 link and memory tool tests, 101 related Runtime cases, 16 Go memory roots, eight planner, codec and architecture checks and eight PostgreSQL integration roots passed. TestAgentCheckedMemoryFacts and TestMemoryMVPProcesses passed on disposable PostgreSQL with real Server, Runtime and scripted Gateway. Verified private attribution, changed and unavailable local sources, ordinary notes, exact replay and snapshot exclusion. Ruff and spec checks passed.
+  tests:
+  - command: go test ./internal/memory -run 'TestSharedCodecFixtures|TestSharedMemoryProjectionJSON|TestSharedFindingMemorySources|TestNamespace'
+    result: passed
+    evidence: 73 link and memory tool tests, 101 related Runtime cases, 16 Go memory roots, eight planner, codec and architecture checks and eight PostgreSQL integration roots passed. TestAgentCheckedMemoryFacts and TestMemoryMVPProcesses passed on disposable PostgreSQL with real Server, Runtime and scripted Gateway. Verified private attribution, changed and unavailable local sources, ordinary notes, exact replay and snapshot exclusion. Ruff and spec checks passed.
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run ^TestAgentCheckedMemoryFacts$
+    result: passed
+    evidence: 73 link and memory tool tests, 101 related Runtime cases, 16 Go memory roots, eight planner, codec and architecture checks and eight PostgreSQL integration roots passed. TestAgentCheckedMemoryFacts and TestMemoryMVPProcesses passed on disposable PostgreSQL with real Server, Runtime and scripted Gateway. Verified private attribution, changed and unavailable local sources, ordinary notes, exact replay and snapshot exclusion. Ruff and spec checks passed.
+  - command: cd runtime && python -m pytest -q -o addopts="" tests/test_memory_links.py tests/test_memory_toolset.py
+    result: passed
+    evidence: 73 link and memory tool tests, 101 related Runtime cases, 16 Go memory roots, eight planner, codec and architecture checks and eight PostgreSQL integration roots passed. TestAgentCheckedMemoryFacts and TestMemoryMVPProcesses passed on disposable PostgreSQL with real Server, Runtime and scripted Gateway. Verified private attribution, changed and unavailable local sources, ordinary notes, exact replay and snapshot exclusion. Ruff and spec checks passed.
+implementation_commit: d929c297f09ceaf1458748fb3369b52ee549a05e

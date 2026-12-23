@@ -1,5 +1,52 @@
 [
   {
+    "id": "linked",
+    "note": {
+      "schemaVersion": "contractor.memory-note/v1",
+      "name": "note",
+      "content": "body",
+      "description": "",
+      "tags": [],
+      "ordinal": 0,
+      "provenance": {
+        "author": "review-agent",
+        "stageExecutionId": "stage:review-1",
+        "kind": "measurement",
+        "sources": [
+          {
+            "namespace": "inputs",
+            "name": "source",
+            "revision": "r1"
+          }
+        ]
+      }
+    },
+    "full": {
+      "name": "note",
+      "content": "body",
+      "description": "",
+      "tags": [],
+      "ordinal": 0,
+      "created_at": "2026-09-01T10:00:00Z",
+      "updated_at": "2026-09-01T10:00:01Z",
+      "provenance": {
+        "author": "review-agent",
+        "kind": "measurement",
+        "source_states": [
+          "unavailable"
+        ]
+      }
+    },
+    "preview": {
+      "name": "note",
+      "description": "",
+      "tags": [],
+      "ordinal": 0,
+      "created_at": "2026-09-01T10:00:00Z",
+      "updated_at": "2026-09-01T10:00:01Z"
+    }
+  },
+  {
     "id": "empty",
     "note": {
       "schemaVersion": "contractor.memory-note/v1",

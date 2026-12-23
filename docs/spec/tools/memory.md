@@ -133,9 +133,10 @@ class MemoryNote:
     ordinal: int
     created_at: datetime
     updated_at: datetime
+    provenance: NoteAttribution | None  # omitted for ordinary notes
 ```
 
-The preview projection contains the same fields except `content`.
+The preview omits both `content` and `provenance`.
 
 ## Requirements
 
@@ -264,7 +265,7 @@ strict stored-note validation (using ordinal zero),
 including sorted unique tags and the original 32-KiB bound. No normalization
 repairs an invalid snapshot. Logical labels and selected content are intentional
 exported material; physical Memory bindings,
-hidden revisions, ordinals and timestamps are absent. Content never enters
+hidden revisions, source provenance, ordinals and timestamps are absent. Content never enters
 operation diagnostics, telemetry or its count-only Stage summary. This export
 does not grant ordinary tools access to reserved Memory bindings.
 
@@ -295,8 +296,39 @@ with media type `application/vnd.contractor.memory-note+json`
 
 **MEM-R21.** MemoryTools encodes the note body as RFC 8785 canonical
 JSON with the stored fields `schemaVersion` (value
-`contractor.memory-note/v1`), `name`, `content`, `description`, `tags` and
-`ordinal`.
+`contractor.memory-note/v1`), `name`, `content`, `description`, `tags`,
+`ordinal` and optional `provenance` (MEM-R104).
+
+**MEM-R104.** A Worker may supply both `kind` and `source_operations` on
+`write_memory`. Omitting both writes an ordinary note. The kind is
+`assumption`, `measurement` or `reviewed`. It expresses the author's
+classification and establishes no verdict or publication right. Select one
+to four distinct exact materials (LIM-MEM-11) by operation IDs of earlier
+successful visible Artifact reads in the same invocation (TLS-R43).
+Unseen, expired, hidden or non-Artifact observations, repeated exact
+references and incomplete selections fail with `memory_invalid` before
+a write. The tool obtains the logical Agent name and StageExecution ID
+from the allocation. A model cannot supply these identities or revisions.
+
+The optional stored object contains exactly `author`, `stageExecutionId`,
+`kind` and `sources`. Sources are ordered exact Run ArtifactRefs. Validate
+the logical name, resource ID, kind, source count, uniqueness and visibility
+on encode and decode. The complete note still fits LIM-MEM-1 and uses the
+same CAS and receipts. Replacing the content without links or appending
+text starts an unattributed revision so new prose never inherits an older
+review claim. Earlier revisions retain their attribution under ordinary
+retention. A material change alone never mutates the note.
+
+**MEM-R105.** The full result of a linked note includes `provenance` with
+`author`, `kind` and an ordered `source_states` list. For each stored source
+compare the latest confirmed local version for the binding, otherwise its
+unambiguous assigned revision. Return `matches` or `changed` for a known
+comparison. Return `unavailable` without a safe comparison, including on the
+Planner. This is relative to the current invocation. It does not assert global
+freshness. Do not fetch a binding, infer a permission, seed a write base
+or expose StageExecution IDs or references from a note. Previews and exported
+snapshots exclude this object. Reconsider per-source lookups only if a caller
+requires authoritative freshness and can authorize that read.
 
 **MEM-R22.** `name` is validated and `ordinal` is assigned by
 the trusted wrapper; a model never supplies either storage field.
@@ -368,11 +400,11 @@ side in [ART-R19 to ART-R21](../artifacts/artifact-store.md).
 ### Model-visible data
 
 **MEM-R30.** The full note projection `MemoryNote` contains
-exactly `name`, `content`, `description`, `tags`, `ordinal`, `created_at` and
-`updated_at` ([Model-visible projections](#model-visible-projections)).
+`name`, `content`, `description`, `tags`, `ordinal`, `created_at`,
+`updated_at` and optional `provenance` (MEM-R105) ([Model-visible projections](#model-visible-projections)).
 
 **MEM-R31.** The preview projection contains the same fields except
-`content`. List and search return previews; only `read_memory` and successful
+`content` and `provenance`. List and search return previews; only `read_memory` and successful
 mutation responses return the full note.
 
 **MEM-R32.** ArtifactRef, Artifact revision, physical blob identity
@@ -518,8 +550,9 @@ MemoryTools interface from the prepared logical Workers rather than from a
 separate Planner template.
 
 **MEM-R52.** Streamline receives exactly the selected MemoryTools
-subset of its sole Worker, with the Worker signatures of
-[Interfaces](#interfaces).
+subset of its sole Worker. Both model-backed Planners omit the Worker-only
+`kind` and `source_operations` arguments because they cannot cite the Worker's
+invocation-local observations. See [Interfaces](#interfaces).
 
 **MEM-R53.** Router exposes an operation when at least one prepared
 logical Worker selects it. Every exposed operation gains one required
@@ -719,15 +752,14 @@ The six operations of `memory-tools@1`, as a Worker sees them:
 ```text
 list_memories()
 read_memory(name)
-write_memory(name, content, description = "", tags = [])
+write_memory(name, content, description = "", tags = [], kind?, source_operations?)
 append_memory(name, content)
 search_memory(tags)
 list_memory_tags()
 ```
 
-- A Streamline Planner sees the same signatures for its Worker's selected
-  subset (MEM-R52); a Router Planner sees them with an added
-  required `worker_name` (MEM-R53).
+- Both Planners omit the two attribution arguments (MEM-R52). Router
+  also requires `worker_name` (MEM-R53).
 - Full and preview note projections: [Model-visible
   projections](#model-visible-projections) (MEM-R30,
   MEM-R31).
@@ -758,6 +790,7 @@ Limits ([registry](../platform/limits.md)):
   (MEM-R47).
 - LIM-MEM-10 — explicit snapshot: 1–16 selected notes and at most 512 KiB
   complete canonical JSON (MEM-R100, MEM-R101).
+- LIM-MEM-11 — 1–4 exact sources for a linked note (MEM-R104).
 - The Artifact name limit of 128 (LIM-ART-1) and the private list limit
   (LIM-ART-3) are owned by [ArtifactStore](../artifacts/artifact-store.md).
 

@@ -48,3 +48,15 @@ actual provider usage or a model's ability to distinguish similar names.
    menu and may receive permitted readers. Neither inherits Worker MCP access.
    Remove the writer for a pure reading role. Compare actual choice errors on
    repeated controlled trials before making a broader menu the default.
+
+## Choosing a named-reader version
+
+Use the [successor list](../../scripts/agent_instruction_successors.json)
+to select the version corresponding to the original behavior. The listed
+old identities still contain obsolete cursor guidance. They remain pinned
+for earlier consumers. The optional profile hypothesis-source-cycle@6
+uses the named reader with generator Workflow version 7. It does not change
+the adopted profile or any existing Audit selection.
+Run `python3 scripts/check_agent_instructions.py --root configs` when adding
+instructions, Skills, templates or workflows. Catalog lock validation owns
+the immutability of retained historical resources.

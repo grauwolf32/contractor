@@ -2,6 +2,30 @@
   "schemaVersion": "contractor.memory-codec-fixtures/v1",
   "valid": [
     {
+      "id": "linked",
+      "input": {
+        "schemaVersion": "contractor.memory-note/v1",
+        "name": "note",
+        "content": "body",
+        "description": "",
+        "tags": [],
+        "ordinal": 0,
+        "provenance": {
+          "author": "review-agent",
+          "stageExecutionId": "stage:review-1",
+          "kind": "measurement",
+          "sources": [
+            {
+              "namespace": "inputs",
+              "name": "source",
+              "revision": "r1"
+            }
+          ]
+        }
+      },
+      "canonical": "{\"content\":\"body\",\"description\":\"\",\"name\":\"note\",\"ordinal\":0,\"provenance\":{\"author\":\"review-agent\",\"kind\":\"measurement\",\"sources\":[{\"name\":\"source\",\"namespace\":\"inputs\",\"revision\":\"r1\"}],\"stageExecutionId\":\"stage:review-1\"},\"schemaVersion\":\"contractor.memory-note/v1\",\"tags\":[]}"
+    },
+    {
       "id": "normalized_tags",
       "input": {
         "schemaVersion": "contractor.memory-note/v1",
@@ -82,6 +106,66 @@
     {"id": "wrong_schema", "mutation": "wrong_schema", "reason": "schema"}
   ],
   "invalidStored": [
+    {
+      "id": "provenance_null",
+      "bindingName": "memory.note",
+      "payload": "{\"content\":\"body\",\"description\":\"\",\"name\":\"note\",\"ordinal\":0,\"provenance\":null,\"schemaVersion\":\"contractor.memory-note/v1\",\"tags\":[]}",
+      "reason": "schema"
+    },
+    {
+      "id": "provenance_empty",
+      "bindingName": "memory.note",
+      "payload": "{\"content\":\"body\",\"description\":\"\",\"name\":\"note\",\"ordinal\":0,\"provenance\":{\"author\":\"review-agent\",\"kind\":\"measurement\",\"sources\":[],\"stageExecutionId\":\"stage:review-1\"},\"schemaVersion\":\"contractor.memory-note/v1\",\"tags\":[]}",
+      "reason": "schema"
+    },
+    {
+      "id": "provenance_inexact",
+      "bindingName": "memory.note",
+      "payload": "{\"content\":\"body\",\"description\":\"\",\"name\":\"note\",\"ordinal\":0,\"provenance\":{\"author\":\"review-agent\",\"kind\":\"measurement\",\"sources\":[{\"name\":\"source\",\"namespace\":\"inputs\"}],\"stageExecutionId\":\"stage:review-1\"},\"schemaVersion\":\"contractor.memory-note/v1\",\"tags\":[]}",
+      "reason": "schema"
+    },
+    {
+      "id": "provenance_hidden",
+      "bindingName": "memory.note",
+      "payload": "{\"content\":\"body\",\"description\":\"\",\"name\":\"note\",\"ordinal\":0,\"provenance\":{\"author\":\"review-agent\",\"kind\":\"measurement\",\"sources\":[{\"name\":\"memory.other\",\"namespace\":\"writer\",\"revision\":\"r1\"}],\"stageExecutionId\":\"stage:review-1\"},\"schemaVersion\":\"contractor.memory-note/v1\",\"tags\":[]}",
+      "reason": "schema"
+    },
+    {
+      "id": "provenance_duplicate",
+      "bindingName": "memory.note",
+      "payload": "{\"content\":\"body\",\"description\":\"\",\"name\":\"note\",\"ordinal\":0,\"provenance\":{\"author\":\"review-agent\",\"kind\":\"measurement\",\"sources\":[{\"name\":\"source\",\"namespace\":\"inputs\",\"revision\":\"r1\"},{\"name\":\"source\",\"namespace\":\"inputs\",\"revision\":\"r1\"}],\"stageExecutionId\":\"stage:review-1\"},\"schemaVersion\":\"contractor.memory-note/v1\",\"tags\":[]}",
+      "reason": "schema"
+    },
+    {
+      "id": "provenance_excess",
+      "bindingName": "memory.note",
+      "payload": "{\"content\":\"body\",\"description\":\"\",\"name\":\"note\",\"ordinal\":0,\"provenance\":{\"author\":\"review-agent\",\"kind\":\"measurement\",\"sources\":[{\"name\":\"source0\",\"namespace\":\"inputs\",\"revision\":\"r1\"},{\"name\":\"source1\",\"namespace\":\"inputs\",\"revision\":\"r1\"},{\"name\":\"source2\",\"namespace\":\"inputs\",\"revision\":\"r1\"},{\"name\":\"source3\",\"namespace\":\"inputs\",\"revision\":\"r1\"},{\"name\":\"source4\",\"namespace\":\"inputs\",\"revision\":\"r1\"}],\"stageExecutionId\":\"stage:review-1\"},\"schemaVersion\":\"contractor.memory-note/v1\",\"tags\":[]}",
+      "reason": "schema"
+    },
+    {
+      "id": "provenance_kind",
+      "bindingName": "memory.note",
+      "payload": "{\"content\":\"body\",\"description\":\"\",\"name\":\"note\",\"ordinal\":0,\"provenance\":{\"author\":\"review-agent\",\"kind\":\"verified\",\"sources\":[{\"name\":\"source\",\"namespace\":\"inputs\",\"revision\":\"r1\"}],\"stageExecutionId\":\"stage:review-1\"},\"schemaVersion\":\"contractor.memory-note/v1\",\"tags\":[]}",
+      "reason": "schema"
+    },
+    {
+      "id": "provenance_stage",
+      "bindingName": "memory.note",
+      "payload": "{\"content\":\"body\",\"description\":\"\",\"name\":\"note\",\"ordinal\":0,\"provenance\":{\"author\":\"review-agent\",\"kind\":\"measurement\",\"sources\":[{\"name\":\"source\",\"namespace\":\"inputs\",\"revision\":\"r1\"}],\"stageExecutionId\":\"bad id\"},\"schemaVersion\":\"contractor.memory-note/v1\",\"tags\":[]}",
+      "reason": "schema"
+    },
+    {
+      "id": "provenance_author",
+      "bindingName": "memory.note",
+      "payload": "{\"content\":\"body\",\"description\":\"\",\"name\":\"note\",\"ordinal\":0,\"provenance\":{\"author\":\"_name\",\"kind\":\"measurement\",\"sources\":[{\"name\":\"source\",\"namespace\":\"inputs\",\"revision\":\"r1\"}],\"stageExecutionId\":\"stage:review-1\"},\"schemaVersion\":\"contractor.memory-note/v1\",\"tags\":[]}",
+      "reason": "schema"
+    },
+    {
+      "id": "provenance_extra",
+      "bindingName": "memory.note",
+      "payload": "{\"content\":\"body\",\"description\":\"\",\"name\":\"note\",\"ordinal\":0,\"provenance\":{\"author\":\"review-agent\",\"extra\":\"x\",\"kind\":\"measurement\",\"sources\":[{\"name\":\"source\",\"namespace\":\"inputs\",\"revision\":\"r1\"}],\"stageExecutionId\":\"stage:review-1\"},\"schemaVersion\":\"contractor.memory-note/v1\",\"tags\":[]}",
+      "reason": "schema"
+    },
     {
       "id": "binding_mismatch",
       "bindingName": "memory.other_note",

@@ -19,9 +19,16 @@ if TYPE_CHECKING:
     from contractor_runtime.factories import WorkerBuildContext
 
 
-def _task_prompt(request: StageContentRequest) -> str:
+def _task_prompt(request: StageContentRequest, *, system_instruction: str | None) -> str:
     """Render Planner-supplied task data; wire/lifecycle contracts stay Runtime-private."""
 
+    # Only the main Worker has the template in its system message. The
+    # compactor needs the original task, including its instructions.
+    instructions = (
+        ""
+        if request.instructions == system_instruction
+        else f"Task instructions:\n{request.instructions}\n\n"
+    )
     inputs = {
         name: ref.model_dump(mode="json", by_alias=True)
         for name, ref in sorted(request.artifacts.items())
@@ -29,8 +36,7 @@ def _task_prompt(request: StageContentRequest) -> str:
     return (
         f"Subtask ID:\n{request.subtask_id}\n\n"
         f"Objective:\n{request.objective}\n\n"
-        f"Task instructions:\n{request.instructions}\n\n"
-        "String parameters:\n"
+        f"{instructions}String parameters:\n"
         + json.dumps(request.parameters, ensure_ascii=False, sort_keys=True, indent=2)
         + "\n\nNamed input artifacts:\n"
         + json.dumps(inputs, ensure_ascii=False, sort_keys=True, indent=2)

@@ -172,6 +172,36 @@ async def compact_runtime(
     return runtime
 
 
+def test_instruction_deduplication_across_compaction(tmp_path: Path) -> None:
+    async def run() -> None:
+        model = CapturingScriptedLlm(
+            model="worker-model",
+            responses=[step("a", 100), step("b", 500), usage(text_result("done"), 100)],
+        )
+        compactor = scripted_model([summary("Step a complete")])
+        runtime = await compact_runtime(
+            tmp_path, WorkerState(), {"step": recording_step([])}, model, compactor
+        )
+        try:
+            instruction = runtime._context.instruction
+            request = stage_request().model_copy(update={"instructions": instruction})
+            assert (await runtime.invoke(request)).failure is None
+            (compressed,) = compactor.requests
+            assert (
+                instruction
+                in json.loads(compressed["contentText"].split("\n", 1)[1])["checkpoint"]["subtask"]
+            )
+            last = model.requests[-1]
+            assert "Context checkpoint 1" in last["contentText"]
+            assert instruction in last["systemInstruction"]
+            assert instruction not in last["contentText"]
+            assert "input-r1" in last["contentText"]
+        finally:
+            await finish(runtime)
+
+    asyncio.run(run())
+
+
 def recording_step(effects: list[str]):
     async def step(tag: str) -> dict[str, Any]:
         """Record one externally visible effect for the tag."""
@@ -1104,7 +1134,9 @@ def test_unsafe_history_fails_before_any_compactor_call(events: list[Event], rea
             ),
             skill_tools=frozenset(),
         )
-        coordinator.begin(invocation_id="inv-1", task_prompt="task", secrets=())
+        coordinator.begin(
+            invocation_id="inv-1", task_prompt="task", compactor_prompt="task", secrets=()
+        )
         coordinator._archive = index
         with pytest.raises(WorkerCompactionError) as raised:
             await coordinator.plan()
@@ -1134,7 +1166,9 @@ def new_coordinator(*, keep: int = 1, include_reasoning: bool = False) -> Compac
         ),
         skill_tools=frozenset({"load_skill"}),
     )
-    coordinator.begin(invocation_id="inv-1", task_prompt="task", secrets=(SECRET,))
+    coordinator.begin(
+        invocation_id="inv-1", task_prompt="task", compactor_prompt="task", secrets=(SECRET,)
+    )
     return coordinator
 
 

@@ -5,6 +5,24 @@ determines the answer. Ask for another reading only when there are two
 specific questions to examine. A preference that only the owner can supply
 belongs in a separate author Workflow.
 
+## Two independent readings of the originals
+
+Use [independent-document-review@1](../../configs/workflows/independent_document_review.yaml)
+for a disputed question about a plain text or Markdown document. Set
+`question`, supply `source` and optionally `amendment`. The two isolated
+readers run in sequence. Both receive the same pinned originals. The second
+has no first report in its assignment or conversation. The final reader
+gets both reports and the originals, checks the passages and writes the
+Run output `report`. Missing premises can leave an unresolved answer.
+Use one reader for a simple lookup to avoid two additional model sessions.
+
+This separates assignments and histories. The general artifact reader
+still has its ordinary Run permissions (ART-R83). Use this for a second
+opinion, never for confidentiality between readers. The
+[process check](../../tests/e2e/agent_independent_review_test.go) varies the
+decisive row and omits the amendment. Its scripted Gateway checks delivery
+and the effect of the changed row. Agreement rates on live models are unknown.
+
 ## Two reviews of one excerpt
 
 The [five paired cases](../../tests/e2e/testdata/agent-continuation/cases.json)

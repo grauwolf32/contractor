@@ -464,6 +464,32 @@ def test_adk_worker_sends_authored_instruction_literally(tmp_path: Path, instruc
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("suffix", ["", " ", "\nCheck the amendment."])
+def test_worker_omits_only_identical_task_instructions(tmp_path: Path, suffix: str) -> None:
+    async def run() -> None:
+        base = "Read the {source} before replying."
+        model = CapturingScriptedLlm(model="worker-model", responses=[terminal_text("done")])
+        runtime = await create_runtime(tmp_path, WorkerState(), {}, model, instruction=base)
+        try:
+            request = stage_request().model_copy(update={"instructions": base + suffix})
+            assert (await runtime.invoke(request)).failure is None
+            (payload,) = model.payloads
+            messages = payload["messages"]
+            assert messages[0]["role"] == "system"
+            assert messages[0]["content"].count(base) == 1
+            task = next(m["content"] for m in messages if m["role"] == "user")
+            assert request.objective in task and "input-r1" in task
+            assert '"format": "json"' in task and "Subtask ID:\n0" in task
+            if suffix:
+                assert f"Task instructions:\n{base}{suffix}\n\n" in task
+            else:
+                assert base not in task and "Task instructions:" not in task
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(run())
+
+
 class SeededSessionService(InMemorySessionService):
     """Creates every session with extra State keys next to Runtime's own."""
 

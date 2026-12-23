@@ -77,6 +77,8 @@ EXPECTED_PROCESS_TESTS = {
     "TestAgentRoutingContracts",
     "TestAgentDisputedHandoff",
     "TestAgentCompositionTransfer",
+    "TestAgentIndependentReview",
+    "TestAgentCheckedMemoryFacts",
     "TestArtifactHistoryAcrossProductionProcesses",
     "TestProjectSitemapToolsAcrossProductionProcesses",
     "TestProjectSitemapHTTPCollectionAcrossProductionProcesses",

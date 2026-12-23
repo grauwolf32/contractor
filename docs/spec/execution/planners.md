@@ -95,7 +95,7 @@ in addition to their Workers ([CTL-R143](control-plane.md)).
 | --- | --- | --- | --- | --- |
 | `passthrough@1` | Deterministic Go code, no model client | Exactly one | One deterministic Worker-task request | None |
 | [`scan-plan@1`](../tools/scanners.md) | Deterministic plan on Server | Fixed `tool@1` Workers | Bounded jobs from the selected input (SCN-R170–173) | None |
-| `streamline@1` | One Google ADK Python `LlmAgent` in a separate Runtime allocation | Exactly one | `execute_current_subtask(subtask_id)` | `add_subtask`, `list_subtasks`, `finish`; when selected, mirrored MemoryTools with the sole Worker's signatures; projection tools without `worker_name` |
+| `streamline@1` | One Google ADK Python `LlmAgent` in a separate Runtime allocation | Exactly one | `execute_current_subtask(subtask_id)` | `add_subtask`, `list_subtasks`, `finish`; when selected, mirrored MemoryTools under MEM-R52; projection tools without `worker_name` |
 | `router@1` | One Google ADK Python `LlmAgent` in a separate Runtime allocation | Fixed non-empty mapping | `execute_current_subtask(subtask_id, worker_name)` | `add_subtask`, `list_subtasks`, `finish`; when selected, mirrored MemoryTools; projection tools; each memory and projection tool with a constrained `worker_name` |
 
 ### Passthrough path
@@ -437,7 +437,8 @@ functions, not necessarily the Planner's entire tool surface. When a prepared
 Worker explicitly selects `memory-tools@1`, the model-backed Planner receives
 the corresponding shared MemoryTools subset ([Memory](../tools/memory.md)).
 
-**PLN-R45.** Streamline uses its sole Worker's MemoryTools signatures.
+**PLN-R45.** Streamline uses its sole Worker's shared MemoryTools signatures.
+Both Planners omit the Worker-only source selection arguments (MEM-R52).
 Router adds a required, per-operation constrained `worker_name` and never
 receives one undifferentiated memory bag.
 

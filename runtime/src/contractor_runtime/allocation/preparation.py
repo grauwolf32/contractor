@@ -206,7 +206,12 @@ class AllocationPreparation:
             )
             await self.execution.prepare(deadline=adapter_deadline)
         self.worker_state = WorkerStateStore()
-        self.resources = ToolResources(metrics=self.worker_state.metrics, mcp=self.mcp)
+        self.resources = ToolResources(
+            metrics=self.worker_state.metrics,
+            mcp=self.mcp,
+            logical_agent_name=spec.logical_agent_name,
+            stage_execution_id=spec.stage_execution_id,
+        )
         if (
             spec.agent_template.sitemap is not None
             and spec.agent_template.sitemap.collect_observations
