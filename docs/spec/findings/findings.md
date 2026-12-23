@@ -2305,6 +2305,11 @@ replays accepted calls nor resets the eight-call ceiling.
 **FND-R240.** Finding/fact artifact selectors within `sources`, and
 read_finding_selection `collection_ref`, contain only namespace/name. Runtime resolves exact refs from
 trusted invocation inputs or successful content observations/selected collections.
+A plain claim address becomes ambiguous when an assignment differs from an
+observed revision or several versions were observed in the invocation, even
+after returning to the original. Require a specific read operation (TLS-R44)
+in that case. Seed selection and the write base are independent. Retain one
+ambiguity flag per admitted address through compaction and clear on exit.
 Unknown, ambiguous or hidden materials fail before publication; metadata-only
 listing is not evidence. Nested revision/unknown keys are rejected. Internal
 submission, private API and stored evidence remain exact; returned revisions

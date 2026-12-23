@@ -10,7 +10,7 @@ epic: findings
 kind: defect
 introduced_by: V479-005
 priority: P1
-status: pending
+status: in_progress
 depends_on:
 - V591-002
 languages:
@@ -47,3 +47,4 @@ tests:
   covers:
   - A1
   - A2
+assignee: codex/agent-cooperation

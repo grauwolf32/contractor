@@ -28,6 +28,7 @@ class SelectedVersions:
         self._response: dict[tuple[str, str], ArtifactRef] | None = None
         # At most one restart cursor per already admitted binding.
         self._repair: dict[tuple[str, str], tuple[int, int] | None] = {}
+        self._ambiguous_evidence: set[tuple[str, str]] = set()
         self._incomplete: set[tuple[str, str]] = set()
         self._frozen_repair: set[tuple[str, str]] = set()
         self._size = 0
@@ -39,6 +40,7 @@ class SelectedVersions:
         self._current.clear()
         self._repair.clear()
         self._incomplete.clear()
+        self._ambiguous_evidence.clear()
         self._frozen_repair.clear()
         self.findings.clear()
         self.material_inputs.clear()
@@ -78,6 +80,18 @@ class SelectedVersions:
         if selected is None:
             raise ToolInputError("Material is not selected; read or select it before using it")
         return selected
+
+    def resolve_evidence(self, value: Any) -> ArtifactRef:
+        """Trusted seed priority must never silently select different evidence."""
+        ref = self.resolve(value)
+        key = (ref.namespace, ref.name)
+        current = self.current(*key)
+        if key in self._ambiguous_evidence or (current is not None and current != ref):
+            raise ToolInputError(
+                "Multiple revisions for this material. Cite the operationId of the exact "
+                "read_input or read_artifact result in sources."
+            )
+        return ref
 
     def discover_findings(self, items) -> None:
         if (
@@ -163,6 +177,8 @@ class SelectedVersions:
             old is None and len(self._current) + len(self.findings) >= MAX_SELECTED_VERSIONS
         ):
             raise ToolInputError("Selected material limit reached; use fewer materials")
+        if old is not None and old.revision and old.revision != ref.revision:
+            self._ambiguous_evidence.add(key)
         self._current[key], self._size = ref, total
 
     def observe(self, ref: ArtifactRef) -> None:

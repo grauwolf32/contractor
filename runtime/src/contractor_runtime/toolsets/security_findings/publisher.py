@@ -71,7 +71,7 @@ class FindingPublisher:
         if refs is not None and (not isinstance(refs, list) or len(refs) > 256):
             raise ToolInputError("evidence_refs must be an array of at most 256 selected materials")
         return [
-            self.resources.selected_versions.resolve(ref).model_dump(exclude_none=True)
+            self.resources.selected_versions.resolve_evidence(ref).model_dump(exclude_none=True)
             for ref in refs or []
         ]
 

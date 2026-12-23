@@ -587,3 +587,30 @@ def test_proof_reuse_uses_exact_bytes_across_positions_and_checks_conflicts():
             await selected.prepare([first], "invocation")
 
     asyncio.run(scenario())
+
+
+def test_typed_claim_cannot_silently_substitute_assigned_or_later_revision():
+    selected, resources, writes = preparer()
+    versions = resources.selected_versions
+    first = ArtifactRef(namespace="reports", name="data", revision="r1")
+    second = first.model_copy(update={"revision": "r2"})
+    selector = {"kind": "artifact", "namespace": "reports", "name": "data"}
+    versions.assign([first])
+    assert selected._resolve([selector], None)[0][0][0] == first
+    versions.observe(second)
+    with pytest.raises(SourceArgumentError, match="operationId"):
+        selected._resolve([selector], None)
+    # Even returning to the assigned version does not resolve the ambiguity.
+    versions.observe(first)
+    with pytest.raises(SourceArgumentError, match="operationId"):
+        selected._resolve([selector], None)
+    assert versions.selected(first.namespace, first.name) == first
+    cache = resources.operation_sources
+    number = cache.admit()
+    cache.remember(number, Observation(second, b"{}", "operation-test"))
+    cache.begin_response()
+    assert selected._resolve([{"operationId": number}], None)[0][0][0] == second
+    assert not writes
+    versions.clear()
+    versions.observe(second)
+    assert selected._resolve([selector], None)[0][0][0] == second

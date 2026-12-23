@@ -225,7 +225,7 @@ class SourcePreparer:
                     value = observed.require_exact()
             elif isinstance(value, ArtifactSource):
                 try:
-                    value = self.resources.selected_versions.resolve(
+                    value = self.resources.selected_versions.resolve_evidence(
                         {"namespace": value.namespace, "name": value.name}
                     )
                 except ToolInputError as error:

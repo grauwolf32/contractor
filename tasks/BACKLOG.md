@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 25 in progress, 110 pending, 4 partial, 9 deferred. 2535 finished: 2510 completed, 25 archived.
+148 open tasks: 26 in progress, 109 pending, 4 partial, 9 deferred. 2535 finished: 2510 completed, 25 archived.
 
 ## In progress
 
@@ -36,6 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
+| [V591-003](v591-003-disambiguate-evidence-against-the-observed-revision.yml) | findings | defect | P1 | Disambiguate evidence against the observed revision |
 
 ## Pending
 
@@ -108,7 +109,6 @@ the epics are in [epics.yml](epics.yml).
 
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
-| [V591-003](v591-003-disambiguate-evidence-against-the-observed-revision.yml) | defect | P1 | — | Disambiguate evidence against the observed revision |
 | [V591-007](v591-007-turn-selected-notes-into-checked-project-facts.yml) | feature | P2 | V591-006 | Turn selected notes into checked Project facts |
 
 ### Workflow catalog and document workflows (`workflows`)

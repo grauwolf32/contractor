@@ -9,7 +9,7 @@ from google.adk.tools.tool_context import ToolContext
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.artifacts import HTTP_EXCHANGE_NAMESPACE, ArtifactRef
 from contractor_runtime.contracts.settings import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.finding_proposals import FindingProposalClient
@@ -81,7 +81,8 @@ class GeneralFindingTool(_FindingFacade):
         cwe: Optional CWE-NNN weakness identifier from the pinned catalog.
         sources: Select operationId, code, HTTP or artifact objects, native or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
-            the selected revision. Code selects file/start_line/end_line in the opened
+            the selected revision. For competing revisions cite the read operationId.
+            Code selects file/start_line/end_line in the opened
             pinned archive; workspace=true verifies current workspace coordinates.
             HTTP selects kind=http and a local request_id without replay; multiple
             exchanges may be selected within the total source limit. Retained sources
@@ -156,7 +157,8 @@ class FactTool(_FindingFacade):
         sources: Required without memory_name. Select operationId, code, HTTP or artifact
             objects, native array or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
-            the selected revision. Code selects file/start_line/end_line in the opened
+            the selected revision. For competing revisions cite the read operationId.
+            Code selects file/start_line/end_line in the opened
             pinned archive; workspace=true verifies current workspace coordinates.
             HTTP selects kind=http and a local request_id without replay; multiple
             exchanges may be selected within the total source limit. Retained sources
@@ -216,7 +218,8 @@ class CodeFindingTool(_FindingFacade):
         cwe: Optional CWE-NNN weakness identifier from the pinned catalog.
         sources: Select operationId, code, HTTP or artifact objects, native or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
-            the selected revision. Code selects file/start_line/end_line in the opened
+            the selected revision. For competing revisions cite the read operationId.
+            Code selects file/start_line/end_line in the opened
             pinned archive; workspace=true verifies current workspace coordinates.
             HTTP selects kind=http and a local request_id without replay; multiple
             exchanges may be selected within the total source limit. Retained sources
@@ -293,7 +296,8 @@ class HTTPFindingTool(_FindingFacade):
         cwe: Optional CWE-NNN weakness identifier from the pinned catalog.
         sources: Select operationId, code, HTTP or artifact objects, native or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
-            the selected revision. Code selects file/start_line/end_line in the opened
+            the selected revision. For competing revisions cite the read operationId.
+            Code selects file/start_line/end_line in the opened
             pinned archive; workspace=true verifies current workspace coordinates.
             HTTP selects kind=http and a local request_id without replay; multiple
             exchanges may be selected within the total source limit. Retained sources
@@ -440,7 +444,7 @@ class ProbeFindingTool(_FindingFacade):
                     raise ValueError("Probe evidence identity")
                 seen.add(request_id)
                 ref = ArtifactRef.model_validate(item["ref"]).require_exact()
-                if ref.namespace != "http-exchanges":
+                if ref.namespace != HTTP_EXCHANGE_NAMESPACE:
                     raise ValueError("Probe evidence namespace")
                 exchange_artifact = await artifacts.read_artifact(
                     ref, max_bytes=artifact_payload_max_bytes()
