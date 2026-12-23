@@ -11,7 +11,7 @@ epic: workflows
 kind: defect
 introduced_by: V580-009
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -50,3 +50,14 @@ tests:
   - A1
   - A2
 assignee: codex/agent-cooperation
+completion:
+  verified_at: '2026-12-23'
+  summary: Catalog guard, one negative unit test, locked server validation, graph and model checks passed. Added 11 templates, 25 workflow successors and an opt-in profile without redirecting pins.
+  tests:
+  - command: python3 scripts/check_agent_instructions.py --root configs
+    result: passed
+    evidence: Catalog guard, one negative unit test, locked server validation, graph and model checks passed. Added 11 templates, 25 workflow successors and an opt-in profile without redirecting pins.
+  regression:
+    before: Scanning identified 23 direct readCursor workflows and two additional workflows describing the removed cursor in prose.
+    after: Catalog guard, one negative unit test, locked server validation, graph and model checks passed. Added 11 templates, 25 workflow successors and an opt-in profile without redirecting pins.
+implementation_commit: 02d870212b450a91daf4acd2da681baba6b61d7f
