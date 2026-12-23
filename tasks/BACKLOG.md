@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 25 in progress, 106 pending, 4 partial, 12 deferred. 2536 finished: 2511 completed, 25 archived.
+147 open tasks: 26 in progress, 105 pending, 4 partial, 12 deferred. 2536 finished: 2511 completed, 25 archived.
 
 ## In progress
 
@@ -36,6 +36,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
+| [V591-005](v591-005-remove-duplicate-instructions-from-worker-requests.yml) | planner-worker | feature | P1 | Remove duplicate instructions from worker requests |
 
 ## Pending
 
@@ -63,7 +64,6 @@ the epics are in [epics.yml](epics.yml).
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V564-124](v564-124-enforce-cycle-token-admission.yml) | feature | P2 | — | Enforce the remaining cycle allowance before every paid model attempt |
 | [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
-| [V591-005](v591-005-remove-duplicate-instructions-from-worker-requests.yml) | feature | P1 | — | Remove duplicate instructions from worker requests |
 
 ### Runtime labels, configuration and credentials (`runtime-config`)
 

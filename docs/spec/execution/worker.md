@@ -242,6 +242,13 @@ per-task semantic input ([Workflows](../configuration/workflows.md),
 the domain tools, and its explicit `skills` refs own the bounded native ADK
 SkillToolset ([Skills](../tools/skills.md)).
 
+When task instructions exactly equal the template instruction, render them
+once in the main Worker's system message. Keep the objective, parameters,
+subtask ID and inputs in the task message. Preserve all differences including
+whitespace. Apply this same rendering to checkpoints, fork tasks, restored
+turns and compacted continuations. The separate compactor still receives the
+full task because it has its own system instruction.
+
 **WRK-R4.** A Runtime label may configure a proxy, a telemetry
 exporter or an already selected Toolset adapter, but cannot add a tool,
 Toolset, skill, instruction or Worker behavior

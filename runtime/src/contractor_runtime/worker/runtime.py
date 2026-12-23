@@ -765,10 +765,11 @@ class AdkWorkerRuntime:
             ), False
         assignment = self._context.checkpoint
         capture = assignment is not None and assignment.mode == "capture"
+        task_prompt = _task_prompt(request, system_instruction=self._context.instruction)
         prompt = (
             None
             if self._conversation is not None and self._conversation.loaded is not None
-            else _task_prompt(request)
+            else task_prompt
         )
         # Only an enabled terminal summarizer consumes the normal-loop
         # transcript (WRK-R147); without one no transcript is built.
@@ -833,7 +834,8 @@ class AdkWorkerRuntime:
             if self._compaction is not None:
                 self._compaction.begin(
                     invocation_id=invocation_id,
-                    task_prompt=_task_prompt(request),
+                    task_prompt=task_prompt,
+                    compactor_prompt=_task_prompt(request, system_instruction=None),
                     secrets=_summarizer_secrets(self._context),
                 )
             async with deadline.scope, invocation_deadline(deadline.when):

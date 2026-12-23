@@ -386,6 +386,7 @@ class CompactionCoordinator:
         self._invocation_id: str | None = None
         self._archive: ContextArchive | None = None
         self._task_prompt = ""
+        self._compactor_prompt = ""
         self._reset()
 
     def _reset(self) -> None:
@@ -401,12 +402,20 @@ class CompactionCoordinator:
     def active(self) -> bool:
         return self._invocation_id is not None
 
-    def begin(self, *, invocation_id: str, task_prompt: str, secrets: tuple[str, ...]) -> None:
+    def begin(
+        self,
+        *,
+        invocation_id: str,
+        task_prompt: str,
+        compactor_prompt: str,
+        secrets: tuple[str, ...],
+    ) -> None:
         if self._invocation_id is not None:
             raise RuntimeError("Worker compaction already has an invocation")
         self._reset()
         self._invocation_id = invocation_id
         self._task_prompt = task_prompt
+        self._compactor_prompt = compactor_prompt
         self._archive = ContextArchive(
             secrets=secrets,
             skill_tools=self._skill_tools,
@@ -419,6 +428,7 @@ class CompactionCoordinator:
         self._invocation_id = None
         self._archive = None
         self._task_prompt = ""
+        self._compactor_prompt = ""
         self._reset()
 
     async def observe(self, event: Event) -> None:
@@ -468,7 +478,7 @@ class CompactionCoordinator:
         header: dict[str, Any] = {
             "checkpointGeneration": self.generation + 1,
             "previousSummary": self._memory or None,
-            "subtask": self._task_prompt,
+            "subtask": self._compactor_prompt,
         }
         include_reasoning = self.config.include_reasoning
         # Evidence is selected first; reasoning has its own reserved bound.
