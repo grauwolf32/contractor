@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 26 in progress, 109 pending, 4 partial, 9 deferred. 2535 finished: 2510 completed, 25 archived.
+147 open tasks: 25 in progress, 109 pending, 4 partial, 9 deferred. 2536 finished: 2511 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V591-003](v591-003-disambiguate-evidence-against-the-observed-revision.yml) | findings | defect | P1 | Disambiguate evidence against the observed revision |
 
 ## Pending
 
@@ -120,7 +119,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V563-112](v563-112-compare-full-document-passes.yml) | chore | P2 | — | Separate one-pass quality from stopping and handoff quality on new documentation projects |
-| [V591-004](v591-004-check-role-readiness-before-dispatch.yml) | feature | P1 | V591-003 | Check role readiness before dispatch |
+| [V591-004](v591-004-check-role-readiness-before-dispatch.yml) | feature | P1 | — | Check role readiness before dispatch |
 | [V591-009](v591-009-verify-independently-against-original-inputs.yml) | feature | P2 | V591-008 | Verify independently against original inputs |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
@@ -285,7 +284,7 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 4 | 26 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 43 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
-| Findings tools and collections (`findings`) | 2 | 33 | 27 | 19 | 49 |
+| Findings tools and collections (`findings`) | 1 | 33 | 27 | 19 | 49 |
 | Workflow catalog and document workflows (`workflows`) | 11 | 98 | 51 | 44 | 78 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 57 | 57 | 34 | 106 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |

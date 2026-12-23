@@ -10,7 +10,7 @@ epic: findings
 kind: defect
 introduced_by: V479-005
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V591-002
 languages:
@@ -48,3 +48,14 @@ tests:
   - A1
   - A2
 assignee: codex/agent-cooperation
+completion:
+  verified_at: '2026-12-23'
+  summary: 57 source and memory tests passed, 115 including version, preparation and finding facade coverage. Checked the canonical namespace constant on the same evidence path. Ruff passed.
+  tests:
+  - command: cd runtime && python -m pytest -q -o addopts="" tests/test_operation_sources.py tests/test_memory_fact_sources.py
+    result: passed
+    evidence: 57 source and memory tests passed, 115 including version, preparation and finding facade coverage. Checked the canonical namespace constant on the same evidence path. Ruff passed.
+  regression:
+    before: A selector silently used the assigned revision despite another observed revision. The new regression did not raise SourceArgumentError.
+    after: 57 source and memory tests passed, 115 including version, preparation and finding facade coverage. Checked the canonical namespace constant on the same evidence path. Ruff passed.
+implementation_commit: fdff7e9bf64c94060f9e9279004e27d93ca8ca7c
