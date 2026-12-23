@@ -2,7 +2,7 @@
 # failure surfaces within minutes instead of after the long suites. CI runs
 # selected stages for PRs and every stage for release tags or manual dispatch.
 # Local release runs overlap only the final process shards. Use -k to see every failure.
-# Family targets keep their focused Go suites when invoked directly. Inside a
+# Family targets keep their focused suites when invoked directly. Inside a
 # stage RELEASE_CONSOLIDATED replaces them with the unions below, with each
 # selected test run once.
 
@@ -20,7 +20,7 @@ release-verify $(RELEASE_STAGES): RELEASE_CONSOLIDATED := 1
 include make/release-local.mk
 
 # The first three stages are exactly make verify.
-release-verify-lint: lint build test-config
+release-verify-lint: lint build validate-config
 
 release-verify-unit: test test-release-config-fixtures test-release-shared-fixtures
 

@@ -7,7 +7,12 @@ import { createApplicationQueryClient } from "../../app/query-client";
 import { queryKeys } from "../../api/query-keys";
 import { renderApplication } from "../../test/application";
 import * as build from "../../test/builders";
-import { runStatus, stageContract } from "../../test/builders-execution";
+import {
+  runStatus,
+  stageContract,
+  workflowResource,
+  workflowSummary,
+} from "../../test/builders-execution";
 import { bytes, json, page } from "../../test/responses";
 import { CSRF_TOKEN } from "../../test/render";
 import { fakeAPI } from "./audits/check-test-support";
@@ -994,26 +999,26 @@ describe("Project routes", () => {
       frozen: false,
       createdAt: "2026-09-01T10:10:00Z",
     };
-    const workflowSummaries = [
-      {
-        ref: { name: "openapi-from-source", version: "1" },
-        presentation: {
-          displayName: "OpenAPI contract",
-          description: "Build an API contract from the project sources.",
-        },
-        entryStage: "analyze",
-        parameters: {},
-        inputs: {
-          source: { required: true, mediaTypes: ["application/zip"] },
-        },
-        outputs: {
-          openapi: {
-            required: true,
-            mediaTypes: ["application/yaml"],
-            primary: true,
-          },
+    const openapi = workflowResource("openapi-from-source", "1", {
+      presentation: {
+        displayName: "OpenAPI contract",
+        description: "Build an API contract from the project sources.",
+      },
+      entryStage: "analyze",
+      stages: { analyze: stageContract() },
+      inputs: {
+        source: { required: true, mediaTypes: ["application/zip"] },
+      },
+      outputs: {
+        openapi: {
+          required: true,
+          mediaTypes: ["application/yaml"],
+          primary: true,
         },
       },
+    });
+    const workflowSummaries = [
+      workflowSummary(openapi),
       {
         ref: { name: "likec4-from-source", version: "1" },
         entryStage: "analyze",
@@ -1090,10 +1095,7 @@ describe("Project routes", () => {
           });
         }
         if (url.pathname === "/v1/workflows/openapi-from-source/versions/1") {
-          return json({
-            ...workflowSummaries[0],
-            stages: { analyze: stageContract() },
-          });
+          return json(openapi);
         }
         if (url.pathname === "/v1/runs/run_project_recommended") {
           return json(

@@ -19,7 +19,7 @@ test-audits-matrix: test-hardening-matrices
 
 test-audits-hardening: test-audits-matrix require-database
 	$(call run-family-test,go test -tags=integration -race -count=1 ./internal/auditdomain ./internal/auditstore/... ./internal/auditservice ./internal/auditcontroller ./internal/auditimport ./internal/findingintake ./internal/runservice)
-	cd ui && corepack pnpm test --run src/api/audits.test.ts src/routes/projects/audits/check-page.test.tsx src/routes/projects/audits/audits.test.tsx
+	$(call run-family-test,cd ui && corepack pnpm test --run src/api/audits.test.ts src/routes/projects/audits/check-page.test.tsx src/routes/projects/audits/audits.test.tsx)
 
 test-audits-process: test-audit-basic-e2e
 

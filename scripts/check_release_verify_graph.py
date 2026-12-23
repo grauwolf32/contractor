@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep the release gate's deduplicated Go suites complete."""
+"""Keep the release gate's consolidated test suites complete."""
 
 from __future__ import annotations
 
@@ -387,7 +387,8 @@ def check_ci_workflow(stages: list[str], text: str) -> None:
         (r"^\s+fail-fast: false\s*$", "one failing stage must not cancel the others"),
         (r"^\s+matrix: \$\{\{ fromJSON\(needs\.select\.outputs\.matrix\) \}\}\s*$", "CI must use the selector matrix"),
         (r"^\s+run: python3 scripts/select_ci_stages\.py\s*$", "CI must invoke the PR stage selector"),
-        (r"^\s+make -k \$\{\{ matrix\.stage \}\}", "each job must run its stage with make -k"),
+        (r"^\s+make -k \$\{\{ matrix\.stage \}\} \$\{\{ matrix\.extra_targets \}\}",
+         "each job must run its stage and focused PR targets with make -k"),
         (r"^  pr-verify:\s*$", "PRs need their own selected-check verdict"),
         (r"^  release-verify:\s*$", "tags and manual runs need a full-gate verdict"),
         (r"^\s+needs: stage\s*$", "verdict jobs must aggregate selected stages"),
@@ -699,9 +700,51 @@ def selections(*targets: str) -> list[GoTest]:
     return found
 
 
+VITEST = re.compile(r"\bpnpm (?:run )?test(?:\s|$)|\bvitest\b")
+UI_UNIT = "cd ui && corepack pnpm test --run"
+
+
+def check_unit_commands(commands: list[str]) -> None:
+    """Direct config and UI selections belong to the unfiltered unit passes here."""
+    ui = [line for line in commands if VITEST.search(line)]
+    if ui != [UI_UNIT]:
+        raise SystemExit(f"expected exactly one unfiltered Vitest run, got {ui}")
+    config = []
+    for line in commands:
+        if "go test " not in line:
+            continue
+        args = shlex.split(line.split("go test ", 1)[1])
+        if "-race" in args or any(arg.startswith("-tags=") for arg in args):
+            continue
+        if "./..." in args or any(re.match(r"\./internal/config(?:load)?(?:/|$)", arg) for arg in args):
+            config.append(args)
+    if config != [["-json", "-count=1", "./..."]]:
+        raise SystemExit(f"expected config packages once in the full Go unit run, got {config}")
+
+
+def check_family_ui_coverage(commands: list[str]) -> None:
+    """Every focused family file must be discovered by the unfiltered UI pass."""
+    files = set()
+    for line in commands:
+        if not VITEST.search(line):
+            continue
+        if not line.startswith(UI_UNIT + " "):
+            raise SystemExit(f"expected a focused family Vitest file selection, got {line}")
+        files.update(shlex.split(line.removeprefix(UI_UNIT)))
+    if not files:
+        raise SystemExit("direct families lost their Vitest selections")
+    listed = subprocess.run(
+        ["corepack", "pnpm", "exec", "vitest", "list", "--filesOnly"],
+        cwd=ROOT / "ui", check=True, stdout=subprocess.PIPE, text=True,
+    )
+    missing = files.difference(listed.stdout.splitlines())
+    if missing:
+        raise SystemExit(f"family files missing from Vitest discovery: {sorted(missing)}")
+
+
 def check_family_commands(commands: list[str]) -> None:
     """Consolidated families may verify matrices but must not execute test suites."""
-    repeated = [command for command in commands if re.search(
+    repeated = [command for command in commands if VITEST.search(command) or re.search(
         r"\bgo test\b|\bpytest\b|\bunittest\b|scripts/test-[\w-]+\.py|scripts/shared_fixture_gate\.py(?!.*--sources-only)", command
     )]
     if repeated:
@@ -1217,6 +1260,8 @@ if __name__ == "__main__":
     raced = check_race_coverage(race_command_packages(races), with_tests, tagged_only, integration_raced, RACE_EXCEPTIONS)
     check_family_entry_points()
     check_family_commands(dry_run("release-verify-families", "RELEASE_CONSOLIDATED=1"))
+    check_family_ui_coverage(dry_run("release-verify-families", "RELEASE_CONSOLIDATED=0"))
+    check_unit_commands(dry_run("release-verify"))
     check_runtime_commands(dry_run("release-verify"))
     inventory = Inventory()
     release = selections("release-verify")
@@ -1224,7 +1269,7 @@ if __name__ == "__main__":
     family = selections("release-verify-families", "RELEASE_CONSOLIDATED=0")
     check_selected_tests_exist(family, inventory)
     check_family_coverage(family, release, inventory)
-    focused = selections("test-runtime-placement-e2e", "test-capacity-smoke")
+    focused = selections("test-runtime-placement-e2e", "test-capacity-smoke", "test-task-ownership")
     named = check_selected_tests_exist(release + focused + [test for tests in opt_in.values() for test in tests], inventory)
     tagged = check_e2e_reachable(e2e_tagged_tests(inventory), release, opt_in, inventory)
     check_non_race_passes(race_constrained_packages(), release, inventory)

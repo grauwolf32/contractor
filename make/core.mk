@@ -3,7 +3,8 @@
 
 .PHONY: test-go test-runtime test-runtime-hardening test-hardening-matrices \
 	test-wire-cross-language \
-	test-config test-postgres test-runtime-config-postgres \
+	test-config test-config-packages validate-config test-task-ownership \
+	test-postgres test-runtime-config-postgres \
 	test-runtime-credentials test-litellm-contract test-litellm-mcp-contract test-mtls \
 	test-control-integration test-artifact-integration test-backup-restore \
 	test-lease-integration test-streamline test-faults test-e2e \
@@ -54,9 +55,18 @@ test-wire-cross-language: require-database runtime-venv
 	$(call run-family-test,cd runtime && uv run pytest tests/test_contracts.py tests/test_performance_contracts.py)
 	$(call run-family-test,python3 scripts/shared_fixture_gate.py)
 
-test-config:
+# The ordinary Go pass includes both packages. PRs without that pass retain
+# the focused checks alongside lint. Catalog validation always runs in lint.
+test-config: test-config-packages validate-config
+
+test-config-packages:
 	go test ./internal/config/... ./internal/configload/...
+
+validate-config:
 	go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+
+test-task-ownership:
+	go test -count=1 ./internal/persistence -run '^TestSQLAccessFollowsTableOwnership$$'
 
 test-postgres: require-database
 	go test -count=1 ./internal/persistence/postgres ./internal/credentials ./internal/agentprincipal ./internal/runtimeconfig ./internal/runstore ./internal/artifacts/... ./internal/httpapi/public ./internal/planner/session ./internal/scheduler ./internal/telemetry
