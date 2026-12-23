@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 26 in progress, 105 pending, 4 partial, 12 deferred. 2536 finished: 2511 completed, 25 archived.
+146 open tasks: 25 in progress, 105 pending, 4 partial, 12 deferred. 2537 finished: 2512 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V591-005](v591-005-remove-duplicate-instructions-from-worker-requests.yml) | planner-worker | feature | P1 | Remove duplicate instructions from worker requests |
 
 ## Pending
 
@@ -118,7 +117,7 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V563-112](v563-112-compare-full-document-passes.yml) | chore | P2 | — | Separate one-pass quality from stopping and handoff quality on new documentation projects |
-| [V591-009](v591-009-verify-independently-against-original-inputs.yml) | feature | P2 | V591-005 | Verify independently against original inputs |
+| [V591-009](v591-009-verify-independently-against-original-inputs.yml) | feature | P2 | — | Verify independently against original inputs |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -276,7 +275,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 11 | 76 | 115 | 75 | 158 |
-| Planners and the Worker model boundary (`planner-worker`) | 15 | 75 | 90 | 73 | 151 |
+| Planners and the Worker model boundary (`planner-worker`) | 14 | 75 | 90 | 73 | 151 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 1 | 28 | 23 | 6 | 55 |
 | Shared Memory tools (`memory`) | 1 | 9 | 10 | 4 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |

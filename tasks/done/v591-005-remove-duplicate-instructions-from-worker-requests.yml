@@ -9,7 +9,7 @@ milestone: agent-cooperation-2026-12
 epic: planner-worker
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on:
 - V591-003
 languages:
@@ -68,3 +68,11 @@ tests:
   - A1
   - A2
 assignee: codex/agent-cooperation
+completion:
+  verified_at: '2026-12-23'
+  summary: 8 instruction tests passed including exact and whitespace-only differences. Another 186 tests passed across worker compaction, checkpoint compaction, worker checkpoint, fork and checkpoint parts. Separate compactor preserved original task and ADK continuation kept one instruction. Ruff and specification checks passed.
+  tests:
+  - command: cd runtime && python -m pytest -q -o addopts="" tests/test_adk_runtime.py -k instruction
+    result: passed
+    evidence: 8 instruction tests passed including exact and whitespace-only differences. Another 186 tests passed across worker compaction, checkpoint compaction, worker checkpoint, fork and checkpoint parts. Separate compactor preserved original task and ADK continuation kept one instruction. Ruff and specification checks passed.
+implementation_commit: 8aa36b6dd3dafa0de2d853b592d70682c5e4a098
