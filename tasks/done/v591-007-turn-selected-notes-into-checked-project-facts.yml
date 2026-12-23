@@ -15,7 +15,7 @@ milestone: agent-cooperation-2026-12
 epic: findings
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on:
 - V591-009
 languages:
@@ -82,3 +82,17 @@ tests:
   - A1
   - A2
 assignee: codex/agent-cooperation
+completion:
+  verified_at: '2026-12-23'
+  summary: TestAgentCheckedMemoryFacts passed against local PostgreSQL, Server and Runtime with a scripted Gateway. Three Runs verified a Project fact with two exact evidence materials, rejection of self-corroboration, zero facts, missing note and private note exclusion. Go descriptor parity, 33 Runtime contract tests including refreshed V591-003 descriptions, 230 related tests, locks, model, release and dependency graphs and specifications passed.
+  tests:
+  - command: go test ./internal/config/resolved -run TestSharedToolsetDescriptorParity
+    result: passed
+    evidence: TestAgentCheckedMemoryFacts passed against local PostgreSQL, Server and Runtime with a scripted Gateway. Three Runs verified a Project fact with two exact evidence materials, rejection of self-corroboration, zero facts, missing note and private note exclusion. Go descriptor parity, 33 Runtime contract tests including refreshed V591-003 descriptions, 230 related tests, locks, model, release and dependency graphs and specifications passed.
+  - command: cd runtime && python -m pytest -q -o addopts="" tests/test_memory_fact_sources.py tests/test_finding_tool_contracts.py tests/test_capabilities.py::test_shared_toolset_descriptor_parity
+    result: passed
+    evidence: TestAgentCheckedMemoryFacts passed against local PostgreSQL, Server and Runtime with a scripted Gateway. Three Runs verified a Project fact with two exact evidence materials, rejection of self-corroboration, zero facts, missing note and private note exclusion. Go descriptor parity, 33 Runtime contract tests including refreshed V591-003 descriptions, 230 related tests, locks, model, release and dependency graphs and specifications passed.
+  - command: go test -count=1 -tags=e2e -timeout 15m ./tests/e2e -run ^TestAgentCheckedMemoryFacts$
+    result: passed
+    evidence: TestAgentCheckedMemoryFacts passed against local PostgreSQL, Server and Runtime with a scripted Gateway. Three Runs verified a Project fact with two exact evidence materials, rejection of self-corroboration, zero facts, missing note and private note exclusion. Go descriptor parity, 33 Runtime contract tests including refreshed V591-003 descriptions, 230 related tests, locks, model, release and dependency graphs and specifications passed.
+implementation_commit: e877f0bcfb026e176b667dd49c6cc8782b85c77d
