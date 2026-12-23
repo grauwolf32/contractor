@@ -1,0 +1,39 @@
+schema_version: '1.0'
+id: V590-002
+taskline: true
+affected_paths:
+- ui/src/routes/projects/projects.test.tsx
+- ui/src/routes/projects/projects-v3b.test.tsx
+title: Restore exact Workflow responses in Project route fixtures
+milestone: toolset-runtime-configuration
+epic: ui
+kind: defect
+introduced_by: V61-007
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- typescript
+goal: Exercise Project workflow launches with the same mandatory fields as the public API.
+context:
+  review: Focused UI regression encountered during V590-001 verification.
+  severity: low
+  finding: projects.test.tsx:1093 constructs an exact Workflow from a summary without mcpRequirements. The fake Server rejects the 200 response on the recommendation launch. Git blame attributes the newly required field to 0d9352c513.
+  siblings: projects-v3b.test.tsx:330 also spreads the summary into a detail. Both paths can use the existing typed WorkflowResource builder. The material-selection component fixture already has the required MCP data. The real API and validators stay strict.
+scope:
+  in:
+  - Both Project route GET fixtures, with their real response checks and launch assertions.
+  out:
+  - Production, API schema, snapshots, generated clients and unrelated routes.
+acceptance_criteria:
+- id: A1
+  text: The previously failing recommended launch consumes a valid WorkflowResource and verifies the submitted Project Run.
+- id: A2
+  text: The sibling route serves the same required contract. The list still returns summaries and the missing Workflow still returns 404.
+tests:
+- command: cd ui && corepack pnpm test --run src/routes/projects/projects.test.tsx src/routes/projects/projects-v3b.test.tsx
+  type: behavioral
+  covers:
+  - A1
+  - A2
+assignee: codex/deduplicate-test-coverage
