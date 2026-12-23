@@ -437,7 +437,14 @@ class ReadArtifactTool(ArtifactTool):
                     "partialLine": partial_line,
                 }
             )
-            self._client.versions.observe(value.artifact)
+            if ref.revision is None:
+                self._client.versions.observe_page(
+                    value.artifact,
+                    (start_line, line_offset),
+                    (window.next_start_line, window.next_line_offset) if truncated else None,
+                )
+            else:
+                self._client.versions.observe(value.artifact)
             return ObservedResult(
                 result,
                 value.artifact,

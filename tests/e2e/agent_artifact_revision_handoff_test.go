@@ -126,8 +126,8 @@ func TestAgentArtifactRevisionHandoff(t *testing.T) {
 		}
 		return map[string]any{"namespace": "writer", "name": "draft", "offset": reads[2]["nextOffset"]}, nil
 	})
-	restart := read(2)
-	restart.validate = func(req map[string]any) error {
+	mixed := toolGatewayStep("write_text_artifact", fixedArguments(agentText("draft", after)))
+	mixed.validate = func(req map[string]any) error {
 		pages := findingsToolResponses(req, "read_artifact")
 		if len(pages) != 4 || pages[3]["text"] != "16 A" {
 			return fmt.Errorf("missing second page")
@@ -136,6 +136,18 @@ func TestAgentArtifactRevisionHandoff(t *testing.T) {
 		moved, _ := pages[3]["artifact"].(map[string]any)
 		if old["revision"] == moved["revision"] {
 			return fmt.Errorf("head did not move")
+		}
+		return nil
+	}
+	restart := read(2)
+	restart.validate = func(req map[string]any) error {
+		writes := findingsToolResponses(req, "write_text_artifact")
+		if len(writes) != 3 {
+			return fmt.Errorf("missing mixed replacement")
+		}
+		detail, _ := writes[2]["error"].(map[string]any)
+		if detail["code"] != "tool_input_invalid" || !strings.Contains(fmt.Sprint(detail["message"]), "reread") {
+			return fmt.Errorf("mixed replacement was not fenced")
 		}
 		return nil
 	}
@@ -149,7 +161,7 @@ func TestAgentArtifactRevisionHandoff(t *testing.T) {
 		return agentText("draft", head+"\n"+tail), nil
 	})
 	writer := domainGatewayStage{name: "editor", tools: []string{"list_artifacts", "read_artifact", "write_text_artifact"}, steps: []domainGatewayStep{
-		agentRead("source"), agentRead("correction"), list, write, first, stale, next, restart, reconcile, agentFinish("writer", "draft"),
+		agentRead("source"), agentRead("correction"), list, write, first, stale, next, mixed, restart, reconcile, agentFinish("writer", "draft"),
 	}}
 	received := make(chan string, 1)
 	reader := domainGatewayStage{name: "reader", tools: []string{"read_artifact", "write_text_artifact"}, steps: []domainGatewayStep{agentRead("draft"), toolGatewayStep("write_text_artifact", func(req map[string]any) (map[string]any, error) {

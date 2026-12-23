@@ -26,6 +26,10 @@ class SelectedVersions:
     def __init__(self) -> None:
         self._current: dict[tuple[str, str], ArtifactRef] = {}
         self._response: dict[tuple[str, str], ArtifactRef] | None = None
+        # At most one restart cursor per already admitted binding.
+        self._repair: dict[tuple[str, str], tuple[int, int] | None] = {}
+        self._incomplete: set[tuple[str, str]] = set()
+        self._frozen_repair: set[tuple[str, str]] = set()
         self._size = 0
         self._inputs: tuple[ArtifactRef, ...] = ()
         self.findings: dict[str, int] = {}
@@ -33,6 +37,9 @@ class SelectedVersions:
 
     def clear(self) -> None:
         self._current.clear()
+        self._repair.clear()
+        self._incomplete.clear()
+        self._frozen_repair.clear()
         self.findings.clear()
         self.material_inputs.clear()
         self._inputs = ()
@@ -94,8 +101,39 @@ class SelectedVersions:
     def begin_response(self) -> None:
         # Sibling calls cannot borrow a version another sibling just committed.
         self._response = self._current.copy()
+        self._frozen_repair = set(self._repair)
+
+    def observe_page(
+        self,
+        ref: ArtifactRef,
+        start: tuple[int, int],
+        following: tuple[int, int] | None,
+    ) -> None:
+        """A moved current page cannot silently rebase a whole-document write."""
+        key = (ref.namespace, ref.name)
+        previous = self.current(*key)
+        expected = self._repair.get(key)
+        self.observe(ref)
+        changed = previous is not None and previous != ref
+        if following is None:
+            self._incomplete.discard(key)
+        else:
+            self._incomplete.add(key)
+        if changed:
+            self._repair[key] = None
+        if key in self._repair and (start == (1, 0) or (not changed and start == expected)):
+            if following is None:
+                del self._repair[key]
+            else:
+                self._repair[key] = following
 
     def base(self, namespace: str, name: str) -> str | None:
+        key = (namespace, name)
+        if key in self._repair or key in self._frozen_repair:
+            raise ToolInputError(
+                "Artifact revision changed between pages. Use read_artifact to reread "
+                "the current document from line 1 through its last page before replacing it."
+            )
         refs = self._current if self._response is None else self._response
         ref = refs.get((namespace, name))
         return ref.revision if ref else None
@@ -129,7 +167,11 @@ class SelectedVersions:
 
     def observe(self, ref: ArtifactRef) -> None:
         exact = ref.require_exact().model_copy(deep=True)
+        key = (ref.namespace, ref.name)
+        changed = (key in self._repair or key in self._incomplete) and self.current(*key) != exact
         self._store(exact, len(exact.model_dump_json().encode()))
+        if changed:
+            self._repair[key] = None
 
 
 class ModelArtifacts:

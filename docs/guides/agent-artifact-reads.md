@@ -22,7 +22,9 @@ then the repeat guard rejects another. A new window is a different read.
    page conflicts and preserves the other author's version.
 3. Compare the next page's `artifact.revision` with the first. Discard both
    pages on change and restart at line one. The example allows one restart.
-   Escalate continued churn. This decision belongs to the consuming agent.
+   Escalate continued churn. Runtime rejects a mixed replacement with
+   `tool_input_invalid` until a complete current reread finishes. A sibling
+   write in the response that completes the reread must wait another turn.
 4. Save the combined `14 C` and `16 B` rows after a successful reread.
    Runtime supplies the precondition. Do not send a revision argument.
    The test counts exactly three stored revisions and checks the accepted

@@ -271,3 +271,42 @@ def test_revision_handoff_reassembles_both_assignments_and_never_substitutes_cur
         assert client.read_calls == 2
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("interleave", [False, True])
+def test_mixed_current_pages_need_complete_reread_before_replacement(tmp_path, interleave):
+    async def scenario():
+        state, client = WorkerState(), MemoryArtifactClient()
+        tools = await make_tools(tmp_path, client, state)
+        read, write = tools["read_artifact"], tools["write_text_artifact"]
+        address = "worker-space", "draft"
+        client.seed(*address, "text/plain", b"A\nB")
+        first = await read(*address, limit=1)
+        second = client.seed(*address, "text/plain", b"C\nB")
+        state.resources.invocation_artifacts = {"assigned": second}
+        if interleave:
+            await read.read_input("assigned")
+        await read(*address, offset=first["nextOffset"])
+        versions = state.resources.selected_versions
+        versions.begin_response()
+
+        async def rejected():
+            with pytest.raises(ToolInputError, match="reread"):
+                await write(name="draft", text="A\nD", media_type="text/plain")
+            assert client.write_calls == 0
+
+        await rejected()
+        await read.read_input("assigned")
+        versions.begin_response()
+        await rejected()
+        start = await read(*address, limit=1)
+        versions.begin_response()
+        await rejected()
+        tail = await read(*address, offset=start["nextOffset"])
+        await rejected()  # A sibling cannot borrow a new base in this response.
+        versions.begin_response()
+        await write(name="draft", text=start["text"] + "D", media_type="text/plain")
+        assert client.bindings[address].data == b"C\nD"
+        assert tail["text"] == "B"
+
+    asyncio.run(scenario())
