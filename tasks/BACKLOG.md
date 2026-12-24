@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-144 open tasks: 26 in progress, 102 pending, 4 partial, 12 deferred. 2542 finished: 2517 completed, 25 archived.
+143 open tasks: 25 in progress, 102 pending, 4 partial, 12 deferred. 2543 finished: 2518 completed, 25 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V584-006](v584-006-run-moex-jump-research-cycle.yml) | evals | chore | P1 | Run the agent-led Research Cycle for five-session price jumps on seven MOEX stocks |
-| [V593-025](v593-025-publish-controlled-http-attempt-observations-to-the-project-site.yml) | http-tools | defect | P1 | Publish controlled HTTP attempt observations to the Project Sitemap |
 
 ## Pending
 
@@ -269,7 +268,7 @@ tasks in `introduced_by`.
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 9 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 4 | 26 |
-| HTTP and Caido tools (`http-tools`) | 4 | 28 | 44 | 19 | 44 |
+| HTTP and Caido tools (`http-tools`) | 3 | 28 | 44 | 19 | 44 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 33 | 27 | 19 | 49 |
 | Workflow catalog and document workflows (`workflows`) | 10 | 98 | 51 | 44 | 78 |

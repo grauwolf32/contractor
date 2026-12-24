@@ -12,7 +12,7 @@ epic: http-tools
 kind: defect
 introduced_by: V411-027
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -66,3 +66,17 @@ tests:
   covers:
   - A3
 assignee: fix/controlled-http-sitemap-observations
+completion:
+  summary: 'Controlled HTTP sessions now receive the allocation http_observation_sink in HTTPToolsetFactory.create_selected and publish the same minimal attempt metadata (url, method, outcome, status, at) via the shared attempt_observations helper as ordinary _HTTPSession, in the request finally block before evidence-buffer admission. Verified on native SocketTarget through production HTTPToolsetFactory, SitemapCollector and SitemapClient: ordinary and controlled modes publish the identical 201/302/200 attempt summary even when no exchange is selected as evidence; disabled collection and refusal before any transport attempt publish nothing; evidence admission/storage is independent and a failing sink does not change tool results; headers, bodies, cookies, injected bearer secrets and request tags never appear in published rows. SMT-R17/R18/R19 already require this behavior, so no spec change was needed. Live P0 publication-rate measurement on demo was not executed: demo Runtime was not redeployed. Locally SitemapCollector batching (count/byte/5s timer) remains unchanged for both modes. Additional checks also passed: combined consumer suite with test_audit_http_credentials.py (70 passed), make tasks-check and check_spec.py.'
+  verified_at: '2026-12-25'
+  tests:
+  - command: cd runtime && .venv/bin/python -m pytest -q -o addopts='' tests/test_sitemap_collection.py tests/test_http_selected_evidence.py
+    result: passed
+    evidence: 51 passed in 3.44s (exit 0), including 6 new controlled/parity/mapping regression cases and existing ordinary HTTP observation tests.
+  - command: cd runtime && .venv/bin/ruff check src/contractor_runtime/toolsets/http/tools.py src/contractor_runtime/toolsets/http/controlled.py src/contractor_runtime/toolsets/common/http_observations.py tests/test_sitemap_collection.py && .venv/bin/lint-imports
+    result: passed
+    evidence: 'Ruff: All checks passed. import-linter: Contracts: 4 kept, 0 broken.'
+  regression:
+    before: 'On unfixed d3466e711, all 5 new regression cases failed: controlled HTTP produced zero published http observations (len(rows) == 0) despite 201/302/200 target attempts and captured exchanges, and attempt_observations was absent.'
+    after: 'After the fix all 51 declared tests pass (and 70 with the controlled credential consumer suite): controlled and ordinary modes publish identical attempt rows, disabled/refused-before-attempt cases publish nothing, and sink failures leave HTTP tool results and capture retention unchanged.'
+implementation_commit: 5665742b52ff5ff230c77980a2ac8a98f8f6af0a
