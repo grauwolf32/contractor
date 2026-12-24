@@ -1,0 +1,68 @@
+schema_version: '1.0'
+id: V593-025
+taskline: true
+affected_paths:
+- runtime/src/contractor_runtime/toolsets/http/tools.py
+- runtime/src/contractor_runtime/toolsets/http/controlled.py
+- runtime/src/contractor_runtime/toolsets/common/http_observations.py
+- runtime/tests/test_sitemap_collection.py
+title: Publish controlled HTTP attempt observations to the Project Sitemap
+milestone: project-sitemap-2026-10
+epic: http-tools
+kind: defect
+introduced_by: V411-027
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- python
+goal: Controlled and ordinary HTTP sessions publish the same minimal attempt metadata to the Project Sitemap collector whenever allocation HTTP observation collection is authorized.
+context:
+  authority: User request 2026-12-25 to fix the Project Sitemap HTTP observation defect and open a merge request.
+  specification:
+  - docs/spec/artifacts/project-sitemap.md#SMT-R17
+  - docs/spec/artifacts/project-sitemap.md#SMT-R18
+  - docs/spec/artifacts/project-sitemap.md#SMT-R19
+  severity: high
+  finding: 'HTTPToolsetFactory.create_selected in runtime/src/contractor_runtime/toolsets/http/tools.py:203 returns early for controlled_http without passing resources.http_observation_sink to ControlledHTTPSession (created at tools.py:206), while the ordinary _HTTPSession receives observation_sink at tools.py:244 and notifies it in its request finally block at tools.py:549. ControlledHTTPSession.__init__ and _request finally (controlled.py:53, controlled.py:224) only store exchanges in RecentHTTPCaptures and never notify the sink. Consequently Audit Workers using engagement-controlled HTTP with sitemap collectObservations publish zero http-source observations to Project Sitemap, even when exchanges are captured. Reproduced on d3466e711 by code inspection and the defect report project-sitemap-audit-measurements.md: 39 audited runs had confirmed attempts, a stale map and no sitemap.mutate receipt; 68 current and 7 prior map versions had no http source while ffuf and Nuclei sources were present.'
+  siblings: Ordinary _HTTPSession already publishes attempt observations in tools.py:549 and is covered by tests/test_sitemap_collection.py; scanner report collection (ffuf/Nuclei) and Caido capture use separate provider paths and already publish. This task fixes ControlledHTTPSession and shares one attempt-to-observation mapping between both HTTP session paths so outcome/status rules cannot drift.
+decisions:
+- Share one attempt-to-observation mapping helper in toolsets/common/http_observations.py used by both _HTTPSession and ControlledHTTPSession, placed in the request finally block before evidence-buffer admission and independent of RecentHTTPCaptures selection.
+- Keep wire schema, Server reducer, collector and sitemap tools unchanged; live P0 publication-rate measurement on demo requires a separate Runtime deployment and is reported as a post-deployment check, not executed here.
+scope:
+  in:
+  - Pass resources.http_observation_sink to ControlledHTTPSession in HTTPToolsetFactory.create_selected and store/clear it with the session lifecycle.
+  - Notify the sink with the shared minimal attempt observation mapping in ControlledHTTPSession._request finally before evidence-buffer admission, preserving caller cancellation and isolating subscriber failures.
+  - Add a regression test on the real HTTPToolsetFactory and SitemapCollector/SitemapClient path over native SocketTarget comparing ordinary and controlled summaries, including unselected exchanges, disabled collection, refusal before any attempt, secret/header/body exclusion and sink publication failure.
+  out:
+  - Server reducer changes, API/wire schema changes, historical map backfill, demo Runtime redeployment and live P0 load measurement.
+acceptance_criteria:
+- id: A1
+  given: collectObservations is authorized with an http observation sink attached and exchanges are never selected into audit evidence
+  when: identical HTTP requests run through ordinary and controlled HTTP sessions created by HTTPToolsetFactory
+  then: both produce the same published http-source observation summary in Project Sitemap
+- id: A2
+  given: HTTP collection is disabled (sink is None) or a controlled request is refused before any transport attempt
+  when: the session executes the request
+  then: no http-source observations are recorded
+- id: A3
+  given: an observation sink or publisher failure, or requests carrying credentials, cookies, headers and bodies
+  when: a controlled http_request completes or fails
+  then: the tool result and independent evidence selection are unchanged and published observations contain only url, method, outcome, status and at with no header, body, tag or credential material
+- id: A4
+  given: the unfixed create_selected/ControlledHTTPSession code
+  when: the new controlled-observation regression tests run
+  then: they fail before the fix and pass after it
+tests:
+- command: cd runtime && .venv/bin/python -m pytest -q -o addopts='' tests/test_sitemap_collection.py tests/test_http_selected_evidence.py
+  type: behavioral
+  covers:
+  - A1
+  - A2
+  - A3
+  - A4
+- command: cd runtime && .venv/bin/ruff check src/contractor_runtime/toolsets/http/tools.py src/contractor_runtime/toolsets/http/controlled.py src/contractor_runtime/toolsets/common/http_observations.py tests/test_sitemap_collection.py && .venv/bin/lint-imports
+  type: structural
+  covers:
+  - A3
+assignee: fix/controlled-http-sitemap-observations

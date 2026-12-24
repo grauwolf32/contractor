@@ -729,3 +729,317 @@ def test_http_subscriber_attributes_physical_retry_timeout_and_failure(
             await client.aclose()
 
     asyncio.run(scenario())
+
+
+def _published_http_rows(transport):
+    rows = []
+    for method, path, _, body in transport.requests:
+        assert method == "POST" and path.endswith("/sitemap/observations")
+        payload = json.loads(body)
+        assert set(payload) == {"apiVersion", "input", "automatic"}
+        assert payload["automatic"] is True and payload["input"]["kind"] == "http"
+        for row in payload["input"]["observations"]:
+            assert set(row) == {"url", "method", "outcome", "status", "at"}
+        rows.extend(payload["input"]["observations"])
+    return rows
+
+
+def _attempt_summary(rows):
+    return [(row["method"], row["url"], row["outcome"], row["status"]) for row in rows]
+
+
+async def _run_parity_requests(origin, request, follow=201):
+    first = await request(
+        origin + "/allowed",
+        method="POST",
+        headers={"X-API-Key": "request-header-canary"},
+        body_type="text",
+        body="request-body-canary",
+    )
+    second = await request(origin + "/allowed-hop", method="GET", follow_redirects=True)
+    assert first["status"] == follow and second["status"] == 200
+    return first, second
+
+
+def _socket_responder(origin):
+    async def respond(target, reader, writer, message):
+        line = message.split(b"\r\n", 1)[0].decode("ascii")
+        if line.startswith("GET /allowed-hop "):
+            writer.write(
+                f"HTTP/1.1 302 Found\r\nLocation: {origin}/allowed-landed\r\n"
+                "Content-Length: 0\r\n\r\n".encode()
+            )
+        elif line.startswith("POST /allowed "):
+            writer.write(
+                b"HTTP/1.1 201 Created\r\n"
+                b"Set-Cookie: session=response-cookie-canary; Path=/\r\n"
+                b"Content-Length: 4\r\n\r\nbody"
+            )
+        else:
+            writer.write(b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\ndone")
+        await writer.drain()
+
+    return respond
+
+
+@pytest.mark.parametrize("collection_enabled", [True, False])
+def test_controlled_http_publishes_same_attempts_as_ordinary_without_evidence_selection(
+    tmp_path, collection_enabled
+):
+    from fakes.engagement_socket import SocketTarget, preflight, resolver_for, socket_spec
+
+    from contractor_runtime.toolsets.http.errors import HTTPToolError
+
+    async def scenario():
+        async with SocketTarget() as target:
+            origin = target.origin
+            target.responder = _socket_responder(origin)
+
+            def spec_for():
+                return socket_spec(target)
+
+            async def run_mode(controlled, sink_enabled):
+                sitemap_transport = SitemapTransport()
+                collector = SitemapCollector(
+                    SitemapClient(ArtifactClient("allocation", sitemap_transport)), wait=no_timer
+                )
+                state = WorkerState()
+                if sink_enabled:
+                    state.resources.http_observation_sink = _SourceObservationSink(
+                        collector, "http"
+                    )
+                if controlled:
+                    async with preflight(target, spec=spec_for()) as (owner, _):
+                        owner.configure(
+                            authority_deadline=lambda: asyncio.get_running_loop().time() + 60
+                        )
+                        tools = await HTTPToolsetFactory().create_selected(
+                            selected=["http_request"],
+                            allocation_id="allocation",
+                            run_id="run",
+                            namespace="research",
+                            runtime_settings=owner._settings,
+                            workspace=AllocationWorkspace(tmp_path, tmp_path / "allocation"),
+                            resources=state.resources,
+                            controlled_http=owner,
+                        )
+                        try:
+                            await _run_parity_requests(origin, tools["http_request"])
+                            with pytest.raises(HTTPToolError, match="http_credential_unavailable"):
+                                await tools["http_request"](
+                                    origin + "/allowed", credential_id="credential-unknown"
+                                )
+                        finally:
+                            await tools["http_request"].close()
+                else:
+                    factory = HTTPToolsetFactory(target_policy=resolver_for(target))
+                    tools = await factory.create_selected(
+                        selected=["http_request"],
+                        allocation_id="allocation",
+                        run_id="run",
+                        namespace="research",
+                        runtime_settings=RuntimeSettings(
+                            artifactApiUrl="https://control.example",
+                            requestTimeoutSeconds=10,
+                            httpOriginTarget={"url": origin},
+                        ),
+                        workspace=AllocationWorkspace(tmp_path, tmp_path / "allocation"),
+                        resources=state.resources,
+                    )
+                    try:
+                        await _run_parity_requests(origin, tools["http_request"])
+                    finally:
+                        await tools["http_request"].close()
+                await collector.checkpoint()
+                await collector.close()
+                return _published_http_rows(sitemap_transport)
+
+            ordinary_rows = await run_mode(False, collection_enabled)
+            controlled_rows = await run_mode(True, collection_enabled)
+            if not collection_enabled:
+                assert ordinary_rows == [] and controlled_rows == []
+                return
+            expected = [
+                ("POST", origin + "/allowed", "response", 201),
+                ("GET", origin + "/allowed-hop", "response", 302),
+                ("GET", origin + "/allowed-landed", "response", 200),
+            ]
+            assert _attempt_summary(controlled_rows) == expected
+            assert _attempt_summary(ordinary_rows) == _attempt_summary(controlled_rows)
+            for row in controlled_rows:
+                assert row["at"]
+            encoded = json.dumps(controlled_rows)
+            for canary in (
+                "request-header-canary",
+                "request-body-canary",
+                "response-cookie-canary",
+                "cookie",
+                "set-cookie",
+                "authorization",
+                "request_tag",
+                "requestTag",
+            ):
+                assert canary not in encoded
+
+    asyncio.run(scenario())
+
+
+def test_controlled_observations_do_not_depend_on_evidence_admission_and_ignore_sink_failure():
+    from fakes.engagement_socket import SocketTarget, preflight, socket_spec
+
+    from contractor_runtime.toolsets.common.http_capture import RecentHTTPCaptures
+    from contractor_runtime.toolsets.http.controlled import ControlledHTTPSession
+
+    async def scenario():
+        async with SocketTarget() as target:
+            origin = target.origin
+
+            async def respond(sock, reader, writer, message):
+                if message.startswith(b"GET /allowed-hop "):
+                    writer.write(
+                        f"HTTP/1.1 302 Found\r\nLocation: {origin}/allowed-landed\r\n"
+                        "Content-Length: 0\r\n\r\n".encode()
+                    )
+                else:
+                    writer.write(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
+                await writer.drain()
+
+            target.responder = respond
+            discarded_captures = RecentHTTPCaptures()
+
+            async def discard_put(*args, **kwargs):
+                return None
+
+            discarded_captures.put = discard_put
+            received = []
+
+            class FailingSink:
+                async def receive(self, rows, *, gaps=()):
+                    received.extend(rows)
+                    raise RuntimeError("sitemap publication is down")
+
+            async with preflight(target, spec=socket_spec(target)) as (owner, _):
+                owner.configure(authority_deadline=lambda: asyncio.get_running_loop().time() + 60)
+                session = ControlledHTTPSession(
+                    owner,
+                    5,
+                    captures=discarded_captures,
+                    observation_sink=FailingSink(),
+                )
+                try:
+                    result = await session.request(
+                        url=origin + "/allowed-hop",
+                        method="GET",
+                        headers=None,
+                        query=None,
+                        body_type="none",
+                        body=None,
+                        timeout_seconds=5,
+                        follow_redirects=True,
+                    )
+                    assert result["status"] == 200
+                    assert discarded_captures._entries == {}
+                    assert [(row["outcome"], row["status"]) for row in received] == [
+                        ("response", 302),
+                        ("response", 200),
+                    ]
+                finally:
+                    await session.close()
+
+            # A sink failure alone never changes the tool result or capture retention.
+            received.clear()
+            captures = RecentHTTPCaptures()
+            async with preflight(target, spec=socket_spec(target)) as (owner, _):
+                owner.configure(authority_deadline=lambda: asyncio.get_running_loop().time() + 60)
+                session = ControlledHTTPSession(
+                    owner, 5, captures=captures, observation_sink=FailingSink()
+                )
+                try:
+                    result = await session.request(
+                        url=origin + "/allowed",
+                        method="GET",
+                        headers=None,
+                        query=None,
+                        body_type="none",
+                        body=None,
+                        timeout_seconds=5,
+                        follow_redirects=True,
+                    )
+                    assert result["status"] == 200
+                    kept = await captures.get("http", str(result["request_id"]))
+                    assert kept is not None
+                finally:
+                    await session.close()
+
+    asyncio.run(scenario())
+
+
+def test_controlled_credential_material_never_reaches_sitemap_observations(tmp_path):
+    from fakes.engagement_socket import SocketTarget, preflight
+    from test_engagement_identity import identity_spec
+
+    async def scenario():
+        async with SocketTarget() as target:
+            spec = identity_spec(
+                target, [("account-a", "bearer", {"token": "private-bearer-canary"}, None)]
+            )
+            sitemap_transport = SitemapTransport()
+            collector = SitemapCollector(
+                SitemapClient(ArtifactClient("allocation", sitemap_transport)), wait=no_timer
+            )
+            state = WorkerState()
+            state.resources.http_observation_sink = _SourceObservationSink(collector, "http")
+            async with preflight(target, spec=spec) as (owner, _):
+                owner.configure(authority_deadline=lambda: asyncio.get_running_loop().time() + 60)
+                tools = await HTTPToolsetFactory().create_selected(
+                    selected=["http_request"],
+                    allocation_id="allocation",
+                    run_id="run",
+                    namespace="research",
+                    runtime_settings=owner._settings,
+                    workspace=AllocationWorkspace(tmp_path, tmp_path / "allocation"),
+                    resources=state.resources,
+                    controlled_http=owner,
+                )
+                try:
+                    result = await tools["http_request"](
+                        target.origin + "/allowed?token=url-canary",
+                        credential_id="credential-account-a",
+                    )
+                    assert result["status"] == 200
+                    raw_requests = b"".join(target.requests).lower()
+                    assert (
+                        b"authorization" in raw_requests
+                        and b"private-bearer-canary" in raw_requests
+                    )
+                finally:
+                    await tools["http_request"].close()
+            await collector.checkpoint()
+            await collector.close()
+            rows = _published_http_rows(sitemap_transport)
+            assert len(rows) == 1 and rows[0]["status"] == 200
+            encoded = json.dumps(rows)
+            assert "private-bearer-canary" not in encoded
+
+    asyncio.run(scenario())
+
+
+def test_shared_attempt_observation_mapping_covers_negative_outcomes_and_invalid_status():
+    from contractor_runtime.toolsets.common import http_observations
+    from contractor_runtime.toolsets.common.http_exchange import CapturedAttempt
+
+    first = CapturedAttempt("GET", "https://target.example/ok", [], b"", status=200)
+    invalid_status = CapturedAttempt(
+        "GET", "https://target.example/invalid", [], b"", status=799, error="transport_error"
+    )
+    timeout = CapturedAttempt("GET", "https://target.example/timeout", [], b"", error="timeout")
+    cancelled = CapturedAttempt("GET", "https://target.example/cancel", [], b"", error="cancelled")
+    rows = http_observations.attempt_observations(
+        [first, invalid_status, timeout, cancelled], "cancelled"
+    )
+    assert [(row["outcome"], row["status"]) for row in rows] == [
+        ("response", 200),
+        ("transport-error", 0),
+        ("timeout", 0),
+        ("attempt", 0),
+    ]

@@ -17,6 +17,10 @@ from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.argument_diagnostics import json_type
 from contractor_runtime.toolsets.common.http_capture import HTTPObservation, RecentHTTPCaptures
 from contractor_runtime.toolsets.common.http_exchange import TransportExchangeCapture
+from contractor_runtime.toolsets.common.http_observations import (
+    attempt_observations,
+    notify_http_observations,
+)
 from contractor_runtime.toolsets.http.errors import (
     HTTPArgumentError,
     HTTPToolError,
@@ -57,7 +61,13 @@ class ControlledHTTPSession(_HTTPSession):
     """Reuse HTTP result/history readers with private allocation-only response storage."""
 
     def __init__(
-        self, transport: HTTPTransport, timeout_cap: int, *, captures=None, deployment_marker=None
+        self,
+        transport: HTTPTransport,
+        timeout_cap: int,
+        *,
+        captures=None,
+        deployment_marker=None,
+        observation_sink=None,
     ):
         self._transport = transport
         self._timeout_cap_seconds = timeout_cap
@@ -65,6 +75,7 @@ class ControlledHTTPSession(_HTTPSession):
         self._history = deque(maxlen=MAX_HISTORY)
         # Explicit selection retains observations; capture alone establishes no vulnerability.
         self._captures = captures if captures is not None else RecentHTTPCaptures()
+        self._observation_sink = observation_sink
         self._deployment_marker = deployment_marker
         self._cached_body = None
         self._default_headers = {}
@@ -195,6 +206,11 @@ class ControlledHTTPSession(_HTTPSession):
             except ValueError:
                 raise ControlledHTTPError("http_request_invalid") from None
             finally:
+                if self._observation_sink is not None and capture.exchange.attempts:
+                    await notify_http_observations(
+                        self._observation_sink,
+                        attempt_observations(capture.exchange.attempts, capture.exchange.error),
+                    )
                 if capture.exchange.attempts:
                     if not completed:
                         last = capture.exchange.attempts[-1]
@@ -328,6 +344,7 @@ class ControlledHTTPSession(_HTTPSession):
 
     def _erase_response_buffer(self):
         self._closed = True
+        self._observation_sink = None
         self._history.clear()
         self._captures.clear("http")
         self._cached_body = None

@@ -83,6 +83,7 @@ from contractor_runtime.toolsets.common.http_evidence import HTTPAttempt
 from contractor_runtime.toolsets.common.http_exchange import CapturedAttempt, CapturedExchange
 from contractor_runtime.toolsets.common.http_observations import (
     HTTPObservationSink,
+    attempt_observations,
     notify_http_observations,
 )
 from contractor_runtime.toolsets.common.operations import CapturedRequest, ObservedResult
@@ -208,6 +209,7 @@ class HTTPToolsetFactory:
                 runtime_settings.request_timeout_seconds,
                 captures=allocation_http_captures(resources),
                 deployment_marker=deployment_marker,
+                observation_sink=resources.http_observation_sink,
             )
             return _selected_http_tools(selected, session, metrics)
 
@@ -547,31 +549,10 @@ class _HTTPSession:
                 raise
             finally:
                 if self._observation_sink is not None and captured.attempts:
-                    observations = []
-                    for index, attempt in enumerate(captured.attempts):
-                        error = (
-                            captured.error if index == len(captured.attempts) - 1 else attempt.error
-                        )
-                        status = (
-                            attempt.status
-                            if attempt.status is not None and 100 <= attempt.status <= 599
-                            else 0
-                        )
-                        outcome = "response" if status else "transport-error"
-                        if attempt.timed_out or (error == "timeout" and not status):
-                            outcome, status = "timeout", 0
-                        elif error == "cancelled" and not status:
-                            outcome = "attempt"
-                        observations.append(
-                            {
-                                "url": attempt.url,
-                                "method": attempt.method,
-                                "outcome": outcome,
-                                "status": status,
-                                "at": attempt.at,
-                            }
-                        )
-                    await notify_http_observations(self._observation_sink, observations)
+                    await notify_http_observations(
+                        self._observation_sink,
+                        attempt_observations(captured.attempts, captured.error),
+                    )
                 if captured.attempts and not published:
                     if not captured.complete:
                         last = captured.attempts[-1]
